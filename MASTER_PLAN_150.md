@@ -9,6 +9,7 @@
 | 날짜 | 변경 내용 | 사유 |
 |---|---|---|
 | 2026-12-01 | STEP 017(Git 저장소 초기화)을 STEP 009 직후로 앞당겨 진행 | 규칙 54(Git 백업 확인 후 주요 변경 시작) 준수. STEP 013·014에서 설정 변경 전 백업 필요 |
+| 2026-12-02 | STEP 010(Android 실기기 연결)을 보류하고 STEP 011~016을 먼저 진행(B안) | 테스트 기기 미보유. 011~016은 기기 불필요. 기기 준비 즉시 STEP 010 수행, 늦어도 STEP 019/020(최초 모바일 실행) 전 |
 
 ---
 
@@ -572,3 +573,4 @@ STEP 110까지 다음 범위를 초과하지 않는다.
 | STEP 008 | COMPLETED | 2026-12-02 | 터미널 기본 실습(VS Code 통합 터미널, PowerShell): pwd, cd 경로, ls, cd 하위폴더, cd .., claude --version, claude 실행, /exit 종료 — 사용자 직접 수행 8/8 OK(자가 보고). Tab 자동완성, ↑ 이전 명령, Ctrl+C 중단, cls 안내. 위험 명령 구분표 제공(Remove-Item/rm/del, format/diskpart, git reset --hard/clean/push --force, 출처 불명 irm|iex)
 | STEP 009 | COMPLETED | 2026-12-02 | Git 2.56.1 + LFS 3.8.1 확인. 전역 설정: user.name=CY Kim, user.email=로컬 전용 가짜 주소(goldminedev@users.noreply.local, 원격 연결 시 GitHub noreply로 교체 예정), init.defaultBranch=main, core.longpaths=true. git config --global --list로 적용 확인. GitHub CLI(gh) 미설치(STEP 018 원격 저장소 검토 때 판단)
 | STEP 017 | COMPLETED | 2026-12-02 | (승인된 순서 변경: STEP 009 직후 진행) Unity 설정 확인: Visible Meta Files, Force Text. .gitignore(Library/Temp/Obj/Logs/UserSettings/.utmp/Builds, APK/AAB, IDE 생성 파일, VisualScripting UnitOptions.db 32MB, 비밀 파일 .env/keystore/jks/credentials/pem/p12, .claude/settings.local.json) + .gitattributes(텍스트 정규화, 이미지·모델·오디오·영상·폰트·PDF·ZIP은 Git LFS). git init(main) + LFS 로컬 설치, 첫 커밋 d1ef731(205 파일, 약 310KB). 검증: 금지 경로/비밀 파일 미포함, 비밀 문자열 스캔 오탐 3건(빈 필드·주석)만, LFS 추적 2건(PDF, PNG) 확인, 커밋 후 git status 깨끗
+| STEP 011 | COMPLETED | 2026-12-02 | 새로 만들지 않고 기존 프로젝트로 검증(URP Blank 템플릿 기반). 이름 Goldminefrontier, 경로 D:\user\Goldminefrontier(HDD, STEP 001 기록), 렌더 파이프라인 URP(PC_RPAsset, 모바일 품질은 STEP 013). SampleScene 플레이 모드 진입·종료 정상, 콘솔 오류/경고 0. 참고: 에디터 창이 비활성 상태라 프레임이 거의 진행되지 않음(Unity 백그라운드 절전) → 육안 실행 확인은 STEP 012 실습에서. 회사명 DefaultCompany(STEP 013에서 설정)
