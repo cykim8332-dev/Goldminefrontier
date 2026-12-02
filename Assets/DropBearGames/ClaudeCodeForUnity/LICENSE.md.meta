@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 2e95d621d81e4c14eb90f8470a257a56
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 384264
+  packageName: MCP For Unity
+  packageVersion: 1.4.0
+  assetPath: Assets/DropBearGames/ClaudeCodeForUnity/LICENSE.md
+  uploadId: 1030422

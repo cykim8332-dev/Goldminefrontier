@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 6d2896da3c4a79844b92512277ca537b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 384264
+  packageName: MCP For Unity
+  packageVersion: 1.4.0
+  assetPath: Assets/DropBearGames/ClaudeCodeForUnity/Editor/Tools/AssetTool.cs
+  uploadId: 1030422

@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 5cb036eae0f3fcb4a9a2109b9011e9ca
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 384264
+  packageName: MCP For Unity
+  packageVersion: 1.4.0
+  assetPath: Assets/DropBearGames/ClaudeCodeForUnity/Editor/Core/UnityMcpServer.cs
+  uploadId: 1030422

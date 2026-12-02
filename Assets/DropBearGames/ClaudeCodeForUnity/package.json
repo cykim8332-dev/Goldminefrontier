@@ -1,0 +1,20 @@
+{
+  "name": "au.com.dropbeargames.mcp-for-unity",
+  "version": "1.4.3",
+  "displayName": "MCP for Unity",
+  "description": "Exposes the Unity Editor over MCP. Runs a local MCP server so an external MCP client (such as Claude Code) can read/write project files, manipulate scenes, hierarchies and component properties, edit project settings, control play mode, create assets, and capture screenshots of the game, scene or the editor itself.",
+  "unity": "2019.4",
+  "author": {
+    "name": "Drop Bear Games",
+    "url": "https://dropbeargames.com.au"
+  },
+  "keywords": [
+    "ai",
+    "claude",
+    "anthropic",
+    "editor",
+    "mcp",
+    "remote-control"
+  ],
+  "dependencies": {}
+}

@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: ae29bb24255b18643b3fb4cea28d20df
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 384264
+  packageName: MCP For Unity
+  packageVersion: 1.4.0
+  assetPath: Assets/DropBearGames/ClaudeCodeForUnity/Tools~/generate_readme_pdf.py
+  uploadId: 1030422

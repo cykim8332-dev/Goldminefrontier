@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: d072ae281355c7444af84df9a80524d0
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 384264
+  packageName: MCP For Unity
+  packageVersion: 1.4.0
+  assetPath: Assets/DropBearGames/ClaudeCodeForUnity/Tools~/mcp_shim.py
+  uploadId: 1030422

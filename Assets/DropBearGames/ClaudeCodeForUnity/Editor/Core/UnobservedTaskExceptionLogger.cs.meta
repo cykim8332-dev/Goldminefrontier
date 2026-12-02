@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: e43653015936d204b82bf49c5eb1f4d7
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 384264
+  packageName: MCP For Unity
+  packageVersion: 1.4.0
+  assetPath: Assets/DropBearGames/ClaudeCodeForUnity/Editor/Core/UnobservedTaskExceptionLogger.cs
+  uploadId: 1030422

@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: d7449c6ec9a4b524db1ce75b32758d20
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 384264
+  packageName: MCP For Unity
+  packageVersion: 1.4.0
+  assetPath: Assets/DropBearGames/ClaudeCodeForUnity/Editor/ClaudeCode.Unity.Editor.asmdef
+  uploadId: 1030422

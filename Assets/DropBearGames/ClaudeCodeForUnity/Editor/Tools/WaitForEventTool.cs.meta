@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: ff4c93b1e38278f4d93c0e99dd899317
+AssetOrigin:
+  serializedVersion: 1
+  productId: 384264
+  packageName: MCP For Unity
+  packageVersion: 1.4.0
+  assetPath: Assets/DropBearGames/ClaudeCodeForUnity/Editor/Tools/WaitForEventTool.cs
+  uploadId: 1030422

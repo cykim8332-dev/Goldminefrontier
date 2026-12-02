@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: d5f7411f81ad45f43aadc0b7a4283f10
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 384264
+  packageName: MCP For Unity
+  packageVersion: 1.4.0
+  assetPath: Assets/DropBearGames/ClaudeCodeForUnity/RELEASE_NOTES.md
+  uploadId: 1030422

@@ -1,0 +1,25 @@
+{
+    "name": "ClaudeCode.Unity.Editor",
+    "references": [
+        "UnityEngine.UI",
+        "UnityEditor.TestRunner",
+        "UnityEngine.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.test-framework",
+            "expression": "1.0",
+            "define": "CLAUDECODE_UTF"
+        }
+    ],
+    "noEngineReferences": false
+}

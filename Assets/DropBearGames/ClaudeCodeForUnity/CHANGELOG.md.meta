@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: ce7ebf02c7056754f912d8fdd1335925
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 384264
+  packageName: MCP For Unity
+  packageVersion: 1.4.0
+  assetPath: Assets/DropBearGames/ClaudeCodeForUnity/CHANGELOG.md
+  uploadId: 1030422

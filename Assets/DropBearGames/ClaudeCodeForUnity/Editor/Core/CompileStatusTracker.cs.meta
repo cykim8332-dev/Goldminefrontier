@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: ae0570236502c2b459ee5eeee7c479c6
+AssetOrigin:
+  serializedVersion: 1
+  productId: 384264
+  packageName: MCP For Unity
+  packageVersion: 1.4.0
+  assetPath: Assets/DropBearGames/ClaudeCodeForUnity/Editor/Core/CompileStatusTracker.cs
+  uploadId: 1030422

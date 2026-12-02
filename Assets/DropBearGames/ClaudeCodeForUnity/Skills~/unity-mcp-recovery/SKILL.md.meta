@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: fd1ebcadc103f844fb170b87f1ae7842
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 384264
+  packageName: MCP For Unity
+  packageVersion: 1.4.0
+  assetPath: Assets/DropBearGames/ClaudeCodeForUnity/Skills~/unity-mcp-recovery/SKILL.md
+  uploadId: 1030422
