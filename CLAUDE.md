@@ -57,7 +57,7 @@ Unity 6.3 LTS(6000.3.29f1) · C# · URP로 만드는 **Android 우선 · 가로 
 - ROADMAP.md의 해당 단계 상태 갱신
 - 새 문제는 KNOWN_ISSUES.md, 패키지 변경은 DEPENDENCIES.md, 폴더·클래스 변경은 PROJECT_STRUCTURE.md
 - 커밋 메시지: `STEP 0xx: <요약>` + 공동 작성자 표기
-- 커밋 후 `git push`로 GitHub에 백업한다(강제 push 금지).
+- 커밋 후 **개발자가 VS Code 터미널에서 직접 `git push`**로 GitHub에 백업한다(STEP 018 결정, A안). Claude는 push하지 않고, push 후 `git fetch`로 반영 여부만 확인한다. 강제 push 금지.
 
 ## 8. 원본 계획
 개발자가 제공한 150단계 계획 원문은 **MASTER_PLAN_150.md**에 보존한다(각 단계의 상세 작업 항목과 완료 기준, 상황별 프롬프트 포함). 원문은 수정하지 않고 참조만 한다.
