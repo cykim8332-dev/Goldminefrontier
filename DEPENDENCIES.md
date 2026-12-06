@@ -1,0 +1,63 @@
+# DEPENDENCIES — 버전·패키지·도구·서비스
+
+> 패키지·도구·서비스를 추가·변경·제거하면 이 문서를 갱신한다. 유료 항목은 설치 전 개발자 승인 필요. (기준일 2026-12-06, STEP 015 점검 결과)
+
+## 1. 엔진
+| 항목 | 버전 | 비고 |
+|---|---|---|
+| Unity Editor | **6000.3.29f1** (6.3 LTS, 지원 2027-12까지) | CVE-2025-59489 패치 포함. 설치 위치 C:\Program Files\Unity\Hub\Editor |
+| Unity Hub | 3.20.1 | |
+| 렌더 파이프라인 | URP 17.3.0 | Android = Mobile_RPAsset |
+| 스크립팅 | IL2CPP, ARM64 | |
+
+## 2. Android 빌드 도구 (Unity Hub 모듈, Unity 내장 사용)
+| 항목 | 버전 |
+|---|---|
+| Android SDK Platforms | API 34, 35, 36, 37 |
+| Build-tools | 36.0.0 |
+| NDK | 27.2.12479018 |
+| OpenJDK | 17.0.21 |
+| 프로젝트 설정 | targetSdk **36**, minSdk 25, Vulkan + OpenGLES3 |
+
+## 3. Unity 패키지 (Packages/manifest.json 직접 의존)
+| 패키지 | 버전 | 용도 | 상태 |
+|---|---|---|---|
+| com.coplaydev.unity-mcp (MCP for Unity) | 10.3.0 (git 커밋 81542a7e 고정) | Claude ↔ Unity 연결 | 필수 |
+| com.unity.render-pipelines.universal | 17.3.0 | URP 렌더링 | 필수 |
+| com.unity.inputsystem | 1.20.1 | 입력(유일하게 사용) | 필수 |
+| com.unity.ai.navigation | 2.0.16 | NavMesh 이동(STEP 061) | 필수 |
+| com.unity.test-framework | 1.6.0 | 자동 테스트 | 필수 |
+| com.unity.ugui | 2.0.0 | UI | 필수 |
+| com.unity.ide.visualstudio | 2.0.26 | VS Code 연동 | 필수 |
+| com.unity.timeline | 1.8.13 | 연출·튜토리얼(예정) | 유지 |
+| com.unity.ai.inference | 2.6.1 | 미사용 | 유지(개발자 결정) |
+| com.unity.collab-proxy | 2.14.0 | 미사용(Git 사용) | 유지(개발자 결정) |
+| com.unity.multiplayer.center | 1.0.1 | 미사용 | 유지(개발자 결정) |
+| com.unity.ide.rider | 3.1.0 | 미사용 | 유지(개발자 결정) |
+| ~~com.unity.visualscripting~~ | ~~1.9.13~~ | — | **STEP 015에서 제거** |
+
+주요 간접 의존: Burst 1.8.31, Collections 2.7.1, Mathematics 1.3.3, Newtonsoft Json 3.2.2, Shader Graph 17.3.0, Render Pipelines Core 17.3.0, App UI 2.3.1, Test Framework Performance 3.7.0.
+
+## 4. 에셋 (Assets 안의 서드파티)
+| 에셋 | 위치 | 용도 | 라이선스 |
+|---|---|---|---|
+| Claude Code for Unity (DropBearGames) | Assets/DropBearGames/ClaudeCodeForUnity | 에디터 보조 도구(자체 MCP 서버 포함) | 출시 전 이용 조건 확인 |
+
+## 5. 개발 도구
+| 도구 | 버전 | 비고 |
+|---|---|---|
+| Git / Git LFS | 2.56.1 / 3.8.1 | 기본 브랜치 main |
+| VS Code + C# Dev Kit 3.40 + C# 2.160 + Unity 확장(vstuc) 1.3.2 | — | Unity 기본 편집기 |
+| Visual Studio 2022 Community 17.12 | — | 설치되어 있으나 미사용(Unity 워크로드 없음) |
+| Claude Code CLI | 2.1.332 (자동 업데이트) | Pro 요금제 |
+| Unity MCP 서버 | mcpforunityserver==10.3.0 (uvx 실행) | .mcp.json |
+
+## 6. 서비스 · 비용
+| 항목 | 상태 | 비용 |
+|---|---|---|
+| Unity Personal 라이선스 | 사용 중 | 무료 (출시 전 조건 재확인 — KI-007) |
+| Claude Pro | 사용 중 | 월 정액. 추가 사용량(Extra usage)은 승인 없이 켜지 않음 |
+| 온라인 서비스(UGS/PlayFab) | 미정(STEP 134) | — |
+| 광고·결제 SDK | 미정(STEP 141~142) | — |
+| Google Play 개발자 계정 | 미가입(STEP 146) | 유료(가입 시 승인 필요) |
+| 원격 Git 저장소 | 미정(STEP 018) | — |

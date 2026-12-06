@@ -1,0 +1,91 @@
+# DEVELOPMENT_LOG — 개발 일지
+
+> 단계가 끝날 때마다 맨 아래에 추가한다. 형식: 완료 단계 / 날짜 / 구현·변경 내용 / 테스트 결과(통과·실패·미실행) / Git 커밋 / 다음 작업.
+> STEP 001~015 기록은 MASTER_PLAN_150.md의 진행 표에서 옮겼다(2026-12-06). 커밋 번호는 Git 저장소 생성(STEP 017) 이후 단계만 있다.
+
+## STEP 001 — COMPLETED (2026-12-01)
+
+PC 환경 분석 완료. C: 여유 공간 부족(약 15GB), 프로젝트 D: HDD, Unity 6000.0.28f1 보안 패치 필요(STEP 003), Git 사용자 정보 미설정(STEP 009). 테스트 기기는 STEP 010 전까지 준비
+
+## STEP 002 — COMPLETED (2026-12-01)
+
+Unity Hub 3.20.1 실행 중, Unity Personal 라이선스 활성(Editor 로그에서 인증 성공 확인). 출시 전 Personal 이용 조건(매출·투자 한도) 공식 문서 재확인 필요
+
+## STEP 003 — COMPLETED (2026-12-01)
+
+Unity 6000.3.29f1 (6.3 LTS, CVE-2025-59489 패치 포함) 설치 및 프로젝트 업그레이드. Android SDK 34~37/Build-tools 36, NDK 27.2, OpenJDK 17.0.21. 2021 에디터 4개 삭제로 C: 여유 54.4GB. 백업: D:\user\Goldminefrontier_backups\...before-upgrade_2026-12-01.zip. 컴파일 오류 0, 경고: ClaudeCodeForUnity 구식 API(CS0618, 동작 무관), Input Manager 사용 중단 예정 안내(입력 설정 단계에서 Input System 전용으로 정리). MCP for Unity 10.3.0 정상 재연결(패키지가 git #main 추종 → 추후 버전 고정 검토). 이전 테스트용 Ground/RedPillar와 RedPillar.mat는 저장되지 않아 없음(계획 무관). Windows Graphics API는 DX11 유지(Android 무관)| 2026-12-01
+
+## STEP 004 — COMPLETED (2026-12-01)
+
+활성 플랫폼 Windows→Android 전환, Target API 36 고정(Google Play 2026-08-31 요구 기준, 출시 전 37 재검토), Min API 25 유지, IL2CPP/ARM64. 테스트 APK(개발 빌드, 빈 SampleScene) 빌드 성공: Builds/Android/step004_test.apk 52MB, 약 25분(첫 IL2CPP 빌드, HDD). aapt2 검증: targetSdk 36, compileSdk 36, arm64-v8a. 미결: Active Input Handling=Both가 Android 미지원 경고 → Input System 전용 전환 필요(승인 대기). 패키지 이름이 템플릿 기본값(출시 설정 단계에서 결정). Builds/ 폴더는 STEP 017 .gitignore에 포함할 것. 기기 설치 테스트는 STEP 010| 2026-12-01
+
+## (추가 정리) — COMPLETED (2026-12-01)
+
+사용자 승인(A안): Active Input Handling Both(2)→Input System Package만(1). 재시작 후 적용 확인, 콘솔 오류 0. 레거시 Input 사용 코드는 ClaudeCodeForUnity UserActivityMonitor.cs 1곳(예외 처리로 자동 비활성, 안전). 빌드 시 경고 창 미표시는 다음 빌드에서 확인 예정| 2026-12-01
+
+## STEP 005 — COMPLETED (2026-12-01)
+
+코드 편집기 VS Code로 통일(사용자 승인). VS Code Unity 확장 visualstudiotoolsforunity.vstuc 1.3.2 설치, C# Dev Kit 3.40 / C# 2.160 기존. Unity External Script Editor = VS Code (Visual Studio Editor 패키지 2.0.26), .sln/.csproj 생성 확인. 테스트 스크립트로 검증: Unity 더블클릭→VS Code 열림 OK, 자동 완성 OK, 오류 빨간 밑줄 OK(사용자 확인), VS Code 진단 0건. 테스트 파일 삭제 후 재컴파일 오류 0. VS 2022는 유지(Unity 워크로드 미설치)| 2026-12-01
+
+## STEP 006 — COMPLETED (2026-12-01)
+
+Claude Code CLI 2.1.332 (native 설치, 자동 업데이트 on, PATH 등록). claude doctor: 설치 문제 없음, API/로그인 서버 연결 정상. 로그인: claude.ai 계정, Pro 요금제. VS Code 확장에서도 사용 중. 현재 모델 Opus 5.5. 사용량은 Pro 한도 내(세션 중 /usage로 확인). 추가 과금(Extra usage)은 사용자 승인 없이 켜지 않음| 2026-12-01
+
+## STEP 007 — COMPLETED (2026-12-01)
+
+프로젝트 권한 파일 .claude/settings.json 생성(사용자 승인, 3번 '프로젝트 밖 쓰기 차단'은 제외). ask: 삭제(rm/Remove-Item/del), git reset --hard, git clean, git checkout --, git push --force/-f (Bash·PowerShell 모두). deny 읽기: .env, .env.*, *.keystore, *.jks, credentials*.json. JSON 문법 검증 OK, 테스트 파일 삭제 시 확인 창 표시됨(사용자 확인) → 통과. 기본 모드는 auto 유지, Unity MCP는 settings.local.json에서 unity만 승인. 원격 제어(Remote Control)는 시작 시 자동 켜짐 상태 유지| 2026-12-01
+
+## STEP 008 — COMPLETED (2026-12-02)
+
+터미널 기본 실습(VS Code 통합 터미널, PowerShell): pwd, cd 경로, ls, cd 하위폴더, cd .., claude --version, claude 실행, /exit 종료 — 사용자 직접 수행 8/8 OK(자가 보고). Tab 자동완성, ↑ 이전 명령, Ctrl+C 중단, cls 안내. 위험 명령 구분표 제공(Remove-Item/rm/del, format/diskpart, git reset --hard/clean/push --force, 출처 불명 irm
+
+## STEP 009 — COMPLETED (2026-12-02)
+
+Git 2.56.1 + LFS 3.8.1 확인. 전역 설정: user.name=CY Kim, user.email=로컬 전용 가짜 주소(goldminedev@users.noreply.local, 원격 연결 시 GitHub noreply로 교체 예정), init.defaultBranch=main, core.longpaths=true. git config --global --list로 적용 확인. GitHub CLI(gh) 미설치(STEP 018 원격 저장소 검토 때 판단)| 2026-12-02
+
+## STEP 017 — COMPLETED (2026-12-02)
+
+(승인된 순서 변경: STEP 009 직후 진행) Unity 설정 확인: Visible Meta Files, Force Text. .gitignore(Library/Temp/Obj/Logs/UserSettings/.utmp/Builds, APK/AAB, IDE 생성 파일, VisualScripting UnitOptions.db 32MB, 비밀 파일 .env/keystore/jks/credentials/pem/p12, .claude/settings.local.json) + .gitattributes(텍스트 정규화, 이미지·모델·오디오·영상·폰트·PDF·ZIP은 Git LFS). git init(main) + LFS 로컬 설치, 첫 커밋 d1ef731(205 파일, 약 310KB). 검증: 금지 경로/비밀 파일 미포함, 비밀 문자열 스캔 오탐 3건(빈 필드·주석)만, LFS 추적 2건(PDF, PNG) 확인, 커밋 후 git status 깨끗| 2026-12-02
+
+- Git: `d1ef731`
+
+## STEP 011 — COMPLETED (2026-12-02)
+
+새로 만들지 않고 기존 프로젝트로 검증(URP Blank 템플릿 기반). 이름 Goldminefrontier, 경로 D:\user\Goldminefrontier(HDD, STEP 001 기록), 렌더 파이프라인 URP(PC_RPAsset, 모바일 품질은 STEP 013). SampleScene 플레이 모드 진입·종료 정상, 콘솔 오류/경고 0. 참고: 에디터 창이 비활성 상태라 프레임이 거의 진행되지 않음(Unity 백그라운드 절전) → 육안 실행 확인은 STEP 012 실습에서. 회사명 DefaultCompany(STEP 013에서 설정)| 2026-12-02
+
+- Git: `a96d014`
+
+## STEP 012 — COMPLETED (2026-12-02)
+
+에디터 창(Hierarchy/Scene/Game/Inspector/Project/Console)과 GameObject/Component/Prefab 개념 설명. 사용자 실습: Plane 생성, Cube 생성·이름 변경(PracticeCube), Position Y=3·Scale 2, Rigidbody 추가, Play로 낙하 확인, Prefab 생성 및 인스턴스 추가 — 사용자 OK + MCP로 장면 상태 검증(PracticeCube pos y3 scale2 Rigidbody, Prefab 인스턴스 2개). 정리: 저장 안 한 장면 다시 불러오기(원래 3개 오브젝트), Prefab 파일 삭제(삭제 확인 창 승인), 콘솔 오류 0, git 변경 없음. STEP 011 미실행 항목(육안 실행)도 이 실습에서 확인| 2026-12-02
+
+- Git: `cb1ac80`
+
+## STEP 013 — COMPLETED (2026-12-02)
+
+(사용자 결정) 회사명 CY Kim, 앱 식별자 com.cykim.goldminefrontier(출시 후 변경 불가), 표시 이름 Gold Mine Frontier(Windows 경로 문제로 콜론 제외). 화면: 자동 회전 가로 좌/우만 허용(세로 금지). 기존 유지: Android 품질=Mobile(Mobile_RPAsset), Vulkan+GLES3, 최대 화면비 2.4, 안전 영역 밖 렌더링 on(→UI 단계에서 Safe Area 처리 필수), 버전 0.1.0/코드 1. 프레임 목표 30FPS는 설정 항목이 없어 Core 부트스트랩 스크립트에서 Application.targetFrameRate=30으로 적용 예정. 검증 APK(step013_test.apk, 개발 빌드, 약 7분): package com.cykim.goldminefrontier, label Gold Mine Frontier, targetSdk 36, minSdk 25, screenOrientation=userLandscape(11), appCategory=game(Android 16 대화면 강제 회전 예외 대상). 빌드가 경고 창 없이 끝나 입력 방식 경고 해소 확인| 2026-12-02
+
+- Git: `7167546`
+
+## STEP 010 — COMPLETED (2026-12-06)
+
+(보류 후 기기 준비되어 진행) 개발자 옵션·USB 디버깅 켜고 USB 연결, 'adb devices'에서 device 상태 인식(드라이버 추가 설치 불필요). 테스트 기기: Galaxy A52s 5G (SM-A528N, 한국판), Android 14 / API 34, 보안 패치 2025-09-01(업데이트 종료, 테스트 전용), SoC Snapdragon 778G(SM7325), arm64-v8a, RAM 약 6GB, 저장 106GB 중 96GB 여유, 화면 1080x2400(20:9, 약 2.22:1) 450dpi, OpenGL ES 3.2, Vulkan 1.1, 배터리 상태 양호(연결 시 70%, 23.8°C). 프로젝트 minSdk 25 ≤ 34 호환, ARM64 일치. 앱 설치·실행은 STEP 019/020 범위| 2026-12-06
+
+- Git: `b6d486f`
+
+## STEP 014 — COMPLETED (2026-12-06)
+
+Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, Logistics, Processing, Economy, Construction, Combat, AI, Raid, Online, Save, UI, Art, Audio, Prefabs, Scenes, Editor, Tests) + 각 README.md(영/한 역할 설명, 빈 폴더도 Git 보존). (사용자 결정) SampleScene을 Assets/_Game/Scenes로 이동(GUID 유지, 빌드 장면 목록 파일 경로도 갱신 확인). (사용자 결정) 템플릿 정리: TutorialInfo, Readme.asset, 빈 폴더 _Recovery/Materials/Scenes 삭제(확인 창 승인). Unity 인식 폴더 21·README 22, 재컴파일 후 콘솔 오류/경고 0. 서드파티(DropBearGames), Settings(URP 에셋), InputSystem_Actions는 기존 위치 유지| 2026-12-06
+
+- Git: `561343f`
+
+## STEP 015 — COMPLETED (2026-12-06)
+
+패키지 점검·기록(Unity 6000.3.29f1). 직접 의존: MCP for Unity 10.3.0(git, 커밋 81542a7e로 고정 — 사용자 승인, 서버 mcpforunityserver==10.3.0과 일치), AI Inference 2.6.1, AI Navigation 2.0.16(NavMesh, 유닛 이동에 필요), Version Control(collab-proxy) 2.14.0, Rider 3.1.0, Visual Studio Editor 2.0.26(VS Code 연동), Input System 1.20.1, Multiplayer Center 1.0.1, URP 17.3.0, Test Framework 1.6.0, Timeline 1.8.13, uGUI 2.0.0. 간접: Burst 1.8.31, Collections 2.7.1, Mathematics 1.3.3, Newtonsoft Json 3.2.2, Shader Graph 17.3.0, App UI 2.3.1 등. (사용자 결정) Visual Scripting 1.9.13만 제거 → Unity가 Assets/Unity.VisualScripting.Generated(32MB 자동생성)도 정리. AI Inference·Version Control·Multiplayer Center·Rider는 유지(미사용, 추후 재검토 가능). 의존성 검사: 제거 대상에 의존하는 패키지/에셋 없음. 결과: 콘솔 오류 0, 경고는 기존 ClaudeCodeForUnity CS0618 4건뿐, MCP 연결 유지. 상세 목록은 STEP 016 DEPENDENCIES.md로 이관| 2026-12-06
+
+- Git: `2d9cfc0`
+
+
+## STEP 016 — COMPLETED (2026-12-06)
+
+원본 계획(MASTER_PLAN_150.md)을 PART G 기준 역할별 문서 10개로 분리: CLAUDE.md(세션 시작 절차·절대 규칙 요약·완료 조건·환경 정보), GAME_DESIGN.md(PART D·E), ROADMAP.md(150단계 상태표·계획 변경 기록·마일스톤, 상세는 원문 참조), DEVELOPMENT_RULES.md(규칙 1~68·작업 형식·오류 대응 + 프로젝트 결정), PROJECT_STRUCTURE.md(폴더·장면·의존 관계 초안), DEVELOPMENT_LOG.md(STEP 001~015 기록을 진행 표에서 스크립트로 이전 17건), KNOWN_ISSUES.md(미해결 11·해결 3), ART_GUIDE.md(방향·임시 기준, 수치는 STEP 030/111), TEST_PLAN.md(PART F·도구·실기기 기준), DEPENDENCIES.md(엔진·Android 도구·패키지·도구·서비스 비용). MASTER_PLAN_150.md는 원문 보존용으로 두고 진행 상태·변경 기록 섹션은 새 문서로 안내하도록 변경. 테스트: 10개 파일 존재 통과, 문서 간 참조 파일명 누락 0 통과, ROADMAP 150단계·완료 16→17 표시 통과, 새 세션에서 상태 파악 실제 확인은 미실행(개발자가 새 세션에서 확인 예정).
