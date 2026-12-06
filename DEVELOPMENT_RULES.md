@@ -71,7 +71,8 @@
 - 임시 코드에는 `// TEMP(STEP 0xx):`를 붙이고 해당 단계에서 정리한다.
 
 **설정 데이터(ScriptableObject)**: `GameDefinition`을 상속하고 `ValidateValues`에서 모든 수치를 `DefinitionChecks`로 검사한다. 값을 몰래 고치지(clamp) 않고 경고로 알린다. 금액은 `long`(최소 화폐 단위는 STEP 039에서 확정). 카드는 `Assets/_Game/Data/Configs/<종류>/`에, 고유 키는 `종류.이름`.
-**저장 데이터 예외**: 파일에 저장되는 데이터 전용 클래스(`...SaveData`)는 Unity JsonUtility가 읽고 쓸 수 있도록 `public` 소문자 필드를 허용한다(예: `IdGeneratorSaveData.counters`). 게임 로직 클래스에는 적용하지 않는다. 저장 형식 전체는 STEP 027에서 확정.
+**저장 데이터 예외**: 파일에 저장되는 데이터 전용 클래스(`...SaveData`)는 Unity JsonUtility가 읽고 쓸 수 있도록 `public` 소문자 필드를 허용한다(예: `IdGeneratorSaveData.counters`). 게임 로직 클래스에는 적용하지 않는다.
+**저장 대상 만들기 (STEP 027 확정, 전체 규격은 PROJECT_STRUCTURE 4.7)**: 상태를 가진 시스템은 Core의 `ISaveable`을 구현한다. ① `SaveKey`는 `모듈.이름`으로 4.7 표에 등록하고 이후 바꾸지 않는다. ② 저장 필드를 바꾸면 `SaveDataVersion`을 1 올리고, 옛 버전을 변환하는 코드와 테스트를 함께 만든다. ③ `TryValidateJson`은 검사만 하고 상태를 바꾸지 않는다(음수·잘못된 ID·중복 거부). ④ 다른 개체는 `GameId`, 카드는 `DefinitionId`로만 저장한다. ⑤ `ResetToNewGame`은 새 게임 시작 상태로 되돌린다. ⑥ 저장→복원 왕복 테스트를 추가한다.
 **이름 충돌 금지**: 공개 타입 이름이 `UnityEngine`의 타입과 같으면 안 된다(예: Unity 6.3의 `UnityEngine.EntityId` → 우리는 `GameId`). 새 타입을 만들 때 확인하고, ArchitectureTests가 자동 검사한다.
 
 **자동 검사**: `ArchitectureTests`(EditMode)가 모듈 asmdef 존재·이름, 참조 표 준수, UI 전용 어셈블리 사용 금지, 네임스페이스 규칙을 검사한다.

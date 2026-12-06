@@ -65,6 +65,9 @@ Assets/
 | GameId (구조체) | Assets/_Game/Core | 고유 ID = 종류 + 양의 정수(long). 0/None = 없음. 같음 비교·해시·"Worker#12" 표시, JsonUtility 저장 가능. (UnityEngine.EntityId와 이름 충돌로 GameId 사용) | STEP 024 |
 | IdGenerator | Assets/_Game/Core | 종류별 1부터 발급, 삭제된 번호 재사용 안 함. EnsureIssued(불러온 ID로 카운터 올림), CaptureState/TryRestoreState(잘못된 데이터 거부·변경 없음) | STEP 024 |
 | IdGeneratorSaveData | Assets/_Game/Core | ID 발급기 저장 데이터(종류별 마지막 번호 목록) | STEP 024 |
+| ISaveable (인터페이스) | Assets/_Game/Core | 저장 대상의 약속: SaveKey(`모듈.이름`)·SaveDataVersion·CaptureJson·TryValidateJson(검사만)·RestoreJson·ResetToNewGame. IdGenerator가 첫 구현(`core.ids` v1) | STEP 027 |
+| SaveFileData / SaveSectionData | Assets/_Game/Save | 저장 파일 전체(formatVersion·gameVersion·savedAtUtc·구역 목록) / 시스템별 구역(key·version·json) | STEP 027 |
+| SaveGameSerializer | Assets/_Game/Save | 저장 텍스트 만들기(키 형식·중복·버전 검사, 키 순 정렬) / 읽기(빈 값·깨진 JSON·새 게임 파일·중복 구역 거부) / 복원(전체 검사 후 적용, 없는 구역은 새 게임 초기화, 모르는 구역은 무시 + 알림). 파일 쓰기는 STEP 108 | STEP 027 |
 | IdValidator | Assets/_Game/Core | ID 목록의 중복·잘못된 ID 검사(불러오기용) | STEP 024 |
 | EntityState (추상) | Assets/_Game/Core | 런타임 상태 공통 틀: Id(GameId, 유효해야 함) + DefinitionId(출처 카드 키, 비면 안 됨) | STEP 026 |
 | EntityRegistry&lt;TState&gt; | Assets/_Game/Core | 한 종류의 현재 개체 목록: TryAdd(null·종류 불일치·중복·삭제 번호 재등록 거부), Remove, TryGet, Contains, ID 순 반복, Added/Removed 알림 | STEP 026 |
@@ -83,6 +86,7 @@ Assets/
 | SystemInitializerTests / GameBootstrapTests / IdSystemTests (테스트) | Tests/EditMode, Tests/PlayMode | 초기화 순서·실패·중복, 장면 시작·유지, ID 발급·저장·복원·중복 | STEP 023·024 |
 | DefinitionTests (테스트) | Tests/EditMode | 설정 카드 기본값 유효, 잘못된 값·키 보고, 키 중복 검출, 프로젝트 전체 카드 유효 | STEP 025 |
 | RuntimeDataTests (테스트) | Tests/EditMode | 상태 변경이 원본 카드(값·수정 표시)에 영향 없음, 카드 클래스 읽기 전용, 상태 독립성, Registry 규칙·알림·순서, Catalog 조회·거부 | STEP 026 |
+| SaveFormatTests (테스트) | Tests/EditMode | 저장→읽기→복원 왕복(값·ID 연결·ID 이어서 발급), 양식 버전 기록, 빈/깨진/새 게임 파일 거부, 키 규칙, 구역 버전(새 버전 거부·옛 버전 변환), 없는/모르는 구역, 하나라도 틀리면 아무것도 안 바뀜 | STEP 027 |
 
 > 네임스페이스 `GoldMineFrontier.<모듈>`, 테스트는 `GoldMineFrontier.Tests.EditMode/PlayMode`(STEP 022 확정). 테스트 asmdef는 모든 게임 모듈을 참조한다.
 
@@ -158,6 +162,40 @@ MVP(STEP 110)까지 쓰는 모듈: Core, Data, AI, Input, Economy, Mining, Vehic
 - **작업 배정 정보**: 배정하는 쪽 도메인의 State에 ID로 기록(예: 광부 State의 `AssignedVeinId`, 광맥 State의 작업자 ID 목록 — STEP 064). 객체 참조 금지.
 - **저장/복원**: State는 `DefinitionId`로 카드를, `GameId`로 다른 개체를 다시 찾는다(`DefinitionCatalog`, STEP 027·107~109).
 - 도메인별 실제 State는 각 단계에서 만든다: 자금 Wallet(040), 저장소·재고(042), 광맥(046), 광부(052), 장비(069), 건물(090), 전투 개체(098).
+
+### 4.7 저장 데이터 규격 (STEP 027)
+**파일 모양** (JSON 텍스트 하나)
+```
+SaveFileData { formatVersion: 1, gameVersion: "0.1.0", savedAtUtc: "2026-…Z",
+  sections: [ { key: "core.ids", version: 1, json: "{…}" },
+              { key: "economy.wallet", version: 1, json: "{…}" }, … ] }   ← key 순 정렬
+```
+- **formatVersion**: 바깥 틀(SaveFileData) 자체의 버전. 틀이 바뀔 때만 올린다. 이 게임보다 큰 번호의 파일은 거부("새 버전 게임에서 만든 파일").
+- **구역(section)**: 시스템 하나 = 구역 하나. 구역마다 자기 `version`이 있어서 시스템별로 따로 양식을 바꿀 수 있다.
+- **구역 버전 규칙**: 저장된 버전 > 시스템 버전 → 거부. 저장된 버전 < 시스템 버전 → 시스템이 옛 양식을 새 양식으로 변환(마이그레이션)해서 받는다. 변환할 수 없으면 TryValidateJson에서 거부.
+- **복원은 전부 아니면 전무**: 1단계에서 모든 구역을 검사만 하고, 하나라도 틀리면 아무 시스템도 바꾸지 않는다. 2단계에서 key 순으로 적용.
+- **구역이 없을 때**(업데이트로 새 시스템 추가) → 그 시스템만 `ResetToNewGame()` + 알림. **모르는 구역**(삭제된 시스템) → 무시 + 알림.
+- **개체 연결**: 다른 개체는 `GameId`, 설정 카드는 `DefinitionId`로 저장한다. 객체 참조·장면 경로·Unity instanceID는 저장하지 않는다. 불러온 뒤 `core.ids`가 마지막 번호를 기억하므로 새 ID가 기존 ID와 겹치지 않는다.
+- **SaveKey는 한 번 정하면 바꾸지 않는다**(형식 `모듈.이름`, 소문자·숫자·`_`).
+- 파일 쓰기·임시 파일 교체·자동 저장·백업은 STEP 107~109에서 만든다(규칙 42).
+
+**저장 대상 목록** (✓ = 구현됨)
+| SaveKey | 내용 | 단계 |
+|---|---|---|
+| `core.ids` ✓ | 종류별 마지막 발급 ID | 024·027 |
+| `core.time` | 게임 날짜·시각·배속 | 037~038 |
+| `economy.wallet` | 자금, 처리된 거래 ID | 040~041 |
+| `economy.inventory` | 저장소별 재고·광석 배치(무게·품위·출처 광맥) | 042~043·050 |
+| `mining.veins` | 광맥 잔여 매장량·작업자 ID 목록 | 046·064 |
+| `workers.roster` | 고용 광부(능력치·급여·경험치·피로도·배정 ID·상태) | 052~067 |
+| `workers.recruitment` | 채용 후보 목록·갱신 시각 | 056 |
+| `vehicles.fleet` | 장비·트럭(연료·내구도·운전원 ID·적재·위치) | 069~080 |
+| `logistics.requests` | 운송 요청·예약 | 076 |
+| `processing.plants` | 쇄석기·가공 시설 진행 상태 | 083~085 |
+| `construction.buildings` | 설치된 건물(위치·회전·업그레이드) | 090~097 |
+| `combat.guards` | 경비원 상태 | 100 |
+| `raid.state` | 습격 일정·탈취된 금 | 104~106 |
+| `stats.daily` | 일일 생산·매출 통계 | 088 |
 
 ## 5. 장면 (Scenes)
 | 장면 | 경로 | 빌드 포함 | 용도 |

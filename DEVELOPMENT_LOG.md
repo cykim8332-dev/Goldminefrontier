@@ -157,3 +157,10 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류 0 / EditMode 58/58(신규 RuntimeDataTests 12: 실제 Vein_TestA 카드로 상태 생성 후 매장량 150t 차감 → 카드 800t 유지·수정 표시 없음, 같은 카드의 두 상태 독립, 모든 카드 클래스 공개 필드·공개 setter 없음, State 생성 조건, Registry 추가·조회·제거·삭제 후 조회 실패, null·중복·종류 불일치·번호 재사용 거부, 다른 종류 ID 조회 무시, ID 순 반복, 알림 1회, Catalog 조회·타입 불일치·없는 키, 중복·빈 항목 거부) / PlayMode 6/6 / 테스트 후 설정 에셋 Git 변경 없음 확인.
 - Git: 이 단계 커밋(`git log --grep "STEP 026"`), GitHub push
 - 다음 작업: STEP 027 저장 데이터 기본 규격
+
+## STEP 027 — COMPLETED (2026-12-06)
+
+저장 데이터 기본 규격. Core: ISaveable(SaveKey `모듈.이름`·SaveDataVersion·CaptureJson·TryValidateJson(검사만)·RestoreJson·ResetToNewGame). Save: SaveFileData(formatVersion 1·gameVersion·savedAtUtc·구역 목록), SaveSectionData(key·version·json), SaveGameSerializer(TrySerialize: 키 형식·중복·버전 검사 후 key 순 정렬 / TryParse: 빈 값·깨진 JSON·버전 없음·새 게임 파일·키 없는 구역·중복 구역 거부 / TryRestore: 1단계 전체 검사(새 구역 버전 거부, 옛 버전은 시스템이 변환) → 2단계 적용, 없는 구역은 ResetToNewGame + 알림, 모르는 구역은 무시 + 알림). IdGenerator가 첫 저장 대상(`core.ids` v1, 기존 TryRestoreState 동작 유지·검사 코드 공유). PROJECT_STRUCTURE 4.7(파일 모양·버전·마이그레이션·전부 아니면 전무·ID 연결 규칙, 저장 대상 목록 14개와 담당 단계), DEVELOPMENT_RULES에 저장 대상 만드는 규칙 6가지 추가. 파일 쓰기·임시 파일 교체·자동 저장은 STEP 107~109 범위.
+테스트: 컴파일 오류·경고 0 / EditMode 71/71(신규 SaveFormatTests 13: 저장→읽기→복원 왕복으로 금액(long)·광부 ID 목록 유지 + 새 ID가 이어서 발급, 양식 버전·게임 버전·시각·구역 정렬 기록, 빈/깨진/{} 거부, 새 게임 파일 거부, 중복·키 없는 구역 거부, 잘못된 키·중복 키·버전 0·null 거부, 새 구역 버전 거부·값 유지, v1→v2 변환, 없는 구역 초기화 알림, 모르는 구역 무시 알림, 한 구역 오류 시 다른 시스템(ID 발급기) 포함 아무것도 안 바뀜, 깨진 ID 구역 거부, 잘못된 ID 연결 거부) / PlayMode 6/6 / 테스트 후 설정 에셋 Git 변경 없음.
+- Git: 이 단계 커밋(`git log --grep "STEP 027"`), GitHub push
+- 다음 작업: STEP 028 공통 이벤트 및 진단 시스템

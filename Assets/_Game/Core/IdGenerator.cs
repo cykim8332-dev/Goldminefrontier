@@ -9,9 +9,49 @@ namespace GoldMineFrontier.Core
     /// State can be saved and restored (STEP 027/107).
     /// (종류별로 1부터 번호를 발급. 삭제된 번호도 다시 쓰지 않는다)
     /// </summary>
-    public sealed class IdGenerator
+    public sealed class IdGenerator : ISaveable
     {
         private readonly Dictionary<EntityKind, long> _lastIssued = new Dictionary<EntityKind, long>();
+
+        // ---------- ISaveable (STEP 027) ----------
+
+        public string SaveKey => "core.ids";
+
+        public int SaveDataVersion => 1;
+
+        public string CaptureJson() => UnityEngine.JsonUtility.ToJson(CaptureState());
+
+        public bool TryValidateJson(string json, int version, out string error)
+        {
+            return TryParseSaveJson(json, out _, out error);
+        }
+
+        public void RestoreJson(string json, int version)
+        {
+            if (!TryParseSaveJson(json, out Dictionary<EntityKind, long> counters, out string error))
+            {
+                throw new InvalidOperationException("RestoreJson called with invalid data: " + error);
+            }
+            Apply(counters);
+        }
+
+        public void ResetToNewGame() => _lastIssued.Clear();
+
+        private static bool TryParseSaveJson(string json, out Dictionary<EntityKind, long> counters, out string error)
+        {
+            counters = null;
+            IdGeneratorSaveData data;
+            try
+            {
+                data = string.IsNullOrWhiteSpace(json) ? null : UnityEngine.JsonUtility.FromJson<IdGeneratorSaveData>(json);
+            }
+            catch (ArgumentException ex)
+            {
+                error = "Id data is not valid JSON: " + ex.Message;
+                return false;
+            }
+            return TryReadCounters(data, out counters, out error);
+        }
 
         /// <summary>Returns a new id that has never been issued for this kind.</summary>
         public GameId Next(EntityKind kind)
@@ -66,13 +106,34 @@ namespace GoldMineFrontier.Core
         /// </summary>
         public bool TryRestoreState(IdGeneratorSaveData state, out string error)
         {
+            if (!TryReadCounters(state, out Dictionary<EntityKind, long> restored, out error))
+            {
+                return false;
+            }
+            Apply(restored);
+            return true;
+        }
+
+        private void Apply(Dictionary<EntityKind, long> restored)
+        {
+            _lastIssued.Clear();
+            foreach (var pair in restored)
+            {
+                _lastIssued.Add(pair.Key, pair.Value);
+            }
+        }
+
+        /// <summary>Checks saved counters without changing anything.</summary>
+        private static bool TryReadCounters(IdGeneratorSaveData state, out Dictionary<EntityKind, long> restored, out string error)
+        {
+            restored = null;
             if (state == null || state.counters == null)
             {
                 error = "Id state is missing.";
                 return false;
             }
 
-            var restored = new Dictionary<EntityKind, long>();
+            var result = new Dictionary<EntityKind, long>();
             foreach (var counter in state.counters)
             {
                 if (counter.kind == EntityKind.None || !Enum.IsDefined(typeof(EntityKind), counter.kind))
@@ -85,20 +146,15 @@ namespace GoldMineFrontier.Core
                     error = "Negative id counter for " + counter.kind + ".";
                     return false;
                 }
-                if (restored.ContainsKey(counter.kind))
+                if (result.ContainsKey(counter.kind))
                 {
                     error = "Id counter for " + counter.kind + " appears twice.";
                     return false;
                 }
-                restored.Add(counter.kind, counter.lastIssued);
+                result.Add(counter.kind, counter.lastIssued);
             }
 
-            _lastIssued.Clear();
-            foreach (var pair in restored)
-            {
-                _lastIssued.Add(pair.Key, pair.Value);
-            }
-
+            restored = result;
             error = null;
             return true;
         }
