@@ -96,3 +96,11 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 비밀 파일 제외(.env·keystore·jks·credentials·settings.local·Library·Builds) `git check-ignore` 통과 / 수정한 파일 `git restore` 복구 통과 / 삭제한 파일 복구 통과 / `git bundle` 검증·복원은 코드·기록 통과지만 LFS 파일 미포함 확인(KI-012) / 로컬 bare 저장소 백업→복원 시 LFS 포함 통과 / GitHub origin/main = 로컬 HEAD(cae11b2) 일치 통과 / GitHub에서 새로 clone: 커밋 9개, LFS PDF 259,523바이트 실제 내용, 변경 0, .env·Library 없음 통과 / `git restore` 확인 창 표시는 이번 세션에서 미작동(KI-014, 다음 세션 재확인).
 - Git: 이 단계 커밋(`git log --grep "STEP 018"`), GitHub에 push
 - 다음 작업: STEP 019 자동 검사 및 테스트 환경
+
+## STEP 019 — COMPLETED (2026-12-06)
+
+자동 검사·테스트 환경 구성. Assets/_Game/Tests/EditMode(GoldMineFrontier.Tests.EditMode.asmdef, 에디터 전용) + ProjectSetupTests 7개: 테스트 동작, Android 패키지명, IL2CPP+ARM64, targetSdk 36·minSdk 25, 가로 전용, 빌드 장면 목록, Input System 전용(activeInputHandler: 1). Assets/_Game/Tests/PlayMode(GoldMineFrontier.Tests.PlayMode.asmdef) + PlayModeSmokeTests 2개: 프레임 진행, SampleScene 로드 시 카메라·조명 존재. 두 어셈블리 UNITY_INCLUDE_TESTS 조건(빌드 미포함). 사용한 API는 설치된 Unity에서 실행해 존재·현재값 확인 후 작성. TEST_PLAN.md 6절에 실행 방법(MCP·Test Runner 메뉴·명령줄 참고)과 로그 위치 정리.
+테스트: 컴파일 오류·경고 0(기존 KI-001 경고 외) 통과 / EditMode 7/7 통과 / PlayMode 2/2 통과(창 비활성 상태) / 실패 감지: 기대값을 일부러 틀리게 → "Expected 5 But was 4" 실패 표시 확인 후 원복, 재실행 7/7 통과 / 명령줄(-batchmode -runTests) 실행은 에디터가 열려 있어 미실행(문서화만).
+발견: MCP PlayMode 테스트가 EditorSettings의 Enter Play Mode Options를 일시 변경 → 파일에 남음 → 메모리의 원래값으로 SaveAssets 하여 복원(KI-016). EditorSettings.asset에는 Unity 자동 형식 갱신(serializedVersion 13→15, 기본값 필드 2개 추가)만 남아 함께 커밋. 게임 코드 asmdef 부재로 테스트가 게임 코드를 참조 못 함 → STEP 022(KI-015).
+- Git: 이 단계 커밋(`git log --grep "STEP 019"`), GitHub push
+- 다음 작업: STEP 020 최초 Android 빌드(실기기 설치·실행)

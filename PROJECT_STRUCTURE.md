@@ -41,7 +41,9 @@ Assets/
 │  ├─ Prefabs/       재사용 프리팹
 │  ├─ Scenes/        게임 장면 (현재 SampleScene — 빌드 목록 유일 장면)
 │  ├─ Editor/        에디터 전용 도구(빌드 미포함)
-│  └─ Tests/         자동 테스트(EditMode/PlayMode)
+│  └─ Tests/         자동 테스트
+│     ├─ EditMode/   GoldMineFrontier.Tests.EditMode.asmdef (에디터 전용) · ProjectSetupTests.cs
+│     └─ PlayMode/   GoldMineFrontier.Tests.PlayMode.asmdef · PlayModeSmokeTests.cs
 ├─ DropBearGames/ClaudeCodeForUnity/   ← 서드파티 에디터 도구(수정하지 않음)
 ├─ Settings/                           ← URP 렌더 파이프라인 에셋(Mobile_RPAsset, PC_RPAsset 등)
 ├─ InputSystem_Actions.inputactions    ← Input System 기본 액션
@@ -54,7 +56,10 @@ Assets/
 
 | 클래스 | 위치 | 책임 | 추가 단계 |
 |---|---|---|---|
-| — | — | — | — |
+| ProjectSetupTests (테스트) | Assets/_Game/Tests/EditMode | 패키지명·IL2CPP/ARM64·SDK 36/25·가로 전용·빌드 장면·Input System 전용 설정 감시 | STEP 019 |
+| PlayModeSmokeTests (테스트) | Assets/_Game/Tests/PlayMode | 프레임 진행, 메인 장면 로드·카메라·조명 존재 확인 | STEP 019 |
+
+> 테스트 어셈블리 이름 `GoldMineFrontier.Tests.*`는 임시. 게임 코드 네임스페이스·Assembly Definition은 STEP 022에서 확정(KI-015).
 
 ## 4. 시스템 의존 관계 (초안, STEP 021에서 확정)
 - Core는 다른 게임 모듈을 참조하지 않는다(최하위).

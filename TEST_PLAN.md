@@ -1,6 +1,6 @@
 # TEST_PLAN — 테스트 계획
 
-> 출처: MASTER_PLAN_150.md PART F(필수 테스트 기준), 규칙 55~68. 자동 테스트 실행 방법은 STEP 019에서 확정해 추가한다.
+> 출처: MASTER_PLAN_150.md PART F(필수 테스트 기준), 규칙 55~68. 자동 테스트 실행 방법은 6절(STEP 019 확정).
 
 ## 1. 결과 표기
 - 모든 테스트 결과는 **통과 / 실패 / 미실행**으로 표기한다. 미실행이면 이유와 언제 실행할지 적는다.
@@ -37,3 +37,42 @@
 ## 5. 알려진 제약
 - Unity 창이 비활성이면 에디터가 절전되어 플레이 모드 프레임이 거의 진행되지 않는다(KNOWN_ISSUES KI-010). 시간 경과가 필요한 검증은 자동 테스트(시간 주입) 또는 개발자 화면 확인으로 한다.
 - 빌드 검증: Android 개발 빌드 후 `aapt2 dump badging`으로 패키지명·targetSdk·방향 등을 확인할 수 있다.
+
+## 6. 자동 검사 실행 방법 (STEP 019 확정)
+
+### 6.1 테스트 위치와 구성
+| 어셈블리 | 폴더 | 실행 환경 | 현재 테스트 |
+|---|---|---|---|
+| GoldMineFrontier.Tests.EditMode | Assets/_Game/Tests/EditMode | 에디터 전용, 플레이 없이 즉시 | ProjectSetupTests 7개(설정 감시) |
+| GoldMineFrontier.Tests.PlayMode | Assets/_Game/Tests/PlayMode | 플레이 모드 | PlayModeSmokeTests 2개(프레임 진행, 메인 장면 로드) |
+- 두 어셈블리 모두 `UNITY_INCLUDE_TESTS` 조건이라 **게임 빌드(APK)에 포함되지 않는다.**
+- 새 기능의 계산 로직 테스트는 EditMode에, 실제 장면·이동 테스트는 PlayMode에 추가한다.
+- 게임 코드에 Assembly Definition이 생기면(STEP 022) 테스트 asmdef의 references에 추가해야 게임 코드를 테스트할 수 있다(KI-015).
+
+### 6.2 Claude가 실행하는 방법 (Unity MCP)
+1. 컴파일 검사: `refresh_unity`(compile=request) → `read_console`(error, warning). 오류 0이어야 다음 진행.
+2. 테스트: `run_tests`(mode=EditMode 또는 PlayMode, assembly_names 지정) → `get_test_job`(wait_timeout 60)으로 결과 확인.
+3. PlayMode 실행 후 `git status`로 `ProjectSettings/EditorSettings.asset` 변경 여부 확인(KI-016). 변경 시 `AssetDatabase.SaveAssets()`로 복원값을 저장하거나 원인을 확인한다.
+
+### 6.3 개발자가 직접 실행하는 방법 (Unity 에디터)
+1. 메뉴 **Window → General → Test Runner** 클릭
+2. 위쪽 탭에서 **EditMode** 또는 **PlayMode** 선택
+3. **Run All** 클릭 → 초록 체크 = 통과, 빨간 X = 실패(클릭하면 아래에 이유 표시)
+
+### 6.4 로그 파일 위치
+| 로그 | 위치 | 용도 |
+|---|---|---|
+| Unity 에디터 로그 | `%LOCALAPPDATA%\Unity\Editor\Editor.log` (이전 실행: `Editor-prev.log`) | 컴파일 오류(`error CS`), 빌드·임포트 기록 |
+| Unity 콘솔 | 에디터 Console 창 / MCP `read_console` | 실시간 오류·경고 |
+| Android 기기 로그 | `adb logcat -s Unity` (adb는 4절 경로) | 실기기 오류(STEP 020부터) |
+
+### 6.5 명령줄 실행 (참고, 미실행)
+Unity 에디터가 **이 프로젝트를 열고 있지 않을 때만** 가능하다(같은 프로젝트 동시 실행 불가).
+```
+"C:\Program Files\Unity\Hub\Editor\6000.3.29f1\Editor\Unity.exe" -batchmode -projectPath "D:\user\Goldminefrontier" -runTests -testPlatform EditMode -testResults "D:\user\Goldminefrontier\Builds\TestResults\editmode.xml" -logFile -
+```
+평소에는 6.2 / 6.3 방법을 쓴다. 자동 빌드 서버(CI) 도입 시 다시 검토.
+
+### 6.6 STEP 019 기준 결과
+- EditMode 7/7 통과, PlayMode 2/2 통과(Unity 창 비활성 상태에서도 정상 진행).
+- 실패 감지 확인: 일부러 기대값을 틀리게 바꾸자 "Expected: 5 But was: 4"로 실패 표시 → 원복 후 7/7 통과.

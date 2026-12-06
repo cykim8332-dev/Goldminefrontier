@@ -14,11 +14,13 @@
 | KI-007 | Unity Personal 라이선스 조건(매출·투자 한도)을 출시 전 공식 문서로 재확인 필요 | — | 중간 | STEP 146 출시 준비 | 미해결 |
 | KI-008 | 테스트 기기(Galaxy A52s) 보안 업데이트 종료(2025-09) → 테스트 전용으로만 사용. 엑시노스/Mali 기기 추가 테스트 권장 | — | 낮음 | STEP 131 / 147 | 미해결 |
 | KI-009 | Target API 36 고정. 출시 시점 Google Play 요구 수준(API 37 가능성) 재확인 | ProjectSettings (Android) | 중간 | STEP 146 | 미해결 |
-| KI-010 | Unity 창이 비활성일 때 에디터가 절전되어 MCP로 플레이 모드를 돌려도 프레임이 거의 진행되지 않음 → 시간 의존 자동 검증 시 주의 | — | 낮음 | STEP 019 테스트 환경 설계 시 고려 | 미해결 |
+| KI-010 | Unity 창이 비활성일 때 에디터가 절전되어 MCP로 플레이 모드를 돌려도 프레임이 거의 진행되지 않음 → 시간 의존 자동 검증 시 주의. (STEP 019: Test Runner로 실행한 짧은 PlayMode 테스트는 비활성 상태에서도 정상 통과. 긴 시간 경과 테스트는 시간 주입 방식 권장) | — | 낮음 | 긴 PlayMode 테스트 작성 시 | 미해결 |
 | KI-011 | Git이 텍스트 파일 줄바꿈 LF→CRLF 경고를 표시함(동작 영향 없음) | .gitattributes | 낮음 | 필요 시 정리 | 미해결 |
 | KI-012 | `git bundle` 백업 파일에는 Git LFS 파일(그림·모델·소리)이 들어가지 않음 → 백업은 GitHub(또는 LFS를 받는 저장소 복사본)으로 한다 | 백업 절차 | 낮음 | 큰 에셋 추가 시 재확인 | 미해결(우회) |
 | KI-013 | Claude 실행 환경은 로그인 창을 띄울 수 없음(GCM_INTERACTIVE=never). GitHub 인증이 만료되면 개발자가 VS Code 터미널에서 `git push`를 한 번 직접 실행해 다시 로그인 | 원격 push | 낮음 | 인증 만료 시 | 미해결(우회) |
 | KI-014 | 새로 추가한 `git restore` 확인 창 규칙이 이번 세션에서는 작동하지 않음(설정 재적용 전으로 추정) | .claude/settings.json | 낮음 | 다음 세션에서 재확인 | 미해결 |
+| KI-015 | 게임 코드용 Assembly Definition이 아직 없음 → 테스트 어셈블리가 게임 코드(Assembly-CSharp)를 참조할 수 없음. 게임 코드 asmdef를 만든 뒤 테스트 asmdef references에 추가 필요 | Assets/_Game, Tests/*.asmdef | 중간 | STEP 022 네임스페이스·asmdef 결정 | 미해결 |
+| KI-016 | MCP for Unity의 PlayMode 테스트 실행이 Enter Play Mode Options(도메인 리로드 끄기)를 잠시 바꾸고 메모리에서는 복원하지만, 실행 중 저장된 값이 EditorSettings.asset 파일에 남을 수 있음 | ProjectSettings/EditorSettings.asset | 낮음 | PlayMode 테스트 후 매번 git status 확인(TEST_PLAN 6.2) | 미해결(우회) |
 
 ## 해결됨
 | ID | 내용 | 해결 단계 |
