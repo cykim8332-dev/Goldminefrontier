@@ -1,0 +1,32 @@
+{
+  "name": "GoldMineFrontier.UI",
+  "rootNamespace": "GoldMineFrontier.UI",
+  "references": [
+    "GoldMineFrontier.Core",
+    "GoldMineFrontier.Data",
+    "GoldMineFrontier.AI",
+    "GoldMineFrontier.Economy",
+    "GoldMineFrontier.Mining",
+    "GoldMineFrontier.Vehicles",
+    "GoldMineFrontier.Processing",
+    "GoldMineFrontier.Combat",
+    "GoldMineFrontier.Workers",
+    "GoldMineFrontier.Logistics",
+    "GoldMineFrontier.Raid",
+    "GoldMineFrontier.Construction",
+    "GoldMineFrontier.Save",
+    "GoldMineFrontier.Online",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

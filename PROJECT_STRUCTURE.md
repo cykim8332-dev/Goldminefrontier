@@ -42,7 +42,7 @@ Assets/
 │  ├─ Scenes/        게임 장면 (현재 SampleScene — 빌드 목록 유일 장면)
 │  ├─ Editor/        에디터 전용 도구(빌드 미포함)
 │  └─ Tests/         자동 테스트
-│     ├─ EditMode/   GoldMineFrontier.Tests.EditMode.asmdef (에디터 전용) · ProjectSetupTests.cs
+│     ├─ EditMode/   GoldMineFrontier.Tests.EditMode.asmdef (에디터 전용) · ProjectSetupTests.cs · ArchitectureTests.cs
 │     └─ PlayMode/   GoldMineFrontier.Tests.PlayMode.asmdef · PlayModeSmokeTests.cs
 ├─ DropBearGames/ClaudeCodeForUnity/   ← 서드파티 에디터 도구(수정하지 않음)
 ├─ Settings/                           ← URP 렌더 파이프라인 에셋(Mobile_RPAsset, PC_RPAsset 등)
@@ -50,6 +50,7 @@ Assets/
 └─ AssistantCustomInstructions.txt     ← Unity AI Assistant용(비어 있음)
 ```
 각 `_Game` 하위 폴더에는 역할을 적은 `README.md`가 있다(빈 폴더도 Git에 보존).
+코드 모듈 15개(Core, Data, AI, Economy, Mining, Vehicles, Processing, Combat, Workers, Logistics, Raid, Construction, Save, Online, UI)와 Editor에는 `GoldMineFrontier.<모듈>.asmdef`가 있다(STEP 022). 참조 목록은 4.2 표와 같다. Art·Audio·Prefabs·Scenes는 코드가 없어 asmdef 없음.
 
 ## 3. 주요 클래스
 아직 게임 코드 없음. (STEP 023 게임 초기화 시스템부터 추가 예정)
@@ -58,8 +59,9 @@ Assets/
 |---|---|---|---|
 | ProjectSetupTests (테스트) | Assets/_Game/Tests/EditMode | 패키지명·IL2CPP/ARM64·SDK 36/25·가로 전용·빌드 장면·Input System 전용 설정 감시 | STEP 019 |
 | PlayModeSmokeTests (테스트) | Assets/_Game/Tests/PlayMode | 프레임 진행, 메인 장면 로드·카메라·조명 존재 확인 | STEP 019 |
+| ArchitectureTests (테스트) | Assets/_Game/Tests/EditMode | 모듈 asmdef 존재·이름, 참조 표(4.2) 준수, UI 전용 어셈블리 사용 금지, 네임스페이스 규칙 | STEP 022 |
 
-> 테스트 어셈블리 이름 `GoldMineFrontier.Tests.*`는 임시. 게임 코드 네임스페이스·Assembly Definition은 STEP 022에서 확정(KI-015).
+> 네임스페이스 `GoldMineFrontier.<모듈>`, 테스트는 `GoldMineFrontier.Tests.EditMode/PlayMode`(STEP 022 확정). 테스트 asmdef는 모든 게임 모듈을 참조한다.
 
 ## 4. 시스템 의존 관계 (STEP 021 확정)
 
@@ -84,7 +86,7 @@ L0  Core (부트스트랩 · 게임 시간 · 이벤트 · 고유 ID · 진단 �
 |---|---|---|---|
 | **Core** | 게임 시작 순서, 30FPS 설정, 게임 시간·배속(STEP 037~038), 이벤트 발행·구독(028), 고유 ID(024), 진단 로그, `ISaveable` 같은 공용 인터페이스 | (없음) | 모든 게임 모듈 |
 | **Data** | 바뀌지 않는 설정값(광맥·광부 유형·장비·건물·경제 수치) ScriptableObject와 값 검사 | Core | 런타임 상태 보관 금지 |
-| **AI** | NavMesh 이동, 목적지 도착 판정, 범용 상태 머신 틀(구체적 행동 규칙은 각 도메인이 가짐) | Core | 모든 도메인 |
+| **AI** | NavMesh 이동, 목적지 도착 판정, 범용 상태 머신 틀(구체적 행동 규칙은 각 도메인이 가짐) | Core (+ Unity.AI.Navigation 패키지) | 모든 도메인 |
 | **Input** | 마우스·터치를 공통 명령(드래그·핀치·탭)으로 변환 | Core | 모든 도메인 |
 | **Economy** | 자금 증감·구매 가능 판단·거래 ID·중복 거래 방지(040), 저장소별 재고·용량·음수 방지(042), 저장소 간 자원 이전과 총량 보존(043) | Core, Data | 모든 도메인·UI |
 | **Mining** | 광맥 상태(잔여 매장량·작업 인원 예약), 채굴량 계산, 광석 배치·품위 보존(050). 채굴 결과는 Economy 저장소에 넣음 | Core, Data, Economy | Workers(광부는 **ID 숫자로만** 기록) |
@@ -98,7 +100,7 @@ L0  Core (부트스트랩 · 게임 시간 · 이벤트 · 고유 ID · 진단 �
 | **Save** | 저장 파일 버전·JSON·안전한 파일 교체. 각 시스템이 구현한 `ISaveable`만 다룸 | Core | 도메인을 직접 참조하지 않음 |
 | **경영 통계** (STEP 088) | 이벤트를 구독해 일일 생산·매출·병목 집계(읽기 전용). 위치는 STEP 088에서 확정 | Core ~ L3 모든 도메인(읽기) | 게임 상태 변경 금지 |
 | **Online** (MVP 이후) | 인증·주간 랭킹 제출. 연결 실패해도 오프라인 게임은 계속됨 | Core, Economy, 통계(읽기) | 도메인이 Online을 참조하는 것 |
-| **UI** | HUD·팝업·정보 창, 카메라·선택 표시. 상태는 읽기/이벤트로 받고, 변경은 각 시스템 명령 함수 호출로만 | 모든 아래층 | 게임 로직이 UI를 참조하는 것 |
+| **UI** | HUD·팝업·정보 창, 카메라·선택 표시. 상태는 읽기/이벤트로 받고, 변경은 각 시스템 명령 함수 호출로만 | 모든 아래층 (+ UnityEngine.UI, Unity.TextMeshPro, Unity.InputSystem — UI만 사용 가능) | 게임 로직이 UI를 참조하는 것 |
 
 ### 4.3 생산 흐름 (광석이 금이 되기까지)
 ```

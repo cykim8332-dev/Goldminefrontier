@@ -121,3 +121,10 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 허용 참조 표를 스크립트로 검사 — 아래층 위반 0 / 위상 정렬 17/17(순환 없음) / UI·Online에 의존하는 도메인 0 통과. 문서 간 참조(규칙 32·33, STEP 024·025·026·028·037·038·040·042·043·050·084·088·134) 확인.
 - Git: 이 단계 커밋(`git log --grep "STEP 021"`), GitHub push
 - 다음 작업: STEP 022 네임스페이스 및 코드 규격(Assembly Definition으로 4절 규칙을 컴파일 단계에서 강제)
+
+## STEP 022 — COMPLETED (2026-12-06)
+
+네임스페이스·코드 규격 확정. DEVELOPMENT_RULES.md 2.1: 네임스페이스 `GoldMineFrontier.<모듈>`, 이름 규칙 표(PascalCase, `_camelCase` private 필드, `[SerializeField] private`, `I` 인터페이스, `On` 이벤트, `Try` 실패 가능 작업, `...Definition`/`...State`), 파일명=공개 타입, 접근 제한자(private 기본·internal·public 최소, 상태는 읽기 전용 프로퍼티), 주석(public API 영어 summary + 한국어 한 줄 허용, TEMP 표기). Assembly Definition 16개 생성: 코드 모듈 15개(참조 = PROJECT_STRUCTURE 4.2 표, AI→Unity.AI.Navigation, UI→UnityEngine.UI·Unity.TextMeshPro·Unity.InputSystem) + Editor(에디터 전용). 테스트 asmdef 2개가 게임 모듈 15개 참조(KI-015 해결). Input(STEP 032)·경영 통계(STEP 088)는 해당 단계에서 추가. ArchitectureTests(EditMode) 4개 추가: asmdef 존재·이름 / 참조 표 준수 / UI 전용 어셈블리는 UI만 / `_Game` 스크립트 네임스페이스. 패키지 어셈블리 이름은 설치본 asmdef에서 확인.
+테스트: 컴파일 오류 0 / EditMode 11/11(기존 7 + 신규 4) / PlayMode 2/2 / 강제 확인: 임시 파일로 Mining→Workers 참조 시 CS0234 오류 1건(차단 확인), 금지 줄 제거 후 Workers→Mining 참조는 컴파일·로드 성공(허용 확인) → 임시 파일 2개(.meta 포함) 삭제(확인 창 승인) 후 오류 0 / EditorSettings 임시 변경(KI-016) SaveAssets로 원복.
+- Git: 이 단계 커밋(`git log --grep "STEP 022"`), GitHub push
+- 다음 작업: STEP 023 게임 초기화 시스템(Core 부트스트랩, 30FPS 설정 — KI-002)

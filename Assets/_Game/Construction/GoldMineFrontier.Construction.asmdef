@@ -1,0 +1,22 @@
+{
+  "name": "GoldMineFrontier.Construction",
+  "rootNamespace": "GoldMineFrontier.Construction",
+  "references": [
+    "GoldMineFrontier.Core",
+    "GoldMineFrontier.Data",
+    "GoldMineFrontier.Economy",
+    "GoldMineFrontier.Mining",
+    "GoldMineFrontier.Processing",
+    "GoldMineFrontier.Logistics",
+    "GoldMineFrontier.Vehicles"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

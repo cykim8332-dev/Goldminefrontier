@@ -1,0 +1,17 @@
+{
+  "name": "GoldMineFrontier.Economy",
+  "rootNamespace": "GoldMineFrontier.Economy",
+  "references": [
+    "GoldMineFrontier.Core",
+    "GoldMineFrontier.Data"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

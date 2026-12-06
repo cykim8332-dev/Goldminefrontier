@@ -1,23 +1,38 @@
 {
-    "name": "GoldMineFrontier.Tests.EditMode",
-    "rootNamespace": "GoldMineFrontier.Tests.EditMode",
-    "references": [
-        "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
-    ],
-    "includePlatforms": [
-        "Editor"
-    ],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": true,
-    "precompiledReferences": [
-        "nunit.framework.dll"
-    ],
-    "autoReferenced": false,
-    "defineConstraints": [
-        "UNITY_INCLUDE_TESTS"
-    ],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "GoldMineFrontier.Tests.EditMode",
+  "rootNamespace": "GoldMineFrontier.Tests.EditMode",
+  "references": [
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner",
+    "GoldMineFrontier.Core",
+    "GoldMineFrontier.Data",
+    "GoldMineFrontier.AI",
+    "GoldMineFrontier.Economy",
+    "GoldMineFrontier.Mining",
+    "GoldMineFrontier.Vehicles",
+    "GoldMineFrontier.Processing",
+    "GoldMineFrontier.Combat",
+    "GoldMineFrontier.Workers",
+    "GoldMineFrontier.Logistics",
+    "GoldMineFrontier.Raid",
+    "GoldMineFrontier.Construction",
+    "GoldMineFrontier.Save",
+    "GoldMineFrontier.Online",
+    "GoldMineFrontier.UI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

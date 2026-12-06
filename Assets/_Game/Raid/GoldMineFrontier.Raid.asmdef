@@ -1,0 +1,20 @@
+{
+  "name": "GoldMineFrontier.Raid",
+  "rootNamespace": "GoldMineFrontier.Raid",
+  "references": [
+    "GoldMineFrontier.Core",
+    "GoldMineFrontier.Data",
+    "GoldMineFrontier.AI",
+    "GoldMineFrontier.Economy",
+    "GoldMineFrontier.Combat"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

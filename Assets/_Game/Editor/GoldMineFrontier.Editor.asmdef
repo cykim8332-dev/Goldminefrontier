@@ -1,0 +1,32 @@
+{
+  "name": "GoldMineFrontier.Editor",
+  "rootNamespace": "GoldMineFrontier.Editor",
+  "references": [
+    "GoldMineFrontier.Core",
+    "GoldMineFrontier.Data",
+    "GoldMineFrontier.AI",
+    "GoldMineFrontier.Economy",
+    "GoldMineFrontier.Mining",
+    "GoldMineFrontier.Vehicles",
+    "GoldMineFrontier.Processing",
+    "GoldMineFrontier.Combat",
+    "GoldMineFrontier.Workers",
+    "GoldMineFrontier.Logistics",
+    "GoldMineFrontier.Raid",
+    "GoldMineFrontier.Construction",
+    "GoldMineFrontier.Save",
+    "GoldMineFrontier.Online",
+    "GoldMineFrontier.UI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

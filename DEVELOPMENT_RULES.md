@@ -38,6 +38,39 @@
 - (프로젝트 결정) 입력은 Input System 패키지만 사용한다. `UnityEngine.Input` 구 API 금지.
 - (프로젝트 결정) 목표 프레임 30FPS는 Core 부트스트랩에서 `Application.targetFrameRate = 30`으로 설정한다.
 
+### 2.1 코드 규격 (STEP 022 확정)
+**네임스페이스·어셈블리**
+- 모든 게임 코드는 `Assets/_Game/<모듈>/` 안에 두고 네임스페이스는 `GoldMineFrontier.<모듈>`(하위 폴더는 `.<하위>` 추가 가능). 예: `GoldMineFrontier.Economy`
+- 모듈마다 Assembly Definition `GoldMineFrontier.<모듈>.asmdef`가 있고, 참조 목록은 PROJECT_STRUCTURE.md 4.2와 같다. **허용되지 않은 모듈을 쓰면 컴파일 오류가 난다.**
+- 참조를 추가해야 하면 먼저 개발자 승인 → PROJECT_STRUCTURE.md 4.2, asmdef, `ArchitectureTests.AllowedReferences`를 **함께** 고친다.
+- `Assets/_Game` 밖(Assembly-CSharp)에는 게임 코드를 두지 않는다. Input 모듈은 STEP 032, 경영 통계는 STEP 088에서 같은 방식으로 추가한다.
+
+**이름 규칙**
+| 대상 | 규칙 | 예 |
+|---|---|---|
+| 클래스·구조체·열거형·메서드·프로퍼티 | PascalCase | `GoldVault`, `TryWithdraw()`, `CurrentGold` |
+| 인터페이스 | `I` + PascalCase | `ISaveable` |
+| private 필드 | `_camelCase` | `_balance` |
+| Inspector 노출 필드 | `[SerializeField] private` + `_camelCase` (public 필드 금지) | `[SerializeField] private float _moveSpeed;` |
+| 지역 변수·매개변수 | camelCase | `amount`, `veinId` |
+| 상수·static readonly | PascalCase | `MaxWorkers` |
+| 이벤트 | `On` + 과거형/현재형 | `OnBalanceChanged` |
+| 실패 가능한 작업 | `Try` + 동사, `bool` 반환 + 실패 이유 | `TrySpend(amount, out reason)` |
+| ScriptableObject 설정 클래스 | `...Definition` | `OreVeinDefinition` |
+| 런타임 상태 클래스 | `...State` | `OreVeinState` |
+| 파일명 | 공개 타입 이름과 동일, 파일당 공개 타입 1개 | `GoldVault.cs` |
+
+**접근 제한자**
+- 기본은 `private`. 같은 모듈 안에서만 쓰면 `internal`, 다른 모듈이 써야 하는 것만 `public`.
+- 상태 값은 `public` 필드로 열지 않고 읽기 전용 프로퍼티(`public int Balance { get; private set; }`)로 연다. 변경은 검사가 있는 메서드로만.
+
+**주석**
+- 다른 모듈이 쓰는 public 클래스·메서드에는 영어 `/// <summary>`를 단다. 개발자 이해를 위해 괄호 안 한국어 한 줄을 덧붙일 수 있다.
+- "무엇을"보다 "왜"를 적는다(예: 중복 거래 방지를 위해 거래 ID를 먼저 확인).
+- 임시 코드에는 `// TEMP(STEP 0xx):`를 붙이고 해당 단계에서 정리한다.
+
+**자동 검사**: `ArchitectureTests`(EditMode)가 모듈 asmdef 존재·이름, 참조 표 준수, UI 전용 어셈블리 사용 금지, 네임스페이스 규칙을 검사한다.
+
 ## 3. 데이터 및 경제 규칙
 31. 모든 주요 게임 개체는 고유 ID를 쓴다.
 32. 자금 변경은 중앙 경제 시스템에서만 처리한다.
