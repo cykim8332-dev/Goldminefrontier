@@ -1,5 +1,11 @@
 {
   "permissions": {
+    "allow": [
+      "PowerShell(git push)",
+      "PowerShell(git push origin main)",
+      "Bash(git push)",
+      "Bash(git push origin main)"
+    ],
     "ask": [
       "Bash(rm *)",
       "Bash(git reset --hard*)",
