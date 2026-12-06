@@ -70,6 +70,7 @@
 - "무엇을"보다 "왜"를 적는다(예: 중복 거래 방지를 위해 거래 ID를 먼저 확인).
 - 임시 코드에는 `// TEMP(STEP 0xx):`를 붙이고 해당 단계에서 정리한다.
 
+**설정 데이터(ScriptableObject)**: `GameDefinition`을 상속하고 `ValidateValues`에서 모든 수치를 `DefinitionChecks`로 검사한다. 값을 몰래 고치지(clamp) 않고 경고로 알린다. 금액은 `long`(최소 화폐 단위는 STEP 039에서 확정). 카드는 `Assets/_Game/Data/Configs/<종류>/`에, 고유 키는 `종류.이름`.
 **저장 데이터 예외**: 파일에 저장되는 데이터 전용 클래스(`...SaveData`)는 Unity JsonUtility가 읽고 쓸 수 있도록 `public` 소문자 필드를 허용한다(예: `IdGeneratorSaveData.counters`). 게임 로직 클래스에는 적용하지 않는다. 저장 형식 전체는 STEP 027에서 확정.
 **이름 충돌 금지**: 공개 타입 이름이 `UnityEngine`의 타입과 같으면 안 된다(예: Unity 6.3의 `UnityEngine.EntityId` → 우리는 `GameId`). 새 타입을 만들 때 확인하고, ArchitectureTests가 자동 검사한다.
 

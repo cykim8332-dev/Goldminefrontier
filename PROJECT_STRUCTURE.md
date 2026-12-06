@@ -23,6 +23,8 @@ Assets/
 ├─ _Game/                      ← 우리 게임의 모든 코드·에셋
 │  ├─ Core/          게임 시작(부트스트랩), 시간, 이벤트, 공용 기능
 │  ├─ Data/          ScriptableObject 고정 데이터(광맥, 광부, 건물, 가격)
+│  │  ├─ Definitions/  설정 카드 C# 클래스(GameDefinition 등)
+│  │  └─ Configs/      설정 카드 에셋: OreVeins(Vein_TestA·TestB) · Workers(WorkerType_Rookie) · Equipment(Equipment_DumpTruckBasic) · Buildings(Building_GoldVaultBasic) · Economy(Economy_Default) — MVP 임시값
 │  ├─ Mining/        광맥, 매장량, 품위, 경도, 채굴
 │  ├─ Workers/       광부 채용, 능력치, 급여, 경험치, 피로도
 │  ├─ Vehicles/      덤프트럭, 채굴 장비
@@ -64,10 +66,19 @@ Assets/
 | IdGenerator | Assets/_Game/Core | 종류별 1부터 발급, 삭제된 번호 재사용 안 함. EnsureIssued(불러온 ID로 카운터 올림), CaptureState/TryRestoreState(잘못된 데이터 거부·변경 없음) | STEP 024 |
 | IdGeneratorSaveData | Assets/_Game/Core | ID 발급기 저장 데이터(종류별 마지막 번호 목록) | STEP 024 |
 | IdValidator | Assets/_Game/Core | ID 목록의 중복·잘못된 ID 검사(불러오기용) | STEP 024 |
+| GameDefinition (추상) | Assets/_Game/Data/Definitions | 설정 카드 공통 틀: DefinitionId(`종류.이름`, 저장 키), DisplayName, Validate() → 오류 목록, Inspector 수정 시 경고(OnValidate) | STEP 025 |
+| DefinitionChecks / IntRange | Assets/_Game/Data/Definitions | 값 검사 도구(양수·0 이상·범위·최소≤최대) / 최소~최대 정수 범위 | STEP 025 |
+| OreVeinDefinition | Assets/_Game/Data/Definitions | 매장량(t)·금 품위(g/t)·경도 1~10·난이도 1~10·최대 작업 인원 1~20 | STEP 025 (상세 045) |
+| WorkerTypeDefinition | Assets/_Game/Data/Definitions | 근력·지구력·숙련도·기술력 생성 범위(0~100), 일급 범위, 채용 비용 | STEP 025 (상세 052~055) |
+| EquipmentDefinition + EquipmentCategory | Assets/_Game/Data/Definitions | 종류(굴착기·덤프트럭), 가격·속도·적재량·연료·내구도·유지비·필요 기술력 | STEP 025 (상세 068) |
+| BuildingDefinition + BuildingCategory | Assets/_Game/Data/Definitions | 종류(금 창고·광석 저장소·쇄석기·금 가공·경비 초소), 건설비·점유 칸·운영비·저장 용량·최대 업그레이드 | STEP 025 (상세 090) |
+| EconomyDefinition | Assets/_Game/Data/Definitions | 시작 자금·최대 자금·금 g당 가격·금 회수율(0~1) | STEP 025 (상세 039·086) |
+| DefinitionAudit | Assets/_Game/Editor | 메뉴 Tools > Gold Mine Frontier > Validate All Definitions: 전체 카드 값 검사 + 고유 키 중복 검사 | STEP 025 |
 | ProjectSetupTests (테스트) | Assets/_Game/Tests/EditMode | 패키지명·IL2CPP/ARM64·SDK 36/25·가로 전용·빌드 장면·Input System 전용 설정 감시 | STEP 019 |
 | PlayModeSmokeTests (테스트) | Assets/_Game/Tests/PlayMode | 프레임 진행, 메인 장면 로드·카메라·조명 존재 확인 | STEP 019 |
 | ArchitectureTests (테스트) | Assets/_Game/Tests/EditMode | 모듈 asmdef 존재·이름, 참조 표(4.2) 준수, UI 전용 어셈블리 사용 금지, 네임스페이스 규칙, UnityEngine 타입과 이름 충돌 금지 | STEP 022·024 |
 | SystemInitializerTests / GameBootstrapTests / IdSystemTests (테스트) | Tests/EditMode, Tests/PlayMode | 초기화 순서·실패·중복, 장면 시작·유지, ID 발급·저장·복원·중복 | STEP 023·024 |
+| DefinitionTests (테스트) | Tests/EditMode | 설정 카드 기본값 유효, 잘못된 값·키 보고, 키 중복 검출, 프로젝트 전체 카드 유효 | STEP 025 |
 
 > 네임스페이스 `GoldMineFrontier.<모듈>`, 테스트는 `GoldMineFrontier.Tests.EditMode/PlayMode`(STEP 022 확정). 테스트 asmdef는 모든 게임 모듈을 참조한다.
 

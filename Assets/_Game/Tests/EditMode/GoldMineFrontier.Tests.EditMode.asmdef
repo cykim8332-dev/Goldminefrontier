@@ -18,7 +18,8 @@
     "GoldMineFrontier.Construction",
     "GoldMineFrontier.Save",
     "GoldMineFrontier.Online",
-    "GoldMineFrontier.UI"
+    "GoldMineFrontier.UI",
+    "GoldMineFrontier.Editor"
   ],
   "includePlatforms": [
     "Editor"

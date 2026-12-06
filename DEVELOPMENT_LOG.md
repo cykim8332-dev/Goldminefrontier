@@ -143,3 +143,10 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류 0 / EditMode 32/32(신규 IdSystemTests 12: 1부터·종류별 독립, None 발급 거부, 종류 다르면 다른 ID, None/0/음수 무효, 10만 개 중복 없음, JSON 왕복 저장·복원 후 이어서 발급, GameId JSON 왕복, EnsureIssued 충돌 방지, 무효 ID 등록 거부, 잘못된 복원 데이터 거부·값 유지, 중복·무효 검사, 종류 번호 고정 + 이름 충돌 검사 1) / PlayMode 6/6(신규: 장면 재로드 후에도 같은 발급기로 번호 이어짐) / PlayMode 중 MCP 연결 일시 끊김 → 재시도로 결과 수신(KI-020).
 - Git: 이 단계 커밋(`git log --grep "STEP 024"`), GitHub push
 - 다음 작업: STEP 025 정적 설정 데이터 구조(ScriptableObject)
+
+## STEP 025 — COMPLETED (2026-12-06)
+
+정적 설정 데이터 구조(Data 모듈). GameDefinition(추상 ScriptableObject: DefinitionId `종류.이름` 형식 검사, DisplayName, Validate() 오류 목록, OnValidate에서 Inspector 수정 즉시 경고 — 값을 몰래 고치지 않음), DefinitionChecks(양수·0 이상·범위·최소≤최대), IntRange. 설정 카드 5종: OreVeinDefinition(매장량·품위 g/t·경도·난이도·최대 인원), WorkerTypeDefinition(능력치 4종 0~100 생성 범위·일급 범위·채용비), EquipmentDefinition(+EquipmentCategory 굴착기/덤프트럭: 가격·속도·적재량·연료·내구도·유지비·필요 기술력, 트럭은 적재량>0), BuildingDefinition(+BuildingCategory 금 창고/광석 저장소/쇄석기/금 가공/경비 초소: 건설비·점유 칸 1~20·운영비·저장 용량(창고류>0)·최대 업그레이드), EconomyDefinition(시작·최대 자금, 금 g당 가격, 회수율 0~1). 모두 CreateAssetMenu(Create > Gold Mine Frontier), Inspector Min/Range·툴팁. Editor: DefinitionAudit 메뉴(Tools > Gold Mine Frontier > Validate All Definitions) — 전체 값 검사 + 키 중복. MVP 임시 카드 6개(Data/Configs: vein.test_a 800t·4g/t·경도3, vein.test_b 500t·9g/t·경도6, worker.rookie, equipment.dump_truck_basic 10t, building.gold_vault_basic 5000g, economy.default 시작 10000·금 60/g·회수율 0.9). Data/README.md에 개발자용 사용법. EditMode 테스트 asmdef에 GoldMineFrontier.Editor 참조 추가.
+테스트: 컴파일 오류 0 / 메뉴 실행 "All 6 definitions are valid." / EditMode 46/46(신규 DefinitionTests 14: 기본값 유효, 잘못된 키 4가지·빈 이름, 광맥·광부·장비·건물·경제 잘못된 값 보고, 굴착기 적재량 0 허용, 키 중복 검출, 프로젝트 전체 카드 유효·6개 이상) / PlayMode 6/6 / EditorSettings 원복(KI-016).
+- Git: 이 단계 커밋(`git log --grep "STEP 025"`), GitHub push
+- 다음 작업: STEP 026 런타임 데이터 구조(설정과 현재 상태 분리)

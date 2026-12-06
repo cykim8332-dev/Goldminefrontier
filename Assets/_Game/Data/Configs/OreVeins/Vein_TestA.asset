@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 214404af847177140bfe341a6a1aaa6c, type: 3}
+  m_Name: Vein_TestA
+  m_EditorClassIdentifier: GoldMineFrontier.Data::GoldMineFrontier.Data.OreVeinDefinition
+  _definitionId: vein.test_a
+  _displayName: Test Vein A
+  _totalReserveTons: 800
+  _goldGradeGramsPerTon: 4
+  _rockHardness: 3
+  _miningDifficulty: 3
+  _maxWorkers: 3
