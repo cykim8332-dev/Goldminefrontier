@@ -112,4 +112,4 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 참고: 첫 실행 시 삼성 전체 화면 안내가 한 번 표시됨(정상). 큐브 면의 작은 그림자 얼룩 → KI-017.
 - Git: 이 단계 커밋(`git log --grep "STEP 020"`), GitHub push
 - 다음 작업: STEP 021 전체 시스템 의존 관계 설계 (PHASE 03 시작)
-빌드 부수 변경: ProjectSettings.asset preloadedAssets에 InputSystem_Actions 자동 추가(Input System 정상 동작, KI-018) — 함께 커밋.
+빌드 부수 변경: ProjectSettings.asset preloadedAssets에 InputSystem_Actions가 빌드 직후 임시 추가(KI-018) — 처음 커밋(31dff6f)에 들어갔으나 회귀 테스트 후 Unity가 제거한 원래 상태([])로 후속 커밋에서 되돌림. 회귀 테스트: EditMode 7/7, PlayMode 2/2 통과(장면 변경 후). EditorSettings 임시 변경(KI-016)은 SaveAssets로 원복.
