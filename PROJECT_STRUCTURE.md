@@ -66,6 +66,9 @@ Assets/
 | IdGenerator | Assets/_Game/Core | 종류별 1부터 발급, 삭제된 번호 재사용 안 함. EnsureIssued(불러온 ID로 카운터 올림), CaptureState/TryRestoreState(잘못된 데이터 거부·변경 없음) | STEP 024 |
 | IdGeneratorSaveData | Assets/_Game/Core | ID 발급기 저장 데이터(종류별 마지막 번호 목록) | STEP 024 |
 | IdValidator | Assets/_Game/Core | ID 목록의 중복·잘못된 ID 검사(불러오기용) | STEP 024 |
+| EntityState (추상) | Assets/_Game/Core | 런타임 상태 공통 틀: Id(GameId, 유효해야 함) + DefinitionId(출처 카드 키, 비면 안 됨) | STEP 026 |
+| EntityRegistry&lt;TState&gt; | Assets/_Game/Core | 한 종류의 현재 개체 목록: TryAdd(null·종류 불일치·중복·삭제 번호 재등록 거부), Remove, TryGet, Contains, ID 순 반복, Added/Removed 알림 | STEP 026 |
+| DefinitionCatalog | Assets/_Game/Data/Definitions | 카드 키 → 설정 카드 조회(타입 확인), 빈 항목·키 중복 거부 | STEP 026 |
 | GameDefinition (추상) | Assets/_Game/Data/Definitions | 설정 카드 공통 틀: DefinitionId(`종류.이름`, 저장 키), DisplayName, Validate() → 오류 목록, Inspector 수정 시 경고(OnValidate) | STEP 025 |
 | DefinitionChecks / IntRange | Assets/_Game/Data/Definitions | 값 검사 도구(양수·0 이상·범위·최소≤최대) / 최소~최대 정수 범위 | STEP 025 |
 | OreVeinDefinition | Assets/_Game/Data/Definitions | 매장량(t)·금 품위(g/t)·경도 1~10·난이도 1~10·최대 작업 인원 1~20 | STEP 025 (상세 045) |
@@ -79,6 +82,7 @@ Assets/
 | ArchitectureTests (테스트) | Assets/_Game/Tests/EditMode | 모듈 asmdef 존재·이름, 참조 표(4.2) 준수, UI 전용 어셈블리 사용 금지, 네임스페이스 규칙, UnityEngine 타입과 이름 충돌 금지 | STEP 022·024 |
 | SystemInitializerTests / GameBootstrapTests / IdSystemTests (테스트) | Tests/EditMode, Tests/PlayMode | 초기화 순서·실패·중복, 장면 시작·유지, ID 발급·저장·복원·중복 | STEP 023·024 |
 | DefinitionTests (테스트) | Tests/EditMode | 설정 카드 기본값 유효, 잘못된 값·키 보고, 키 중복 검출, 프로젝트 전체 카드 유효 | STEP 025 |
+| RuntimeDataTests (테스트) | Tests/EditMode | 상태 변경이 원본 카드(값·수정 표시)에 영향 없음, 카드 클래스 읽기 전용, 상태 독립성, Registry 규칙·알림·순서, Catalog 조회·거부 | STEP 026 |
 
 > 네임스페이스 `GoldMineFrontier.<모듈>`, 테스트는 `GoldMineFrontier.Tests.EditMode/PlayMode`(STEP 022 확정). 테스트 asmdef는 모든 게임 모듈을 참조한다.
 
@@ -141,6 +145,16 @@ L0  Core (부트스트랩 · 게임 시간 · 이벤트 · 고유 ID · 진단 �
 7. **게임 로직은 UnityEngine.UI·카메라·입력 코드를 쓰지 않는다.** 계산 로직은 가능한 한 MonoBehaviour 밖의 순수 C# 클래스로 만들어 EditMode 테스트가 가능하게 한다.
 8. **이벤트는 등록한 쪽이 반드시 해제**한다(OnEnable/OnDisable 짝, STEP 028).
 9. Online 기능이 꺼지거나 실패해도 L0~L3는 영향을 받지 않는다.
+
+### 4.6 런타임 데이터 규칙 (STEP 026)
+- **설정(Definition)**: Data의 ScriptableObject. 읽기 전용(공개 필드·공개 setter 없음 — 자동 검사). 플레이 중 절대 바꾸지 않는다.
+- **상태(State)**: 각 도메인 모듈의 순수 C# 클래스, `EntityState` 상속 = `Id`(GameId) + `DefinitionId`(출처 카드 키) + 바뀌는 값. 생성 시 필요한 값만 카드에서 한 번 복사한다(예: 남은 매장량 = 카드의 총 매장량).
+- **목록(Registry)**: 종류별 `EntityRegistry<TState>`를 해당 도메인이 소유. 다른 모듈은 ID만 들고 `TryGet`으로 조회(삭제되면 false).
+- **생성 순서**: `Ids.Next(종류)` → 카드로 State 생성 → `TryAdd`(실패 시 아무것도 바뀌지 않음) → `Added` 알림.
+- **제거 순서**: 소유 도메인이 작업 배정·예약 해제 → `Remove(id)` → `Removed` 알림 → 다른 시스템은 해당 ID 참조 정리. 제거된 번호는 다시 쓰지 않는다(재등록 거부).
+- **작업 배정 정보**: 배정하는 쪽 도메인의 State에 ID로 기록(예: 광부 State의 `AssignedVeinId`, 광맥 State의 작업자 ID 목록 — STEP 064). 객체 참조 금지.
+- **저장/복원**: State는 `DefinitionId`로 카드를, `GameId`로 다른 개체를 다시 찾는다(`DefinitionCatalog`, STEP 027·107~109).
+- 도메인별 실제 State는 각 단계에서 만든다: 자금 Wallet(040), 저장소·재고(042), 광맥(046), 광부(052), 장비(069), 건물(090), 전투 개체(098).
 
 ### 4.5 MVP 범위 확인
 MVP(STEP 110)까지 쓰는 모듈: Core, Data, AI, Input, Economy, Mining, Vehicles, Processing, Combat, Workers, Logistics, Raid, Construction, Save, 통계, UI. **Online은 STEP 134 이후**에만 만든다.

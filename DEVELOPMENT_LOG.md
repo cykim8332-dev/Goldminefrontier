@@ -150,3 +150,10 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류 0 / 메뉴 실행 "All 6 definitions are valid." / EditMode 46/46(신규 DefinitionTests 14: 기본값 유효, 잘못된 키 4가지·빈 이름, 광맥·광부·장비·건물·경제 잘못된 값 보고, 굴착기 적재량 0 허용, 키 중복 검출, 프로젝트 전체 카드 유효·6개 이상) / PlayMode 6/6 / EditorSettings 원복(KI-016).
 - Git: 이 단계 커밋(`git log --grep "STEP 025"`), GitHub push
 - 다음 작업: STEP 026 런타임 데이터 구조(설정과 현재 상태 분리)
+
+## STEP 026 — COMPLETED (2026-12-06)
+
+런타임 데이터 구조(설정과 현재 상태 분리). Core: EntityState(추상, Id 유효·DefinitionId 필수), EntityRegistry<TState>(종류 고정, TryAdd에서 null·종류 불일치·중복·삭제된 번호 재등록 거부, Remove/TryGet/Contains, ID 순 반복, Added/Removed 이벤트는 실제 변경 시 1회). Data: DefinitionCatalog(키→카드, 타입 확인, 빈 항목·키 없음·중복 거부). PROJECT_STRUCTURE 4.6에 런타임 데이터 규칙(설정 읽기 전용, State = Id + DefinitionId + 바뀌는 값, 도메인이 Registry 소유, 생성·제거 순서, 작업 배정은 ID로 기록, 저장 시 키·ID로 재연결, 도메인별 실제 State는 040·042·046·052·069·090·098 단계) 추가. 도메인 State는 이번 단계에서 만들지 않음(각 기능 단계 범위).
+테스트: 컴파일 오류 0 / EditMode 58/58(신규 RuntimeDataTests 12: 실제 Vein_TestA 카드로 상태 생성 후 매장량 150t 차감 → 카드 800t 유지·수정 표시 없음, 같은 카드의 두 상태 독립, 모든 카드 클래스 공개 필드·공개 setter 없음, State 생성 조건, Registry 추가·조회·제거·삭제 후 조회 실패, null·중복·종류 불일치·번호 재사용 거부, 다른 종류 ID 조회 무시, ID 순 반복, 알림 1회, Catalog 조회·타입 불일치·없는 키, 중복·빈 항목 거부) / PlayMode 6/6 / 테스트 후 설정 에셋 Git 변경 없음 확인.
+- Git: 이 단계 커밋(`git log --grep "STEP 026"`), GitHub push
+- 다음 작업: STEP 027 저장 데이터 기본 규격
