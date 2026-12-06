@@ -23,6 +23,12 @@ namespace GoldMineFrontier.Core
 
         public SystemInitializer Initializer => _initializer;
 
+        /// <summary>
+        /// The one id issuer for the whole game. Exists before any system starts.
+        /// Save/Load restores its counters (STEP 027/107).
+        /// </summary>
+        public IdGenerator Ids { get; } = new IdGenerator();
+
         // Static values survive between Play sessions when domain reload is disabled (KI-016),
         // so clear them before each run.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

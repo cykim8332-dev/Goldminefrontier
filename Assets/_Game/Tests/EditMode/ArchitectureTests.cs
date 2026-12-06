@@ -96,6 +96,40 @@ namespace GoldMineFrontier.Tests.EditMode
         }
 
         [Test]
+        public void GameTypeNames_DoNotClashWithUnityEngineTypes()
+        {
+            // STEP 024: UnityEngine.EntityId clashed with our id type. Any game script uses
+            // "using UnityEngine;", so a same-named public type causes ambiguous-reference errors.
+            var unityNames = new HashSet<string>(
+                AppDomain.CurrentDomain.GetAssemblies()
+                    .Where(a => a.GetName().Name.StartsWith("UnityEngine"))
+                    .SelectMany(SafeTypes)
+                    .Where(t => t.IsPublic && t.Namespace == "UnityEngine")
+                    .Select(t => t.Name));
+
+            var clashes = AppDomain.CurrentDomain.GetAssemblies()
+                .Where(a => a.GetName().Name.StartsWith(Prefix) && !a.GetName().Name.StartsWith(Prefix + "Tests"))
+                .SelectMany(SafeTypes)
+                .Where(t => t.IsPublic && unityNames.Contains(t.Name))
+                .Select(t => t.FullName)
+                .ToList();
+
+            Assert.IsEmpty(clashes, "Rename these types; UnityEngine has the same name: " + string.Join(", ", clashes));
+        }
+
+        private static IEnumerable<Type> SafeTypes(System.Reflection.Assembly assembly)
+        {
+            try
+            {
+                return assembly.GetTypes();
+            }
+            catch (System.Reflection.ReflectionTypeLoadException e)
+            {
+                return e.Types.Where(t => t != null);
+            }
+        }
+
+        [Test]
         public void ScriptsUnderGame_UseMatchingNamespace()
         {
             var nsPattern = new Regex(@"^\s*namespace\s+([\w\.]+)", RegexOptions.Multiline);

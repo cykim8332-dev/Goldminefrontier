@@ -4,9 +4,9 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 ## 현재 위치
-- 마지막 완료: STEP 023 (2026-12-06)
+- 마지막 완료: STEP 024 (2026-12-06)
 - 진행 중: 없음 (다음 단계 승인 대기)
-- 다음 예정: STEP 024 (공통 고유 ID 시스템)
+- 다음 예정: STEP 025 (정적 설정 데이터 구조)
 
 ## 승인된 계획 변경 기록
 
@@ -71,7 +71,7 @@
 | 021 | 전체 시스템 의존 관계 설계 | COMPLETED | 2026-12-06 |
 | 022 | 네임스페이스 및 코드 규격 | COMPLETED | 2026-12-06 |
 | 023 | 게임 초기화 시스템 | COMPLETED | 2026-12-06 |
-| 024 | 공통 고유 ID 시스템 | NOT_STARTED |  |
+| 024 | 공통 고유 ID 시스템 | COMPLETED | 2026-12-06 |
 | 025 | 정적 설정 데이터 구조 | NOT_STARTED |  |
 | 026 | 런타임 데이터 구조 | NOT_STARTED |  |
 | 027 | 저장 데이터 기본 규격 | NOT_STARTED |  |

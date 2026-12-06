@@ -22,6 +22,7 @@
 | KI-017 | 실기기에서 임시 큐브 면에 작은 어두운 그림자 얼룩(shadow acne로 추정) | URP 그림자 설정(Mobile_RPAsset)·라이트 Bias | 낮음 | 조명 설정(STEP 029 테스트 광산 / 아트 단계) 시 재확인 | 미해결 |
 | KI-018 | Android 빌드 직후 ProjectSettings.asset의 preloadedAssets에 InputSystem_Actions가 임시로 추가되었다가 이후 Unity가 다시 제거함(Input System이 입력 액션을 빌드에 포함시키는 정상 동작, 기능 영향 없음). 빌드 직후 커밋하면 이 임시값이 들어가므로, 빌드 후에는 SaveAssets 뒤 diff를 확인하고 `preloadedAssets: []` 상태로 커밋 | ProjectSettings/ProjectSettings.asset | 낮음 | 빌드 후 git diff에 나타나면 이 항목 참고. 입력 단계(STEP 032)에서 재확인 | 정보 |
 | KI-019 | 첫 장면을 다시 불러오면 장면 안의 GameBootstrap 사본이 "Duplicate GameBootstrap removed" 경고를 남김(의도된 중복 제거, 동작 정상) | Assets/_Game/Core/GameBootstrap.cs | 낮음 | 장면이 여러 개가 되면 전용 Boot 장면(한 번만 로드) 도입 검토 | 정보 |
+| KI-020 | PlayMode 테스트 실행 중 MCP 연결이 잠시 끊겨 "No Unity Editor instances found"가 나올 수 있음 → 잠시 후 get_test_job 재시도하면 결과 정상 수신 | Unity MCP | 낮음 | 반복되면 unity-mcp-recovery 스킬 사용 | 정보 |
 
 ## 해결됨
 | ID | 내용 | 해결 단계 |
@@ -29,6 +30,7 @@
 | KR-001 | Active Input Handling = Both로 Android 빌드 경고 → Input System 전용으로 전환 | STEP 004 추가 정리 (2026-12-01), STEP 013 빌드에서 경고 미표시 확인 |
 | KR-002 | MCP for Unity 패키지가 git #main 추종 → 10.3.0 커밋으로 고정 | STEP 015 |
 | KR-003 | 장면 이동 후 EditorBuildSettings.asset에 옛 경로 잔존 → 새 경로로 저장 | STEP 014 |
+| KR-007 | 고유 ID 타입 이름 EntityId가 Unity 6.3의 UnityEngine.EntityId와 충돌(CS0104) → GameId로 변경, .meta 이름도 맞춰 GUID 유지, 이름 충돌 자동 검사 추가 | STEP 024 |
 | KR-006 | (KI-002) 30FPS 코드 지정 → GameBootstrap.Awake에서 Application.targetFrameRate = 30, vSyncCount = 0 (PlayMode 테스트로 확인) | STEP 023 |
 | KR-005 | (KI-015) 게임 코드 asmdef 부재로 테스트가 게임 코드를 참조 못 함 → 모듈별 GoldMineFrontier.<모듈>.asmdef 생성, 테스트 asmdef가 전부 참조 | STEP 022 |
 | KR-004 | (KI-006) Git 작성자 이메일이 로컬 가짜 주소 → GitHub noreply 주소로 교체(이후 커밋부터 적용, 이전 9개 커밋은 옛 주소 유지) | STEP 018 |

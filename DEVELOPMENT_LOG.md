@@ -135,3 +135,11 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류 0 / EditMode 19/19(신규 SystemInitializerTests 8: 순서·역순 종료, 빈 목록, 실패 시 되돌리기, 같은 타입·같은 번호·null 거부, 2회 초기화 거부, 종료 2회 안전) / PlayMode 5/5(신규 GameBootstrapTests 3: 장면 시작 시 Ready·30FPS, 장면 재로드 후에도 1개 유지·원본 생존, 실행 중 추가 생성분 제거) / ArchitectureTests(네임스페이스·참조) 통과 / 실기기 30FPS 재측정은 미실행(STEP 020에서 기본 30 확인, 다음 실기기 테스트 STEP 036). KI-002 해결, KI-019(재로드 시 중복 제거 경고, 정보) 추가.
 - Git: 이 단계 커밋(`git log --grep "STEP 023"`), GitHub push
 - 다음 작업: STEP 024 공통 고유 ID 시스템
+
+## STEP 024 — COMPLETED (2026-12-06)
+
+공통 고유 ID 시스템(Core). EntityKind(Worker·Equipment·OreVein·Building·Transaction·Storage·OreBatch·Guard·Thief, 번호 고정), GameId(종류+long, 0/None=없음, IEquatable·해시·ToString "Worker#12", JsonUtility 직렬화), IdGenerator(종류별 1부터, 재사용 없음, EnsureIssued로 불러온 ID보다 카운터 올림, CaptureState/TryRestoreState — 음수·중복 종류·알 수 없는 종류·null 거부 시 기존 값 유지), IdGeneratorSaveData, IdValidator(중복·무효 ID 검사). GameBootstrap.Ids로 게임 전체 단일 발급기 제공(시스템 시작 전 생성, 장면 전환 후에도 유지). 규칙 추가: `...SaveData` 저장 전용 클래스는 public 소문자 필드 허용, UnityEngine 타입과 이름 충돌 금지.
+문제·해결: 처음 이름 EntityId가 Unity 6.3의 UnityEngine.EntityId와 충돌(CS0104 3건) → 설치본 Unity 공개 타입 검색으로 충돌 이름 확인 후 GameId로 변경, Unity가 만든 .meta도 이름 변경(GUID 유지). 재발 방지로 ArchitectureTests에 UnityEngine 타입명 충돌 검사 추가(EntityId는 잡고 GameId는 통과함을 확인).
+테스트: 컴파일 오류 0 / EditMode 32/32(신규 IdSystemTests 12: 1부터·종류별 독립, None 발급 거부, 종류 다르면 다른 ID, None/0/음수 무효, 10만 개 중복 없음, JSON 왕복 저장·복원 후 이어서 발급, GameId JSON 왕복, EnsureIssued 충돌 방지, 무효 ID 등록 거부, 잘못된 복원 데이터 거부·값 유지, 중복·무효 검사, 종류 번호 고정 + 이름 충돌 검사 1) / PlayMode 6/6(신규: 장면 재로드 후에도 같은 발급기로 번호 이어짐) / PlayMode 중 MCP 연결 일시 끊김 → 재시도로 결과 수신(KI-020).
+- Git: 이 단계 커밋(`git log --grep "STEP 024"`), GitHub push
+- 다음 작업: STEP 025 정적 설정 데이터 구조(ScriptableObject)

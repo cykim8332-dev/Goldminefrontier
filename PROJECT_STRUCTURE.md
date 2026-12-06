@@ -58,10 +58,16 @@ Assets/
 | IGameSystem (인터페이스) | Assets/_Game/Core | 게임 시스템의 약속: SystemName, InitOrder, Initialize(), Shutdown() | STEP 023 |
 | SystemInitOrder | Assets/_Game/Core | 시작 순서 번호(Time 100, Events 200, Economy 1000, Domains 2000, DependentDomains 3000, Construction 4000, Services 5000, Presentation 6000) | STEP 023 |
 | SystemInitializer | Assets/_Game/Core | 순수 C#: 검사(null·같은 타입·같은 순서 번호 거부) → InitOrder 순으로 시작 → 실패 시 시작된 것 역순 종료 → ShutdownAll 역순, 1회만 초기화 | STEP 023 |
-| GameBootstrap | Assets/_Game/Core | 장면의 단일 시작점(실행 순서 -10000): 30FPS·vSync 0 설정, 자식의 IGameSystem 시작, DontDestroyOnLoad, 중복 생성 시 경고 후 제거, 정적값 리셋(도메인 리로드 꺼짐 대비) | STEP 023 |
+| GameBootstrap | Assets/_Game/Core | 장면의 단일 시작점(실행 순서 -10000): 30FPS·vSync 0 설정, 자식의 IGameSystem 시작, DontDestroyOnLoad, 중복 생성 시 경고 후 제거, 정적값 리셋(도메인 리로드 꺼짐 대비). `Ids`(게임 전체 ID 발급기) 제공 | STEP 023·024 |
+| EntityKind (열거형) | Assets/_Game/Core | ID 종류: None 0, Worker 1, Equipment 2, OreVein 3, Building 4, Transaction 5, Storage 6, OreBatch 7, Guard 8, Thief 9 (번호 고정, 추가는 끝에) | STEP 024 |
+| GameId (구조체) | Assets/_Game/Core | 고유 ID = 종류 + 양의 정수(long). 0/None = 없음. 같음 비교·해시·"Worker#12" 표시, JsonUtility 저장 가능. (UnityEngine.EntityId와 이름 충돌로 GameId 사용) | STEP 024 |
+| IdGenerator | Assets/_Game/Core | 종류별 1부터 발급, 삭제된 번호 재사용 안 함. EnsureIssued(불러온 ID로 카운터 올림), CaptureState/TryRestoreState(잘못된 데이터 거부·변경 없음) | STEP 024 |
+| IdGeneratorSaveData | Assets/_Game/Core | ID 발급기 저장 데이터(종류별 마지막 번호 목록) | STEP 024 |
+| IdValidator | Assets/_Game/Core | ID 목록의 중복·잘못된 ID 검사(불러오기용) | STEP 024 |
 | ProjectSetupTests (테스트) | Assets/_Game/Tests/EditMode | 패키지명·IL2CPP/ARM64·SDK 36/25·가로 전용·빌드 장면·Input System 전용 설정 감시 | STEP 019 |
 | PlayModeSmokeTests (테스트) | Assets/_Game/Tests/PlayMode | 프레임 진행, 메인 장면 로드·카메라·조명 존재 확인 | STEP 019 |
-| ArchitectureTests (테스트) | Assets/_Game/Tests/EditMode | 모듈 asmdef 존재·이름, 참조 표(4.2) 준수, UI 전용 어셈블리 사용 금지, 네임스페이스 규칙 | STEP 022 |
+| ArchitectureTests (테스트) | Assets/_Game/Tests/EditMode | 모듈 asmdef 존재·이름, 참조 표(4.2) 준수, UI 전용 어셈블리 사용 금지, 네임스페이스 규칙, UnityEngine 타입과 이름 충돌 금지 | STEP 022·024 |
+| SystemInitializerTests / GameBootstrapTests / IdSystemTests (테스트) | Tests/EditMode, Tests/PlayMode | 초기화 순서·실패·중복, 장면 시작·유지, ID 발급·저장·복원·중복 | STEP 023·024 |
 
 > 네임스페이스 `GoldMineFrontier.<모듈>`, 테스트는 `GoldMineFrontier.Tests.EditMode/PlayMode`(STEP 022 확정). 테스트 asmdef는 모든 게임 모듈을 참조한다.
 

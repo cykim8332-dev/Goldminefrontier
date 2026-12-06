@@ -57,6 +57,7 @@
 | 이벤트 | `On` + 과거형/현재형 | `OnBalanceChanged` |
 | 실패 가능한 작업 | `Try` + 동사, `bool` 반환 + 실패 이유 | `TrySpend(amount, out reason)` |
 | ScriptableObject 설정 클래스 | `...Definition` | `OreVeinDefinition` |
+| 저장 파일용 데이터 클래스 | `...SaveData` | `IdGeneratorSaveData` |
 | 런타임 상태 클래스 | `...State` | `OreVeinState` |
 | 파일명 | 공개 타입 이름과 동일, 파일당 공개 타입 1개 | `GoldVault.cs` |
 
@@ -68,6 +69,9 @@
 - 다른 모듈이 쓰는 public 클래스·메서드에는 영어 `/// <summary>`를 단다. 개발자 이해를 위해 괄호 안 한국어 한 줄을 덧붙일 수 있다.
 - "무엇을"보다 "왜"를 적는다(예: 중복 거래 방지를 위해 거래 ID를 먼저 확인).
 - 임시 코드에는 `// TEMP(STEP 0xx):`를 붙이고 해당 단계에서 정리한다.
+
+**저장 데이터 예외**: 파일에 저장되는 데이터 전용 클래스(`...SaveData`)는 Unity JsonUtility가 읽고 쓸 수 있도록 `public` 소문자 필드를 허용한다(예: `IdGeneratorSaveData.counters`). 게임 로직 클래스에는 적용하지 않는다. 저장 형식 전체는 STEP 027에서 확정.
+**이름 충돌 금지**: 공개 타입 이름이 `UnityEngine`의 타입과 같으면 안 된다(예: Unity 6.3의 `UnityEngine.EntityId` → 우리는 `GameId`). 새 타입을 만들 때 확인하고, ArchitectureTests가 자동 검사한다.
 
 **자동 검사**: `ArchitectureTests`(EditMode)가 모듈 asmdef 존재·이름, 참조 표 준수, UI 전용 어셈블리 사용 금지, 네임스페이스 규칙을 검사한다.
 

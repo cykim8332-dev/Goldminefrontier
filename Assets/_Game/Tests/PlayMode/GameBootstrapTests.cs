@@ -26,6 +26,20 @@ namespace GoldMineFrontier.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Bootstrap_ProvidesIdGenerator_ThatSurvivesSceneReload()
+        {
+            yield return SceneManager.LoadSceneAsync(MainSceneName, LoadSceneMode.Single);
+            Assert.IsNotNull(GameBootstrap.Instance.Ids);
+            GameId first = GameBootstrap.Instance.Ids.Next(EntityKind.Building);
+
+            yield return SceneManager.LoadSceneAsync(MainSceneName, LoadSceneMode.Single);
+
+            // Same issuer after the scene change: numbering continues, never restarts.
+            GameId second = GameBootstrap.Instance.Ids.Next(EntityKind.Building);
+            Assert.AreEqual(first.Value + 1, second.Value);
+        }
+
+        [UnityTest]
         public IEnumerator SceneReload_KeepsExactlyOneBootstrap()
         {
             yield return SceneManager.LoadSceneAsync(MainSceneName, LoadSceneMode.Single);
