@@ -4,8 +4,8 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 ## 현재 위치
-- 마지막 완료: STEP 028 (2026-12-06)
-- 진행 중: STEP 029 (TEST_PENDING — 개발자 화면 확인 대기)
+- 마지막 완료: STEP 029 (2026-12-06)
+- 진행 중: 없음 (다음 단계 승인 대기)
 - 다음 예정: STEP 030 (월드 좌표 및 에셋 크기 규격)
 
 ## 승인된 계획 변경 기록
@@ -81,7 +81,7 @@
 
 | 단계 | 이름 | 상태 | 완료일 |
 |---|---|---|---|
-| 029 | 테스트 광산 Scene 제작 | TEST_PENDING |  |
+| 029 | 테스트 광산 Scene 제작 | COMPLETED | 2026-12-06 |
 | 030 | 월드 좌표 및 에셋 크기 규격 | NOT_STARTED |  |
 | 031 | 쿼터뷰 카메라 구성 | NOT_STARTED |  |
 | 032 | 공통 입력 시스템 | NOT_STARTED |  |
