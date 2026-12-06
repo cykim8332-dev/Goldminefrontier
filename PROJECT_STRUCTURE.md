@@ -146,6 +146,9 @@ L0  Core (부트스트랩 · 게임 시간 · 이벤트 · 고유 ID · 진단 �
 8. **이벤트는 등록한 쪽이 반드시 해제**한다(OnEnable/OnDisable 짝, STEP 028).
 9. Online 기능이 꺼지거나 실패해도 L0~L3는 영향을 받지 않는다.
 
+### 4.5 MVP 범위 확인
+MVP(STEP 110)까지 쓰는 모듈: Core, Data, AI, Input, Economy, Mining, Vehicles, Processing, Combat, Workers, Logistics, Raid, Construction, Save, 통계, UI. **Online은 STEP 134 이후**에만 만든다.
+
 ### 4.6 런타임 데이터 규칙 (STEP 026)
 - **설정(Definition)**: Data의 ScriptableObject. 읽기 전용(공개 필드·공개 setter 없음 — 자동 검사). 플레이 중 절대 바꾸지 않는다.
 - **상태(State)**: 각 도메인 모듈의 순수 C# 클래스, `EntityState` 상속 = `Id`(GameId) + `DefinitionId`(출처 카드 키) + 바뀌는 값. 생성 시 필요한 값만 카드에서 한 번 복사한다(예: 남은 매장량 = 카드의 총 매장량).
@@ -155,9 +158,6 @@ L0  Core (부트스트랩 · 게임 시간 · 이벤트 · 고유 ID · 진단 �
 - **작업 배정 정보**: 배정하는 쪽 도메인의 State에 ID로 기록(예: 광부 State의 `AssignedVeinId`, 광맥 State의 작업자 ID 목록 — STEP 064). 객체 참조 금지.
 - **저장/복원**: State는 `DefinitionId`로 카드를, `GameId`로 다른 개체를 다시 찾는다(`DefinitionCatalog`, STEP 027·107~109).
 - 도메인별 실제 State는 각 단계에서 만든다: 자금 Wallet(040), 저장소·재고(042), 광맥(046), 광부(052), 장비(069), 건물(090), 전투 개체(098).
-
-### 4.5 MVP 범위 확인
-MVP(STEP 110)까지 쓰는 모듈: Core, Data, AI, Input, Economy, Mining, Vehicles, Processing, Combat, Workers, Logistics, Raid, Construction, Save, 통계, UI. **Online은 STEP 134 이후**에만 만든다.
 
 ## 5. 장면 (Scenes)
 | 장면 | 경로 | 빌드 포함 | 용도 |
