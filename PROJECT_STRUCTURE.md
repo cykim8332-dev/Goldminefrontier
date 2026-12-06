@@ -1,6 +1,6 @@
 # PROJECT_STRUCTURE — 폴더 구조와 시스템 책임
 
-> 폴더·클래스·시스템이 바뀌면 이 문서를 갱신한다. 시스템 의존 관계는 STEP 021, 네임스페이스·Assembly Definition은 STEP 022에서 확정한다.
+> 폴더·클래스·시스템이 바뀌면 이 문서를 갱신한다. 시스템 의존 관계는 4절(STEP 021 확정), 네임스페이스·Assembly Definition은 STEP 022에서 확정한다.
 
 ## 1. 루트 폴더 (D:\user\Goldminefrontier)
 | 경로 | 내용 | Git |
@@ -61,11 +61,68 @@ Assets/
 
 > 테스트 어셈블리 이름 `GoldMineFrontier.Tests.*`는 임시. 게임 코드 네임스페이스·Assembly Definition은 STEP 022에서 확정(KI-015).
 
-## 4. 시스템 의존 관계 (초안, STEP 021에서 확정)
-- Core는 다른 게임 모듈을 참조하지 않는다(최하위).
-- 모든 자금 변경 → Economy, 모든 자원 변경 → Economy(Inventory)를 통해서만.
-- UI는 게임 로직을 읽고 명령만 보낸다(게임 로직이 UI를 참조하지 않음).
-- Save는 각 시스템의 런타임 데이터를 직렬화한다. Online은 MVP 이후.
+## 4. 시스템 의존 관계 (STEP 021 확정)
+
+> "A → B"는 **A의 코드가 B를 직접 사용할 수 있다**는 뜻이다. 화살표 반대 방향은 금지(순환 참조 방지).
+> STEP 022에서 모듈마다 Assembly Definition을 만들어 **허용되지 않은 참조는 컴파일 오류가 나도록** 강제한다.
+
+### 4.1 계층 (아래층만 참조 가능)
+```
+L5  UI · 카메라/선택 표시                    ← 모든 아래층을 읽고 명령만 보냄. 누구도 UI를 참조하지 않음
+L4  Save · Online(MVP 이후) · 경영 통계        ← 서비스 계층. 게임 규칙을 바꾸지 않음
+L3c Construction                              ← 시설을 만들고 각 시스템에 등록(조정자)
+L3b Workers · Logistics · Raid                ← 다른 도메인을 사용하는 도메인
+L3a Mining · Vehicles · Processing · Combat   ← 독립 도메인(서로 참조하지 않음)
+L2  Economy (자금 Wallet · 재고 Inventory · 자원 이전 Transfer)  ← 자금·자원의 유일한 장부
+L1  Data(ScriptableObject 설정) · AI(이동·상태 머신 공용 도구) · Input(입력 추상화, STEP 032)
+L0  Core (부트스트랩 · 게임 시간 · 이벤트 · 고유 ID · 진단 로그 · 저장 인터페이스)
+```
+`Editor`, `Tests`는 모든 모듈을 참조할 수 있지만, 게임 코드는 Editor·Tests를 참조하지 않는다.
+
+### 4.2 모듈별 책임과 허용 참조
+| 모듈 | 책임 | 직접 참조 허용 | 절대 참조 금지 |
+|---|---|---|---|
+| **Core** | 게임 시작 순서, 30FPS 설정, 게임 시간·배속(STEP 037~038), 이벤트 발행·구독(028), 고유 ID(024), 진단 로그, `ISaveable` 같은 공용 인터페이스 | (없음) | 모든 게임 모듈 |
+| **Data** | 바뀌지 않는 설정값(광맥·광부 유형·장비·건물·경제 수치) ScriptableObject와 값 검사 | Core | 런타임 상태 보관 금지 |
+| **AI** | NavMesh 이동, 목적지 도착 판정, 범용 상태 머신 틀(구체적 행동 규칙은 각 도메인이 가짐) | Core | 모든 도메인 |
+| **Input** | 마우스·터치를 공통 명령(드래그·핀치·탭)으로 변환 | Core | 모든 도메인 |
+| **Economy** | 자금 증감·구매 가능 판단·거래 ID·중복 거래 방지(040), 저장소별 재고·용량·음수 방지(042), 저장소 간 자원 이전과 총량 보존(043) | Core, Data | 모든 도메인·UI |
+| **Mining** | 광맥 상태(잔여 매장량·작업 인원 예약), 채굴량 계산, 광석 배치·품위 보존(050). 채굴 결과는 Economy 저장소에 넣음 | Core, Data, Economy | Workers(광부는 **ID 숫자로만** 기록) |
+| **Vehicles** | 장비·트럭 상태(연료·내구도·운전원 ID·적재), 경로 이동, 고장·수리 | Core, Data, AI, Economy | Workers, Logistics |
+| **Processing** | 쇄석기·금 가공, 금 생산량 = 처리량 × 품위 × 회수율(084), 투입·산출은 Economy 저장소로 | Core, Data, Economy | Logistics, Mining |
+| **Combat** | 체력·공격·피해·제압 계산, 진영 구분 | Core, Data, AI | Raid, Workers |
+| **Workers** | 채용 후보·고용·해고·급여·경험치·피로도, 광부 상태 머신, 광맥/장비 작업 배정 | Core, Data, AI, Economy, Mining, Vehicles | Logistics, Raid |
+| **Logistics** | 운송 요청, 적재·하역 위치 예약, 트럭 자동 운송 순서, 실제 광석 이동은 Economy.Transfer로 | Core, Data, Economy, Vehicles | Processing, Mining 내부 |
+| **Raid** | 습격 발생, 도둑 AI 목표, 금 탈취·회수·손실 확정(탈취·회수도 Economy.Transfer 거래) | Core, Data, AI, Economy, Combat | Workers |
+| **Construction** | 그리드·미리보기·설치 검사·건설 비용·철거, 설치된 시설을 Mining/Processing/Logistics/Economy에 등록 | Core, Data, Economy, Mining, Processing, Logistics, Vehicles | UI |
+| **Save** | 저장 파일 버전·JSON·안전한 파일 교체. 각 시스템이 구현한 `ISaveable`만 다룸 | Core | 도메인을 직접 참조하지 않음 |
+| **경영 통계** (STEP 088) | 이벤트를 구독해 일일 생산·매출·병목 집계(읽기 전용). 위치는 STEP 088에서 확정 | Core ~ L3 모든 도메인(읽기) | 게임 상태 변경 금지 |
+| **Online** (MVP 이후) | 인증·주간 랭킹 제출. 연결 실패해도 오프라인 게임은 계속됨 | Core, Economy, 통계(읽기) | 도메인이 Online을 참조하는 것 |
+| **UI** | HUD·팝업·정보 창, 카메라·선택 표시. 상태는 읽기/이벤트로 받고, 변경은 각 시스템 명령 함수 호출로만 | 모든 아래층 | 게임 로직이 UI를 참조하는 것 |
+
+### 4.3 생산 흐름 (광석이 금이 되기까지)
+```
+[광맥 Mining] --채굴--> (채굴장 저장소) ==Transfer==> (트럭 적재 Vehicles) ==Transfer==> (쇄석기 투입 저장소)
+     ↑ 광부 배정 Workers            ↑ 운송 요청·순서 Logistics                   ↓ Processing
+                                                                     (금 창고 저장소) --판매--> Wallet 자금 증가
+                                                                          ↕ 탈취·회수 Raid (Transfer)
+```
+- `( )` 저장소는 전부 **Economy의 재고**이고, `==Transfer==>`는 한 번의 거래(출발 차감 + 도착 추가 + 거래 ID)다. 중간에 실패하면 원상 복구한다.
+- 광석 배치에는 무게·금 함유량·출처 광맥이 따라다녀 품위가 보존된다(Mining이 정의, Economy가 보관).
+
+### 4.4 연결 규칙
+1. **아래로만 직접 참조, 위로는 이벤트.** 아래층이 위층에 알려야 할 때(예: 자금 변경 → HUD)는 Core 이벤트를 발행하고 위층이 구독한다.
+2. **같은 층끼리는 표의 허용 목록만.** 그 밖의 연결은 이벤트나 Core 인터페이스로.
+3. **다른 시스템의 개체는 고유 ID로 가리킨다**(광부 ID, 광맥 ID, 저장소 ID 등, STEP 024). 객체를 직접 들고 있지 않으므로 저장·복원과 삭제가 안전하다.
+4. **자금은 Economy.Wallet, 자원은 Economy.Inventory/Transfer에서만** 바뀐다. 다른 모듈이 숫자를 직접 더하거나 빼지 않는다(규칙 32·33).
+5. **설정과 상태 분리**: Data의 ScriptableObject는 읽기 전용. 플레이 중 바뀌는 값은 각 도메인의 런타임 데이터에 둔다(STEP 025~026).
+6. **시간은 Core 게임 시간만 사용**한다. 생산·피로·급여는 게임 시간 경과로 계산해 일시 정지·배속에서도 결과가 같게 한다(STEP 038).
+7. **게임 로직은 UnityEngine.UI·카메라·입력 코드를 쓰지 않는다.** 계산 로직은 가능한 한 MonoBehaviour 밖의 순수 C# 클래스로 만들어 EditMode 테스트가 가능하게 한다.
+8. **이벤트는 등록한 쪽이 반드시 해제**한다(OnEnable/OnDisable 짝, STEP 028).
+9. Online 기능이 꺼지거나 실패해도 L0~L3는 영향을 받지 않는다.
+
+### 4.5 MVP 범위 확인
+MVP(STEP 110)까지 쓰는 모듈: Core, Data, AI, Input, Economy, Mining, Vehicles, Processing, Combat, Workers, Logistics, Raid, Construction, Save, 통계, UI. **Online은 STEP 134 이후**에만 만든다.
 
 ## 5. 장면 (Scenes)
 | 장면 | 경로 | 빌드 포함 | 용도 |

@@ -113,3 +113,11 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 - Git: 이 단계 커밋(`git log --grep "STEP 020"`), GitHub push
 - 다음 작업: STEP 021 전체 시스템 의존 관계 설계 (PHASE 03 시작)
 빌드 부수 변경: ProjectSettings.asset preloadedAssets에 InputSystem_Actions가 빌드 직후 임시 추가(KI-018) — 처음 커밋(31dff6f)에 들어갔으나 회귀 테스트 후 Unity가 제거한 원래 상태([])로 후속 커밋에서 되돌림. 회귀 테스트: EditMode 7/7, PlayMode 2/2 통과(장면 변경 후). EditorSettings 임시 변경(KI-016)은 SaveAssets로 원복.
+
+## STEP 021 — COMPLETED (2026-12-06)
+
+전체 시스템 의존 관계 설계(문서). PROJECT_STRUCTURE.md 4절을 초안에서 확정본으로 교체: 4.1 계층 L0 Core → L1 Data·AI·Input → L2 Economy(Wallet·Inventory·Transfer) → L3a Mining·Vehicles·Processing·Combat → L3b Workers·Logistics·Raid → L3c Construction → L4 Save·통계·Online → L5 UI. 4.2 모듈 17개의 책임·허용 참조·금지 참조 표. 4.3 광석→금 생산 흐름(모든 저장소는 Economy 재고, 이동은 Transfer 거래). 4.4 연결 규칙 9개(아래로만 직접 참조·위로는 이벤트, 개체는 고유 ID로 참조, 자금·자원은 Economy에서만, 설정/상태 분리, Core 게임 시간만 사용, 게임 로직의 UI·입력 코드 사용 금지·순수 C# 계산, 이벤트 해제, Online 실패 격리). 4.5 MVP 모듈 범위(Online은 STEP 134 이후). CLAUDE.md 절대 규칙 11 추가(코드 작성 전 4절 확인).
+설계 결정: Save는 Core의 ISaveable만 다뤄 도메인을 몰라도 됨 / Construction은 시설을 각 도메인에 등록하는 상위 조정자 / AI는 공용 이동·상태 머신 도구(구체 행동은 각 도메인) / Input 폴더는 STEP 032, 경영 통계 위치는 STEP 088에서 확정.
+테스트: 허용 참조 표를 스크립트로 검사 — 아래층 위반 0 / 위상 정렬 17/17(순환 없음) / UI·Online에 의존하는 도메인 0 통과. 문서 간 참조(규칙 32·33, STEP 024·025·026·028·037·038·040·042·043·050·084·088·134) 확인.
+- Git: 이 단계 커밋(`git log --grep "STEP 021"`), GitHub push
+- 다음 작업: STEP 022 네임스페이스 및 코드 규격(Assembly Definition으로 4절 규칙을 컴파일 단계에서 강제)
