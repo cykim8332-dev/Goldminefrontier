@@ -89,3 +89,10 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 ## STEP 016 — COMPLETED (2026-12-06)
 
 원본 계획(MASTER_PLAN_150.md)을 PART G 기준 역할별 문서 10개로 분리: CLAUDE.md(세션 시작 절차·절대 규칙 요약·완료 조건·환경 정보), GAME_DESIGN.md(PART D·E), ROADMAP.md(150단계 상태표·계획 변경 기록·마일스톤, 상세는 원문 참조), DEVELOPMENT_RULES.md(규칙 1~68·작업 형식·오류 대응 + 프로젝트 결정), PROJECT_STRUCTURE.md(폴더·장면·의존 관계 초안), DEVELOPMENT_LOG.md(STEP 001~015 기록을 진행 표에서 스크립트로 이전 17건), KNOWN_ISSUES.md(미해결 11·해결 3), ART_GUIDE.md(방향·임시 기준, 수치는 STEP 030/111), TEST_PLAN.md(PART F·도구·실기기 기준), DEPENDENCIES.md(엔진·Android 도구·패키지·도구·서비스 비용). MASTER_PLAN_150.md는 원문 보존용으로 두고 진행 상태·변경 기록 섹션은 새 문서로 안내하도록 변경. 테스트: 10개 파일 존재 통과, 문서 간 참조 파일명 누락 0 통과, ROADMAP 150단계·완료 16→17 표시 통과, 새 세션에서 상태 파악 실제 확인은 미실행(개발자가 새 세션에서 확인 예정).
+
+## STEP 018 — COMPLETED (2026-12-06)
+
+백업·복구 체계. (사용자 결정) 원격 백업 = GitHub 비공개 저장소(Free) `cykim8332-dev/Goldminefrontier`, remote `origin`, main 추적. 전역 git 이메일을 GitHub noreply 주소로 교체(KI-006 해결). 첫 push는 Claude 환경이 로그인 창을 못 띄워(GCM_INTERACTIVE=never) 실패 → 개발자가 VS Code 터미널에서 `git push -u origin main` 직접 실행해 로그인(KI-013). `.claude/settings.json` 확인 규칙에 `git restore*` 추가.
+테스트: 비밀 파일 제외(.env·keystore·jks·credentials·settings.local·Library·Builds) `git check-ignore` 통과 / 수정한 파일 `git restore` 복구 통과 / 삭제한 파일 복구 통과 / `git bundle` 검증·복원은 코드·기록 통과지만 LFS 파일 미포함 확인(KI-012) / 로컬 bare 저장소 백업→복원 시 LFS 포함 통과 / GitHub origin/main = 로컬 HEAD(cae11b2) 일치 통과 / GitHub에서 새로 clone: 커밋 9개, LFS PDF 259,523바이트 실제 내용, 변경 0, .env·Library 없음 통과 / `git restore` 확인 창 표시는 이번 세션에서 미작동(KI-014, 다음 세션 재확인).
+- Git: 이 단계 커밋(`git log --grep "STEP 018"`), GitHub에 push
+- 다음 작업: STEP 019 자동 검사 및 테스트 환경

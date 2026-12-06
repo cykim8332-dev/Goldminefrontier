@@ -11,12 +11,14 @@
 | KI-003 | 안전 영역 밖까지 렌더링(renderOutsideSafeArea = on) → 노치·펀치홀에 UI가 가려질 수 있음 | ProjectSettings (Android) | 중간 | UI 단계(STEP 044 HUD / 120) | 미해결 |
 | KI-004 | 미사용 패키지 유지 중: AI Inference, Version Control(collab-proxy), Multiplayer Center, Rider (개발자 결정) | Packages/manifest.json | 낮음 | 필요 시 재검토 | 미해결 |
 | KI-005 | 프로젝트가 HDD에 있어 첫 빌드 약 25분, 이후 약 7분. C: SSD 여유 약 54GB | D:\user\Goldminefrontier | 낮음 | 필요 시 SSD 이전 검토 | 미해결 |
-| KI-006 | Git 작성자 이메일이 로컬 전용 가짜 주소(goldminedev@users.noreply.local) | 전역 git config | 낮음 | STEP 018 원격 저장소 연결 시 GitHub noreply로 교체 | 미해결 |
 | KI-007 | Unity Personal 라이선스 조건(매출·투자 한도)을 출시 전 공식 문서로 재확인 필요 | — | 중간 | STEP 146 출시 준비 | 미해결 |
 | KI-008 | 테스트 기기(Galaxy A52s) 보안 업데이트 종료(2025-09) → 테스트 전용으로만 사용. 엑시노스/Mali 기기 추가 테스트 권장 | — | 낮음 | STEP 131 / 147 | 미해결 |
 | KI-009 | Target API 36 고정. 출시 시점 Google Play 요구 수준(API 37 가능성) 재확인 | ProjectSettings (Android) | 중간 | STEP 146 | 미해결 |
 | KI-010 | Unity 창이 비활성일 때 에디터가 절전되어 MCP로 플레이 모드를 돌려도 프레임이 거의 진행되지 않음 → 시간 의존 자동 검증 시 주의 | — | 낮음 | STEP 019 테스트 환경 설계 시 고려 | 미해결 |
 | KI-011 | Git이 텍스트 파일 줄바꿈 LF→CRLF 경고를 표시함(동작 영향 없음) | .gitattributes | 낮음 | 필요 시 정리 | 미해결 |
+| KI-012 | `git bundle` 백업 파일에는 Git LFS 파일(그림·모델·소리)이 들어가지 않음 → 백업은 GitHub(또는 LFS를 받는 저장소 복사본)으로 한다 | 백업 절차 | 낮음 | 큰 에셋 추가 시 재확인 | 미해결(우회) |
+| KI-013 | Claude 실행 환경은 로그인 창을 띄울 수 없음(GCM_INTERACTIVE=never). GitHub 인증이 만료되면 개발자가 VS Code 터미널에서 `git push`를 한 번 직접 실행해 다시 로그인 | 원격 push | 낮음 | 인증 만료 시 | 미해결(우회) |
+| KI-014 | 새로 추가한 `git restore` 확인 창 규칙이 이번 세션에서는 작동하지 않음(설정 재적용 전으로 추정) | .claude/settings.json | 낮음 | 다음 세션에서 재확인 | 미해결 |
 
 ## 해결됨
 | ID | 내용 | 해결 단계 |
@@ -24,3 +26,4 @@
 | KR-001 | Active Input Handling = Both로 Android 빌드 경고 → Input System 전용으로 전환 | STEP 004 추가 정리 (2026-12-01), STEP 013 빌드에서 경고 미표시 확인 |
 | KR-002 | MCP for Unity 패키지가 git #main 추종 → 10.3.0 커밋으로 고정 | STEP 015 |
 | KR-003 | 장면 이동 후 EditorBuildSettings.asset에 옛 경로 잔존 → 새 경로로 저장 | STEP 014 |
+| KR-004 | (KI-006) Git 작성자 이메일이 로컬 가짜 주소 → GitHub noreply 주소로 교체(이후 커밋부터 적용, 이전 9개 커밋은 옛 주소 유지) | STEP 018 |

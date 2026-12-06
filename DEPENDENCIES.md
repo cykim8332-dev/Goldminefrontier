@@ -46,7 +46,8 @@
 ## 5. 개발 도구
 | 도구 | 버전 | 비고 |
 |---|---|---|
-| Git / Git LFS | 2.56.1 / 3.8.1 | 기본 브랜치 main |
+| Git / Git LFS | 2.56.1 / 3.8.1 | 기본 브랜치 main, 원격 origin = GitHub |
+| Git Credential Manager | 2.9.1 (Git for Windows 포함) | GitHub 로그인 정보를 Windows에 안전하게 저장 |
 | VS Code + C# Dev Kit 3.40 + C# 2.160 + Unity 확장(vstuc) 1.3.2 | — | Unity 기본 편집기 |
 | Visual Studio 2022 Community 17.12 | — | 설치되어 있으나 미사용(Unity 워크로드 없음) |
 | Claude Code CLI | 2.1.332 (자동 업데이트) | Pro 요금제 |
@@ -60,4 +61,4 @@
 | 온라인 서비스(UGS/PlayFab) | 미정(STEP 134) | — |
 | 광고·결제 SDK | 미정(STEP 141~142) | — |
 | Google Play 개발자 계정 | 미가입(STEP 146) | 유료(가입 시 승인 필요) |
-| 원격 Git 저장소 | 미정(STEP 018) | — |
+| 원격 Git 저장소 | GitHub 비공개 저장소 cykim8332-dev/Goldminefrontier (STEP 018) | 무료(Free 플랜). LFS 무료 한도는 큰 에셋 추가 시(STEP 111~) 재확인 |

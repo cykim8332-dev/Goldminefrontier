@@ -4,9 +4,9 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 ## 현재 위치
-- 마지막 완료: STEP 016 (2026-12-06)
+- 마지막 완료: STEP 018 (2026-12-06)
 - 진행 중: 없음 (다음 단계 승인 대기)
-- 다음 예정: STEP 018 (백업 및 복구 체계) — STEP 017은 승인에 따라 먼저 완료됨
+- 다음 예정: STEP 019 (자동 검사 및 테스트 환경)
 
 ## 승인된 계획 변경 기록
 
@@ -60,7 +60,7 @@
 | 015 | 패키지 및 의존성 관리 | COMPLETED | 2026-12-06 |
 | 016 | AI 개발 지침 파일 생성 | COMPLETED | 2026-12-06 |
 | 017 | Git 저장소 초기화 | COMPLETED | 2026-12-02 |
-| 018 | 백업 및 복구 체계 | NOT_STARTED |  |
+| 018 | 백업 및 복구 체계 | COMPLETED | 2026-12-06 |
 | 019 | 자동 검사 및 테스트 환경 | NOT_STARTED |  |
 | 020 | 최초 Android 빌드 | NOT_STARTED |  |
 

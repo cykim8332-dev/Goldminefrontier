@@ -50,12 +50,14 @@ Unity 6.3 LTS(6000.3.29f1) · C# · URP로 만드는 **Android 우선 · 가로 
 - Unity MCP: `.mcp.json`의 `mcpforunityserver==10.3.0` ↔ 패키지 MCP for Unity 10.3.0(커밋 고정). 버전을 함께 맞춘다.
 - 테스트 기기: Galaxy A52s 5G (Android 14). adb는 Unity SDK의 `platform-tools/adb.exe`.
 - 빌드 산출물은 `Builds/`(Git 제외). Git 기본 브랜치 `main`, 대용량 바이너리는 Git LFS.
+- 원격 백업: GitHub 비공개 저장소 `origin` (https://github.com/cykim8332-dev/Goldminefrontier). 커밋 작성자 이메일은 GitHub noreply 주소. 첫 로그인은 개발자가 VS Code 터미널에서 직접 함(Claude 실행 환경은 로그인 창을 띄울 수 없음, 이후 저장된 인증으로 push 가능).
 
 ## 7. 단계 종료 시 기록 형식
 - DEVELOPMENT_LOG.md 맨 아래에 추가: 단계 / 날짜 / 변경 내용 / 테스트 결과 / 커밋 / 다음 작업
 - ROADMAP.md의 해당 단계 상태 갱신
 - 새 문제는 KNOWN_ISSUES.md, 패키지 변경은 DEPENDENCIES.md, 폴더·클래스 변경은 PROJECT_STRUCTURE.md
 - 커밋 메시지: `STEP 0xx: <요약>` + 공동 작성자 표기
+- 커밋 후 `git push`로 GitHub에 백업한다(강제 push 금지).
 
 ## 8. 원본 계획
 개발자가 제공한 150단계 계획 원문은 **MASTER_PLAN_150.md**에 보존한다(각 단계의 상세 작업 항목과 완료 기준, 상황별 프롬프트 포함). 원문은 수정하지 않고 참조만 한다.
