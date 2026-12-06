@@ -6,6 +6,7 @@
     "GoldMineFrontier.Core",
     "GoldMineFrontier.Data",
     "GoldMineFrontier.AI",
+    "GoldMineFrontier.Input",
     "GoldMineFrontier.Economy",
     "GoldMineFrontier.Mining",
     "GoldMineFrontier.Vehicles",
@@ -17,7 +18,9 @@
     "GoldMineFrontier.Construction",
     "GoldMineFrontier.Save",
     "GoldMineFrontier.Online",
-    "GoldMineFrontier.UI"
+    "GoldMineFrontier.UI",
+    "UnityEngine.UI",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

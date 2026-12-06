@@ -23,6 +23,7 @@ namespace GoldMineFrontier.Tests.EditMode
             { "Core",         new string[0] },
             { "Data",         new[] { "Core" } },
             { "AI",           new[] { "Core" } },
+            { "Input",        new[] { "Core" } },
             { "Economy",      new[] { "Core", "Data" } },
             { "Mining",       new[] { "Core", "Data", "Economy" } },
             { "Vehicles",     new[] { "Core", "Data", "AI", "Economy" } },
@@ -34,12 +35,19 @@ namespace GoldMineFrontier.Tests.EditMode
             { "Construction", new[] { "Core", "Data", "Economy", "Mining", "Processing", "Logistics", "Vehicles" } },
             { "Save",         new[] { "Core" } },
             { "Online",       new[] { "Core", "Economy" } },
-            { "UI",           new[] { "Core", "Data", "AI", "Economy", "Mining", "Vehicles", "Processing", "Combat",
+            { "UI",           new[] { "Core", "Data", "AI", "Input", "Economy", "Mining", "Vehicles", "Processing", "Combat",
                                       "Workers", "Logistics", "Raid", "Construction", "Save", "Online" } },
         };
 
         // Presentation-only Unity assemblies that game logic must not use (rule 4.4-7).
         private static readonly string[] PresentationAssemblies = { "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem" };
+
+        // Exceptions: UI may use all of them; Input (STEP 032) may use only the Input System to read devices.
+        private static readonly Dictionary<string, string[]> PresentationAllowed = new Dictionary<string, string[]>
+        {
+            { "UI",    PresentationAssemblies },
+            { "Input", new[] { "Unity.InputSystem" } },
+        };
 
         private static string GameRoot => Path.Combine(Application.dataPath, "_Game");
 
@@ -87,12 +95,13 @@ namespace GoldMineFrontier.Tests.EditMode
         public void GameLogic_DoesNotReferencePresentationAssemblies()
         {
             var violations = new List<string>();
-            foreach (string module in AllowedReferences.Keys.Where(m => m != "UI"))
+            foreach (string module in AllowedReferences.Keys)
             {
+                string[] allowed = PresentationAllowed.TryGetValue(module, out string[] a) ? a : new string[0];
                 var refs = ReadAsmdef(module).references ?? new string[0];
-                violations.AddRange(refs.Where(r => PresentationAssemblies.Contains(r)).Select(r => module + " -> " + r));
+                violations.AddRange(refs.Where(r => PresentationAssemblies.Contains(r) && !allowed.Contains(r)).Select(r => module + " -> " + r));
             }
-            Assert.IsEmpty(violations, "Only UI may use UI/input assemblies: " + string.Join(", ", violations));
+            Assert.IsEmpty(violations, "Only UI may use UI assemblies, and only Input/UI may use the Input System: " + string.Join(", ", violations));
         }
 
         [Test]

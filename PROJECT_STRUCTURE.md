@@ -34,6 +34,7 @@ Assets/
 │  ├─ Construction/  그리드 배치, 도로, 철거, 업그레이드
 │  ├─ Combat/        경비원·도둑 전투, 명령
 │  ├─ AI/            유닛 판단과 이동
+│  ├─ Input/         마우스·터치 → 공통 명령(이동·확대·회전·탭), 입력 잠시 끄기 (STEP 032)
 │  ├─ Raid/          도둑 습격, 도난·회수
 │  ├─ Online/        주간 랭킹, 서버 검증(MVP 이후)
 │  ├─ Save/          JSON 저장·불러오기
@@ -54,7 +55,7 @@ Assets/
 └─ AssistantCustomInstructions.txt     ← Unity AI Assistant용(비어 있음)
 ```
 각 `_Game` 하위 폴더에는 역할을 적은 `README.md`가 있다(빈 폴더도 Git에 보존).
-코드 모듈 15개(Core, Data, AI, Economy, Mining, Vehicles, Processing, Combat, Workers, Logistics, Raid, Construction, Save, Online, UI)와 Editor에는 `GoldMineFrontier.<모듈>.asmdef`가 있다(STEP 022). 참조 목록은 4.2 표와 같다. Art·Audio·Prefabs·Scenes는 코드가 없어 asmdef 없음.
+코드 모듈 16개(Core, Data, AI, Input, Economy, Mining, Vehicles, Processing, Combat, Workers, Logistics, Raid, Construction, Save, Online, UI)와 Editor에는 `GoldMineFrontier.<모듈>.asmdef`가 있다(STEP 022, Input은 STEP 032에 추가). 참조 목록은 4.2 표와 같다. Art·Audio·Prefabs·Scenes는 코드가 없어 asmdef 없음.
 
 ## 3. 주요 클래스
 | 클래스 | 위치 | 책임 | 추가 단계 |
@@ -73,6 +74,10 @@ Assets/
 | GameLog | Assets/_Game/Core | 로그 양식 `[분류] 무슨 일: 이유 (값)`. Info는 에디터·개발 빌드에서만, Warning/Error/Exception은 항상 | STEP 028 |
 | QuarterViewMath | Assets/_Game/UI/Camera | 쿼터뷰 카메라 순수 계산: 각도→회전, 바라보는 점·거리→위치, 가로 시야각, 영역(폭·높이·깊이) 전체가 화면에 들어오는 최소 거리(8개 모서리 기준, 여백 비율) | STEP 031 |
 | QuarterViewCamera | Assets/_Game/UI/Camera | 게임 카메라(Main Camera에 부착): 원근 쿼터뷰, Focus·Distance·FitDistance·Yaw·Pitch 제공, 시작 시·화면 비율 변경 시 광산 전체 맞춤(FitWholeArea), ApplyView. 이동·확대·회전은 STEP 033~035에서 이 컴포넌트를 통해 | STEP 031 |
+| InputCommandType / InputCommand / PointerSample | Assets/_Game/Input | 공통 명령 종류(Pan·Zoom·Rotate·Tap)와 명령 값(위치·이동량 px·확대 배율·회전 각도) / 눌린 손가락 하나(id·위치) | STEP 032 |
+| GestureRecognizer | Assets/_Game/Input | 순수 계산: 손가락 위치 → 명령. 한 손가락 = 탭(짧게·안 움직임) 또는 이동, 두 손가락 = 확대 또는 회전 중 먼저 기준을 넘은 하나로 고정, 두 손가락 뒤 남은 손가락은 다 뗄 때까지 무시, UI에서 시작한 제스처 무시, Cancel(입력 차단), 마우스 휠 확대·오른쪽 끌기 회전 | STEP 032 |
+| GameInput | Assets/_Game/Input | IGameSystem(GameBootstrap 자식): 매 프레임 Input System(EnhancedTouch·Mouse)을 읽어 `Commands`(이번 프레임 명령 목록) 제공, `Current`, AddBlocker/RemoveBlocker(이유별 입력 잠시 끄기), SetUiHitTest, 끌기 기준은 화면 3 mm(dpi 환산), 제스처 끝날 때 개발 로그 1줄 | STEP 032 |
+| UiPointerFilter | Assets/_Game/UI | EventSystem에 부착: 화면 좌표가 UI 위인지 판정(EventSystem.RaycastAll)해 GameInput에 등록 | STEP 032 |
 | WorldScale | Assets/_Game/Core | 월드 크기 기준 상수: 1 unit = 1 m, 지면 y = 0, 건설 격자 셀 2 m, 광부 키 1.75 m(1.60~1.90), 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m, 도로 폭 2셀. CellsToMeters, IsOnGrid(격자 정렬 검사). 값 설명은 ART_GUIDE 3절 | STEP 030 |
 | EntityStateChangedEvent | Assets/_Game/Core | 개체 상태 변경 알림: EntityId·Change(`모듈.항목`)·OldValue·NewValue | STEP 028 |
 | MoneyChangedEvent / InventoryChangedEvent | Assets/_Game/Economy | 자금 변경 알림(이전·이후·Delta·거래 ID·사유) / 재고 변경 알림(저장소 ID·자원 키·이전·이후·Delta·거래 ID). 발행은 Wallet(040)·Inventory(042)만 | STEP 028 |
@@ -99,6 +104,7 @@ Assets/
 | EventSystemTests (테스트) | Tests/EditMode | 이벤트 전달·순서·종류 분리, 해제, 중복 등록 거부, 전달 중 등록·해제, 실패 처리기 격리, 무한 반복 중단, 해제 누락 보고, 이벤트 값, readonly struct, 로그 양식. (PlayMode GameBootstrapTests: 게임 전체 EventBus가 장면 전환 후에도 유지) | STEP 028 |
 | TestMineSceneTests (테스트) | Tests/PlayMode | TestMine 장면: 시작 담당 준비, 지면(크기·높이·Collider), 경계 4면 60 m, 광맥 2·건물 5(이름·Collider·경계 안·지면 위), 서로 겹침 없음, 조명 그림자·카메라, 머티리얼 누락 없음, 건물 2 m 격자 정렬, 금 창고 = 카드 2×2셀, 크기 비교 물체 = WorldScale | STEP 029·030 |
 | QuarterViewMathTests / QuarterViewCameraTests (테스트) | Tests/EditMode, Tests/PlayMode | 아래로 50°·대각선 45° 회전, 위치·화면 중앙, 4:3·16:9·20:9·21:9에서 광산 8개 모서리가 화면 안이면서 화면의 90~96% 사용, 넓은 화면일수록 거리 같거나 짧음 / 실제 장면: 원근·각도·처음엔 전체 보기, 경계·광맥·건물 모두 화면 안, 화면 비율 바꾸면 다시 맞춤 | STEP 031 |
+| GestureRecognizerTests / GameInputTests (테스트) | Tests/EditMode, Tests/PlayMode | 탭·길게 누름, 이동 거리 1:1, 마우스 = 한 손가락, 확대만·축소·회전만(서로 안 섞임), 두 손가락 뒤 남은 손가락 무시, 이동 중 두 번째 손가락, UI에서 시작한 제스처 무시·UI에 손가락 닿으면 중단, 입력 차단 후 다시 동작, 손가락 바뀜 무시, 휠 배율·UI 위 휠 무시, 오른쪽 끌기 회전 / 실제 장면: 시작·순서·터치 읽기 켜짐, 차단 이유별 켜고 끄기, EventSystem·Input System UI 모듈·UI 판정 등록, 버튼 영역 판정 | STEP 032 |
 | WorldScaleTests (테스트) | Tests/EditMode | 기본 단위·셀 크기·도로 폭 고정, 크기 기준 상호 일관성(트럭이 차로에 들어감 등), 격자 정렬 판정, 모든 건물 카드가 광산 안에 들어감 | STEP 030 |
 | SaveFormatTests (테스트) | Tests/EditMode | 저장→읽기→복원 왕복(값·ID 연결·ID 이어서 발급), 양식 버전 기록, 빈/깨진/새 게임 파일 거부, 키 규칙, 구역 버전(새 버전 거부·옛 버전 변환), 없는/모르는 구역, 하나라도 틀리면 아무것도 안 바뀜 | STEP 027 |
 
@@ -128,7 +134,7 @@ L0  Core (부트스트랩 · 게임 시간 · 이벤트 · 고유 ID · 진단 �
 | **Core** | 게임 시작 순서, 30FPS 설정, 게임 시간·배속(STEP 037~038), 이벤트 발행·구독(028), 고유 ID(024), 진단 로그, `ISaveable` 같은 공용 인터페이스 | (없음) | 모든 게임 모듈 |
 | **Data** | 바뀌지 않는 설정값(광맥·광부 유형·장비·건물·경제 수치) ScriptableObject와 값 검사 | Core | 런타임 상태 보관 금지 |
 | **AI** | NavMesh 이동, 목적지 도착 판정, 범용 상태 머신 틀(구체적 행동 규칙은 각 도메인이 가짐) | Core (+ Unity.AI.Navigation 패키지) | 모든 도메인 |
-| **Input** | 마우스·터치를 공통 명령(드래그·핀치·탭)으로 변환 | Core | 모든 도메인 |
+| **Input** | 마우스·터치를 공통 명령(이동·확대·회전·탭)으로 변환, 제스처 충돌 방지, 입력 잠시 끄기(STEP 032) | Core (+ Unity.InputSystem — 장치 읽기) | 모든 도메인·UnityEngine.UI(화면 버튼 판정은 UI가 함수로 넘겨줌) |
 | **Economy** | 자금 증감·구매 가능 판단·거래 ID·중복 거래 방지(040), 저장소별 재고·용량·음수 방지(042), 저장소 간 자원 이전과 총량 보존(043) | Core, Data | 모든 도메인·UI |
 | **Mining** | 광맥 상태(잔여 매장량·작업 인원 예약), 채굴량 계산, 광석 배치·품위 보존(050). 채굴 결과는 Economy 저장소에 넣음 | Core, Data, Economy | Workers(광부는 **ID 숫자로만** 기록) |
 | **Vehicles** | 장비·트럭 상태(연료·내구도·운전원 ID·적재), 경로 이동, 고장·수리 | Core, Data, AI, Economy | Workers, Logistics |
@@ -141,7 +147,7 @@ L0  Core (부트스트랩 · 게임 시간 · 이벤트 · 고유 ID · 진단 �
 | **Save** | 저장 파일 버전·JSON·안전한 파일 교체. 각 시스템이 구현한 `ISaveable`만 다룸 | Core | 도메인을 직접 참조하지 않음 |
 | **경영 통계** (STEP 088) | 이벤트를 구독해 일일 생산·매출·병목 집계(읽기 전용). 위치는 STEP 088에서 확정 | Core ~ L3 모든 도메인(읽기) | 게임 상태 변경 금지 |
 | **Online** (MVP 이후) | 인증·주간 랭킹 제출. 연결 실패해도 오프라인 게임은 계속됨 | Core, Economy, 통계(읽기) | 도메인이 Online을 참조하는 것 |
-| **UI** | HUD·팝업·정보 창, 카메라·선택 표시. 상태는 읽기/이벤트로 받고, 변경은 각 시스템 명령 함수 호출로만 | 모든 아래층 (+ UnityEngine.UI, Unity.TextMeshPro, Unity.InputSystem — UI만 사용 가능) | 게임 로직이 UI를 참조하는 것 |
+| **UI** | HUD·팝업·정보 창, 카메라·선택 표시. 상태는 읽기/이벤트로 받고, 변경은 각 시스템 명령 함수 호출로만 | 모든 아래층 (+ UnityEngine.UI, Unity.TextMeshPro — UI만 사용 가능, Unity.InputSystem — Input·UI만 사용 가능) | 게임 로직이 UI를 참조하는 것 |
 
 ### 4.3 생산 흐름 (광석이 금이 되기까지)
 ```
@@ -221,6 +227,14 @@ SaveFileData { formatVersion: 1, gameVersion: "0.1.0", savedAtUtc: "2026-…Z",
 - 처리기 안에서 같은 이벤트를 다시 발행하지 않는다(16단 넘으면 `[Events] Publish stopped` 오류로 중단).
 - 처리기에서 오류가 나도 게임은 멈추지 않고 `[Events] Handler ... failed` 오류가 기록된다.
 
+### 4.9 입력 규칙 (STEP 032)
+- **장치는 Input 모듈만 읽는다.** 카메라·선택·건설 등은 `GameInput.Current.Commands`(이번 프레임의 공통 명령)만 읽는다. Mouse·Touchscreen·구 Input Manager를 직접 쓰지 않는다.
+- 명령: **Pan**(한 손가락·왼쪽 끌기, px) · **Zoom**(두 손가락 벌리기·휠, 배율 >1 = 가까이) · **Rotate**(두 손가락 비틀기·오른쪽 끌기, 도, + = 화면 반시계) · **Tap**(짧게 누르고 안 움직임 = 선택).
+- **충돌 방지**: 한 번에 한 종류. 두 손가락은 확대/회전 중 먼저 기준(6% / 10°)을 넘은 것으로 고정. 두 손가락 뒤에는 모두 뗄 때까지 이동·탭 없음.
+- **UI 우선**: 화면 버튼 위에서 시작한 제스처는 맵에 전달하지 않는다(UiPointerFilter). 새 장면에는 EventSystem + InputSystemUIInputModule + UiPointerFilter를 둔다.
+- **입력 잠시 끄기**: 팝업 등은 `AddBlocker("이유")` / 닫을 때 같은 이유로 `RemoveBlocker`. 모든 이유가 풀려야 다시 켜진다. 눌려 있던 손가락은 뗄 때까지 무시.
+- 입력은 게임 일시 정지 중에도 동작한다(실제 시간 기준).
+
 ## 5. 장면 (Scenes)
 | 장면 | 경로 | 빌드 포함 | 용도 |
 |---|---|---|---|
@@ -229,7 +243,9 @@ SaveFileData { formatVersion: 1, gameVersion: "0.1.0", savedAtUtc: "2026-…Z",
 **TestMine 구성** (1 unit = 1 m, 크기 규격은 ART_GUIDE 3절 — STEP 030 확정)
 ```
 GameBootstrap            ← 항상 맨 위. 시스템은 이 오브젝트의 자식으로 추가
+└─ GameInput             ← 입력 시스템(STEP 032, InitOrder 300). 장면이 바뀌어도 유지
 Main Camera              ← QuarterViewCamera(STEP 031): 원근, 내려다보는 각 50°, 대각선 45°, 시야 35°, 시작 시 광산 전체(60×8×60 m)가 화면에 들어오도록 거리 자동 계산(20:9 기준 약 135 m), 화면 비율이 바뀌면 다시 계산
+EventSystem              ← EventSystem + InputSystemUIInputModule(새 입력 방식용 UI 모듈) + UiPointerFilter(화면 버튼 위 판정을 GameInput에 등록)
 Environment
 ├─ Directional Light     ← 회전(50, 330, 0), 부드러운 그림자, 밝기 1.2
 └─ Global Volume

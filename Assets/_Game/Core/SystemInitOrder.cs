@@ -9,6 +9,7 @@ namespace GoldMineFrontier.Core
     {
         public const int Time = 100;              // STEP 037 game time
         public const int Events = 200;            // STEP 028 diagnostics / events
+        public const int Input = 300;             // STEP 032 mouse/touch to commands
         public const int Economy = 1000;          // STEP 040-043 wallet, inventory, transfer
         public const int Domains = 2000;          // Mining, Vehicles, Processing, Combat
         public const int DependentDomains = 3000; // Workers, Logistics, Raid

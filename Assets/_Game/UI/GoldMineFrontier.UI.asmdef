@@ -5,6 +5,7 @@
     "GoldMineFrontier.Core",
     "GoldMineFrontier.Data",
     "GoldMineFrontier.AI",
+    "GoldMineFrontier.Input",
     "GoldMineFrontier.Economy",
     "GoldMineFrontier.Mining",
     "GoldMineFrontier.Vehicles",
