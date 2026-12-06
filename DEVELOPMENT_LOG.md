@@ -104,3 +104,12 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 발견: MCP PlayMode 테스트가 EditorSettings의 Enter Play Mode Options를 일시 변경 → 파일에 남음 → 메모리의 원래값으로 SaveAssets 하여 복원(KI-016). EditorSettings.asset에는 Unity 자동 형식 갱신(serializedVersion 13→15, 기본값 필드 2개 추가)만 남아 함께 커밋. 게임 코드 asmdef 부재로 테스트가 게임 코드를 참조 못 함 → STEP 022(KI-015).
 - Git: 이 단계 커밋(`git log --grep "STEP 019"`), GitHub push
 - 다음 작업: STEP 020 최초 Android 빌드(실기기 설치·실행)
+
+## STEP 020 — COMPLETED (2026-12-06)
+
+최초 실기기 실행. 테스트 장면: SampleScene에 임시 묶음 STEP020_TestObjects(TestGround 평면 3배, TestCube 2m·45° 회전, URP Lit 재질 확인) 추가 후 저장. Android 개발 빌드 Builds/Android/step020_dev.apk(53MB, 377초) → aapt2: com.cykim.goldminefrontier 0.1.0, minSdk 25/targetSdk 36, arm64-v8a, debuggable, screenOrientation=11(가로) → Galaxy A52s에 adb 설치(35초).
+테스트: 실행 통과(콜드 0.68초, Vulkan Adreno 642L, Unity 오류 0) / 가로 화면 통과(2400×1080, ROTATION_90) / 렌더링 통과(스크린샷: 큐브·바닥·하늘·그림자·Development Build 표시) / FPS 30.1 안정 3회 / 메모리 PSS 약 270→295MB / 온도 22.5→24.8°C / 홈→복귀 통과(HOT 0.07초, 같은 프로세스, onPause·onResume 정상) / 종료 통과(프로세스 종료, crash 버퍼 0) / 개발자 실기기 직접 확인 통과(아이콘 실행·가로 유지·최근 앱에서 종료). 성능 기준선은 TEST_PLAN.md 7절.
+참고: 첫 실행 시 삼성 전체 화면 안내가 한 번 표시됨(정상). 큐브 면의 작은 그림자 얼룩 → KI-017.
+- Git: 이 단계 커밋(`git log --grep "STEP 020"`), GitHub push
+- 다음 작업: STEP 021 전체 시스템 의존 관계 설계 (PHASE 03 시작)
+빌드 부수 변경: ProjectSettings.asset preloadedAssets에 InputSystem_Actions 자동 추가(Input System 정상 동작, KI-018) — 함께 커밋.

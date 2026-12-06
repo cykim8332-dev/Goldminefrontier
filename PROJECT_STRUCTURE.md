@@ -70,4 +70,4 @@ Assets/
 ## 5. 장면 (Scenes)
 | 장면 | 경로 | 빌드 포함 | 용도 |
 |---|---|---|---|
-| SampleScene | Assets/_Game/Scenes/SampleScene.unity | O (index 0) | 카메라·조명·볼륨만 있는 빈 장면(임시). 테스트 광산 장면은 STEP 029 |
+| SampleScene | Assets/_Game/Scenes/SampleScene.unity | O (index 0) | 카메라·조명·볼륨 + 임시 물체 묶음 `STEP020_TestObjects`(TestGround 평면 30m, TestCube 2m). 실기기 렌더링 확인용 — STEP 029 테스트 광산 장면 제작 시 정리 |

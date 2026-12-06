@@ -76,3 +76,17 @@ Unity 에디터가 **이 프로젝트를 열고 있지 않을 때만** 가능하
 ### 6.6 STEP 019 기준 결과
 - EditMode 7/7 통과, PlayMode 2/2 통과(Unity 창 비활성 상태에서도 정상 진행).
 - 실패 감지 확인: 일부러 기대값을 틀리게 바꾸자 "Expected: 5 But was: 4"로 실패 표시 → 원복 후 7/7 통과.
+
+## 7. 실기기 성능 기준선 (STEP 020, 2026-12-06)
+| 항목 | 값 | 측정 방법 |
+|---|---|---|
+| 빌드 | 개발 빌드, IL2CPP ARM64, Vulkan(Adreno 642L), APK 53MB, 빌드 6분 17초 | MCP manage_build, aapt2 |
+| 설치 | 35초 (adb install -r) | adb |
+| 시작 | 콜드 스타트 창 표시 0.68초(스플래시 이후 장면 표시) / 홈→복귀 0.07초 | `adb shell am start -W` |
+| 화면 | 2400×1080 가로(ROTATION_90), 디스플레이 120Hz | dumpsys window |
+| FPS | **30.1 안정**(3회 측정 동일) — Unity 모바일 기본값 30. 명시 설정은 STEP 023(KI-002) | `dumpsys SurfaceFlinger --latency "<SurfaceView BLAST 레이어>"` 프레임 타임스탬프 |
+| 메모리(PSS) | 시작 직후 약 270MB → 약 2분 후 약 295MB | `dumpsys meminfo com.cykim.goldminefrontier` |
+| 온도(배터리) | 22.5°C → 24.8°C | `dumpsys battery` |
+| 충돌·오류 | 0 (crash 버퍼 0줄, Unity 오류 0) | `adb logcat -b main,crash` |
+- 장면 내용: 빈 장면 + 큐브·평면(최소 부하). 이후 성능 비교의 출발점으로 사용한다.
+- 화면 확인은 `adb shell screencap`으로 캡처해 볼 수 있다. 첫 실행 시 삼성 "전체 화면 모드" 안내가 한 번 뜨며, 가장자리 스와이프 후 "확인"으로 닫힌다(게임 문제 아님).

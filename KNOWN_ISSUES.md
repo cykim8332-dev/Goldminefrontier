@@ -7,7 +7,7 @@
 | ID | 내용 | 관련 파일/위치 | 심각도 | 해결 시점 | 상태 |
 |---|---|---|---|---|---|
 | KI-001 | ClaudeCodeForUnity의 구식 API 경고 CS0618 4건 (GetApplicationIdentifier 등). 서드파티라 수정하지 않음 | Assets/DropBearGames/ClaudeCodeForUnity/Editor/Tools/ProjectSettingsTool.cs | 낮음 | 도구 업데이트 시 | 미해결 |
-| KI-002 | 30FPS 목표는 설정 메뉴가 없어 코드로 지정해야 함 (`Application.targetFrameRate = 30`) | Assets/_Game/Core (예정) | 중간 | STEP 023 게임 초기화 | 미해결 |
+| KI-002 | 30FPS 목표는 설정 메뉴가 없어 코드로 지정해야 함 (`Application.targetFrameRate = 30`). STEP 020 실기기에서 Unity 기본값으로 30FPS 확인됨 — 의도를 명확히 하기 위해 여전히 코드로 지정 예정 | Assets/_Game/Core (예정) | 중간 | STEP 023 게임 초기화 | 미해결 |
 | KI-003 | 안전 영역 밖까지 렌더링(renderOutsideSafeArea = on) → 노치·펀치홀에 UI가 가려질 수 있음 | ProjectSettings (Android) | 중간 | UI 단계(STEP 044 HUD / 120) | 미해결 |
 | KI-004 | 미사용 패키지 유지 중: AI Inference, Version Control(collab-proxy), Multiplayer Center, Rider (개발자 결정) | Packages/manifest.json | 낮음 | 필요 시 재검토 | 미해결 |
 | KI-005 | 프로젝트가 HDD에 있어 첫 빌드 약 25분, 이후 약 7분. C: SSD 여유 약 54GB | D:\user\Goldminefrontier | 낮음 | 필요 시 SSD 이전 검토 | 미해결 |
@@ -21,6 +21,8 @@
 | KI-014 | 새로 추가한 `git restore` 확인 창 규칙이 이번 세션에서는 작동하지 않음(설정 재적용 전으로 추정) | .claude/settings.json | 낮음 | 다음 세션에서 재확인 | 미해결 |
 | KI-015 | 게임 코드용 Assembly Definition이 아직 없음 → 테스트 어셈블리가 게임 코드(Assembly-CSharp)를 참조할 수 없음. 게임 코드 asmdef를 만든 뒤 테스트 asmdef references에 추가 필요 | Assets/_Game, Tests/*.asmdef | 중간 | STEP 022 네임스페이스·asmdef 결정 | 미해결 |
 | KI-016 | MCP for Unity의 PlayMode 테스트 실행이 Enter Play Mode Options(도메인 리로드 끄기)를 잠시 바꾸고 메모리에서는 복원하지만, 실행 중 저장된 값이 EditorSettings.asset 파일에 남을 수 있음 | ProjectSettings/EditorSettings.asset | 낮음 | PlayMode 테스트 후 매번 git status 확인(TEST_PLAN 6.2) | 미해결(우회) |
+| KI-017 | 실기기에서 임시 큐브 면에 작은 어두운 그림자 얼룩(shadow acne로 추정) | URP 그림자 설정(Mobile_RPAsset)·라이트 Bias | 낮음 | 조명 설정(STEP 029 테스트 광산 / 아트 단계) 시 재확인 | 미해결 |
+| KI-018 | Android 빌드 후 ProjectSettings.asset의 preloadedAssets에 InputSystem_Actions가 자동 추가됨(Input System이 프로젝트 전체 입력 액션을 빌드에 포함시키는 정상 동작, 기능 영향 없음) | ProjectSettings/ProjectSettings.asset | 낮음 | 빌드 후 git diff에 나타나면 이 항목 참고. 입력 단계(STEP 032)에서 재확인 | 정보 |
 
 ## 해결됨
 | ID | 내용 | 해결 단계 |
