@@ -7,7 +7,6 @@
 | ID | 내용 | 관련 파일/위치 | 심각도 | 해결 시점 | 상태 |
 |---|---|---|---|---|---|
 | KI-001 | ClaudeCodeForUnity의 구식 API 경고 CS0618 4건 (GetApplicationIdentifier 등). 서드파티라 수정하지 않음 | Assets/DropBearGames/ClaudeCodeForUnity/Editor/Tools/ProjectSettingsTool.cs | 낮음 | 도구 업데이트 시 | 미해결 |
-| KI-002 | 30FPS 목표는 설정 메뉴가 없어 코드로 지정해야 함 (`Application.targetFrameRate = 30`). STEP 020 실기기에서 Unity 기본값으로 30FPS 확인됨 — 의도를 명확히 하기 위해 여전히 코드로 지정 예정 | Assets/_Game/Core (예정) | 중간 | STEP 023 게임 초기화 | 미해결 |
 | KI-003 | 안전 영역 밖까지 렌더링(renderOutsideSafeArea = on) → 노치·펀치홀에 UI가 가려질 수 있음 | ProjectSettings (Android) | 중간 | UI 단계(STEP 044 HUD / 120) | 미해결 |
 | KI-004 | 미사용 패키지 유지 중: AI Inference, Version Control(collab-proxy), Multiplayer Center, Rider (개발자 결정) | Packages/manifest.json | 낮음 | 필요 시 재검토 | 미해결 |
 | KI-005 | 프로젝트가 HDD에 있어 첫 빌드 약 25분, 이후 약 7분. C: SSD 여유 약 54GB | D:\user\Goldminefrontier | 낮음 | 필요 시 SSD 이전 검토 | 미해결 |
@@ -22,6 +21,7 @@
 | KI-016 | MCP for Unity의 PlayMode 테스트 실행이 Enter Play Mode Options(도메인 리로드 끄기)를 잠시 바꾸고 메모리에서는 복원하지만, 실행 중 저장된 값이 EditorSettings.asset 파일에 남을 수 있음 | ProjectSettings/EditorSettings.asset | 낮음 | PlayMode 테스트 후 매번 git status 확인(TEST_PLAN 6.2) | 미해결(우회) |
 | KI-017 | 실기기에서 임시 큐브 면에 작은 어두운 그림자 얼룩(shadow acne로 추정) | URP 그림자 설정(Mobile_RPAsset)·라이트 Bias | 낮음 | 조명 설정(STEP 029 테스트 광산 / 아트 단계) 시 재확인 | 미해결 |
 | KI-018 | Android 빌드 직후 ProjectSettings.asset의 preloadedAssets에 InputSystem_Actions가 임시로 추가되었다가 이후 Unity가 다시 제거함(Input System이 입력 액션을 빌드에 포함시키는 정상 동작, 기능 영향 없음). 빌드 직후 커밋하면 이 임시값이 들어가므로, 빌드 후에는 SaveAssets 뒤 diff를 확인하고 `preloadedAssets: []` 상태로 커밋 | ProjectSettings/ProjectSettings.asset | 낮음 | 빌드 후 git diff에 나타나면 이 항목 참고. 입력 단계(STEP 032)에서 재확인 | 정보 |
+| KI-019 | 첫 장면을 다시 불러오면 장면 안의 GameBootstrap 사본이 "Duplicate GameBootstrap removed" 경고를 남김(의도된 중복 제거, 동작 정상) | Assets/_Game/Core/GameBootstrap.cs | 낮음 | 장면이 여러 개가 되면 전용 Boot 장면(한 번만 로드) 도입 검토 | 정보 |
 
 ## 해결됨
 | ID | 내용 | 해결 단계 |
@@ -29,5 +29,6 @@
 | KR-001 | Active Input Handling = Both로 Android 빌드 경고 → Input System 전용으로 전환 | STEP 004 추가 정리 (2026-12-01), STEP 013 빌드에서 경고 미표시 확인 |
 | KR-002 | MCP for Unity 패키지가 git #main 추종 → 10.3.0 커밋으로 고정 | STEP 015 |
 | KR-003 | 장면 이동 후 EditorBuildSettings.asset에 옛 경로 잔존 → 새 경로로 저장 | STEP 014 |
+| KR-006 | (KI-002) 30FPS 코드 지정 → GameBootstrap.Awake에서 Application.targetFrameRate = 30, vSyncCount = 0 (PlayMode 테스트로 확인) | STEP 023 |
 | KR-005 | (KI-015) 게임 코드 asmdef 부재로 테스트가 게임 코드를 참조 못 함 → 모듈별 GoldMineFrontier.<모듈>.asmdef 생성, 테스트 asmdef가 전부 참조 | STEP 022 |
 | KR-004 | (KI-006) Git 작성자 이메일이 로컬 가짜 주소 → GitHub noreply 주소로 교체(이후 커밋부터 적용, 이전 9개 커밋은 옛 주소 유지) | STEP 018 |

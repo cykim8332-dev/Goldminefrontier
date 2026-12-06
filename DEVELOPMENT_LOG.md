@@ -128,3 +128,10 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류 0 / EditMode 11/11(기존 7 + 신규 4) / PlayMode 2/2 / 강제 확인: 임시 파일로 Mining→Workers 참조 시 CS0234 오류 1건(차단 확인), 금지 줄 제거 후 Workers→Mining 참조는 컴파일·로드 성공(허용 확인) → 임시 파일 2개(.meta 포함) 삭제(확인 창 승인) 후 오류 0 / EditorSettings 임시 변경(KI-016) SaveAssets로 원복.
 - Git: 이 단계 커밋(`git log --grep "STEP 022"`), GitHub push
 - 다음 작업: STEP 023 게임 초기화 시스템(Core 부트스트랩, 30FPS 설정 — KI-002)
+
+## STEP 023 — COMPLETED (2026-12-06)
+
+게임 초기화 시스템(첫 게임 코드, 모듈 Core). IGameSystem(SystemName·InitOrder·Initialize·Shutdown), SystemInitOrder(계층별 시작 번호), SystemInitializer(순수 C#: null·같은 타입·같은 번호 사전 거부, 순서대로 시작, 실패 시 이미 시작된 시스템 역순 종료 후 Failed·이유·예외 보관, 종료는 역순, 중복 초기화 거부), GameBootstrap(MonoBehaviour, DefaultExecutionOrder -10000: 단일 인스턴스, 중복은 경고 후 Destroy, 루트로 옮겨 DontDestroyOnLoad, targetFrameRate 30·vSyncCount 0, 자식 IGameSystem 수집·시작, 실패 시 LogError+LogException(숨기지 않음), OnDestroy에서 ShutdownAll, SubsystemRegistration에서 정적값 리셋). SampleScene 맨 위에 GameBootstrap 배치. 사용 API는 설치본에서 실행해 확인.
+테스트: 컴파일 오류 0 / EditMode 19/19(신규 SystemInitializerTests 8: 순서·역순 종료, 빈 목록, 실패 시 되돌리기, 같은 타입·같은 번호·null 거부, 2회 초기화 거부, 종료 2회 안전) / PlayMode 5/5(신규 GameBootstrapTests 3: 장면 시작 시 Ready·30FPS, 장면 재로드 후에도 1개 유지·원본 생존, 실행 중 추가 생성분 제거) / ArchitectureTests(네임스페이스·참조) 통과 / 실기기 30FPS 재측정은 미실행(STEP 020에서 기본 30 확인, 다음 실기기 테스트 STEP 036). KI-002 해결, KI-019(재로드 시 중복 제거 경고, 정보) 추가.
+- Git: 이 단계 커밋(`git log --grep "STEP 023"`), GitHub push
+- 다음 작업: STEP 024 공통 고유 ID 시스템

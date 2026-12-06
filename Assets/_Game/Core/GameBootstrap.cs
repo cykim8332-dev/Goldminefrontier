@@ -1,0 +1,81 @@
+using UnityEngine;
+
+namespace GoldMineFrontier.Core
+{
+    /// <summary>
+    /// The single game start point. Place one in the first scene; put system components on its children.
+    /// Sets 30 FPS, starts systems in order, survives scene changes, and destroys any duplicate.
+    /// (게임 시작 담당. 장면이 바뀌어도 유지되고, 두 번째로 생긴 것은 스스로 제거된다)
+    /// </summary>
+    [DefaultExecutionOrder(-10000)]
+    [DisallowMultipleComponent]
+    public sealed class GameBootstrap : MonoBehaviour
+    {
+        public const int TargetFrameRate = 30;
+        private const string LogPrefix = "[Boot] ";
+
+        private readonly SystemInitializer _initializer = new SystemInitializer();
+
+        /// <summary>The running bootstrap, or null before start / after shutdown.</summary>
+        public static GameBootstrap Instance { get; private set; }
+
+        public SystemInitializer.InitState State => _initializer.State;
+
+        public SystemInitializer Initializer => _initializer;
+
+        // Static values survive between Play sessions when domain reload is disabled (KI-016),
+        // so clear them before each run.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Instance = null;
+        }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Debug.LogWarning(LogPrefix + "Duplicate GameBootstrap on '" + gameObject.name + "' removed. Only one may exist.");
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+
+            // DontDestroyOnLoad only works on root objects.
+            if (transform.parent != null)
+            {
+                transform.SetParent(null);
+            }
+            DontDestroyOnLoad(gameObject);
+
+            Application.targetFrameRate = TargetFrameRate;
+            QualitySettings.vSyncCount = 0; // otherwise targetFrameRate is ignored on desktop
+
+            IGameSystem[] systems = GetComponentsInChildren<IGameSystem>(true);
+            if (_initializer.InitializeAll(systems))
+            {
+                Debug.Log(LogPrefix + "Ready. Systems started: " + systems.Length + ", target FPS " + TargetFrameRate + ".");
+            }
+            else
+            {
+                Debug.LogError(LogPrefix + "Initialization failed: " + _initializer.FailureMessage);
+                if (_initializer.FailureException != null)
+                {
+                    Debug.LogException(_initializer.FailureException, this);
+                }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance != this)
+            {
+                return;
+            }
+
+            _initializer.ShutdownAll();
+            Instance = null;
+        }
+    }
+}

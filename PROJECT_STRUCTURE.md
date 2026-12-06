@@ -53,10 +53,12 @@ Assets/
 코드 모듈 15개(Core, Data, AI, Economy, Mining, Vehicles, Processing, Combat, Workers, Logistics, Raid, Construction, Save, Online, UI)와 Editor에는 `GoldMineFrontier.<모듈>.asmdef`가 있다(STEP 022). 참조 목록은 4.2 표와 같다. Art·Audio·Prefabs·Scenes는 코드가 없어 asmdef 없음.
 
 ## 3. 주요 클래스
-아직 게임 코드 없음. (STEP 023 게임 초기화 시스템부터 추가 예정)
-
 | 클래스 | 위치 | 책임 | 추가 단계 |
 |---|---|---|---|
+| IGameSystem (인터페이스) | Assets/_Game/Core | 게임 시스템의 약속: SystemName, InitOrder, Initialize(), Shutdown() | STEP 023 |
+| SystemInitOrder | Assets/_Game/Core | 시작 순서 번호(Time 100, Events 200, Economy 1000, Domains 2000, DependentDomains 3000, Construction 4000, Services 5000, Presentation 6000) | STEP 023 |
+| SystemInitializer | Assets/_Game/Core | 순수 C#: 검사(null·같은 타입·같은 순서 번호 거부) → InitOrder 순으로 시작 → 실패 시 시작된 것 역순 종료 → ShutdownAll 역순, 1회만 초기화 | STEP 023 |
+| GameBootstrap | Assets/_Game/Core | 장면의 단일 시작점(실행 순서 -10000): 30FPS·vSync 0 설정, 자식의 IGameSystem 시작, DontDestroyOnLoad, 중복 생성 시 경고 후 제거, 정적값 리셋(도메인 리로드 꺼짐 대비) | STEP 023 |
 | ProjectSetupTests (테스트) | Assets/_Game/Tests/EditMode | 패키지명·IL2CPP/ARM64·SDK 36/25·가로 전용·빌드 장면·Input System 전용 설정 감시 | STEP 019 |
 | PlayModeSmokeTests (테스트) | Assets/_Game/Tests/PlayMode | 프레임 진행, 메인 장면 로드·카메라·조명 존재 확인 | STEP 019 |
 | ArchitectureTests (테스트) | Assets/_Game/Tests/EditMode | 모듈 asmdef 존재·이름, 참조 표(4.2) 준수, UI 전용 어셈블리 사용 금지, 네임스페이스 규칙 | STEP 022 |
@@ -129,4 +131,4 @@ MVP(STEP 110)까지 쓰는 모듈: Core, Data, AI, Input, Economy, Mining, Vehic
 ## 5. 장면 (Scenes)
 | 장면 | 경로 | 빌드 포함 | 용도 |
 |---|---|---|---|
-| SampleScene | Assets/_Game/Scenes/SampleScene.unity | O (index 0) | 카메라·조명·볼륨 + 임시 물체 묶음 `STEP020_TestObjects`(TestGround 평면 30m, TestCube 2m). 실기기 렌더링 확인용 — STEP 029 테스트 광산 장면 제작 시 정리 |
+| SampleScene | Assets/_Game/Scenes/SampleScene.unity | O (index 0) | 맨 위 `GameBootstrap`(시스템은 이 오브젝트의 자식으로 추가) + 카메라·조명·볼륨 + 임시 물체 묶음 `STEP020_TestObjects`(TestGround 평면 30m, TestCube 2m). 실기기 렌더링 확인용 — STEP 029 테스트 광산 장면 제작 시 정리 |
