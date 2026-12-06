@@ -70,6 +70,7 @@ Assets/
 | IGameEvent (인터페이스) | Assets/_Game/Core | 이벤트 메시지 표시. 이벤트는 "이미 일어난 일"을 담은 readonly struct | STEP 028 |
 | EventBus | Assets/_Game/Core | 이벤트 전달: Subscribe(같은 처리기 두 번·null 거부)/Unsubscribe/Publish(등록 순서, 처리기 하나가 실패해도 나머지 전달, 전달 중 등록·해제 안전, 16단 넘는 연쇄 발행은 무한 반복으로 보고 중단), SubscriberCount, DescribeSubscribers, ReportLeaks(해제 누락 경고) | STEP 028 |
 | GameLog | Assets/_Game/Core | 로그 양식 `[분류] 무슨 일: 이유 (값)`. Info는 에디터·개발 빌드에서만, Warning/Error/Exception은 항상 | STEP 028 |
+| WorldScale | Assets/_Game/Core | 월드 크기 기준 상수: 1 unit = 1 m, 지면 y = 0, 건설 격자 셀 2 m, 광부 키 1.75 m(1.60~1.90), 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m, 도로 폭 2셀. CellsToMeters, IsOnGrid(격자 정렬 검사). 값 설명은 ART_GUIDE 3절 | STEP 030 |
 | EntityStateChangedEvent | Assets/_Game/Core | 개체 상태 변경 알림: EntityId·Change(`모듈.항목`)·OldValue·NewValue | STEP 028 |
 | MoneyChangedEvent / InventoryChangedEvent | Assets/_Game/Economy | 자금 변경 알림(이전·이후·Delta·거래 ID·사유) / 재고 변경 알림(저장소 ID·자원 키·이전·이후·Delta·거래 ID). 발행은 Wallet(040)·Inventory(042)만 | STEP 028 |
 | SaveFileData / SaveSectionData | Assets/_Game/Save | 저장 파일 전체(formatVersion·gameVersion·savedAtUtc·구역 목록) / 시스템별 구역(key·version·json) | STEP 027 |
@@ -93,7 +94,8 @@ Assets/
 | DefinitionTests (테스트) | Tests/EditMode | 설정 카드 기본값 유효, 잘못된 값·키 보고, 키 중복 검출, 프로젝트 전체 카드 유효 | STEP 025 |
 | RuntimeDataTests (테스트) | Tests/EditMode | 상태 변경이 원본 카드(값·수정 표시)에 영향 없음, 카드 클래스 읽기 전용, 상태 독립성, Registry 규칙·알림·순서, Catalog 조회·거부 | STEP 026 |
 | EventSystemTests (테스트) | Tests/EditMode | 이벤트 전달·순서·종류 분리, 해제, 중복 등록 거부, 전달 중 등록·해제, 실패 처리기 격리, 무한 반복 중단, 해제 누락 보고, 이벤트 값, readonly struct, 로그 양식. (PlayMode GameBootstrapTests: 게임 전체 EventBus가 장면 전환 후에도 유지) | STEP 028 |
-| TestMineSceneTests (테스트) | Tests/PlayMode | TestMine 장면: 시작 담당 준비, 지면(크기·높이·Collider), 경계 4면 60 m, 광맥 2·건물 5(이름·Collider·경계 안·지면 위), 서로 겹침 없음, 조명 그림자·카메라, 머티리얼 누락 없음 | STEP 029 |
+| TestMineSceneTests (테스트) | Tests/PlayMode | TestMine 장면: 시작 담당 준비, 지면(크기·높이·Collider), 경계 4면 60 m, 광맥 2·건물 5(이름·Collider·경계 안·지면 위), 서로 겹침 없음, 조명 그림자·카메라, 머티리얼 누락 없음, 건물 2 m 격자 정렬, 금 창고 = 카드 2×2셀, 크기 비교 물체 = WorldScale | STEP 029·030 |
+| WorldScaleTests (테스트) | Tests/EditMode | 기본 단위·셀 크기·도로 폭 고정, 크기 기준 상호 일관성(트럭이 차로에 들어감 등), 격자 정렬 판정, 모든 건물 카드가 광산 안에 들어감 | STEP 030 |
 | SaveFormatTests (테스트) | Tests/EditMode | 저장→읽기→복원 왕복(값·ID 연결·ID 이어서 발급), 양식 버전 기록, 빈/깨진/새 게임 파일 거부, 키 규칙, 구역 버전(새 버전 거부·옛 버전 변환), 없는/모르는 구역, 하나라도 틀리면 아무것도 안 바뀜 | STEP 027 |
 
 > 네임스페이스 `GoldMineFrontier.<모듈>`, 테스트는 `GoldMineFrontier.Tests.EditMode/PlayMode`(STEP 022 확정). 테스트 asmdef는 모든 게임 모듈을 참조한다.
@@ -220,7 +222,7 @@ SaveFileData { formatVersion: 1, gameVersion: "0.1.0", savedAtUtc: "2026-…Z",
 |---|---|---|---|
 | TestMine | Assets/_Game/Scenes/TestMine.unity | O (index 0) | 테스트 광산 맵(STEP 029, 이전 이름 SampleScene, GUID 유지). 아래 구성 참고 |
 
-**TestMine 구성** (1 unit = 1 m 가정, 크기는 STEP 030에서 확정할 때까지 임시)
+**TestMine 구성** (1 unit = 1 m, 크기 규격은 ART_GUIDE 3절 — STEP 030 확정)
 ```
 GameBootstrap            ← 항상 맨 위. 시스템은 이 오브젝트의 자식으로 추가
 Main Camera              ← 임시 전체 보기 위치(-38, 42, -38), 원점을 바라봄. 정식 쿼터뷰 카메라는 STEP 031
@@ -235,11 +237,12 @@ TestMine                 ← 모두 Static(정적 배칭)
 ├─ OreVeins              ← 이름 = 설정 카드 이름(실제 연결은 STEP 046)
 │  ├─ Vein_TestA (-15, 18)  회색 암석 8 x 7 m
 │  └─ Vein_TestB (12, 20)   금빛 암석 6 x 5 m (고품위)
-└─ Buildings             ← 생산 흐름 순서로 북→남 배치, 각 Body(Cube) + Collider
-   ├─ OreStorage (-2, 2)       광석 저장소 8 x 6 x 3 m
-   ├─ Crusher (-16, -10)       쇄석기 5 x 5 x 5 m
-   ├─ GoldProcessing (-2, -16) 금 가공 7 x 6 x 4 m
-   ├─ GoldVault (12, -18)      금 창고 5 x 5 x 4 m
-   └─ GuardPost (24, -24)      경비 초소 3 x 3 x 3 m
+├─ Buildings             ← 생산 흐름 순서로 북→남 배치, 각 Body(Cube) + Collider
+│  ├─ OreStorage (-2, 1)       광석 저장소 4×3셀 = 8 x 6 x 3 m
+│  ├─ Crusher (-15, -11)       쇄석기 3×3셀 = 6 x 6 x 5 m
+│  ├─ GoldProcessing (-2, -15) 금 가공 4×3셀 = 8 x 6 x 4 m
+│  ├─ GoldVault (12, -18)      금 창고 2×2셀 = 4 x 4 x 4 m
+│  └─ GuardPost (24, -24)      경비 초소 2×2셀 = 4 x 4 x 4 m
+└─ ScaleReference        ← 크기 비교용(테스트 공간 안): 광부 캡슐 1.75 m × 2, 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m
 ```
-- 좌표는 (x, z). 북쪽 = +z. 광맥·건물·테스트 공간은 서로 겹치지 않고 모두 경계 안(자동 검사: TestMineSceneTests).
+- 좌표는 (x, z). 북쪽 = +z. 광맥·건물·테스트 공간은 서로 겹치지 않고 모두 경계 안, 건물은 2 m 격자에 정렬(자동 검사: TestMineSceneTests).

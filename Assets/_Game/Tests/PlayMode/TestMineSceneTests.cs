@@ -136,6 +136,57 @@ namespace GoldMineFrontier.Tests.PlayMode
             }
         }
 
+        // ---------- STEP 030: grid and scale ----------
+
+        [Test]
+        public void Buildings_SnapToBuildGrid()
+        {
+            var gridOrigin = new Vector2(-MineHalfSize, -MineHalfSize);
+            Assert.AreEqual(0f, (MineHalfSize * 2) % WorldScale.CellSize, "mine edge must be whole cells");
+            foreach (Transform building in Find("TestMine/Buildings"))
+            {
+                Bounds b = RendererBounds(building);
+                float cellsX = b.size.x / WorldScale.CellSize, cellsZ = b.size.z / WorldScale.CellSize;
+                Assert.AreEqual(Mathf.Round(cellsX), cellsX, 0.001f, building.name + " width must be whole cells");
+                Assert.AreEqual(Mathf.Round(cellsZ), cellsZ, 0.001f, building.name + " depth must be whole cells");
+                var cells = new Vector2Int(Mathf.RoundToInt(cellsX), Mathf.RoundToInt(cellsZ));
+                Assert.IsTrue(WorldScale.IsOnGrid(new Vector2(b.center.x, b.center.z), cells, gridOrigin),
+                    building.name + " must sit on grid lines");
+            }
+        }
+
+        [Test]
+        public void GoldVault_MatchesItsDefinitionFootprint()
+        {
+            // building.gold_vault_basic has a 2 x 2 cell footprint.
+            Bounds b = RendererBounds(Find("TestMine/Buildings/GoldVault"));
+            Assert.AreEqual(WorldScale.CellsToMeters(2), b.size.x, 0.01f);
+            Assert.AreEqual(WorldScale.CellsToMeters(2), b.size.z, 0.01f);
+        }
+
+        [Test]
+        public void ScaleReferences_MatchWorldScale()
+        {
+            Transform refs = Find("TestMine/ScaleReference");
+            Bounds testSpace = RendererBounds(Find("TestMine/Map/TestSpace"));
+            foreach (Transform t in refs)
+            {
+                Bounds b = RendererBounds(t);
+                Assert.AreEqual(WorldScale.GroundHeight, b.min.y, 0.01f, t.name + " must stand on the ground");
+                Assert.IsTrue(b.min.x >= testSpace.min.x && b.max.x <= testSpace.max.x && b.min.z >= testSpace.min.z && b.max.z <= testSpace.max.z,
+                    t.name + " must be inside the test space");
+                if (t.name.StartsWith("Miner"))
+                {
+                    Assert.AreEqual(WorldScale.MinerHeight, b.size.y, 0.01f, t.name);
+                }
+            }
+            // Compare with a 1 cm tolerance (Vector3.Equals is exact and fails on float rounding).
+            Vector3 truck = RendererBounds(refs.Find("DumpTruck_2.6x3x7m")).size;
+            Vector3 excavator = RendererBounds(refs.Find("Excavator_3x3.2x5m")).size;
+            Assert.Less(Vector3.Distance(WorldScale.DumpTruckSize, truck), 0.01f, "truck size " + truck);
+            Assert.Less(Vector3.Distance(WorldScale.ExcavatorSize, excavator), 0.01f, "excavator size " + excavator);
+        }
+
         [Test]
         public void Lighting_And_Camera_ArePresent()
         {

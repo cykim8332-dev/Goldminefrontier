@@ -178,3 +178,11 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류·경고 0 / EditMode 88/88(ProjectSetupTests 빌드 장면 경로 TestMine 확인 포함) / PlayMode 15/15(신규 TestMineSceneTests 8: 장면 활성·시작 담당 준비, 지면 크기·높이·Collider, 경계 4면 60 m·중심, 광맥 2개 이름·Collider·경계 안, 건물 5개 이름·Collider·경계 안·지면 위, 광맥·건물·테스트 공간 겹침 없음, 조명 그림자·카메라, 머티리얼 누락 없음) / 게임 카메라 스크린샷으로 배치 확인(Builds/Screenshots/step029_testmine.png, Git 제외) / 설정 에셋 Git 변경 없음 / 개발자 화면 확인: 통과("확인완료") / 실기기 확인: 미실행(STEP 036 카메라·선택 실기기 테스트에서 함께).
 - Git: 이 단계 커밋(`git log --grep "STEP 029"`), GitHub push
 - 다음 작업: STEP 030 월드 좌표 및 에셋 크기 규격
+
+## STEP 030 — COMPLETED (2026-12-06)
+
+월드 좌표 및 에셋 크기 규격. ART_GUIDE 3절 확정: 1 unit = 1 m, Y 위·모델 정면 +Z, 피벗 바닥 중앙, 장면에서 Scale로 크기 보정 금지(모델 자체를 실제 크기로, 임포트 Scale Factor 1), 지면 y = 0, 북 = +Z. 광부 키 1.75 m(1.60~1.90, 5.5~6.5등신), 덤프트럭 10 t 기본형 2.6×3.0×7.0 m, 굴착기 기본형 3.0×3.2×5.0 m. 건설 격자 셀 2 m(광산 남서 모서리 기준, 테스트 광산 30×30셀), 건물 바닥은 셀 정수배·가장자리 격자선 정렬, 높이 약 8 m 이하 권장, 도로 1차로 2셀(4 m), 광맥은 격자 비정렬·덮은 셀 건설 불가(STEP 091~). Core에 WorldScale 상수 클래스(CellsToMeters, IsOnGrid). TestMine 건물을 격자에 맞게 조정(광석 저장소 4×3셀 (-2,1), 쇄석기 3×3셀 (-15,-11), 금 가공 4×3셀 (-2,-15), 금 창고 2×2셀 (12,-18) = 카드 building.gold_vault_basic, 경비 초소 2×2셀 (24,-24)). 크기 비교용 ScaleReference(광부 캡슐 1.75 m ×2, 덤프트럭·굴착기 상자) 테스트 공간에 추가, 임시 머티리얼 2개(M_Temp_Miner, M_Temp_Vehicle).
+문제·해결: PlayMode 크기 비교 테스트 1건 실패 — 값은 같았으나(2.60, 3.00, 7.00) NUnit의 Vector3 비교가 소수 오차를 허용하지 않음 → 1 cm 허용 거리 비교로 수정 후 통과. 테스트 실행 중 MCP 연결 일시 끊김 → 재시도로 복구(KI-020).
+테스트: 컴파일 오류·경고 0 / EditMode 92/92(신규 WorldScaleTests 4: 기본 단위·셀·도로 폭, 크기 기준 일관성, 격자 정렬 판정, 건물 카드가 광산 안에 들어감) / PlayMode 18/18(TestMineSceneTests 신규 3: 건물 격자 정렬, 금 창고 = 카드 2×2셀, 크기 비교 물체 = WorldScale 값·지면 위·테스트 공간 안) / 스크린샷으로 크기 비교 확인(Builds/Screenshots/step030_scale.png) / 설정 에셋 Git 변경 없음.
+- Git: 이 단계 커밋(`git log --grep "STEP 030"`), GitHub push
+- 다음 작업: STEP 031 쿼터뷰 카메라 구성
