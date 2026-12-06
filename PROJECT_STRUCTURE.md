@@ -38,6 +38,7 @@ Assets/
 │  ├─ Online/        주간 랭킹, 서버 검증(MVP 이후)
 │  ├─ Save/          JSON 저장·불러오기
 │  ├─ UI/            화면, HUD, 팝업, 안전 영역
+│  │  └─ Camera/       쿼터뷰 게임 카메라(QuarterViewCamera, QuarterViewMath — STEP 031)
 │  ├─ Art/           모델, 텍스처, 머티리얼, 애니메이션
 │  │  └─ Materials/Temp/  임시 단색 머티리얼(M_Temp_*, URP Lit) — MVP용, 정식 아트(STEP 111~) 때 교체
 │  ├─ Audio/         음악, 효과음
