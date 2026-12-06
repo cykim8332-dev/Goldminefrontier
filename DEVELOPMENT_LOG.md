@@ -187,10 +187,10 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 - Git: 이 단계 커밋(`git log --grep "STEP 030"`), GitHub push
 - 다음 작업: STEP 031 쿼터뷰 카메라 구성
 
-## STEP 031 — TEST_PENDING (2026-12-06)
+## STEP 031 — COMPLETED (2026-12-06)
 
 쿼터뷰 카메라 구성. 개발자 결정: **원근(Perspective)** 방식(20:9 비교 렌더 step031_perspective.png / step031_orthographic.png 비교 후 선택). Cinemachine 등 새 패키지 없이 자체 구현(UI 모듈 `UI/Camera`): QuarterViewMath(순수 계산 — 회전·위치·가로 시야각·영역 8개 모서리가 화면에 들어오는 최소 거리), QuarterViewCamera(Main Camera에 부착, 바라보는 점 Focus·거리 Distance·전체 보기 거리 FitDistance·Yaw 45°·Pitch 50°·세로 시야 35°·여백 1.05·near 0.5 m·far 자동, 시작 시와 화면 비율 변경 시 광산 전체 60×8×60 m 맞춤, 20:9에서 거리 약 135 m). 이동·확대·회전은 STEP 033~035에서 이 컴포넌트에 추가. 투영 방식 선택 근거: 반실사 3D 입체감, 확대 시 광부·장비 가독성.
 문제·해결: EditMode 테스트 중 MCP 연결 일시 끊김 → 재시도로 결과 수신(KI-020). 문서 갱신 명령이 중간 실패(폴더 트리 줄 불일치)했는데 뒤의 커밋 명령은 따로 실행되어 코드만 먼저 커밋됨(496b936) → 문서를 보완해 후속 커밋. 재발 방지: 문서 갱신과 커밋은 별도 명령으로 나누고 커밋 전 diff 확인.
-테스트: 컴파일 오류·경고 0 / EditMode 98/98(신규 QuarterViewMathTests 6: 아래 50°·대각선 45°, 위치·화면 중앙, 가로 시야각, 4:3·16:9·20:9·21:9 모두 광산 모서리 8개 화면 안 + 화면 90~96% 사용, 넓은 화면일수록 거리 같거나 짧음, 여백 크면 멀어짐) / PlayMode 22/22(신규 QuarterViewCameraTests 4: 원근·각도·전체 보기 시작, 경계 4면 화면 안, 광맥·건물 전부 화면 안, 화면 비율 16:9·20:9·4:3로 바꾸면 다시 맞춤) / 설정 에셋 Git 변경 없음 / 개발자 화면 확인: 대기 / 실기기: 미실행(STEP 036).
+테스트: 컴파일 오류·경고 0 / EditMode 98/98(신규 QuarterViewMathTests 6: 아래 50°·대각선 45°, 위치·화면 중앙, 가로 시야각, 4:3·16:9·20:9·21:9 모두 광산 모서리 8개 화면 안 + 화면 90~96% 사용, 넓은 화면일수록 거리 같거나 짧음, 여백 크면 멀어짐) / PlayMode 22/22(신규 QuarterViewCameraTests 4: 원근·각도·전체 보기 시작, 경계 4면 화면 안, 광맥·건물 전부 화면 안, 화면 비율 16:9·20:9·4:3로 바꾸면 다시 맞춤) / 설정 에셋 Git 변경 없음 / 개발자 화면 확인: 통과("확인완료", Game 뷰 2400×1080) / 실기기: 미실행(STEP 036).
 - Git: 이 단계 커밋(`git log --grep "STEP 031"`), GitHub push
-- 다음 작업: 개발자 화면 확인 후 COMPLETED → STEP 032 공통 입력 시스템
+- 다음 작업: STEP 032 공통 입력 시스템
