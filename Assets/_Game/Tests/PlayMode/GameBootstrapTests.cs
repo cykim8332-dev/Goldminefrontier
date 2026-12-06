@@ -13,7 +13,7 @@ namespace GoldMineFrontier.Tests.PlayMode
     /// </summary>
     public class GameBootstrapTests
     {
-        private const string MainSceneName = "SampleScene";
+        private const string MainSceneName = "TestMine";
 
         [UnityTest]
         public IEnumerator MainScene_Bootstrap_IsReady_AndSets30Fps()

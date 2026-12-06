@@ -39,9 +39,10 @@ Assets/
 │  ├─ Save/          JSON 저장·불러오기
 │  ├─ UI/            화면, HUD, 팝업, 안전 영역
 │  ├─ Art/           모델, 텍스처, 머티리얼, 애니메이션
+│  │  └─ Materials/Temp/  임시 단색 머티리얼(M_Temp_*, URP Lit) — MVP용, 정식 아트(STEP 111~) 때 교체
 │  ├─ Audio/         음악, 효과음
 │  ├─ Prefabs/       재사용 프리팹
-│  ├─ Scenes/        게임 장면 (현재 SampleScene — 빌드 목록 유일 장면)
+│  ├─ Scenes/        게임 장면 (현재 TestMine — 빌드 목록 유일 장면, STEP 029에서 SampleScene 이름 변경)
 │  ├─ Editor/        에디터 전용 도구(빌드 미포함)
 │  └─ Tests/         자동 테스트
 │     ├─ EditMode/   GoldMineFrontier.Tests.EditMode.asmdef (에디터 전용) · ProjectSetupTests.cs · ArchitectureTests.cs
@@ -92,6 +93,7 @@ Assets/
 | DefinitionTests (테스트) | Tests/EditMode | 설정 카드 기본값 유효, 잘못된 값·키 보고, 키 중복 검출, 프로젝트 전체 카드 유효 | STEP 025 |
 | RuntimeDataTests (테스트) | Tests/EditMode | 상태 변경이 원본 카드(값·수정 표시)에 영향 없음, 카드 클래스 읽기 전용, 상태 독립성, Registry 규칙·알림·순서, Catalog 조회·거부 | STEP 026 |
 | EventSystemTests (테스트) | Tests/EditMode | 이벤트 전달·순서·종류 분리, 해제, 중복 등록 거부, 전달 중 등록·해제, 실패 처리기 격리, 무한 반복 중단, 해제 누락 보고, 이벤트 값, readonly struct, 로그 양식. (PlayMode GameBootstrapTests: 게임 전체 EventBus가 장면 전환 후에도 유지) | STEP 028 |
+| TestMineSceneTests (테스트) | Tests/PlayMode | TestMine 장면: 시작 담당 준비, 지면(크기·높이·Collider), 경계 4면 60 m, 광맥 2·건물 5(이름·Collider·경계 안·지면 위), 서로 겹침 없음, 조명 그림자·카메라, 머티리얼 누락 없음 | STEP 029 |
 | SaveFormatTests (테스트) | Tests/EditMode | 저장→읽기→복원 왕복(값·ID 연결·ID 이어서 발급), 양식 버전 기록, 빈/깨진/새 게임 파일 거부, 키 규칙, 구역 버전(새 버전 거부·옛 버전 변환), 없는/모르는 구역, 하나라도 틀리면 아무것도 안 바뀜 | STEP 027 |
 
 > 네임스페이스 `GoldMineFrontier.<모듈>`, 테스트는 `GoldMineFrontier.Tests.EditMode/PlayMode`(STEP 022 확정). 테스트 asmdef는 모든 게임 모듈을 참조한다.
@@ -216,4 +218,28 @@ SaveFileData { formatVersion: 1, gameVersion: "0.1.0", savedAtUtc: "2026-…Z",
 ## 5. 장면 (Scenes)
 | 장면 | 경로 | 빌드 포함 | 용도 |
 |---|---|---|---|
-| SampleScene | Assets/_Game/Scenes/SampleScene.unity | O (index 0) | 맨 위 `GameBootstrap`(시스템은 이 오브젝트의 자식으로 추가) + 카메라·조명·볼륨 + 임시 물체 묶음 `STEP020_TestObjects`(TestGround 평면 30m, TestCube 2m). 실기기 렌더링 확인용 — STEP 029 테스트 광산 장면 제작 시 정리 |
+| TestMine | Assets/_Game/Scenes/TestMine.unity | O (index 0) | 테스트 광산 맵(STEP 029, 이전 이름 SampleScene, GUID 유지). 아래 구성 참고 |
+
+**TestMine 구성** (1 unit = 1 m 가정, 크기는 STEP 030에서 확정할 때까지 임시)
+```
+GameBootstrap            ← 항상 맨 위. 시스템은 이 오브젝트의 자식으로 추가
+Main Camera              ← 임시 전체 보기 위치(-38, 42, -38), 원점을 바라봄. 정식 쿼터뷰 카메라는 STEP 031
+Environment
+├─ Directional Light     ← 회전(50, 330, 0), 부드러운 그림자, 밝기 1.2
+└─ Global Volume
+TestMine                 ← 모두 Static(정적 배칭)
+├─ Map
+│  ├─ Ground             ← 100 x 100 m 지면(높이 y = 0), Collider 있음
+│  ├─ Boundary           ← 광산 경계 60 x 60 m(중심 원점), 노란 벽 4개(높이 1 m)
+│  └─ TestSpace          ← 테스트 공간 16 x 12 m, 중심 (18, 2) — 광부·트럭 시험 배치용
+├─ OreVeins              ← 이름 = 설정 카드 이름(실제 연결은 STEP 046)
+│  ├─ Vein_TestA (-15, 18)  회색 암석 8 x 7 m
+│  └─ Vein_TestB (12, 20)   금빛 암석 6 x 5 m (고품위)
+└─ Buildings             ← 생산 흐름 순서로 북→남 배치, 각 Body(Cube) + Collider
+   ├─ OreStorage (-2, 2)       광석 저장소 8 x 6 x 3 m
+   ├─ Crusher (-16, -10)       쇄석기 5 x 5 x 5 m
+   ├─ GoldProcessing (-2, -16) 금 가공 7 x 6 x 4 m
+   ├─ GoldVault (12, -18)      금 창고 5 x 5 x 4 m
+   └─ GuardPost (24, -24)      경비 초소 3 x 3 x 3 m
+```
+- 좌표는 (x, z). 북쪽 = +z. 광맥·건물·테스트 공간은 서로 겹치지 않고 모두 경계 안(자동 검사: TestMineSceneTests).

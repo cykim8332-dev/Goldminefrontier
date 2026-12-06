@@ -12,7 +12,7 @@ namespace GoldMineFrontier.Tests.PlayMode
     /// </summary>
     public class PlayModeSmokeTests
     {
-        private const string MainSceneName = "SampleScene";
+        private const string MainSceneName = "TestMine";
 
         [UnityTest]
         public IEnumerator Frames_Advance()

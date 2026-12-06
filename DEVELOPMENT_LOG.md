@@ -171,3 +171,10 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류·경고 0 / EditMode 88/88(신규 EventSystemTests 17: 값 전달, 순서·1회, 구독자 없음, 종류 분리, 해제 후 미전달·개수 0·재해제 false, 중복 등록 거부·1회 수신, 같은 메서드 다른 개체는 별개, null 거부, 전달 중 해제, 전달 중 등록, 실패 처리기 격리·오류 기록, 무한 반복 16회에서 중단, 다른 이벤트 연쇄 정상, 해제 누락 보고·목록, 이벤트 값·Delta·표시, 모든 이벤트 readonly struct, 로그 양식·등급) / PlayMode 7/7(신규: EventBus가 장면 전환 후에도 같은 것으로 유지·전달) / 테스트 종료 시 해제 누락 경고 없음 / 설정 에셋 Git 변경 없음.
 - Git: 이 단계 커밋(`git log --grep "STEP 028"`), GitHub push
 - 다음 작업: STEP 029 테스트 광산 Scene 제작 (PHASE 04 시작)
+
+## STEP 029 — TEST_PENDING (2026-12-06)
+
+테스트 광산 Scene 제작. 개발자 결정: SampleScene을 **TestMine**으로 이름 변경(AssetDatabase.MoveAsset, GUID 99c9720a… 유지, 빌드 목록 자동 갱신), STEP 020 임시 물체(STEP020_TestObjects) 제거. 장면 구성: GameBootstrap(맨 위) · Main Camera(임시 전체 보기 (-38,42,-38) → 원점, 정식 카메라는 STEP 031) · Environment(Directional Light 부드러운 그림자·밝기 1.2, Global Volume) · TestMine(Map: Ground 100×100 m·Boundary 60×60 m 노란 벽 4개·TestSpace 16×12 m / OreVeins: Vein_TestA·Vein_TestB 암석 / Buildings: OreStorage·Crusher·GoldProcessing·GoldVault·GuardPost 생산 흐름 순 배치). 모두 기본 도형 + Collider, Static. 임시 머티리얼 10개 Art/Materials/Temp/M_Temp_*(URP Lit). 테스트 코드의 장면 이름 SampleScene → TestMine. 크기는 STEP 030 확정 전 임시값(PROJECT_STRUCTURE 5절, ART_GUIDE 1절 기록).
+테스트: 컴파일 오류·경고 0 / EditMode 88/88(ProjectSetupTests 빌드 장면 경로 TestMine 확인 포함) / PlayMode 15/15(신규 TestMineSceneTests 8: 장면 활성·시작 담당 준비, 지면 크기·높이·Collider, 경계 4면 60 m·중심, 광맥 2개 이름·Collider·경계 안, 건물 5개 이름·Collider·경계 안·지면 위, 광맥·건물·테스트 공간 겹침 없음, 조명 그림자·카메라, 머티리얼 누락 없음) / 게임 카메라 스크린샷으로 배치 확인(Builds/Screenshots/step029_testmine.png, Git 제외) / 설정 에셋 Git 변경 없음 / 개발자 화면 확인: 대기 / 실기기 확인: 미실행(STEP 036 카메라·선택 실기기 테스트에서 함께).
+- Git: 이 단계 커밋(`git log --grep "STEP 029"`), GitHub push
+- 다음 작업: 개발자 화면 확인 후 COMPLETED → STEP 030 월드 좌표 및 에셋 크기 규격

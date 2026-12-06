@@ -15,7 +15,7 @@ namespace GoldMineFrontier.Tests.EditMode
     public class ProjectSetupTests
     {
         private const string ExpectedPackageName = "com.cykim.goldminefrontier";
-        private const string MainScenePath = "Assets/_Game/Scenes/SampleScene.unity";
+        private const string MainScenePath = "Assets/_Game/Scenes/TestMine.unity";
 
         [Test]
         public void TestFramework_Works()
