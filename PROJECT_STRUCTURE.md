@@ -60,12 +60,17 @@ Assets/
 | IGameSystem (인터페이스) | Assets/_Game/Core | 게임 시스템의 약속: SystemName, InitOrder, Initialize(), Shutdown() | STEP 023 |
 | SystemInitOrder | Assets/_Game/Core | 시작 순서 번호(Time 100, Events 200, Economy 1000, Domains 2000, DependentDomains 3000, Construction 4000, Services 5000, Presentation 6000) | STEP 023 |
 | SystemInitializer | Assets/_Game/Core | 순수 C#: 검사(null·같은 타입·같은 순서 번호 거부) → InitOrder 순으로 시작 → 실패 시 시작된 것 역순 종료 → ShutdownAll 역순, 1회만 초기화 | STEP 023 |
-| GameBootstrap | Assets/_Game/Core | 장면의 단일 시작점(실행 순서 -10000): 30FPS·vSync 0 설정, 자식의 IGameSystem 시작, DontDestroyOnLoad, 중복 생성 시 경고 후 제거, 정적값 리셋(도메인 리로드 꺼짐 대비). `Ids`(게임 전체 ID 발급기) 제공 | STEP 023·024 |
+| GameBootstrap | Assets/_Game/Core | 장면의 단일 시작점(실행 순서 -10000): 30FPS·vSync 0 설정, 자식의 IGameSystem 시작, DontDestroyOnLoad, 중복 생성 시 경고 후 제거, 정적값 리셋(도메인 리로드 꺼짐 대비). `Ids`(게임 전체 ID 발급기)·`Events`(게임 전체 EventBus, 종료 시 해제 누락 경고) 제공 | STEP 023·024·028 |
 | EntityKind (열거형) | Assets/_Game/Core | ID 종류: None 0, Worker 1, Equipment 2, OreVein 3, Building 4, Transaction 5, Storage 6, OreBatch 7, Guard 8, Thief 9 (번호 고정, 추가는 끝에) | STEP 024 |
 | GameId (구조체) | Assets/_Game/Core | 고유 ID = 종류 + 양의 정수(long). 0/None = 없음. 같음 비교·해시·"Worker#12" 표시, JsonUtility 저장 가능. (UnityEngine.EntityId와 이름 충돌로 GameId 사용) | STEP 024 |
 | IdGenerator | Assets/_Game/Core | 종류별 1부터 발급, 삭제된 번호 재사용 안 함. EnsureIssued(불러온 ID로 카운터 올림), CaptureState/TryRestoreState(잘못된 데이터 거부·변경 없음) | STEP 024 |
 | IdGeneratorSaveData | Assets/_Game/Core | ID 발급기 저장 데이터(종류별 마지막 번호 목록) | STEP 024 |
 | ISaveable (인터페이스) | Assets/_Game/Core | 저장 대상의 약속: SaveKey(`모듈.이름`)·SaveDataVersion·CaptureJson·TryValidateJson(검사만)·RestoreJson·ResetToNewGame. IdGenerator가 첫 구현(`core.ids` v1) | STEP 027 |
+| IGameEvent (인터페이스) | Assets/_Game/Core | 이벤트 메시지 표시. 이벤트는 "이미 일어난 일"을 담은 readonly struct | STEP 028 |
+| EventBus | Assets/_Game/Core | 이벤트 전달: Subscribe(같은 처리기 두 번·null 거부)/Unsubscribe/Publish(등록 순서, 처리기 하나가 실패해도 나머지 전달, 전달 중 등록·해제 안전, 16단 넘는 연쇄 발행은 무한 반복으로 보고 중단), SubscriberCount, DescribeSubscribers, ReportLeaks(해제 누락 경고) | STEP 028 |
+| GameLog | Assets/_Game/Core | 로그 양식 `[분류] 무슨 일: 이유 (값)`. Info는 에디터·개발 빌드에서만, Warning/Error/Exception은 항상 | STEP 028 |
+| EntityStateChangedEvent | Assets/_Game/Core | 개체 상태 변경 알림: EntityId·Change(`모듈.항목`)·OldValue·NewValue | STEP 028 |
+| MoneyChangedEvent / InventoryChangedEvent | Assets/_Game/Economy | 자금 변경 알림(이전·이후·Delta·거래 ID·사유) / 재고 변경 알림(저장소 ID·자원 키·이전·이후·Delta·거래 ID). 발행은 Wallet(040)·Inventory(042)만 | STEP 028 |
 | SaveFileData / SaveSectionData | Assets/_Game/Save | 저장 파일 전체(formatVersion·gameVersion·savedAtUtc·구역 목록) / 시스템별 구역(key·version·json) | STEP 027 |
 | SaveGameSerializer | Assets/_Game/Save | 저장 텍스트 만들기(키 형식·중복·버전 검사, 키 순 정렬) / 읽기(빈 값·깨진 JSON·새 게임 파일·중복 구역 거부) / 복원(전체 검사 후 적용, 없는 구역은 새 게임 초기화, 모르는 구역은 무시 + 알림). 파일 쓰기는 STEP 108 | STEP 027 |
 | IdValidator | Assets/_Game/Core | ID 목록의 중복·잘못된 ID 검사(불러오기용) | STEP 024 |
@@ -86,6 +91,7 @@ Assets/
 | SystemInitializerTests / GameBootstrapTests / IdSystemTests (테스트) | Tests/EditMode, Tests/PlayMode | 초기화 순서·실패·중복, 장면 시작·유지, ID 발급·저장·복원·중복 | STEP 023·024 |
 | DefinitionTests (테스트) | Tests/EditMode | 설정 카드 기본값 유효, 잘못된 값·키 보고, 키 중복 검출, 프로젝트 전체 카드 유효 | STEP 025 |
 | RuntimeDataTests (테스트) | Tests/EditMode | 상태 변경이 원본 카드(값·수정 표시)에 영향 없음, 카드 클래스 읽기 전용, 상태 독립성, Registry 규칙·알림·순서, Catalog 조회·거부 | STEP 026 |
+| EventSystemTests (테스트) | Tests/EditMode | 이벤트 전달·순서·종류 분리, 해제, 중복 등록 거부, 전달 중 등록·해제, 실패 처리기 격리, 무한 반복 중단, 해제 누락 보고, 이벤트 값, readonly struct, 로그 양식. (PlayMode GameBootstrapTests: 게임 전체 EventBus가 장면 전환 후에도 유지) | STEP 028 |
 | SaveFormatTests (테스트) | Tests/EditMode | 저장→읽기→복원 왕복(값·ID 연결·ID 이어서 발급), 양식 버전 기록, 빈/깨진/새 게임 파일 거부, 키 규칙, 구역 버전(새 버전 거부·옛 버전 변환), 없는/모르는 구역, 하나라도 틀리면 아무것도 안 바뀜 | STEP 027 |
 
 > 네임스페이스 `GoldMineFrontier.<모듈>`, 테스트는 `GoldMineFrontier.Tests.EditMode/PlayMode`(STEP 022 확정). 테스트 asmdef는 모든 게임 모듈을 참조한다.
@@ -196,6 +202,16 @@ SaveFileData { formatVersion: 1, gameVersion: "0.1.0", savedAtUtc: "2026-…Z",
 | `combat.guards` | 경비원 상태 | 100 |
 | `raid.state` | 습격 일정·탈취된 금 | 104~106 |
 | `stats.daily` | 일일 생산·매출 통계 | 088 |
+
+### 4.8 이벤트와 진단 규칙 (STEP 028)
+- **게임 전체에 EventBus는 하나**: `GameBootstrap.Instance.Events`. 시스템이 시작되기 전에 만들어지고 장면이 바뀌어도 유지된다.
+- **이벤트는 데이터 주인 모듈이 정의하고 주인만 발행**한다: 자금 `MoneyChangedEvent`(Economy, Wallet만), 재고 `InventoryChangedEvent`(Economy, Inventory만), 개체 상태 `EntityStateChangedEvent`(Core, 각 도메인). 새 이벤트도 같은 방식으로 만든다.
+- **변경이 확정된 뒤에 발행**한다(실패·되돌린 변경은 알리지 않음). 이벤트는 명령이 아니라 "일어난 일"이다.
+- 이벤트에는 객체가 아니라 **GameId와 값**만 담는다. 받는 쪽이 필요하면 ID로 조회한다.
+- **등록한 쪽이 반드시 해제**: IGameSystem은 Initialize에서 등록·Shutdown에서 해제, MonoBehaviour(UI 등)는 OnEnable 등록·OnDisable 해제. 람다는 필드에 저장해서 같은 것으로 해제한다.
+- 게임 종료 시 남은 등록이 있으면 `[Events] ... still subscribed ...` 경고가 나온다 = 해제 누락 버그.
+- 처리기 안에서 같은 이벤트를 다시 발행하지 않는다(16단 넘으면 `[Events] Publish stopped` 오류로 중단).
+- 처리기에서 오류가 나도 게임은 멈추지 않고 `[Events] Handler ... failed` 오류가 기록된다.
 
 ## 5. 장면 (Scenes)
 | 장면 | 경로 | 빌드 포함 | 용도 |

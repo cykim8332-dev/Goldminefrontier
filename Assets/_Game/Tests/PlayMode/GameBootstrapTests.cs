@@ -39,6 +39,29 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(first.Value + 1, second.Value);
         }
 
+        private struct ProbeEvent : IGameEvent
+        {
+        }
+
+        [UnityTest]
+        public IEnumerator Bootstrap_ProvidesEventBus_ThatSurvivesSceneReload()
+        {
+            yield return SceneManager.LoadSceneAsync(MainSceneName, LoadSceneMode.Single);
+            EventBus bus = GameBootstrap.Instance.Events;
+            Assert.IsNotNull(bus);
+
+            int received = 0;
+            System.Action<ProbeEvent> handler = _ => received++;
+            Assert.IsTrue(bus.Subscribe(handler));
+
+            yield return SceneManager.LoadSceneAsync(MainSceneName, LoadSceneMode.Single);
+
+            Assert.AreSame(bus, GameBootstrap.Instance.Events, "The same bus must be used after a scene change.");
+            GameBootstrap.Instance.Events.Publish(new ProbeEvent());
+            Assert.AreEqual(1, received);
+            Assert.IsTrue(bus.Unsubscribe(handler), "test cleans up its own subscription");
+        }
+
         [UnityTest]
         public IEnumerator SceneReload_KeepsExactlyOneBootstrap()
         {

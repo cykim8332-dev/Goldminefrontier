@@ -164,3 +164,10 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류·경고 0 / EditMode 71/71(신규 SaveFormatTests 13: 저장→읽기→복원 왕복으로 금액(long)·광부 ID 목록 유지 + 새 ID가 이어서 발급, 양식 버전·게임 버전·시각·구역 정렬 기록, 빈/깨진/{} 거부, 새 게임 파일 거부, 중복·키 없는 구역 거부, 잘못된 키·중복 키·버전 0·null 거부, 새 구역 버전 거부·값 유지, v1→v2 변환, 없는 구역 초기화 알림, 모르는 구역 무시 알림, 한 구역 오류 시 다른 시스템(ID 발급기) 포함 아무것도 안 바뀜, 깨진 ID 구역 거부, 잘못된 ID 연결 거부) / PlayMode 6/6 / 테스트 후 설정 에셋 Git 변경 없음.
 - Git: 이 단계 커밋(`git log --grep "STEP 027"`), GitHub push
 - 다음 작업: STEP 028 공통 이벤트 및 진단 시스템
+
+## STEP 028 — COMPLETED (2026-12-06)
+
+공통 이벤트 및 진단 시스템. Core: IGameEvent(이벤트 표시), EventBus(Subscribe — null·같은 처리기 중복 등록 거부 + 경고 / Unsubscribe — 두 번 호출 안전 / Publish — 등록 순서 전달, 전달 중 등록·해제 안전(해제된 처리기 건너뜀, 새 처리기는 다음 이벤트부터), 처리기 예외는 기록 후 나머지 계속, 16단 넘는 연쇄 발행은 무한 반복으로 보고 중단 / SubscriberCount·DescribeSubscribers·ReportLeaks·Clear), GameLog(`[분류] 메시지` 양식, Info는 에디터·개발 빌드 전용 Conditional, Warning·Error·Exception), EntityStateChangedEvent. Economy: MoneyChangedEvent(이전·이후·Delta·거래 ID·사유), InventoryChangedEvent(저장소 ID·자원 키·이전·이후·Delta·거래 ID) — 실제 발행은 STEP 040·042. GameBootstrap: `Events`(게임 전체 EventBus) 추가, 종료 시 해제 누락 경고 후 비움, 로그를 GameLog로 교체(문구 동일). PROJECT_STRUCTURE 4.8 이벤트·진단 규칙, DEVELOPMENT_RULES에 이벤트 이름·등록/해제 짝·로그와 오류 메시지 양식 추가.
+테스트: 컴파일 오류·경고 0 / EditMode 88/88(신규 EventSystemTests 17: 값 전달, 순서·1회, 구독자 없음, 종류 분리, 해제 후 미전달·개수 0·재해제 false, 중복 등록 거부·1회 수신, 같은 메서드 다른 개체는 별개, null 거부, 전달 중 해제, 전달 중 등록, 실패 처리기 격리·오류 기록, 무한 반복 16회에서 중단, 다른 이벤트 연쇄 정상, 해제 누락 보고·목록, 이벤트 값·Delta·표시, 모든 이벤트 readonly struct, 로그 양식·등급) / PlayMode 7/7(신규: EventBus가 장면 전환 후에도 같은 것으로 유지·전달) / 테스트 종료 시 해제 누락 경고 없음 / 설정 에셋 Git 변경 없음.
+- Git: 이 단계 커밋(`git log --grep "STEP 028"`), GitHub push
+- 다음 작업: STEP 029 테스트 광산 Scene 제작 (PHASE 04 시작)

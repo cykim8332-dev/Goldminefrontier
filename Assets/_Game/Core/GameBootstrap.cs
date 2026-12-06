@@ -12,7 +12,7 @@ namespace GoldMineFrontier.Core
     public sealed class GameBootstrap : MonoBehaviour
     {
         public const int TargetFrameRate = 30;
-        private const string LogPrefix = "[Boot] ";
+        private const string LogCategory = "Boot";
 
         private readonly SystemInitializer _initializer = new SystemInitializer();
 
@@ -29,6 +29,12 @@ namespace GoldMineFrontier.Core
         /// </summary>
         public IdGenerator Ids { get; } = new IdGenerator();
 
+        /// <summary>
+        /// The one event bus for the whole game (STEP 028). Exists before any system starts.
+        /// Systems subscribe in Initialize/OnEnable and must unsubscribe in Shutdown/OnDisable.
+        /// </summary>
+        public EventBus Events { get; } = new EventBus();
+
         // Static values survive between Play sessions when domain reload is disabled (KI-016),
         // so clear them before each run.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -41,7 +47,7 @@ namespace GoldMineFrontier.Core
         {
             if (Instance != null && Instance != this)
             {
-                Debug.LogWarning(LogPrefix + "Duplicate GameBootstrap on '" + gameObject.name + "' removed. Only one may exist.");
+                GameLog.Warning(LogCategory, "Duplicate GameBootstrap on '" + gameObject.name + "' removed. Only one may exist.");
                 Destroy(gameObject);
                 return;
             }
@@ -61,15 +67,11 @@ namespace GoldMineFrontier.Core
             IGameSystem[] systems = GetComponentsInChildren<IGameSystem>(true);
             if (_initializer.InitializeAll(systems))
             {
-                Debug.Log(LogPrefix + "Ready. Systems started: " + systems.Length + ", target FPS " + TargetFrameRate + ".");
+                GameLog.Info(LogCategory, "Ready. Systems started: " + systems.Length + ", target FPS " + TargetFrameRate + ".", this);
             }
             else
             {
-                Debug.LogError(LogPrefix + "Initialization failed: " + _initializer.FailureMessage);
-                if (_initializer.FailureException != null)
-                {
-                    Debug.LogException(_initializer.FailureException, this);
-                }
+                GameLog.Exception(LogCategory, "Initialization failed: " + _initializer.FailureMessage, _initializer.FailureException, this);
             }
         }
 
@@ -81,6 +83,8 @@ namespace GoldMineFrontier.Core
             }
 
             _initializer.ShutdownAll();
+            Events.ReportLeaks("GameBootstrap");
+            Events.Clear();
             Instance = null;
         }
     }
