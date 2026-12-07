@@ -205,3 +205,11 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류·경고 0 / EditMode 113/113(신규 GestureRecognizerTests 15: 탭, 길게 누름, 이동 1:1·탭 아님, 마우스 = 한 손가락, 확대만(작은 비틀기 섞여도), 축소, 회전만, 두 손가락 뒤 남은 손가락 무시·새 제스처 정상, 이동 중 두 번째 손가락, UI 시작 제스처 무시, 이동 중 UI에 손가락 닿으면 중단, 차단 후 손가락 무시·다음 터치 정상, 손가락 바뀜 무시, 휠 배율·제한·UI 위 무시, 오른쪽 끌기 회전·UI 시작 무시 + ArchitectureTests 갱신) / PlayMode 26/26(신규 GameInputTests 4: 시작·부모·순서·터치 읽기 켜짐·명령 없음, 차단 이유별 켜고 끄기, EventSystem·InputSystemUIInputModule·UI 판정 등록, 화면 왼쪽 버튼 영역 판정) / 설정 에셋 Git 변경 없음 / 개발자 화면 확인: 통과(2026-12-07 "확인완료", Play 중 Console에 Tap·Pan·Rotate 기록 확인) / 실기기 터치(핀치·비틀기): 미실행(STEP 036).
 - Git: 이 단계 커밋(`git log --grep "STEP 032"`), GitHub push
 - 다음 작업: STEP 033 카메라 이동
+
+## STEP 033 — TEST_PENDING (2026-12-07)
+
+카메라 이동. UI 모듈에 QuarterViewCameraController 추가(Main Camera): Pan 명령마다 "이전 손가락 위치의 지면 지점 → 현재 손가락 위치의 지면 지점" 차이만큼 바라보는 점을 옮겨 **잡은 땅이 손가락을 1:1로 따라옴**(거리·확대와 무관, 이동 속도 배율 기본 1). 손가락이 닿아 있는 동안 이동 속도를 측정(지수 평활), 놓으면 미끄러지다 감속(감속 5/s, 최대 120 m/s, 0.3 m/s 이하 정지), 화면을 다시 누르거나 입력이 꺼지면 멈춤, 경계에 닿은 방향은 즉시 멈춤. QuarterViewCamera: MoveFocus(광산 영역 60×60 m 안으로 제한, 실제 적용량 반환), 화면 비율 변경 시 RefitDistance(바라보는 점 유지, 거리만 재계산). QuarterViewMath: TryRayToGround, ClampFocus, DecayVelocity(프레임률 무관). GameInput: ActivePointerCount 추가. 시간은 실제 시간(일시 정지 중에도 카메라 동작). 확대·회전은 STEP 034·035.
+문제·해결: PlayMode 테스트 중 MCP 연결 일시 끊김 → 재시도로 결과 수신(KI-020).
+테스트: 컴파일 오류·경고 0 / EditMode 116/116(QuarterViewMathTests 신규 3: 지면 지점·하늘/평행/뒤 거부, 경계 제한, 감속 방향 유지·30/60FPS 동일) / PlayMode 33/33(신규 CameraPanTests 7: 잡은 땅 지점 5 cm 이내 유지, 끄는 반대 방향 시야 이동, 반복해서 크게 끌어도 광산 밖 불가, 놓은 뒤 미끄러짐·4초 안 정지·경계 안, 멈췄다 놓으면 안 미끄러짐, 화면 누름·입력 차단 시 정지, 확대·탭·회전 명령은 이동 없음) / 설정 에셋 Git 변경 없음 / 개발자 화면 확인: 대기 / 실기기: 미실행(STEP 036).
+- Git: 이 단계 커밋(`git log --grep "STEP 033"`), GitHub push
+- 다음 작업: 개발자 화면 확인 후 COMPLETED → STEP 034 카메라 확대 및 축소

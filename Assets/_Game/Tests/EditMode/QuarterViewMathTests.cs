@@ -98,6 +98,41 @@ namespace GoldMineFrontier.Tests.EditMode
                 QuarterViewMath.DistanceToFit(MineSize, rot, 35f, 2f, 1.0f));
         }
 
+        // ---------- STEP 033: pan helpers ----------
+
+        [Test]
+        public void TryRayToGround_FindsGroundPoint_AndRejectsSky()
+        {
+            Assert.IsTrue(QuarterViewMath.TryRayToGround(new Ray(new Vector3(0, 10, 0), new Vector3(0, -1, 1)), 0f, out Vector3 p));
+            Assert.AreEqual(0f, p.y, 1e-4f);
+            Assert.AreEqual(10f, p.z, 1e-3f, "45 degrees down from 10 m high hits 10 m ahead");
+
+            Assert.IsFalse(QuarterViewMath.TryRayToGround(new Ray(new Vector3(0, 10, 0), new Vector3(0, 1, 1)), 0f, out _), "looking up");
+            Assert.IsFalse(QuarterViewMath.TryRayToGround(new Ray(new Vector3(0, 10, 0), Vector3.forward), 0f, out _), "parallel");
+            Assert.IsFalse(QuarterViewMath.TryRayToGround(new Ray(new Vector3(0, -5, 0), Vector3.down), 0f, out _), "ground behind");
+        }
+
+        [Test]
+        public void ClampFocus_KeepsPointInsideMine()
+        {
+            Vector3 c = QuarterViewMath.ClampFocus(new Vector3(100f, 0f, -45f), Vector3.zero, MineSize);
+            Assert.AreEqual(new Vector3(30f, 0f, -30f), c);
+            Vector3 inside = new Vector3(12f, 0f, -7f);
+            Assert.AreEqual(inside, QuarterViewMath.ClampFocus(inside, Vector3.zero, MineSize), "inside points are unchanged");
+            Assert.AreEqual(new Vector3(15f, 0f, 5f), QuarterViewMath.ClampFocus(new Vector3(50f, 0f, 5f), new Vector3(-15f, 0f, 0f), MineSize), "off-center area");
+        }
+
+        [Test]
+        public void DecayVelocity_SlowsDown_SameAtAnyFrameRate()
+        {
+            var v = new Vector3(10f, 0f, -4f);
+            Vector3 one = QuarterViewMath.DecayVelocity(v, 5f, 0.1f);
+            Vector3 two = QuarterViewMath.DecayVelocity(QuarterViewMath.DecayVelocity(v, 5f, 0.05f), 5f, 0.05f);
+            Assert.Less(one.magnitude, v.magnitude);
+            Assert.Less(Vector3.Distance(one, two), 1e-4f, "30 FPS and 60 FPS glide the same");
+            Assert.AreEqual(Vector3.Normalize(v), Vector3.Normalize(one), "direction is kept");
+        }
+
         private static Vector3[] Corners(Vector3 size)
         {
             float hx = size.x / 2f, hz = size.z / 2f;

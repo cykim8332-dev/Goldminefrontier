@@ -67,11 +67,34 @@ namespace GoldMineFrontier.UI
 
         private void LateUpdate()
         {
-            // Screen shape changed (another phone, split screen, editor window resize): refit.
+            // Screen shape changed (another phone, split screen, editor window resize): refit the distance, keep the focus.
             if (!Mathf.Approximately(CurrentAspect(), _lastAspect))
             {
-                FitWholeArea();
+                RefitDistance();
             }
+        }
+
+        /// <summary>
+        /// Moves the focus point by a ground offset, kept inside the mine area (the camera never leaves the map).
+        /// Returns the offset actually applied (smaller than asked when the edge was reached).
+        /// </summary>
+        public Vector3 MoveFocus(Vector3 groundOffset)
+        {
+            Vector3 before = Focus;
+            Focus = QuarterViewMath.ClampFocus(Focus + new Vector3(groundOffset.x, 0f, groundOffset.z), _areaCenter, _areaSize);
+            ApplyView();
+            return Focus - before;
+        }
+
+        /// <summary>Recomputes the whole-area distance for the current screen shape without moving the focus.</summary>
+        public void RefitDistance()
+        {
+            EnsureCamera();
+            float aspect = CurrentAspect();
+            _lastAspect = aspect;
+            FitDistance = QuarterViewMath.DistanceToFit(_areaSize, QuarterViewMath.ViewRotation(_yaw, _pitch), _verticalFov, aspect, _fitMargin);
+            Distance = FitDistance; // zoom limits come in STEP 034
+            ApplyView();
         }
 
         /// <summary>Looks at the area center from the distance that shows the whole area, then applies the view.</summary>

@@ -20,6 +20,41 @@ namespace GoldMineFrontier.UI
         public static float HorizontalFov(float verticalFov, float aspect) =>
             2f * Mathf.Atan(Mathf.Tan(verticalFov * 0.5f * Mathf.Deg2Rad) * aspect) * Mathf.Rad2Deg;
 
+        /// <summary>Where a ray hits the flat ground at height <paramref name="groundY"/>. False if it points away from the ground.</summary>
+        public static bool TryRayToGround(Ray ray, float groundY, out Vector3 point)
+        {
+            float dy = ray.direction.y;
+            if (dy > -1e-4f)
+            {
+                point = default;
+                return false; // looking at the sky or parallel to the ground
+            }
+            float t = (groundY - ray.origin.y) / dy;
+            if (t < 0f)
+            {
+                point = default;
+                return false; // ground is behind the ray start
+            }
+            point = ray.origin + ray.direction * t;
+            return true;
+        }
+
+        /// <summary>Keeps a focus point inside the area rectangle (x/z), on the ground height of the area.</summary>
+        public static Vector3 ClampFocus(Vector3 focus, Vector3 areaCenter, Vector3 areaSize)
+        {
+            float hx = areaSize.x * 0.5f, hz = areaSize.z * 0.5f;
+            return new Vector3(
+                Mathf.Clamp(focus.x, areaCenter.x - hx, areaCenter.x + hx),
+                focus.y,
+                Mathf.Clamp(focus.z, areaCenter.z - hz, areaCenter.z + hz));
+        }
+
+        /// <summary>Slows a glide speed down smoothly. Same result at any frame rate (two half steps = one full step).</summary>
+        public static Vector3 DecayVelocity(Vector3 velocity, float damping, float deltaTime)
+        {
+            return velocity * Mathf.Exp(-damping * deltaTime);
+        }
+
         /// <summary>
         /// Smallest distance from the focus point (bottom center of the area) at which the whole box
         /// <paramref name="areaSize"/> (x width, y height above ground, z depth) fits on screen with a perspective camera.

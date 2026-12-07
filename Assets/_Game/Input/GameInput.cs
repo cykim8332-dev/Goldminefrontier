@@ -62,6 +62,9 @@ namespace GoldMineFrontier.Input
         /// <summary>False while any blocker is active.</summary>
         public bool IsEnabled => _blockers.Count == 0;
 
+        /// <summary>Fingers (or the left mouse button) down this frame. Used e.g. to stop a camera glide when the screen is touched.</summary>
+        public int ActivePointerCount => _pointers.Count;
+
         public string SystemName => "GameInput";
 
         public int InitOrder => SystemInitOrder.Input;
