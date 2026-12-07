@@ -1,0 +1,163 @@
+using System;
+
+namespace GoldMineFrontier.Core
+{
+    /// <summary>
+    /// The game's calendar (STEP 037). Pure calculation, no Unity frame code, so it is fully testable.
+    /// Game time moves in whole game minutes: real seconds are converted with <see cref="MinutesPerRealSecond"/>
+    /// and every completed minute publishes one <see cref="GameMinutePassedEvent"/> (and a <see cref="GameDayStartedEvent"/> at midnight).
+    /// Economy and production must count those minutes, so the same game time always gives the same result
+    /// regardless of frame rate or game speed (STEP 038).
+    /// (게임 달력: 현실 시간을 게임 분으로 바꾸고, 1분마다·하루마다 알림. 생산 계산은 이 분 단위로 한다)
+    /// </summary>
+    public sealed class GameClock
+    {
+        public const int MinutesPerHour = 60;
+        public const int HoursPerDay = 24;
+        public const int MinutesPerDay = MinutesPerHour * HoursPerDay;
+
+        /// <summary>Hours covered by one minute event (production per hour × this = production per event).</summary>
+        public const double HoursPerMinuteEvent = 1.0 / MinutesPerHour;
+
+        /// <summary>
+        /// Longest real time one frame may add. Prevents a burst of game time after the app was in the background
+        /// or the device stalled (no offline production in the MVP, GAME_DESIGN 5).
+        /// </summary>
+        public const float MaxRealSecondsPerStep = 0.25f;
+
+        /// <summary>Fastest allowed base clock (game minutes per real second).</summary>
+        public const float MaxMinutesPerRealSecond = 600f;
+
+        // A sum of frame fractions can land a hair under a whole minute (e.g. 0.99999999); treat that as whole.
+        private const double WholeMinuteTolerance = 1e-6;
+
+        private readonly EventBus _events;
+        private double _minuteFraction;
+
+        /// <param name="events">Bus to publish time events on (null = no events, e.g. in calculations).</param>
+        /// <param name="startTotalMinutes">Minutes since day 1 00:00 (e.g. 360 = day 1 06:00).</param>
+        /// <param name="minutesPerRealSecond">Game minutes per real second (2 = one day in 12 real minutes).</param>
+        public GameClock(EventBus events, long startTotalMinutes, float minutesPerRealSecond)
+        {
+            if (startTotalMinutes < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(startTotalMinutes), "Game time cannot be negative.");
+            }
+            if (!IsValidRate(minutesPerRealSecond))
+            {
+                throw new ArgumentOutOfRangeException(nameof(minutesPerRealSecond), "Use 0 to " + MaxMinutesPerRealSecond + " game minutes per real second.");
+            }
+            _events = events;
+            TotalMinutes = startTotalMinutes;
+            MinutesPerRealSecond = minutesPerRealSecond;
+        }
+
+        /// <summary>Whole game minutes since day 1 00:00. Only grows by <see cref="Advance"/> one minute at a time (or jumps by <see cref="SetTime"/>).</summary>
+        public long TotalMinutes { get; private set; }
+
+        /// <summary>Game minutes per real second (base speed; STEP 038 multiplies it for fast forward and sets 0 to pause).</summary>
+        public float MinutesPerRealSecond { get; private set; }
+
+        /// <summary>Part of the current minute already passed (0 to below 1), for smooth clocks in the UI.</summary>
+        public double MinuteFraction => _minuteFraction;
+
+        /// <summary>Day number, starting at 1.</summary>
+        public int Day => DayOf(TotalMinutes);
+
+        /// <summary>Hour of the day, 0–23.</summary>
+        public int Hour => HourOf(TotalMinutes);
+
+        /// <summary>Minute of the hour, 0–59.</summary>
+        public int Minute => MinuteOf(TotalMinutes);
+
+        /// <summary>
+        /// Adds real time. Returns how many whole game minutes passed (one event each).
+        /// Negative, NaN and infinite values are ignored; one call adds at most <see cref="MaxRealSecondsPerStep"/>.
+        /// </summary>
+        public int Advance(float realSeconds)
+        {
+            if (!(realSeconds > 0f) || float.IsInfinity(realSeconds) || MinutesPerRealSecond <= 0f)
+            {
+                return 0;
+            }
+            if (realSeconds > MaxRealSecondsPerStep)
+            {
+                realSeconds = MaxRealSecondsPerStep;
+            }
+
+            _minuteFraction += (double)realSeconds * MinutesPerRealSecond;
+            int passed = 0;
+            while (_minuteFraction >= 1.0 - WholeMinuteTolerance)
+            {
+                _minuteFraction = Math.Max(0.0, _minuteFraction - 1.0);
+                TotalMinutes++;
+                passed++;
+                _events?.Publish(new GameMinutePassedEvent(TotalMinutes));
+                if (TotalMinutes % MinutesPerDay == 0)
+                {
+                    _events?.Publish(new GameDayStartedEvent(Day, TotalMinutes));
+                }
+            }
+            return passed;
+        }
+
+        /// <summary>
+        /// Jumps to a time (loading a save, debug tools). No minute or day events are sent for the skipped time;
+        /// a <see cref="GameTimeChangedEvent"/> is sent instead. Returns false for negative times.
+        /// </summary>
+        public bool SetTime(long totalMinutes)
+        {
+            if (totalMinutes < 0)
+            {
+                return false;
+            }
+            long old = TotalMinutes;
+            TotalMinutes = totalMinutes;
+            _minuteFraction = 0.0;
+            _events?.Publish(new GameTimeChangedEvent(old, totalMinutes, MinutesPerRealSecond));
+            return true;
+        }
+
+        /// <summary>Changes how fast game time runs (0 = stopped). Returns false for invalid values.</summary>
+        public bool SetMinutesPerRealSecond(float minutesPerRealSecond)
+        {
+            if (!IsValidRate(minutesPerRealSecond))
+            {
+                return false;
+            }
+            if (minutesPerRealSecond == MinutesPerRealSecond)
+            {
+                return true;
+            }
+            MinutesPerRealSecond = minutesPerRealSecond;
+            _events?.Publish(new GameTimeChangedEvent(TotalMinutes, TotalMinutes, minutesPerRealSecond));
+            return true;
+        }
+
+        public static int DayOf(long totalMinutes) => (int)(totalMinutes / MinutesPerDay) + 1;
+
+        public static int HourOf(long totalMinutes) => (int)(totalMinutes % MinutesPerDay / MinutesPerHour);
+
+        public static int MinuteOf(long totalMinutes) => (int)(totalMinutes % MinutesPerHour);
+
+        /// <summary>Minutes since day 1 00:00 for a day (1+), hour and minute.</summary>
+        public static long ToTotalMinutes(int day, int hour, int minute)
+        {
+            if (day < 1 || hour < 0 || hour >= HoursPerDay || minute < 0 || minute >= MinutesPerHour)
+            {
+                throw new ArgumentOutOfRangeException(nameof(day), "Day starts at 1, hour 0-23, minute 0-59.");
+            }
+            return (long)(day - 1) * MinutesPerDay + hour * MinutesPerHour + minute;
+        }
+
+        /// <summary>Log / debug text such as "Day 3 07:05" (player-facing text is localized by the UI later).</summary>
+        public static string Format(long totalMinutes)
+        {
+            return "Day " + DayOf(totalMinutes) + " " + HourOf(totalMinutes).ToString("00") + ":" + MinuteOf(totalMinutes).ToString("00");
+        }
+
+        public override string ToString() => Format(TotalMinutes);
+
+        private static bool IsValidRate(float rate) => rate >= 0f && rate <= MaxMinutesPerRealSecond && !float.IsNaN(rate);
+    }
+}

@@ -237,3 +237,12 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류·경고 0 / EditMode 120/120(신규 SelectionMathTests 4) / PlayMode 60/60(신규 SelectionTests 11) / Android 개발 빌드 step036_dev.apk(53 MB, 356초, 오류 0) → Galaxy A52s 설치(27초)·실행(콜드 0.61초, Unity 오류 0) / 실기기 자동 터치(adb): 건물 탭 → `Selected Building "금 가공 시설"`·하늘색 테두리 표시, 광부 캡슐(화면에서 몇 픽셀) 탭 → `Selected Worker`, 빈 땅 탭 → 해제, 한 손가락 끌기 → 시야 이동 — 모두 통과(스크린샷 Builds/Screenshots/step036_device_*.png) / 개발자 실기기 확인: 통과("확인완료" — 한 손가락 이동·미끄러짐, 두 손가락 확대·축소, 비틀기 회전, 건물·광맥·광부 탭 선택과 빈 곳 해제).
 - Git: 이 단계 커밋(`git log --grep "STEP 036"`), GitHub push
 - 다음 작업: STEP 037 공통 게임 시간 관리자 (PHASE 05 시작)
+
+## STEP 037 — COMPLETED (2026-12-07)
+
+공통 게임 시간 관리자 (PHASE 05 시작). 개발자 결정: 게임 하루 = 현실 12분(현실 1초 = 게임 2분, Inspector에서 조정 가능). Core: GameClock(순수 C# 달력 — 현실 초를 게임 분으로 변환, 1분이 찰 때마다 GameMinutePassedEvent 1개, 자정에 GameDayStartedEvent, Day 1부터·Hour·Minute·TotalMinutes, 한 프레임 최대 0.25초(백그라운드 복귀 시 시간 몰림 방지 — MVP는 앱 밖 생산 없음), 음수·NaN·무한대 무시, 합산 오차로 0.9999…분에서 멈추지 않도록 허용 오차, SetTime(불러오기용 — 건너뛴 시간은 분 이벤트 없음)·SetMinutesPerRealSecond(0 = 멈춤, 0~600) → GameTimeChangedEvent, Format "Day 3 07:05", HoursPerMinuteEvent = 1/60), GameTimeSystem(IGameSystem, GameBootstrap 자식 GameTime, InitOrder 100 = 가장 먼저, 실행 순서 -900, 실제 시간 unscaled 사용, SimulationDeltaTime = 움직임용 실제 프레임 시간 × 배속(지금 1), 1일 차 06:00 시작, 시작·새 날 로그), 이벤트 3종(파일당 공개 타입 1개 규칙에 맞춰 각각 파일). 설계: 경영 계산은 "분 이벤트 횟수"로 하므로 STEP 038 배속에서도 같은 게임 시간이면 결과가 같음. 저장(ISaveable)은 STEP 107에서 연결(SetTime 준비됨).
+규칙: PROJECT_STRUCTURE 4.4-6·4.8, DEVELOPMENT_RULES 38에 사용법(분 이벤트로 생산·비용, 하루 이벤트로 일급, 움직임만 SimulationDeltaTime, Time.deltaTime 금지) 기록.
+참고: 이벤트를 3개 파일로 나누면서 처음 만든 묶음 파일(GameTimeEvents.cs, 커밋 전·Unity 미등록)은 삭제하지 않고 작업용 임시 폴더로 이동.
+테스트: 컴파일 오류·경고 0 / EditMode 131/131(신규 GameClockTests 11: 시작 날짜·형식, 1초 = 2분·분마다 이벤트, 24·30·60FPS 동일, 하루 = 현실 12분(분 이벤트 1440·날 이벤트 1), 자정 1번만, 긴 프레임 제한, 잘못된 값 무시, 건너뛰기, 멈춤·속도·거부, 생성자 검사·버스 없이 동작, 시간당 합계) / PlayMode 63/63(신규 GameTimeTests 3: 장면 구성·순서·속도, 1.6초 실제 대기 → 분 증가·버스 이벤트 수 일치·2분/초 초과 안 함, 장면 재로드에도 같은 시계) / Console `[Time] Clock started at Day 1 06:00, 2 game min per real second (one day = 12 real min).` / 이벤트 해제 누락 경고 0 / 설정 에셋 Git 변경 없음(EditorSettings 임시 변경은 SaveAssets로 원복). 화면 변화 없는 단계라 개발자 화면 확인 불필요(STEP 024~028과 같은 기준).
+- Git: 이 단계 커밋(`git log --grep "STEP 037"`), GitHub push
+- 다음 작업: STEP 038 일시 정지 및 배속
