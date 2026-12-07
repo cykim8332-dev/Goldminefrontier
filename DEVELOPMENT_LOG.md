@@ -195,13 +195,13 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 - Git: 이 단계 커밋(`git log --grep "STEP 031"`), GitHub push
 - 다음 작업: STEP 032 공통 입력 시스템
 
-## STEP 032 — TEST_PENDING (2026-12-06)
+## STEP 032 — COMPLETED (2026-12-07)
 
 공통 입력 시스템. 설계도(4.1 L1 Input, STEP 032)에 계획된 **Input 모듈을 새로 생성**(`Assets/_Game/Input`, `GoldMineFrontier.Input.asmdef` → Core + Unity.InputSystem). 설치된 Input System 1.20.1 API를 먼저 확인(EnhancedTouch.Touch.activeTouches·touchId·screenPosition·phase, Mouse.leftButton/rightButton/position/scroll, scrollDeltaBehavior = UniformAcrossAllPlatforms → 휠 1칸 ≈ 1). 새 패키지 없음.
 - Input: InputCommandType(Pan·Zoom·Rotate·Tap), InputCommand, PointerSample, GestureRecognizer(순수 계산 — 탭: 0.35초 이내·끌기 기준 이하 / 이동: 손가락과 1:1 / 두 손가락: 확대 6% 또는 회전 10° 중 먼저 넘은 것으로 고정 / 두 손가락 뒤 남은 손가락은 모두 뗄 때까지 무시 / UI에서 시작한 제스처·UI에 닿은 손가락 무시 / Cancel / 휠 1칸 ×1.15(최대 3칸) / 오른쪽 끌기 0.25°/px), GameInput(IGameSystem, GameBootstrap 자식, 실행 순서 -1000, `Current`, `Commands`, AddBlocker/RemoveBlocker 이유별 입력 끄기, 끌기 기준 3 mm를 dpi로 환산, 실제 시간 기준, 제스처 끝날 때 개발 로그 1줄).
 - UI: UiPointerFilter(EventSystem.RaycastAll로 UI 위 판정 → GameInput에 등록). Input 모듈은 UnityEngine.UI를 참조하지 않음(판정 함수를 UI가 넘겨줌).
 - Core: SystemInitOrder.Input = 300. 장면: GameBootstrap 아래 GameInput, EventSystem(EventSystem + InputSystemUIInputModule + UiPointerFilter) 추가.
 - 규칙: ArchitectureTests에 Input 모듈(참조 Core) 추가, UI → Input 허용, Unity.InputSystem은 Input·UI만 허용으로 갱신. PROJECT_STRUCTURE 4.2 표·4.9 입력 규칙, DEVELOPMENT_RULES 입력 규칙 추가. 테스트 asmdef에 Input(+PlayMode: UnityEngine.UI, Unity.InputSystem) 참조 추가.
-테스트: 컴파일 오류·경고 0 / EditMode 113/113(신규 GestureRecognizerTests 15: 탭, 길게 누름, 이동 1:1·탭 아님, 마우스 = 한 손가락, 확대만(작은 비틀기 섞여도), 축소, 회전만, 두 손가락 뒤 남은 손가락 무시·새 제스처 정상, 이동 중 두 번째 손가락, UI 시작 제스처 무시, 이동 중 UI에 손가락 닿으면 중단, 차단 후 손가락 무시·다음 터치 정상, 손가락 바뀜 무시, 휠 배율·제한·UI 위 무시, 오른쪽 끌기 회전·UI 시작 무시 + ArchitectureTests 갱신) / PlayMode 26/26(신규 GameInputTests 4: 시작·부모·순서·터치 읽기 켜짐·명령 없음, 차단 이유별 켜고 끄기, EventSystem·InputSystemUIInputModule·UI 판정 등록, 화면 왼쪽 버튼 영역 판정) / 설정 에셋 Git 변경 없음 / 개발자 화면 확인: 대기 / 실기기 터치(핀치·비틀기): 미실행(STEP 036).
+테스트: 컴파일 오류·경고 0 / EditMode 113/113(신규 GestureRecognizerTests 15: 탭, 길게 누름, 이동 1:1·탭 아님, 마우스 = 한 손가락, 확대만(작은 비틀기 섞여도), 축소, 회전만, 두 손가락 뒤 남은 손가락 무시·새 제스처 정상, 이동 중 두 번째 손가락, UI 시작 제스처 무시, 이동 중 UI에 손가락 닿으면 중단, 차단 후 손가락 무시·다음 터치 정상, 손가락 바뀜 무시, 휠 배율·제한·UI 위 무시, 오른쪽 끌기 회전·UI 시작 무시 + ArchitectureTests 갱신) / PlayMode 26/26(신규 GameInputTests 4: 시작·부모·순서·터치 읽기 켜짐·명령 없음, 차단 이유별 켜고 끄기, EventSystem·InputSystemUIInputModule·UI 판정 등록, 화면 왼쪽 버튼 영역 판정) / 설정 에셋 Git 변경 없음 / 개발자 화면 확인: 통과(2026-12-07 "확인완료", Play 중 Console에 Tap·Pan·Rotate 기록 확인) / 실기기 터치(핀치·비틀기): 미실행(STEP 036).
 - Git: 이 단계 커밋(`git log --grep "STEP 032"`), GitHub push
-- 다음 작업: 개발자 화면 확인 후 COMPLETED → STEP 033 카메라 이동
+- 다음 작업: STEP 033 카메라 이동
