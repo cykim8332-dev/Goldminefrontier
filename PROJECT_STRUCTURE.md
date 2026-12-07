@@ -79,6 +79,9 @@ Assets/
 | GestureRecognizer | Assets/_Game/Input | 순수 계산: 손가락 위치 → 명령. 한 손가락 = 탭(짧게·안 움직임) 또는 이동, 두 손가락 = 확대 또는 회전 중 먼저 기준을 넘은 하나로 고정, 두 손가락 뒤 남은 손가락은 다 뗄 때까지 무시, UI에서 시작한 제스처 무시, Cancel(입력 차단), 마우스 휠 확대·오른쪽 끌기 회전 | STEP 032 |
 | GameInput | Assets/_Game/Input | IGameSystem(GameBootstrap 자식): 매 프레임 Input System(EnhancedTouch·Mouse)을 읽어 `Commands`(이번 프레임 명령 목록) 제공, `Current`, AddBlocker/RemoveBlocker(이유별 입력 잠시 끄기), SetUiHitTest, 끌기 기준은 화면 3 mm(dpi 환산), 제스처 끝날 때 개발 로그 1줄 | STEP 032 |
 | UiPointerFilter | Assets/_Game/UI | EventSystem에 부착: 화면 좌표가 UI 위인지 판정(EventSystem.RaycastAll)해 GameInput에 등록 | STEP 032 |
+| SelectableObject | Assets/_Game/Core | 탭해서 고를 수 있는 물체 표시표(물체의 맨 위 오브젝트에 부착): 종류(EntityKind — Building 시설·OreVein 광맥·Worker 광부·Equipment 장비), 표시 이름, Id(나중에 각 시스템이 연결). 충돌체는 "Selectable" 레이어(8번). Core에 두는 이유: 건설·광부 시스템이 새로 만드는 물체에 UI 참조 없이 붙일 수 있게 | STEP 036 |
+| SelectionController | Assets/_Game/UI/Selection | Main Camera에 부착: Tap 명령만 읽어 카메라에서 탭 지점으로 광선 → Selectable 레이어만 맞힘(땅·경계·테스트 공간 제외). 정확히 안 맞으면 탭 근처 3 mm(화면 dpi 환산) 안의 가장 가까운 물체(작은 광부용). 빈 곳 탭 = 해제, 입력 차단 중 무시, 선택 물체가 없어지면 해제. Current, SelectionChanged(UI 모듈 안 C# 이벤트), TryPick, PickRadius, 선택 바뀔 때 로그 1줄 | STEP 036 |
+| SelectionHighlight | Assets/_Game/UI/Selection | 선택 표시: 고른 물체의 충돌체 바닥 둘레에 하늘색 테두리(LineRenderer, M_Temp_Selection, 여백 0.5 m, 최소 1.8 m 폭), 물체를 따라감, 카메라 거리에 맞춰 선 굵기 조절(멀리서도 같은 굵기로 보임), 선택 없으면 숨김 | STEP 036 |
 | WorldScale | Assets/_Game/Core | 월드 크기 기준 상수: 1 unit = 1 m, 지면 y = 0, 건설 격자 셀 2 m, 광부 키 1.75 m(1.60~1.90), 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m, 도로 폭 2셀. CellsToMeters, IsOnGrid(격자 정렬 검사). 값 설명은 ART_GUIDE 3절 | STEP 030 |
 | EntityStateChangedEvent | Assets/_Game/Core | 개체 상태 변경 알림: EntityId·Change(`모듈.항목`)·OldValue·NewValue | STEP 028 |
 | MoneyChangedEvent / InventoryChangedEvent | Assets/_Game/Economy | 자금 변경 알림(이전·이후·Delta·거래 ID·사유) / 재고 변경 알림(저장소 ID·자원 키·이전·이후·Delta·거래 ID). 발행은 Wallet(040)·Inventory(042)만 | STEP 028 |
@@ -107,6 +110,7 @@ Assets/
 | QuarterViewMathTests / QuarterViewCameraTests (테스트) | Tests/EditMode, Tests/PlayMode | 아래로 50°·대각선 45° 회전, 위치·화면 중앙, 4:3·16:9·20:9·21:9에서 광산 8개 모서리가 화면 안이면서 화면의 90~96% 사용, 넓은 화면일수록 거리 같거나 짧음 / 실제 장면: 원근·각도·처음엔 전체 보기, 경계·광맥·건물 모두 화면 안, 화면 비율 바꾸면 다시 맞춤 | STEP 031 |
 | CameraZoomTests (테스트) | Tests/PlayMode | 처음엔 전체 보기·한계 15 m, 휠은 부드럽게 목표 도착, 핀치는 즉시, 최소·최대 거리 넘지 않음, 휠·핀치 모두 짚은 땅 지점 유지(10 cm 이내), 확대 시 미끄러짐 멈춤, 확대 후에도 끌기 1:1·경계 유지, 화면 비율 바뀌어도 확대 정도 유지 | STEP 034 |
 | CameraRotateTests (테스트) | Tests/PlayMode | 화면 가운데 중심 회전(각도만 바뀌고 바라보는 점·내려다보는 각 유지), 360° 한 바퀴·반대 방향, 전체 보기 상태에서 8개 각도 모두 광산 네 모서리 화면 안·전체 보기 유지, 확대 상태 거리 유지, 회전 프레임엔 이동 없음·미끄러짐 멈춤, 회전 후 끌기 1:1, 휠 확대 중 회전해도 목표 도착, 전체 보기에서 화면 비율 바뀌어도 전체 보기 유지 | STEP 035 |
+| SelectionMathTests / SelectionTests (테스트) | Tests/EditMode, Tests/PlayMode | 허용 범위 계산(화면 픽셀 → 실제 거리, 거리에 비례, 잘못된 입력 0), Selectable 레이어 8번 / 장면 설정(시설·광맥·광부·장비 종류, 충돌체 레이어, 땅·경계·테스트 공간 제외), 건물 탭 → 시설 선택·같은 물체 다시 탭은 변경 아님, 멀리서도 광부 탭 → 광부, 작은 물체 옆 탭도 선택, 빈 곳 탭 해제·멀면 선택 없음, 입력 차단 시 무시, 카메라 명령은 선택 안 바꿈, 회전·확대 후에도 정확, 테두리가 물체를 둘러싸고 해제 시 숨김, 멀리서 굵게, 없어진 물체 해제 | STEP 036 |
 | CameraPanTests (테스트) | Tests/PlayMode | 끌면 잡은 땅 지점이 손가락 밑에 그대로(5 cm 이내), 끄는 방향 반대로 시야 이동, 아무리 끌어도 광산 밖으로 못 나감, 놓으면 미끄러지다 4초 안에 멈춤, 멈춰 있다 놓으면 안 미끄러짐, 화면 누르기·입력 차단 시 멈춤, 확대·탭·회전 명령은 이동에 영향 없음 (+ QuarterViewMathTests 3: 지면 지점, 경계 제한, 감속) | STEP 033 |
 | GestureRecognizerTests / GameInputTests (테스트) | Tests/EditMode, Tests/PlayMode | 탭·길게 누름, 이동 거리 1:1, 마우스 = 한 손가락, 확대만·축소·회전만(서로 안 섞임), 두 손가락 뒤 남은 손가락 무시, 이동 중 두 번째 손가락, UI에서 시작한 제스처 무시·UI에 손가락 닿으면 중단, 입력 차단 후 다시 동작, 손가락 바뀜 무시, 휠 배율·UI 위 휠 무시, 오른쪽 끌기 회전 / 실제 장면: 시작·순서·터치 읽기 켜짐, 차단 이유별 켜고 끄기, EventSystem·Input System UI 모듈·UI 판정 등록, 버튼 영역 판정 | STEP 032 |
 | WorldScaleTests (테스트) | Tests/EditMode | 기본 단위·셀 크기·도로 폭 고정, 크기 기준 상호 일관성(트럭이 차로에 들어감 등), 격자 정렬 판정, 모든 건물 카드가 광산 안에 들어감 | STEP 030 |
@@ -241,6 +245,7 @@ SaveFileData { formatVersion: 1, gameVersion: "0.1.0", savedAtUtc: "2026-…Z",
 - **카메라 이동(STEP 033)**: 끌면 손가락 밑의 땅이 손가락을 그대로 따라온다(확대 정도와 무관). 놓으면 잠깐 미끄러지다 멈추고, 화면을 누르면 즉시 멈춘다. 카메라가 바라보는 점은 광산 경계(60 × 60 m) 밖으로 나가지 않는다.
 - **확대·축소(STEP 034)**: 휠·두 손가락 벌리기 = 가까이. 가장 가까이 15 m(광부가 화면 높이의 약 14%), 가장 멀리 = 광산 전체가 보이는 거리. 짚은 곳(커서·두 손가락 중앙)을 향해 확대된다. 휠은 부드럽게, 핀치는 손가락을 바로 따른다.
 - **회전(STEP 035)**: PC는 오른쪽 버튼 끌기, 모바일은 두 손가락 비틀기. 화면 가운데 땅을 중심으로 자유 각도로 돈다(내려다보는 각은 고정). 어느 각도에서도 가장 멀리 = 광산 전체가 보이는 거리로 다시 계산된다.
+- **선택(STEP 036)**: 탭(짧게 누르고 안 움직임) = 물체 선택, 빈 땅 탭 = 해제. 고를 수 있는 물체는 `SelectableObject`를 붙이고 충돌체를 **Selectable 레이어**에 둔다(새 건물·광부를 만드는 시스템도 동일). 선택 결과는 `SelectionController.Current`/`SelectionChanged`로 읽는다(UI 모듈 안). 화면 버튼 위 탭과 입력 차단 중 탭은 선택하지 않는다.
 
 ## 5. 장면 (Scenes)
 | 장면 | 경로 | 빌드 포함 | 용도 |
@@ -251,8 +256,9 @@ SaveFileData { formatVersion: 1, gameVersion: "0.1.0", savedAtUtc: "2026-…Z",
 ```
 GameBootstrap            ← 항상 맨 위. 시스템은 이 오브젝트의 자식으로 추가
 └─ GameInput             ← 입력 시스템(STEP 032, InitOrder 300). 장면이 바뀌어도 유지
-Main Camera              ← QuarterViewCamera(STEP 031): 원근, 내려다보는 각 50°, 대각선 45°, 시야 35°, 시작 시 광산 전체(60×8×60 m)가 화면에 들어오도록 거리 자동 계산(20:9 기준 약 135 m), 화면 비율이 바뀌면 다시 계산. QuarterViewCameraController(STEP 033·034·035): 끌어서 이동·미끄러짐·경계 제한, 확대·축소 15 m~전체 보기, 회전(자유 각도)
+Main Camera              ← QuarterViewCamera(STEP 031): 원근, 내려다보는 각 50°, 대각선 45°, 시야 35°, 시작 시 광산 전체(60×8×60 m)가 화면에 들어오도록 거리 자동 계산(20:9 기준 약 135 m), 화면 비율이 바뀌면 다시 계산. QuarterViewCameraController(STEP 033·034·035): 끌어서 이동·미끄러짐·경계 제한, 확대·축소 15 m~전체 보기, 회전(자유 각도). SelectionController(STEP 036): 탭 선택
 EventSystem              ← EventSystem + InputSystemUIInputModule(새 입력 방식용 UI 모듈) + UiPointerFilter(화면 버튼 위 판정을 GameInput에 등록)
+SelectionHighlight       ← 선택 표시(STEP 036): LineRenderer 하늘색 테두리, 선택 없으면 숨김
 Environment
 ├─ Directional Light     ← 회전(50, 330, 0), 부드러운 그림자, 밝기 1.2
 └─ Global Volume
@@ -272,4 +278,5 @@ TestMine                 ← 모두 Static(정적 배칭)
 │  └─ GuardPost (24, -24)      경비 초소 2×2셀 = 4 x 4 x 4 m
 └─ ScaleReference        ← 크기 비교용(테스트 공간 안): 광부 캡슐 1.75 m × 2, 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m
 ```
+- **선택 가능(STEP 036)**: 건물 5개(Building)·광맥 2개(OreVein)·광부 캡슐 2개(Worker)·트럭·굴착기(Equipment)에 SelectableObject, 그 충돌체는 Selectable 레이어. 땅·경계·테스트 공간은 Default(선택 안 됨).
 - 좌표는 (x, z). 북쪽 = +z. 광맥·건물·테스트 공간은 서로 겹치지 않고 모두 경계 안, 건물은 2 m 격자에 정렬(자동 검사: TestMineSceneTests).

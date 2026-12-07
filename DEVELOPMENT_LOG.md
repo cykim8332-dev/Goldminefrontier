@@ -229,3 +229,11 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류·경고 0 / EditMode 116/116 / PlayMode 49/49(신규 CameraRotateTests 8: 화면 가운데 중심 회전·바라보는 점·내려다보는 각 유지, 한 바퀴·반대 방향·0~360°, 전체 보기 상태 8개 각도에서 광산 네 모서리 화면 안·전체 보기 유지, 확대 상태 거리 유지, 회전 프레임 이동 없음·미끄러짐 멈춤, 회전 후 끌기 1:1, 휠 확대 중 회전해도 목표 도착, 전체 보기에서 16:9로 바뀌어도 전체 보기 유지) / 설정 에셋 Git 변경 없음 / 개발자 화면 확인: 통과("확인완료" — 오른쪽 끌기 회전·전체 보기 유지·회전 후 확대·끌기) / 실기기 비틀기: 미실행(STEP 036).
 - Git: 이 단계 커밋(`git log --grep "STEP 035"`), GitHub push
 - 다음 작업: STEP 036 오브젝트 선택 및 모바일 테스트
+
+## STEP 036 — TEST_PENDING (2026-12-07)
+
+오브젝트 선택 및 모바일 테스트. 레이어 "Selectable"(8번) 추가(TagManager — Unity가 저장하면서 형식 번호 2→3, 이름 없는 빈 렌더링 레이어 칸 정리, 기능 영향 없음). Core: SelectableObject(종류 EntityKind 재사용 — Building·OreVein·Worker·Equipment, 표시 이름, Id 자리; 건설·광부 시스템이 UI 참조 없이 붙일 수 있도록 Core에 둠). UI/Selection: SelectionController(Main Camera — Tap 명령만 읽어 광선 → Selectable 레이어만 맞힘, 정확히 안 맞으면 탭 근처 3 mm(dpi 환산) 안에서 탭 선과 가장 가까운 물체, 빈 곳 탭 해제, 입력 차단 중 무시, 선택 물체가 없어지거나 꺼지면 해제, SelectionChanged·Current, 로그 `[Selection] Selected Worker "..."`), SelectionHighlight(바닥 둘레 하늘색 테두리 LineRenderer, M_Temp_Selection URP Unlit, 물체를 따라감, 카메라 거리에 비례해 선 굵기 조절, 광부도 보이게 최소 1.8 m). 장면: 건물 5·광맥 2·광부 캡슐 2·트럭·굴착기를 선택 가능으로(한국어 표시 이름), 땅·경계·테스트 공간은 제외, SelectionHighlight 오브젝트 추가. 화면 버튼 위 탭 방지는 STEP 032 입력 시스템(UI에서 시작한 제스처 무시)을 그대로 사용.
+문제·해결: 작은 물체 근처 탭에서 광부 캡슐 2개가 모두 범위에 들 때 엉뚱한 쪽 선택(테스트 실패) — 원인: 비교 기준으로 쓴 맞닿은 지점은 모든 물체에서 탭 선과의 거리가 거의 같음. 각 충돌체 표면에서 탭 선과 가장 가까운 점을 직접 구해 비교하도록 수정 → 통과. 빌드 후 ProjectSettings.asset preloadedAssets 임시 추가(KI-018) → 커밋에서 제외.
+테스트: 컴파일 오류·경고 0 / EditMode 120/120(신규 SelectionMathTests 4) / PlayMode 60/60(신규 SelectionTests 11) / Android 개발 빌드 step036_dev.apk(53 MB, 356초, 오류 0) → Galaxy A52s 설치(27초)·실행(콜드 0.61초, Unity 오류 0) / 실기기 자동 터치(adb): 건물 탭 → `Selected Building "금 가공 시설"`·하늘색 테두리 표시, 광부 캡슐(화면에서 몇 픽셀) 탭 → `Selected Worker`, 빈 땅 탭 → 해제, 한 손가락 끌기 → 시야 이동 — 모두 통과(스크린샷 Builds/Screenshots/step036_device_*.png) / 두 손가락 확대·비틀기 회전·손가락 직접 조작: 개발자 확인 대기.
+- Git: 이 단계 커밋(`git log --grep "STEP 036"`), GitHub push
+- 다음 작업: 개발자 실기기 확인("확인완료") 후 COMPLETED 처리, 그다음 STEP 037 공통 게임 시간 관리자 (PHASE 05 시작)
