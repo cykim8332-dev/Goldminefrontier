@@ -38,6 +38,10 @@ namespace GoldMineFrontier.UI
         [Tooltip("Near clipping distance in meters.")]
         [Min(0.01f)] [SerializeField] private float _nearClip = 0.5f;
 
+        [Header("Zoom")]
+        [Tooltip("Closest camera distance in meters (zoom-in limit). 15 m: a 1.75 m miner fills about a fifth of the screen height.")]
+        [Range(5f, 60f)] [SerializeField] private float _minDistance = 15f;
+
         private Camera _camera;
         private float _lastAspect = -1f;
 
@@ -47,8 +51,11 @@ namespace GoldMineFrontier.UI
         /// <summary>Meters from the camera to the focus point.</summary>
         public float Distance { get; private set; }
 
-        /// <summary>Distance at which the whole area fits the current screen (the zoom-out limit later, STEP 034).</summary>
+        /// <summary>Distance at which the whole area fits the current screen = the zoom-out limit (STEP 034).</summary>
         public float FitDistance { get; private set; }
+
+        /// <summary>Zoom-in limit in meters (never more than <see cref="FitDistance"/>).</summary>
+        public float MinDistance => Mathf.Min(_minDistance, FitDistance);
 
         public float Yaw => _yaw;
 
@@ -86,14 +93,26 @@ namespace GoldMineFrontier.UI
             return Focus - before;
         }
 
-        /// <summary>Recomputes the whole-area distance for the current screen shape without moving the focus.</summary>
+        /// <summary>Sets the camera distance (zoom), kept between <see cref="MinDistance"/> and <see cref="FitDistance"/>. Returns the distance used.</summary>
+        public float SetDistance(float distance)
+        {
+            Distance = Mathf.Clamp(distance, MinDistance, FitDistance);
+            ApplyView();
+            return Distance;
+        }
+
+        /// <summary>
+        /// Recomputes the whole-area distance for the current screen shape without moving the focus.
+        /// Fully zoomed out stays fully zoomed out; otherwise the zoom level is kept (within the new limits).
+        /// </summary>
         public void RefitDistance()
         {
             EnsureCamera();
+            bool wasFullyOut = Distance >= FitDistance - 0.01f;
             float aspect = CurrentAspect();
             _lastAspect = aspect;
             FitDistance = QuarterViewMath.DistanceToFit(_areaSize, QuarterViewMath.ViewRotation(_yaw, _pitch), _verticalFov, aspect, _fitMargin);
-            Distance = FitDistance; // zoom limits come in STEP 034
+            Distance = wasFullyOut ? FitDistance : Mathf.Clamp(Distance, MinDistance, FitDistance);
             ApplyView();
         }
 

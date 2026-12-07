@@ -156,14 +156,13 @@ namespace GoldMineFrontier.Tests.PlayMode
         }
 
         [Test]
-        public void ZoomAndTap_DoNotMoveView()
+        public void Tap_DoesNotMoveView()
         {
+            // (Zoom moves the view toward the pointed spot since STEP 034 — see CameraZoomTests.)
             Vector3 before = _rig.Focus;
             var commands = new List<InputCommand>
             {
                 InputCommand.Tap(new Vector2(100, 100)),
-                InputCommand.Zoom(new Vector2(100, 100), 1.2f),
-                InputCommand.Rotate(new Vector2(100, 100), 15f),
             };
             _controller.ProcessFrame(commands, 0, true, Dt);
             Assert.AreEqual(before, _rig.Focus);

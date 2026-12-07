@@ -73,8 +73,8 @@ Assets/
 | EventBus | Assets/_Game/Core | 이벤트 전달: Subscribe(같은 처리기 두 번·null 거부)/Unsubscribe/Publish(등록 순서, 처리기 하나가 실패해도 나머지 전달, 전달 중 등록·해제 안전, 16단 넘는 연쇄 발행은 무한 반복으로 보고 중단), SubscriberCount, DescribeSubscribers, ReportLeaks(해제 누락 경고) | STEP 028 |
 | GameLog | Assets/_Game/Core | 로그 양식 `[분류] 무슨 일: 이유 (값)`. Info는 에디터·개발 빌드에서만, Warning/Error/Exception은 항상 | STEP 028 |
 | QuarterViewMath | Assets/_Game/UI/Camera | 쿼터뷰 카메라 순수 계산: 각도→회전, 바라보는 점·거리→위치, 가로 시야각, 영역(폭·높이·깊이) 전체가 화면에 들어오는 최소 거리(8개 모서리 기준, 여백 비율), 화면 광선 → 지면 지점(TryRayToGround), 바라보는 점 경계 제한(ClampFocus), 프레임률과 무관한 감속(DecayVelocity) | STEP 031·033 |
-| QuarterViewCamera | Assets/_Game/UI/Camera | 게임 카메라(Main Camera에 부착): 원근 쿼터뷰, Focus·Distance·FitDistance·Yaw·Pitch 제공, 시작 시 광산 전체 맞춤(FitWholeArea), 화면 비율 변경 시 거리만 다시 맞춤(RefitDistance, 위치 유지), MoveFocus(바라보는 점 이동 — 광산 경계 밖으로 못 나감), ApplyView | STEP 031·033 |
-| QuarterViewCameraController | Assets/_Game/UI/Camera | 입력 → 카메라(Main Camera에 부착): Pan 명령마다 손가락 밑 땅 지점이 손가락을 그대로 따라오게 이동(거리와 무관하게 1:1), 놓으면 미끄러지다 감속(최대 120 m/s, 감속 5), 화면을 누르거나 입력이 꺼지면 즉시 멈춤, 경계에 닿은 방향은 멈춤. ProcessFrame(테스트도 같은 경로 사용). 확대·회전은 STEP 034·035에서 추가 | STEP 033 |
+| QuarterViewCamera | Assets/_Game/UI/Camera | 게임 카메라(Main Camera에 부착): 원근 쿼터뷰, Focus·Distance·FitDistance·Yaw·Pitch 제공, 시작 시 광산 전체 맞춤(FitWholeArea), 화면 비율 변경 시 거리만 다시 맞춤(RefitDistance, 위치 유지), MoveFocus(바라보는 점 이동 — 광산 경계 밖으로 못 나감), SetDistance(확대 — MinDistance 15 m ~ FitDistance), 화면 비율 바뀌어도 확대 정도 유지, ApplyView | STEP 031·033·034 |
+| QuarterViewCameraController | Assets/_Game/UI/Camera | 입력 → 카메라(Main Camera에 부착): Pan 명령마다 손가락 밑 땅 지점이 손가락을 그대로 따라오게 이동(거리와 무관하게 1:1), 놓으면 미끄러지다 감속(최대 120 m/s, 감속 5), 화면을 누르거나 입력이 꺼지면 즉시 멈춤, 경계에 닿은 방향은 멈춤. ProcessFrame(테스트도 같은 경로 사용). Zoom: 짚은 지점(커서·두 손가락 중앙)의 땅이 그대로 있게 확대, 휠은 부드럽게(목표 거리로 서서히), 핀치는 손가락에 바로 반응, 확대 시작 시 미끄러짐 멈춤. 회전은 STEP 035 | STEP 033·034 |
 | InputCommandType / InputCommand / PointerSample | Assets/_Game/Input | 공통 명령 종류(Pan·Zoom·Rotate·Tap)와 명령 값(위치·이동량 px·확대 배율·회전 각도) / 눌린 손가락 하나(id·위치) | STEP 032 |
 | GestureRecognizer | Assets/_Game/Input | 순수 계산: 손가락 위치 → 명령. 한 손가락 = 탭(짧게·안 움직임) 또는 이동, 두 손가락 = 확대 또는 회전 중 먼저 기준을 넘은 하나로 고정, 두 손가락 뒤 남은 손가락은 다 뗄 때까지 무시, UI에서 시작한 제스처 무시, Cancel(입력 차단), 마우스 휠 확대·오른쪽 끌기 회전 | STEP 032 |
 | GameInput | Assets/_Game/Input | IGameSystem(GameBootstrap 자식): 매 프레임 Input System(EnhancedTouch·Mouse)을 읽어 `Commands`(이번 프레임 명령 목록) 제공, `Current`, AddBlocker/RemoveBlocker(이유별 입력 잠시 끄기), SetUiHitTest, 끌기 기준은 화면 3 mm(dpi 환산), 제스처 끝날 때 개발 로그 1줄 | STEP 032 |
@@ -105,6 +105,7 @@ Assets/
 | EventSystemTests (테스트) | Tests/EditMode | 이벤트 전달·순서·종류 분리, 해제, 중복 등록 거부, 전달 중 등록·해제, 실패 처리기 격리, 무한 반복 중단, 해제 누락 보고, 이벤트 값, readonly struct, 로그 양식. (PlayMode GameBootstrapTests: 게임 전체 EventBus가 장면 전환 후에도 유지) | STEP 028 |
 | TestMineSceneTests (테스트) | Tests/PlayMode | TestMine 장면: 시작 담당 준비, 지면(크기·높이·Collider), 경계 4면 60 m, 광맥 2·건물 5(이름·Collider·경계 안·지면 위), 서로 겹침 없음, 조명 그림자·카메라, 머티리얼 누락 없음, 건물 2 m 격자 정렬, 금 창고 = 카드 2×2셀, 크기 비교 물체 = WorldScale | STEP 029·030 |
 | QuarterViewMathTests / QuarterViewCameraTests (테스트) | Tests/EditMode, Tests/PlayMode | 아래로 50°·대각선 45° 회전, 위치·화면 중앙, 4:3·16:9·20:9·21:9에서 광산 8개 모서리가 화면 안이면서 화면의 90~96% 사용, 넓은 화면일수록 거리 같거나 짧음 / 실제 장면: 원근·각도·처음엔 전체 보기, 경계·광맥·건물 모두 화면 안, 화면 비율 바꾸면 다시 맞춤 | STEP 031 |
+| CameraZoomTests (테스트) | Tests/PlayMode | 처음엔 전체 보기·한계 15 m, 휠은 부드럽게 목표 도착, 핀치는 즉시, 최소·최대 거리 넘지 않음, 휠·핀치 모두 짚은 땅 지점 유지(10 cm 이내), 확대 시 미끄러짐 멈춤, 확대 후에도 끌기 1:1·경계 유지, 화면 비율 바뀌어도 확대 정도 유지 | STEP 034 |
 | CameraPanTests (테스트) | Tests/PlayMode | 끌면 잡은 땅 지점이 손가락 밑에 그대로(5 cm 이내), 끄는 방향 반대로 시야 이동, 아무리 끌어도 광산 밖으로 못 나감, 놓으면 미끄러지다 4초 안에 멈춤, 멈춰 있다 놓으면 안 미끄러짐, 화면 누르기·입력 차단 시 멈춤, 확대·탭·회전 명령은 이동에 영향 없음 (+ QuarterViewMathTests 3: 지면 지점, 경계 제한, 감속) | STEP 033 |
 | GestureRecognizerTests / GameInputTests (테스트) | Tests/EditMode, Tests/PlayMode | 탭·길게 누름, 이동 거리 1:1, 마우스 = 한 손가락, 확대만·축소·회전만(서로 안 섞임), 두 손가락 뒤 남은 손가락 무시, 이동 중 두 번째 손가락, UI에서 시작한 제스처 무시·UI에 손가락 닿으면 중단, 입력 차단 후 다시 동작, 손가락 바뀜 무시, 휠 배율·UI 위 휠 무시, 오른쪽 끌기 회전 / 실제 장면: 시작·순서·터치 읽기 켜짐, 차단 이유별 켜고 끄기, EventSystem·Input System UI 모듈·UI 판정 등록, 버튼 영역 판정 | STEP 032 |
 | WorldScaleTests (테스트) | Tests/EditMode | 기본 단위·셀 크기·도로 폭 고정, 크기 기준 상호 일관성(트럭이 차로에 들어감 등), 격자 정렬 판정, 모든 건물 카드가 광산 안에 들어감 | STEP 030 |
@@ -237,6 +238,7 @@ SaveFileData { formatVersion: 1, gameVersion: "0.1.0", savedAtUtc: "2026-…Z",
 - **입력 잠시 끄기**: 팝업 등은 `AddBlocker("이유")` / 닫을 때 같은 이유로 `RemoveBlocker`. 모든 이유가 풀려야 다시 켜진다. 눌려 있던 손가락은 뗄 때까지 무시.
 - 입력은 게임 일시 정지 중에도 동작한다(실제 시간 기준).
 - **카메라 이동(STEP 033)**: 끌면 손가락 밑의 땅이 손가락을 그대로 따라온다(확대 정도와 무관). 놓으면 잠깐 미끄러지다 멈추고, 화면을 누르면 즉시 멈춘다. 카메라가 바라보는 점은 광산 경계(60 × 60 m) 밖으로 나가지 않는다.
+- **확대·축소(STEP 034)**: 휠·두 손가락 벌리기 = 가까이. 가장 가까이 15 m(광부가 화면 높이의 약 14%), 가장 멀리 = 광산 전체가 보이는 거리. 짚은 곳(커서·두 손가락 중앙)을 향해 확대된다. 휠은 부드럽게, 핀치는 손가락을 바로 따른다.
 
 ## 5. 장면 (Scenes)
 | 장면 | 경로 | 빌드 포함 | 용도 |
@@ -247,7 +249,7 @@ SaveFileData { formatVersion: 1, gameVersion: "0.1.0", savedAtUtc: "2026-…Z",
 ```
 GameBootstrap            ← 항상 맨 위. 시스템은 이 오브젝트의 자식으로 추가
 └─ GameInput             ← 입력 시스템(STEP 032, InitOrder 300). 장면이 바뀌어도 유지
-Main Camera              ← QuarterViewCamera(STEP 031): 원근, 내려다보는 각 50°, 대각선 45°, 시야 35°, 시작 시 광산 전체(60×8×60 m)가 화면에 들어오도록 거리 자동 계산(20:9 기준 약 135 m), 화면 비율이 바뀌면 다시 계산. QuarterViewCameraController(STEP 033): 끌어서 이동·미끄러짐·경계 제한
+Main Camera              ← QuarterViewCamera(STEP 031): 원근, 내려다보는 각 50°, 대각선 45°, 시야 35°, 시작 시 광산 전체(60×8×60 m)가 화면에 들어오도록 거리 자동 계산(20:9 기준 약 135 m), 화면 비율이 바뀌면 다시 계산. QuarterViewCameraController(STEP 033·034): 끌어서 이동·미끄러짐·경계 제한, 확대·축소 15 m~전체 보기
 EventSystem              ← EventSystem + InputSystemUIInputModule(새 입력 방식용 UI 모듈) + UiPointerFilter(화면 버튼 위 판정을 GameInput에 등록)
 Environment
 ├─ Directional Light     ← 회전(50, 330, 0), 부드러운 그림자, 밝기 1.2

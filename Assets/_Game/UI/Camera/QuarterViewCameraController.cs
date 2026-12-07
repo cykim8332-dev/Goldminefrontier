@@ -6,10 +6,11 @@ using UnityEngine;
 namespace GoldMineFrontier.UI
 {
     /// <summary>
-    /// Moves the quarter-view camera from common input commands (STEP 033: pan; zoom 034 and rotate 035 come here too).
+    /// Moves the quarter-view camera from common input commands (STEP 033 pan, STEP 034 zoom; rotate comes in 035).
     /// Pan keeps the ground point under the finger exactly under the finger at every zoom level.
     /// After release the view glides a little and slows down smoothly. The focus never leaves the mine area.
-    /// (공통 입력 명령으로 카메라를 움직인다: 손가락 밑 땅이 손가락을 따라오고, 놓으면 미끄러지듯 멈춤, 맵 밖으로 못 나감)
+    /// Zoom keeps the ground point under the cursor / pinch center in place; wheel zoom is smoothed, pinch follows the fingers.
+    /// (공통 입력 명령으로 카메라를 움직인다: 손가락 밑 땅이 손가락을 따라오고, 놓으면 미끄러지듯 멈춤, 맵 밖으로 못 나감, 짚은 곳을 중심으로 확대)
     /// </summary>
     [RequireComponent(typeof(QuarterViewCamera))]
     [DisallowMultipleComponent]
@@ -30,12 +31,21 @@ namespace GoldMineFrontier.UI
         [Tooltip("Glide stops below this speed (meters per second).")]
         [Min(0.01f)] [SerializeField] private float _minGlideSpeed = 0.3f;
 
+        [Header("Zoom")]
+        [Tooltip("How quickly a mouse-wheel zoom reaches its target (higher = snappier). Pinch zoom always follows the fingers directly.")]
+        [Range(2f, 40f)] [SerializeField] private float _zoomSmoothing = 12f;
+
         private QuarterViewCamera _rig;
         private Camera _camera;
         private Vector3 _velocity;
+        private float _targetDistance = -1f;
+        private Vector2 _zoomAnchor;
 
         /// <summary>Current pan speed in meters per second (measured while dragging, then the glide speed).</summary>
         public Vector3 Velocity => _velocity;
+
+        /// <summary>Distance the camera is smoothly zooming to (equals the current distance when idle).</summary>
+        public float TargetDistance => _targetDistance;
 
         private void Awake()
         {
@@ -59,9 +69,17 @@ namespace GoldMineFrontier.UI
         public void ProcessFrame(IReadOnlyList<InputCommand> commands, int activePointers, bool inputEnabled, float deltaTime)
         {
             EnsureRefs();
+            if (_targetDistance < 0f)
+            {
+                _targetDistance = _rig.Distance;
+            }
+            // Limits may change (screen shape changed): keep the target inside them.
+            _targetDistance = Mathf.Clamp(_targetDistance, _rig.MinDistance, _rig.FitDistance);
+
             if (!inputEnabled)
             {
                 _velocity = Vector3.zero; // a popup opened: stop moving
+                _targetDistance = _rig.Distance;
                 return;
             }
 
@@ -72,7 +90,12 @@ namespace GoldMineFrontier.UI
                 {
                     moved += PanByScreen(command.ScreenPosition, command.Delta);
                 }
+                else if (command.Type == InputCommandType.Zoom)
+                {
+                    HandleZoom(command, activePointers);
+                }
             }
+            SmoothZoom(deltaTime);
 
             if (activePointers > 0)
             {
@@ -92,6 +115,56 @@ namespace GoldMineFrontier.UI
         public void StopGlide()
         {
             _velocity = Vector3.zero;
+        }
+
+        private void HandleZoom(InputCommand command, int activePointers)
+        {
+            float factor = command.Value;
+            if (factor <= 0f)
+            {
+                return;
+            }
+            _velocity = Vector3.zero; // zooming stops a glide so the view does not drift while zooming
+
+            if (activePointers >= 2)
+            {
+                // Pinch: follow the fingers directly (no lag).
+                ZoomAround(command.ScreenPosition, _rig.Distance / factor);
+                _targetDistance = _rig.Distance;
+            }
+            else
+            {
+                // Mouse wheel: move the target, reach it smoothly over the next frames.
+                _targetDistance = Mathf.Clamp(_targetDistance / factor, _rig.MinDistance, _rig.FitDistance);
+                _zoomAnchor = command.ScreenPosition;
+            }
+        }
+
+        private void SmoothZoom(float deltaTime)
+        {
+            float current = _rig.Distance;
+            if (Mathf.Abs(current - _targetDistance) < 0.01f || deltaTime <= 0f)
+            {
+                return;
+            }
+            float k = 1f - Mathf.Exp(-_zoomSmoothing * deltaTime);
+            float next = Mathf.Lerp(current, _targetDistance, k);
+            if (Mathf.Abs(next - _targetDistance) < 0.01f)
+            {
+                next = _targetDistance;
+            }
+            ZoomAround(_zoomAnchor, next);
+        }
+
+        /// <summary>Changes the distance while the ground point under <paramref name="screenPosition"/> stays under it.</summary>
+        private void ZoomAround(Vector2 screenPosition, float distance)
+        {
+            bool hadAnchor = GroundAt(screenPosition, out Vector3 before);
+            _rig.SetDistance(distance);
+            if (hadAnchor && GroundAt(screenPosition, out Vector3 after))
+            {
+                _rig.MoveFocus(before - after);
+            }
         }
 
         private Vector3 PanByScreen(Vector2 screenPosition, Vector2 screenDelta)
