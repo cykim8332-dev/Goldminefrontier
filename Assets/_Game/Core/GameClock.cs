@@ -7,7 +7,7 @@ namespace GoldMineFrontier.Core
     /// Game time moves in whole game minutes: real seconds are converted with <see cref="MinutesPerRealSecond"/>
     /// and every completed minute publishes one <see cref="GameMinutePassedEvent"/> (and a <see cref="GameDayStartedEvent"/> at midnight).
     /// Economy and production must count those minutes, so the same game time always gives the same result
-    /// regardless of frame rate or game speed (STEP 038).
+    /// regardless of frame rate or game speed. Pause and fast forward (STEP 038) only change how many minutes pass per real second.
     /// (게임 달력: 현실 시간을 게임 분으로 바꾸고, 1분마다·하루마다 알림. 생산 계산은 이 분 단위로 한다)
     /// </summary>
     public sealed class GameClock
@@ -27,6 +27,9 @@ namespace GoldMineFrontier.Core
 
         /// <summary>Fastest allowed base clock (game minutes per real second).</summary>
         public const float MaxMinutesPerRealSecond = 600f;
+
+        /// <summary>Fastest allowed fast-forward multiplier (STEP 038).</summary>
+        public const float MaxSpeedMultiplier = 10f;
 
         // A sum of frame fractions can land a hair under a whole minute (e.g. 0.99999999); treat that as whole.
         private const double WholeMinuteTolerance = 1e-6;
@@ -49,14 +52,24 @@ namespace GoldMineFrontier.Core
             }
             _events = events;
             TotalMinutes = startTotalMinutes;
-            MinutesPerRealSecond = minutesPerRealSecond;
+            BaseMinutesPerRealSecond = minutesPerRealSecond;
+            SpeedMultiplier = 1f;
         }
 
         /// <summary>Whole game minutes since day 1 00:00. Only grows by <see cref="Advance"/> one minute at a time (or jumps by <see cref="SetTime"/>).</summary>
         public long TotalMinutes { get; private set; }
 
-        /// <summary>Game minutes per real second (base speed; STEP 038 multiplies it for fast forward and sets 0 to pause).</summary>
-        public float MinutesPerRealSecond { get; private set; }
+        /// <summary>Game minutes per real second at normal speed (2 = one day in 12 real minutes).</summary>
+        public float BaseMinutesPerRealSecond { get; private set; }
+
+        /// <summary>Fast-forward multiplier (1 = normal, 2, 3 ...). Kept while paused, so resuming returns to it (STEP 038).</summary>
+        public float SpeedMultiplier { get; private set; }
+
+        /// <summary>True while the game is paused: no game time passes, so nothing is produced (STEP 038).</summary>
+        public bool IsPaused { get; private set; }
+
+        /// <summary>Game minutes per real second right now: 0 while paused, otherwise base × speed.</summary>
+        public float MinutesPerRealSecond => IsPaused ? 0f : BaseMinutesPerRealSecond * SpeedMultiplier;
 
         /// <summary>Part of the current minute already passed (0 to below 1), for smooth clocks in the UI.</summary>
         public double MinuteFraction => _minuteFraction;
@@ -114,24 +127,56 @@ namespace GoldMineFrontier.Core
             long old = TotalMinutes;
             TotalMinutes = totalMinutes;
             _minuteFraction = 0.0;
-            _events?.Publish(new GameTimeChangedEvent(old, totalMinutes, MinutesPerRealSecond));
+            PublishChanged(old);
             return true;
         }
 
-        /// <summary>Changes how fast game time runs (0 = stopped). Returns false for invalid values.</summary>
+        /// <summary>Changes the normal-speed clock (0 = stopped). Returns false for invalid values.</summary>
         public bool SetMinutesPerRealSecond(float minutesPerRealSecond)
         {
             if (!IsValidRate(minutesPerRealSecond))
             {
                 return false;
             }
-            if (minutesPerRealSecond == MinutesPerRealSecond)
+            if (minutesPerRealSecond != BaseMinutesPerRealSecond)
             {
-                return true;
+                BaseMinutesPerRealSecond = minutesPerRealSecond;
+                PublishChanged(TotalMinutes);
             }
-            MinutesPerRealSecond = minutesPerRealSecond;
-            _events?.Publish(new GameTimeChangedEvent(TotalMinutes, TotalMinutes, minutesPerRealSecond));
             return true;
+        }
+
+        /// <summary>Pauses or resumes game time (STEP 038). The speed multiplier is kept. Sends an event only when it changes.</summary>
+        public void SetPaused(bool paused)
+        {
+            if (paused != IsPaused)
+            {
+                IsPaused = paused;
+                PublishChanged(TotalMinutes);
+            }
+        }
+
+        /// <summary>
+        /// Sets fast forward (1 = normal, above 0 up to <see cref="MaxSpeedMultiplier"/>). Does not resume a paused game.
+        /// Returns false for invalid values (0 is not a speed: use <see cref="SetPaused"/>).
+        /// </summary>
+        public bool SetSpeedMultiplier(float speed)
+        {
+            if (!(speed > 0f) || speed > MaxSpeedMultiplier)
+            {
+                return false;
+            }
+            if (speed != SpeedMultiplier)
+            {
+                SpeedMultiplier = speed;
+                PublishChanged(TotalMinutes);
+            }
+            return true;
+        }
+
+        private void PublishChanged(long oldTotalMinutes)
+        {
+            _events?.Publish(new GameTimeChangedEvent(oldTotalMinutes, TotalMinutes, MinutesPerRealSecond, IsPaused, SpeedMultiplier));
         }
 
         public static int DayOf(long totalMinutes) => (int)(totalMinutes / MinutesPerDay) + 1;

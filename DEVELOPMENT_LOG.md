@@ -246,3 +246,10 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류·경고 0 / EditMode 131/131(신규 GameClockTests 11: 시작 날짜·형식, 1초 = 2분·분마다 이벤트, 24·30·60FPS 동일, 하루 = 현실 12분(분 이벤트 1440·날 이벤트 1), 자정 1번만, 긴 프레임 제한, 잘못된 값 무시, 건너뛰기, 멈춤·속도·거부, 생성자 검사·버스 없이 동작, 시간당 합계) / PlayMode 63/63(신규 GameTimeTests 3: 장면 구성·순서·속도, 1.6초 실제 대기 → 분 증가·버스 이벤트 수 일치·2분/초 초과 안 함, 장면 재로드에도 같은 시계) / Console `[Time] Clock started at Day 1 06:00, 2 game min per real second (one day = 12 real min).` / 이벤트 해제 누락 경고 0 / 설정 에셋 Git 변경 없음(EditorSettings 임시 변경은 SaveAssets로 원복). 화면 변화 없는 단계라 개발자 화면 확인 불필요(STEP 024~028과 같은 기준).
 - Git: 이 단계 커밋(`git log --grep "STEP 037"`), GitHub push
 - 다음 작업: STEP 038 일시 정지 및 배속
+
+## STEP 038 — COMPLETED (2026-12-08)
+
+일시 정지 및 배속. 개발자 결정: 배속 1·2·3배(3배 = 하루 현실 4분, Inspector 목록으로 조정 가능). GameClock: BaseMinutesPerRealSecond × SpeedMultiplier = MinutesPerRealSecond, SetPaused(정지 중 0 — 분 이벤트 없음 = 생산 없음, 배속 기억), SetSpeedMultiplier(0 초과 10 이하, 0은 배속이 아니라 정지, 정지 중 골라도 정지 유지), 바뀔 때만 GameTimeChangedEvent(IsPaused·SpeedMultiplier 추가). GameTimeSystem: 배속 목록 검사(시작 시), Pause·Resume·TogglePause·SetSpeed(목록에 있는 값만)·CycleSpeed, IsPaused·SpeedMultiplier·EffectiveSpeed, 정지 중 SimulationDeltaTime 0, Unity Time.timeScale을 같은 값으로 맞춤(나중의 NavMesh 이동·애니메이션·파티클도 함께 멈추고 빨라짐), 종료 시 timeScale 1 복구, 속도 변경 로그, Inspector 오른쪽 클릭 메뉴(Pause·Resume·Next Speed — 개발 확인용). UI와 게임 시간 분리: 카메라·입력은 이미 실제 시간 기준이라 정지 중에도 동작(테스트로 확인), 규칙에 "카메라·입력·UI는 unscaled 시간, timeScale 직접 변경 금지" 추가. 배속 버튼 UI는 STEP 044(HUD).
+테스트: 컴파일 오류·경고 0 / EditMode 138/138(신규 GameSpeedTests 7: 기본 보통 속도, 3배 = 1초 6분, 정지 중 분 0·배속 기억·정지 유지, 변경 이벤트 1개씩·상태 포함, 잘못된 배속 거부, **같은 게임 시간(12시간) 생산량이 1·2·3배에서 정확히 같음(오차 0)**, **하루 기준 20·30·60FPS·3프레임마다 정지해도 정확히 같음**) / PlayMode 69/69(신규 GameSpeedTests 6: 배속 목록 1·2·3, 목록 밖 거부·순환, 정지 시 timeScale 0·재개 시 고른 배속, 실제 1.2초 정지 중 게임 시간·움직임 0, 3배속 실제로 빨라짐, 정지 중 카메라 이동·확대 동작) / 테스트 후 timeScale 1 확인 / 설정 에셋 Git 변경 없음. 화면에 보이는 변화가 없는 단계(배속 버튼은 STEP 044)라 자동 테스트로 완료.
+- Git: 이 단계 커밋(`git log --grep "STEP 038"`), GitHub push
+- 다음 작업: STEP 039 자금 데이터 및 단위
