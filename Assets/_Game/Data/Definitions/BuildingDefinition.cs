@@ -38,10 +38,10 @@ namespace GoldMineFrontier.Data
 
         protected override void ValidateValues(List<string> errors)
         {
-            DefinitionChecks.NonNegative(errors, "Build cost", _buildCost);
+            DefinitionChecks.MoneyAmount(errors, "Build cost", _buildCost);
             DefinitionChecks.InRange(errors, "Footprint X (cells)", _footprintCells.x, 1, MaxFootprintCells);
             DefinitionChecks.InRange(errors, "Footprint Z (cells)", _footprintCells.y, 1, MaxFootprintCells);
-            DefinitionChecks.NonNegative(errors, "Operating cost per day", _operatingCostPerDay);
+            DefinitionChecks.MoneyAmount(errors, "Operating cost per day", _operatingCostPerDay);
             DefinitionChecks.NonNegative(errors, "Storage capacity", _storageCapacity);
             bool storesThings = _category == BuildingCategory.GoldVault || _category == BuildingCategory.OreStorage;
             if (storesThings)

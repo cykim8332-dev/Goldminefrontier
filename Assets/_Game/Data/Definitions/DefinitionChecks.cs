@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using GoldMineFrontier.Core;
 
 namespace GoldMineFrontier.Data
 {
@@ -37,6 +38,15 @@ namespace GoldMineFrontier.Data
             if (!(value >= 0))
             {
                 errors.Add(label + " must be 0 or more (is " + value + ").");
+            }
+        }
+
+        /// <summary>Money value: whole dollars from 0 to Money.MaxAmount (STEP 039).</summary>
+        public static void MoneyAmount(List<string> errors, string label, long value)
+        {
+            if (!Money.IsValidAmount(value))
+            {
+                errors.Add(label + " must be between $0 and " + Money.Format(Money.MaxAmount) + " (is " + value + ").");
             }
         }
 

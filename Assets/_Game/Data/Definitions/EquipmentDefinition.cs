@@ -44,7 +44,7 @@ namespace GoldMineFrontier.Data
 
         protected override void ValidateValues(List<string> errors)
         {
-            DefinitionChecks.NonNegative(errors, "Purchase price", _purchasePrice);
+            DefinitionChecks.MoneyAmount(errors, "Purchase price", _purchasePrice);
             DefinitionChecks.Positive(errors, "Work speed", _workSpeed);
             DefinitionChecks.NonNegative(errors, "Capacity (t)", _capacityTons);
             if (_category == EquipmentCategory.DumpTruck)
@@ -53,7 +53,7 @@ namespace GoldMineFrontier.Data
             }
             DefinitionChecks.NonNegative(errors, "Fuel per hour", _fuelPerHour);
             DefinitionChecks.Positive(errors, "Max durability", _maxDurability);
-            DefinitionChecks.NonNegative(errors, "Maintenance per day", _maintenancePerDay);
+            DefinitionChecks.MoneyAmount(errors, "Maintenance per day", _maintenancePerDay);
             DefinitionChecks.InRange(errors, "Required technique", _requiredTechnique, 0, 100);
         }
     }

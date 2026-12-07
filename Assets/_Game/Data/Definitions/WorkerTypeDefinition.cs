@@ -42,7 +42,7 @@ namespace GoldMineFrontier.Data
             CheckStat(errors, "Technique", _technique);
             DefinitionChecks.NonNegative(errors, "Daily salary min", _dailySalary.Min);
             DefinitionChecks.MinNotAboveMax(errors, "Daily salary", _dailySalary.Min, _dailySalary.Max);
-            DefinitionChecks.NonNegative(errors, "Hire cost", _hireCost);
+            DefinitionChecks.MoneyAmount(errors, "Hire cost", _hireCost);
         }
 
         private static void CheckStat(List<string> errors, string label, IntRange range)

@@ -84,7 +84,7 @@
 31. 모든 주요 게임 개체는 고유 ID를 쓴다.
 32. 자금 변경은 중앙 경제 시스템에서만 처리한다.
 33. 자원 변경은 중앙 재고 시스템에서만 처리한다.
-34. 자금과 재고가 음수가 되지 않게 한다.
+34. 자금과 재고가 음수가 되지 않게 한다. (STEP 039: 돈은 **1달러 단위 정수(long)** — float·double로 저장·계산하지 않는다. 0 ~ $999,999,999,999(`Money.MaxAmount`), 더하기·빼기·곱하기는 `Money.TryAdd`·`TrySubtract`·`TryMultiply`(한계를 넘거나 음수면 실패), 수량 × 단가(금 판매 등)는 `Money.TryValueOf`로 계산하고 달러 미만은 **내림**, 화면 표시는 `Money.Format`·`FormatChange`·`FormatCompact`. 설정 카드의 금액은 `DefinitionChecks.MoneyAmount`로 검사)
 35. 같은 거래가 두 번 실행되지 않게 한다.
 36. 자원 이동 중 복제와 손실을 막는다.
 37. 광석 품위 정보를 채굴부터 가공까지 유지한다.

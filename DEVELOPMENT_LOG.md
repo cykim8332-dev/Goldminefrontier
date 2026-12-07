@@ -253,3 +253,11 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류·경고 0 / EditMode 138/138(신규 GameSpeedTests 7: 기본 보통 속도, 3배 = 1초 6분, 정지 중 분 0·배속 기억·정지 유지, 변경 이벤트 1개씩·상태 포함, 잘못된 배속 거부, **같은 게임 시간(12시간) 생산량이 1·2·3배에서 정확히 같음(오차 0)**, **하루 기준 20·30·60FPS·3프레임마다 정지해도 정확히 같음**) / PlayMode 69/69(신규 GameSpeedTests 6: 배속 목록 1·2·3, 목록 밖 거부·순환, 정지 시 timeScale 0·재개 시 고른 배속, 실제 1.2초 정지 중 게임 시간·움직임 0, 3배속 실제로 빨라짐, 정지 중 카메라 이동·확대 동작) / 테스트 후 timeScale 1 확인 / 설정 에셋 Git 변경 없음. 화면에 보이는 변화가 없는 단계(배속 버튼은 STEP 044)라 자동 테스트로 완료.
 - Git: 이 단계 커밋(`git log --grep "STEP 038"`), GitHub push
 - 다음 작업: STEP 039 자금 데이터 및 단위
+
+## STEP 039 — COMPLETED (2026-12-08)
+
+자금 데이터 및 단위. 개발자 결정: 화폐 미국 달러, **최소 단위 1달러(정수)**, 시작 자금 **$10,000**(기존 설정 카드 값 유지, 임시). 정수 검토 결과: 돈은 long 정수로만 다룸(float·double 금지 — 0.1 + 0.2 같은 오차 방지), 최대 $999,999,999,999(두 금액을 더해도 long 범위 근처에도 가지 않음). Core: Money(Symbol "$", MaxAmount, IsValidAmount, TryAdd·TrySubtract·TryMultiply — 한계 초과·음수·넘침이면 실패하고 결과 0, TryValueOf — 수량 × 단가를 decimal로 정확히 계산 후 달러 미만 내림(나눠 팔아도 돈이 생기지 않음), Format "$12,345"/"-$1,200"(기기 언어와 무관하게 영어 숫자·쉼표), FormatChange "+$500", FormatCompact 10만 이상 "$123.4K"·"$12.3M"·"$1.2B"(항상 내림 — 가진 돈보다 많아 보이지 않음)). Core에 두는 이유: Data(설정 카드)·Economy·도메인·UI가 모두 같은 규칙을 써야 함. Data: DefinitionChecks.MoneyAmount 추가 → 시작 자금·최대 자금·금 가격·건설비·운영비·장비 가격·유지비·고용비 검사에 적용, EconomyDefinition 설명·기본 최대값을 Money.MaxAmount로. 실제 입출금(Wallet)은 STEP 040.
+문서: GAME_DESIGN에 "시간과 돈" 결정 사항(STEP 037~039) 추가, DEVELOPMENT_RULES 34, PROJECT_STRUCTURE 4.4-4.
+테스트: 컴파일 오류·경고 0 / EditMode 149/149(신규 MoneyTests 11: 한계·넘침 안전, 더하기·빼기·곱하기 한계와 음수 거부, 내림·decimal 정확(1.15 g × $100 = $115 — double이면 $114), 나눠 팔기, 표시·부호, 독일어 설정에서도 "$10,000", 줄임 표시 내림, 기본 경제 설정 $10,000·검사 통과, 설정 카드 금액 한계 + 기존 DefinitionTests 회귀 통과) / PlayMode 69/69(회귀) / 설정 에셋 Git 변경 없음. 화면 변화 없는 단계라 자동 테스트로 완료(돈 표시는 STEP 044 HUD).
+- Git: 이 단계 커밋(`git log --grep "STEP 039"`), GitHub push
+- 다음 작업: STEP 040 중앙 경제 시스템
