@@ -6,7 +6,8 @@ using UnityEngine;
 namespace GoldMineFrontier.UI
 {
     /// <summary>
-    /// Moves the quarter-view camera from common input commands (STEP 033 pan, STEP 034 zoom; rotate comes in 035).
+    /// Moves the quarter-view camera from common input commands (STEP 033 pan, STEP 034 zoom, STEP 035 rotate).
+    /// Rotate turns the view around the screen-center ground point; a frame that rotates does not pan (no mixed moves).
     /// Pan keeps the ground point under the finger exactly under the finger at every zoom level.
     /// After release the view glides a little and slows down smoothly. The focus never leaves the mine area.
     /// Zoom keeps the ground point under the cursor / pinch center in place; wheel zoom is smoothed, pinch follows the fingers.
@@ -35,10 +36,15 @@ namespace GoldMineFrontier.UI
         [Tooltip("How quickly a mouse-wheel zoom reaches its target (higher = snappier). Pinch zoom always follows the fingers directly.")]
         [Range(2f, 40f)] [SerializeField] private float _zoomSmoothing = 12f;
 
+        [Header("Rotate")]
+        [Tooltip("1 = the view turns exactly as much as the input asks (two-finger twist follows the fingers). Higher turns more.")]
+        [Range(0.25f, 3f)] [SerializeField] private float _rotateSpeed = 1f;
+
         private QuarterViewCamera _rig;
         private Camera _camera;
         private Vector3 _velocity;
         private float _targetDistance = -1f;
+        private bool _wheelZooming;
         private Vector2 _zoomAnchor;
 
         /// <summary>Current pan speed in meters per second (measured while dragging, then the glide speed).</summary>
@@ -69,18 +75,35 @@ namespace GoldMineFrontier.UI
         public void ProcessFrame(IReadOnlyList<InputCommand> commands, int activePointers, bool inputEnabled, float deltaTime)
         {
             EnsureRefs();
-            if (_targetDistance < 0f)
+            if (_targetDistance < 0f || !_wheelZooming)
             {
+                // Not in a wheel zoom: follow the real distance (it can change when the limits change,
+                // e.g. screen shape or rotation while fully zoomed out).
                 _targetDistance = _rig.Distance;
             }
-            // Limits may change (screen shape changed): keep the target inside them.
+            // Limits may change (screen shape changed, rotated): keep the target inside them.
             _targetDistance = Mathf.Clamp(_targetDistance, _rig.MinDistance, _rig.FitDistance);
 
             if (!inputEnabled)
             {
                 _velocity = Vector3.zero; // a popup opened: stop moving
                 _targetDistance = _rig.Distance;
+                _wheelZooming = false;
                 return;
+            }
+
+            bool rotating = false;
+            foreach (InputCommand command in commands)
+            {
+                if (command.Type == InputCommandType.Rotate)
+                {
+                    rotating = true;
+                    break;
+                }
+            }
+            if (rotating)
+            {
+                _velocity = Vector3.zero; // rotating stops a glide
             }
 
             Vector3 moved = Vector3.zero;
@@ -88,11 +111,19 @@ namespace GoldMineFrontier.UI
             {
                 if (command.Type == InputCommandType.Pan)
                 {
-                    moved += PanByScreen(command.ScreenPosition, command.Delta);
+                    if (!rotating)
+                    {
+                        moved += PanByScreen(command.ScreenPosition, command.Delta);
+                    }
                 }
                 else if (command.Type == InputCommandType.Zoom)
                 {
                     HandleZoom(command, activePointers);
+                }
+                else if (command.Type == InputCommandType.Rotate)
+                {
+                    // Positive = counter-clockwise on screen; the ground turns with the drag ("grab the ground").
+                    _rig.SetYaw(_rig.Yaw + command.Value * _rotateSpeed);
                 }
             }
             SmoothZoom(deltaTime);
@@ -131,19 +162,30 @@ namespace GoldMineFrontier.UI
                 // Pinch: follow the fingers directly (no lag).
                 ZoomAround(command.ScreenPosition, _rig.Distance / factor);
                 _targetDistance = _rig.Distance;
+                _wheelZooming = false;
             }
             else
             {
                 // Mouse wheel: move the target, reach it smoothly over the next frames.
                 _targetDistance = Mathf.Clamp(_targetDistance / factor, _rig.MinDistance, _rig.FitDistance);
                 _zoomAnchor = command.ScreenPosition;
+                _wheelZooming = true;
             }
         }
 
         private void SmoothZoom(float deltaTime)
         {
+            if (!_wheelZooming)
+            {
+                return;
+            }
             float current = _rig.Distance;
-            if (Mathf.Abs(current - _targetDistance) < 0.01f || deltaTime <= 0f)
+            if (Mathf.Abs(current - _targetDistance) < 0.01f)
+            {
+                _wheelZooming = false; // arrived
+                return;
+            }
+            if (deltaTime <= 0f)
             {
                 return;
             }

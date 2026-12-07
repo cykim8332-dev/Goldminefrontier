@@ -23,7 +23,7 @@ namespace GoldMineFrontier.UI
         [SerializeField] private Vector3 _areaSize = new Vector3(60f, 8f, 60f);
 
         [Header("View angle")]
-        [Tooltip("Turn around the vertical axis. 45 = diagonal view of the square mine.")]
+        [Tooltip("Starting turn around the vertical axis. 45 = diagonal view of the square mine. Changed at runtime by rotation (STEP 035).")]
         [Range(0f, 360f)] [SerializeField] private float _yaw = 45f;
 
         [Tooltip("Look-down angle. 90 = straight down, lower = flatter.")]
@@ -106,6 +106,21 @@ namespace GoldMineFrontier.UI
         /// Fully zoomed out stays fully zoomed out; otherwise the zoom level is kept (within the new limits).
         /// </summary>
         public void RefitDistance()
+        {
+            RecalculateLimits();
+        }
+
+        /// <summary>
+        /// Turns the view around the focus point (STEP 035). Any angle is allowed (wraps to 0–360);
+        /// the look-down angle stays the same. The zoom-out limit is recalculated so the whole mine still fits.
+        /// </summary>
+        public void SetYaw(float yaw)
+        {
+            _yaw = Mathf.Repeat(yaw, 360f);
+            RecalculateLimits();
+        }
+
+        private void RecalculateLimits()
         {
             EnsureCamera();
             bool wasFullyOut = Distance >= FitDistance - 0.01f;
