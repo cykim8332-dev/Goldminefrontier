@@ -71,6 +71,9 @@ Assets/
 | ISaveable (인터페이스) | Assets/_Game/Core | 저장 대상의 약속: SaveKey(`모듈.이름`)·SaveDataVersion·CaptureJson·TryValidateJson(검사만)·RestoreJson·ResetToNewGame. IdGenerator가 첫 구현(`core.ids` v1) | STEP 027 |
 | IGameEvent (인터페이스) | Assets/_Game/Core | 이벤트 메시지 표시. 이벤트는 "이미 일어난 일"을 담은 readonly struct | STEP 028 |
 | EventBus | Assets/_Game/Core | 이벤트 전달: Subscribe(같은 처리기 두 번·null 거부)/Unsubscribe/Publish(등록 순서, 처리기 하나가 실패해도 나머지 전달, 전달 중 등록·해제 안전, 16단 넘는 연쇄 발행은 무한 반복으로 보고 중단), SubscriberCount, DescribeSubscribers, ReportLeaks(해제 누락 경고) | STEP 028 |
+| Wallet | Assets/_Game/Economy | 플레이어 자금 — 잔액이 바뀌는 유일한 곳(STEP 040, 순수 C#, ISaveable `economy.wallet` v1): TryAdd·TrySpend(거래 번호 Transaction ID·금액 1 이상·사유 필수), CanAfford, IsProcessed. 같은 거래 번호는 한 번만 적용(중복 거래 방지), 실패하면 잔액·기록 그대로이고 같은 번호로 다시 시도 가능, 잔액 0 ~ MaxBalance, 성공 후에만 MoneyChangedEvent, 처리 번호는 최근 4,096개 기억(더 오래된 번호도 거절), 잔액 부족 외 실패는 경고 로그(호출 쪽 버그) | STEP 040 |
+| MoneyResult (열거형) / WalletSaveData | Assets/_Game/Economy | 거래 결과: Success·InsufficientFunds·InvalidAmount·ExceedsMaximum·DuplicateTransaction·InvalidTransactionId·MissingReason / 지갑 저장 데이터(balance, recentTransactions, forgottenUpTo) | STEP 040 |
+| EconomySystem | Assets/_Game/Economy | IGameSystem(GameBootstrap 자식 Economy, InitOrder 1000): 설정 카드(Economy_Default)를 검사하고 Wallet 생성(시작 $10,000), `Current`, `Wallet`, NewTransactionId(IdGenerator로 Transaction 번호), TryEarn·TrySpend(새 번호 자동 발급) | STEP 040 |
 | Money | Assets/_Game/Core | 돈 규칙(STEP 039, 개발자 결정: 최소 단위 1달러, 정수 long): Symbol "$", MaxAmount $999,999,999,999(두 금액을 더해도 long 넘침 없음), IsValidAmount(0~최대), TryAdd·TrySubtract·TryMultiply(한계 초과·음수·넘침이면 실패, 결과 0), TryValueOf(수량 × 단가를 decimal로 정확히 계산 후 내림 — 나눠 팔아도 돈이 생기지 않음), Format("$12,345", 음수 "-$1,200", 기기 언어와 무관), FormatChange("+$500"), FormatCompact(10만 이상 "$123.4K"·"$12.3M"·"$1.2B", 항상 내림) | STEP 039 |
 | GameClock | Assets/_Game/Core | 순수 C# 게임 달력: 현실 초 → 게임 분(기본 1초 = 2분, 하루 = 현실 12분 — 개발자 결정), 1분 채워질 때마다 GameMinutePassedEvent, 자정에 GameDayStartedEvent. Day(1부터)·Hour·Minute·TotalMinutes(1일 00:00부터 분), 한 번에 최대 0.25초만 더함(백그라운드 복귀 시 시간 몰림 방지), 음수·NaN 무시, SetTime(불러오기 — 건너뛴 시간은 생산 안 함)·SetMinutesPerRealSecond(0 = 멈춤) → GameTimeChangedEvent, Format("Day 3 07:05"), HoursPerMinuteEvent(시간당 값 × 1/60). STEP 038: BaseMinutesPerRealSecond × SpeedMultiplier(0 초과 10 이하) = MinutesPerRealSecond, SetPaused(정지 중 0 — 분 이벤트·생산 없음, 배속은 기억), SetSpeedMultiplier(정지 중 골라도 정지 유지) | STEP 037·038 |
 | GameTimeSystem | Assets/_Game/Core | IGameSystem(GameBootstrap 자식 GameTime, InitOrder 100 = 가장 먼저, 실행 순서 -900): 매 프레임 실제 시간(unscaled)으로 Clock.Advance, `Current`, `Clock`, `SimulationDeltaTime`(걷기·운전 같은 움직임용 = 실제 프레임 시간 × 배속, 게임 분 아님), 시작 1일 차 06:00, 새 날마다 로그 1줄. STEP 038: 배속 1·2·3배(개발자 결정, Inspector 목록) — Pause·Resume·TogglePause·SetSpeed(목록에 있는 값만)·CycleSpeed(가장 빠른 다음은 보통), IsPaused·SpeedMultiplier·EffectiveSpeed(정지 = 0), 정지 중 SimulationDeltaTime 0, Unity Time.timeScale도 같은 값으로 맞춤(나중의 NavMesh 이동·애니메이션도 함께 멈춤·빨라짐), 종료 시 timeScale 1로 복구, Inspector 오른쪽 클릭 메뉴(Pause·Resume·Next Speed) | STEP 037·038 |
@@ -113,6 +116,7 @@ Assets/
 | GameClockTests / GameTimeTests (테스트) | Tests/EditMode, Tests/PlayMode | 시작 날짜·시각·표시 형식, 현실 1초 = 2분·분마다 이벤트 1개, 24·30·60FPS 모두 같은 게임 시간, 하루 = 현실 12분(분 이벤트 1440개·날 이벤트 1개), 자정 날 바뀜 1번만, 긴 프레임 제한, 잘못된 시간 무시, SetTime 건너뛰기(분 이벤트 없음), 멈춤·속도 변경·잘못된 값 거부, 시간당 값 합계 / 장면: GameBootstrap 자식·가장 먼저 시작·1초 2분, 현실 시간으로 진행·게임 이벤트 버스에 분 알림, 장면 재로드에도 같은 시계 | STEP 037 |
 | GameSpeedTests (테스트, EditMode·PlayMode) | Tests/EditMode, Tests/PlayMode | 기본 보통 속도, 3배 = 1초 6분, 정지 중 분 이벤트 0·배속 기억·정지 중 배속 골라도 정지 유지, 변경마다 이벤트 1개, 잘못된 배속 거부, **같은 게임 시간이면 1·2·3배·20/30/60FPS·중간 정지에서도 생산량이 정확히 같음**(가상 생산 37.3 t/h, 12시간·하루) / 장면: 배속 목록 1·2·3, 목록 밖 거부·순환, 정지 시 timeScale 0·재개 시 고른 배속, 실제 1.2초 정지 중 게임 시간·움직임 0, 3배속 실제 진행, 정지 중에도 카메라 이동·확대 동작 | STEP 038 |
 | MoneyTests (테스트) | Tests/EditMode | 한계(1조 미만·넘침 안전), 더하기 한계·넘침·음수 거부, 빼기 음수 불가, 곱하기 한계, 수량×단가 내림·decimal 정확(1.15 g × $100 = $115), 나눠 팔아도 한 번에 판 것보다 많지 않음, 표시 형식·부호, 독일어 기기에서도 "$10,000", 줄임 표시 내림, 기본 경제 설정 시작 자금 $10,000·검사 통과, 설정 카드 금액 한계 검사 | STEP 039 |
+| WalletTests / EconomySystemTests (테스트) | Tests/EditMode, Tests/PlayMode | 시작 자금, 입금·출금과 변경 후 알림(받는 쪽이 새 잔액을 봄), 구매 가능 여부, 잔액 부족 시 그대로·알림 없음·같은 번호 재시도, 같은 거래 한 번만, 잘못된 금액·사유·번호 거부, 최대 금액·넘침, 99달러 100번 정확, 오래된 번호 잊어도 거절·기억 4,096개 제한, 잘못된 설정 거부, 저장 왕복(사용한 번호 유지)·손상 데이터 거부 / 장면: 시작 담당 자식·순서·설정 카드·$10,000, 새 거래 번호·게임 버스 알림, 잔액 부족, 같은 번호 한 번만 | STEP 040 |
 | TestMineSceneTests (테스트) | Tests/PlayMode | TestMine 장면: 시작 담당 준비, 지면(크기·높이·Collider), 경계 4면 60 m, 광맥 2·건물 5(이름·Collider·경계 안·지면 위), 서로 겹침 없음, 조명 그림자·카메라, 머티리얼 누락 없음, 건물 2 m 격자 정렬, 금 창고 = 카드 2×2셀, 크기 비교 물체 = WorldScale | STEP 029·030 |
 | QuarterViewMathTests / QuarterViewCameraTests (테스트) | Tests/EditMode, Tests/PlayMode | 아래로 50°·대각선 45° 회전, 위치·화면 중앙, 4:3·16:9·20:9·21:9에서 광산 8개 모서리가 화면 안이면서 화면의 90~96% 사용, 넓은 화면일수록 거리 같거나 짧음 / 실제 장면: 원근·각도·처음엔 전체 보기, 경계·광맥·건물 모두 화면 안, 화면 비율 바꾸면 다시 맞춤 | STEP 031 |
 | CameraZoomTests (테스트) | Tests/PlayMode | 처음엔 전체 보기·한계 15 m, 휠은 부드럽게 목표 도착, 핀치는 즉시, 최소·최대 거리 넘지 않음, 휠·핀치 모두 짚은 땅 지점 유지(10 cm 이내), 확대 시 미끄러짐 멈춤, 확대 후에도 끌기 1:1·경계 유지, 화면 비율 바뀌어도 확대 정도 유지 | STEP 034 |
@@ -219,7 +223,7 @@ SaveFileData { formatVersion: 1, gameVersion: "0.1.0", savedAtUtc: "2026-…Z",
 |---|---|---|
 | `core.ids` ✓ | 종류별 마지막 발급 ID | 024·027 |
 | `core.time` | 게임 날짜·시각·배속 | 037~038 |
-| `economy.wallet` | 자금, 처리된 거래 ID | 040~041 |
+| `economy.wallet` ✓ | 자금, 최근 처리한 거래 번호(4,096개)·잊은 번호 상한 | 040 |
 | `economy.inventory` | 저장소별 재고·광석 배치(무게·품위·출처 광맥) | 042~043·050 |
 | `mining.veins` | 광맥 잔여 매장량·작업자 ID 목록 | 046·064 |
 | `workers.roster` | 고용 광부(능력치·급여·경험치·피로도·배정 ID·상태) | 052~067 |
@@ -263,7 +267,8 @@ SaveFileData { formatVersion: 1, gameVersion: "0.1.0", savedAtUtc: "2026-…Z",
 ```
 GameBootstrap            ← 항상 맨 위. 시스템은 이 오브젝트의 자식으로 추가
 ├─ GameTime              ← 게임 시간(STEP 037, InitOrder 100 = 가장 먼저). 1일 차 06:00 시작, 현실 1초 = 게임 2분. 일시 정지·배속 1·2·3배(STEP 038)
-└─ GameInput             ← 입력 시스템(STEP 032, InitOrder 300). 장면이 바뀌어도 유지
+├─ GameInput             ← 입력 시스템(STEP 032, InitOrder 300). 장면이 바뀌어도 유지
+└─ Economy               ← 중앙 경제(STEP 040, InitOrder 1000). 설정 카드 Economy_Default, 지갑 시작 $10,000
 Main Camera              ← QuarterViewCamera(STEP 031): 원근, 내려다보는 각 50°, 대각선 45°, 시야 35°, 시작 시 광산 전체(60×8×60 m)가 화면에 들어오도록 거리 자동 계산(20:9 기준 약 135 m), 화면 비율이 바뀌면 다시 계산. QuarterViewCameraController(STEP 033·034·035): 끌어서 이동·미끄러짐·경계 제한, 확대·축소 15 m~전체 보기, 회전(자유 각도). SelectionController(STEP 036): 탭 선택
 EventSystem              ← EventSystem + InputSystemUIInputModule(새 입력 방식용 UI 모듈) + UiPointerFilter(화면 버튼 위 판정을 GameInput에 등록)
 SelectionHighlight       ← 선택 표시(STEP 036): LineRenderer 하늘색 테두리, 선택 없으면 숨김

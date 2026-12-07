@@ -261,3 +261,12 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류·경고 0 / EditMode 149/149(신규 MoneyTests 11: 한계·넘침 안전, 더하기·빼기·곱하기 한계와 음수 거부, 내림·decimal 정확(1.15 g × $100 = $115 — double이면 $114), 나눠 팔기, 표시·부호, 독일어 설정에서도 "$10,000", 줄임 표시 내림, 기본 경제 설정 $10,000·검사 통과, 설정 카드 금액 한계 + 기존 DefinitionTests 회귀 통과) / PlayMode 69/69(회귀) / 설정 에셋 Git 변경 없음. 화면 변화 없는 단계라 자동 테스트로 완료(돈 표시는 STEP 044 HUD).
 - Git: 이 단계 커밋(`git log --grep "STEP 039"`), GitHub push
 - 다음 작업: STEP 040 중앙 경제 시스템
+
+## STEP 040 — COMPLETED (2026-12-08)
+
+중앙 경제 시스템. Economy 모듈: Wallet(순수 C#, 잔액이 바뀌는 유일한 곳 — TryAdd 입금·TrySpend 출금, 거래 번호(Transaction ID)·금액 1달러 이상·사유 필수, CanAfford 구매 가능 여부, 같은 거래 번호는 한 번만 적용(중복 거래 방지), 실패하면 잔액·기록 모두 그대로이고 같은 번호로 재시도 가능(잔액 부족 후 돈을 벌면 같은 구매 요청 처리), 잔액 0 ~ 최대(Money 규칙 사용 — 넘침 없음), 성공 후에만 MoneyChangedEvent, 처리한 번호는 최근 4,096개 기억하고 더 오래된 번호도 거절(메모리·저장 크기 제한), 잔액 부족 외 실패는 경고 로그), MoneyResult(성공·잔액 부족·잘못된 금액·최대 초과·중복·잘못된 번호·사유 없음), ISaveable `economy.wallet` v1(WalletSaveData: 잔액·최근 거래 번호·잊은 번호 상한, 검사만 하는 TryValidateJson — 음수·최대 초과·중복·잘못된 번호·새 버전 거부, ResetToNewGame), EconomySystem(IGameSystem, GameBootstrap 자식 Economy, InitOrder 1000, 설정 카드 Economy_Default 검사 후 지갑 생성 $10,000, NewTransactionId·TryEarn·TrySpend). 장면: GameBootstrap 아래 Economy 추가.
+규칙: DEVELOPMENT_RULES 32(지갑만 사용·결과 확인·CanAfford·사유 형식), 35(같은 요청은 같은 번호 유지).
+확인 사항: 저장 대상 표에 `core.time`(STEP 037~038 계획)이 아직 미구현 — 개발자에게 처리 방법 확인 예정.
+테스트: 컴파일 오류·경고 0 / EditMode 161/161(신규 WalletTests 12: 시작 자금, 입출금·변경 후 알림, 구매 가능 여부, 잔액 부족 그대로·재시도, 중복 한 번만, 잘못된 금액·사유·번호, 최대·넘침, 99달러×100 정확, 기억 제한·오래된 번호 거절, 잘못된 설정, 저장 왕복·손상 데이터 거부) / PlayMode 73/73(신규 EconomySystemTests 4: 장면 구성·$10,000, 새 거래 번호·게임 버스 알림, 잔액 부족, 같은 번호 한 번만) / 이벤트 해제 누락 경고 0 / 설정 에셋 Git 변경 없음. 화면 변화 없는 단계라 자동 테스트로 완료(자금 표시는 STEP 044).
+- Git: 이 단계 커밋(`git log --grep "STEP 040"`), GitHub push
+- 다음 작업: STEP 041 자원 데이터 규격
