@@ -309,3 +309,10 @@ STEP 040 작업 중 발견: 저장 대상 표에 `core.time`(STEP 037~038 계획
 - 개발자 확인 필요: 휴대폰에서 HUD가 노치·펀치홀에 가리지 않는지, 글자 크기·버튼 누르기 편한지, 배속 버튼이 동작하는지(시각이 빨라지고 멈추는지), 바 위를 끌어도 지도가 움직이지 않는지
 - Git: 이 단계 커밋(`git log --grep "STEP 044"`), GitHub push
 - 다음 작업: 개발자 확인 후 STEP 044 COMPLETED → PHASE 06 STEP 045 광맥 설정 데이터
+
+## STEP 044 — COMPLETED (2026-12-08)
+
+실기기 확인: Android 개발 빌드 step044_dev.apk(70 MB, 오류 0) → Galaxy A52s 설치·실행. HUD가 카메라 구멍(왼쪽)을 피해 안전 영역 안에 표시됨(스크린샷 Builds/Screenshots/step044_device_hud.png), adb 자동 탭으로 2x 버튼 → `[Time] Speed x2` 로그 확인. 개발자 실기기 확인: 통과("확인완료" — 글자 읽기, 일시 정지·배속 버튼, 버튼 크기, 바 위 터치 시 지도 고정·바 아래 지도 조작). 빌드 후 ProjectSettings.asset preloadedAssets 임시 변경(KI-018)은 커밋하지 않음.
+PHASE 05(게임 시간·자금·재고, STEP 037~044) 완료 → 마일스톤 "게임 핵심 기반(카메라, 시간, 자금, 재고)" 달성.
+- Git: 이 완료 커밋(`git log --grep "STEP 044"`), GitHub push
+- 다음 작업: PHASE 06 STEP 045 광맥 설정 데이터
