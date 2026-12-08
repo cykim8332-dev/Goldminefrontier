@@ -91,7 +91,8 @@ namespace GoldMineFrontier.Tests.EditMode
                 s.FindProperty("_strength._max").intValue = 20;
             }), "Strength: minimum 80 is larger than maximum 20");
             AssertHasError(Make<WorkerTypeDefinition>(edit: s => s.FindProperty("_skill._max").intValue = 150), "Skill max");
-            AssertHasError(Make<WorkerTypeDefinition>(edit: s => s.FindProperty("_dailySalary._min").intValue = -1), "Daily salary min");
+            AssertHasError(Make<WorkerTypeDefinition>(edit: s => s.FindProperty("_summary").stringValue = " "), "Summary is empty");
+            AssertHasError(Make<WorkerTypeDefinition>(edit: s => s.FindProperty("_summary").stringValue = new string('x', 81)), "Summary is longer");
             AssertHasError(Make<WorkerTypeDefinition>(edit: s => s.FindProperty("_hireCost").longValue = -10), "Hire cost");
         }
 

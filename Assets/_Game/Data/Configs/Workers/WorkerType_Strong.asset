@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40f177ecdd3d6af48ad2d67ff4e2605c, type: 3}
+  m_Name: WorkerType_Strong
+  m_EditorClassIdentifier: GoldMineFrontier.Data::GoldMineFrontier.Data.WorkerTypeDefinition
+  _definitionId: worker.strong
+  _displayName: Strongman
+  _strength:
+    _min: 70
+    _max: 90
+  _endurance:
+    _min: 40
+    _max: 60
+  _skill:
+    _min: 20
+    _max: 40
+  _technique:
+    _min: 10
+    _max: 30
+  _hireCost: 300
+  _summary: Breaks rock fast. Little skill with machines.

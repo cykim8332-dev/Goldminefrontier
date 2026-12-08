@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40f177ecdd3d6af48ad2d67ff4e2605c, type: 3}
+  m_Name: WorkerType_Enduring
+  m_EditorClassIdentifier: GoldMineFrontier.Data::GoldMineFrontier.Data.WorkerTypeDefinition
+  _definitionId: worker.enduring
+  _displayName: Enduring
+  _strength:
+    _min: 40
+    _max: 60
+  _endurance:
+    _min: 75
+    _max: 95
+  _skill:
+    _min: 20
+    _max: 40
+  _technique:
+    _min: 15
+    _max: 35
+  _hireCost: 250
+  _summary: Works long shifts before resting. Average miner.

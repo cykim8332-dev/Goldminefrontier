@@ -4,15 +4,18 @@ using UnityEngine;
 namespace GoldMineFrontier.Data
 {
     /// <summary>
-    /// A worker archetype used to generate hiring candidates (GAME_DESIGN 5 "광부 전략"). Detailed in STEP 052-055.
-    /// Stats are 0-100. Money values are in the game's smallest currency unit (fixed in STEP 039).
-    /// (광부 유형 설정: 능력치 생성 범위, 급여 범위, 채용 비용)
+    /// A worker archetype used to generate hiring candidates (GAME_DESIGN 5 "광부 전략", STEP 054 developer decision):
+    /// stat ranges (0-100), one-time hire cost and a short strengths/weaknesses line for the hiring screen (STEP 058).
+    /// Daily salary is not set here: it is calculated from the stats by the worker rules card (STEP 053/054 decision).
+    /// Types: rookie (cheap), strong (mining), enduring (long shifts), veteran (best and most expensive), technician (equipment).
+    /// (광부 유형 설정: 능력치 생성 범위, 채용 비용, 장단점 설명. 급여는 능력치로 계산)
     /// </summary>
     [CreateAssetMenu(menuName = "Gold Mine Frontier/Worker Type Definition", fileName = "WorkerType_New")]
     public sealed class WorkerTypeDefinition : GameDefinition
     {
         public const int StatMin = 0;
         public const int StatMax = 100;
+        public const int MaxSummaryLength = 80;
 
         [Header("Stat ranges for generated candidates (0-100)")]
         [SerializeField] private IntRange _strength = new IntRange(30, 60);
@@ -21,18 +24,19 @@ namespace GoldMineFrontier.Data
         [SerializeField] private IntRange _technique = new IntRange(10, 40);
 
         [Header("Money")]
-        [Tooltip("Daily salary range for generated candidates.")]
-        [SerializeField] private IntRange _dailySalary = new IntRange(80, 120);
-
-        [Tooltip("One-time cost to hire.")]
+        [Tooltip("One-time cost to hire, dollars. Daily salary comes from the stats (worker rules card).")]
         [Min(0)] [SerializeField] private long _hireCost = 200;
+
+        [Header("Hiring screen")]
+        [Tooltip("Short strengths / weaknesses line shown on the candidate card (English for now: the UI font has no Korean).")]
+        [SerializeField] private string _summary = "Average at everything.";
 
         public IntRange Strength => _strength;
         public IntRange Endurance => _endurance;
         public IntRange Skill => _skill;
         public IntRange Technique => _technique;
-        public IntRange DailySalary => _dailySalary;
         public long HireCost => _hireCost;
+        public string Summary => _summary;
 
         protected override void ValidateValues(List<string> errors)
         {
@@ -40,9 +44,15 @@ namespace GoldMineFrontier.Data
             CheckStat(errors, "Endurance", _endurance);
             CheckStat(errors, "Skill", _skill);
             CheckStat(errors, "Technique", _technique);
-            DefinitionChecks.NonNegative(errors, "Daily salary min", _dailySalary.Min);
-            DefinitionChecks.MinNotAboveMax(errors, "Daily salary", _dailySalary.Min, _dailySalary.Max);
             DefinitionChecks.MoneyAmount(errors, "Hire cost", _hireCost);
+            if (string.IsNullOrWhiteSpace(_summary))
+            {
+                errors.Add("Summary is empty.");
+            }
+            else if (_summary.Length > MaxSummaryLength)
+            {
+                errors.Add("Summary is longer than " + MaxSummaryLength + " characters.");
+            }
         }
 
         private static void CheckStat(List<string> errors, string label, IntRange range)

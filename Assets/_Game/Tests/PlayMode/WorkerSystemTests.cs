@@ -48,6 +48,10 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(SystemInitOrder.DependentDomains, _system.InitOrder, "starts after mining");
             Assert.AreEqual(0, _system.Roster.Count, "a new game has no workers yet (hiring: STEP 057)");
             Assert.IsNotNull(_system.FindType("worker.rookie"), "the rookie card is known for loading saves");
+            foreach (string key in new[] { "worker.strong", "worker.enduring", "worker.veteran", "worker.technician" })
+            {
+                Assert.IsNotNull(_system.FindType(key), key + " is known (STEP 054)");
+            }
             Assert.IsNull(_system.FindType("worker.ghost"));
             Assert.IsTrue(_system.Rules.IsValid, "worker rules card loaded (STEP 053)");
             Assert.AreEqual("worker.rules", _system.RulesCard.DefinitionId);

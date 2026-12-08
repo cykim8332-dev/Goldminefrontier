@@ -2879,6 +2879,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.Workers::GoldMineFrontier.Workers.WorkerSystem
   _workerTypes:
   - {fileID: 11400000, guid: e656abd6e1698db4fb70729c27f60ba6, type: 2}
+  - {fileID: 11400000, guid: 4e18adbc7cd40334d9511d64ec89d42c, type: 2}
+  - {fileID: 11400000, guid: 34fe1e853f808d14e8f214fef5acfe36, type: 2}
+  - {fileID: 11400000, guid: a09012669799fe94999b16ea26eff509, type: 2}
+  - {fileID: 11400000, guid: 557311c388af9b841b93f29c579c87fc, type: 2}
   _rules: {fileID: 11400000, guid: 630f45029bd19df479222b6c765d56bf, type: 2}
 --- !u!1 &647322561
 GameObject:

@@ -24,7 +24,7 @@ Assets/
 │  ├─ Core/          게임 시작(부트스트랩), 시간, 이벤트, 공용 기능
 │  ├─ Data/          ScriptableObject 고정 데이터(광맥, 광부, 건물, 가격)
 │  │  ├─ Definitions/  설정 카드 C# 클래스(GameDefinition 등)
-│  │  └─ Configs/      설정 카드 에셋: OreVeins(Vein_TestA·TestB) · Mining(Mining_Default) · Workers(WorkerType_Rookie · WorkerRules_Default) · Equipment(Equipment_DumpTruckBasic) · Buildings(Building_GoldVaultBasic · Building_OreStorageBasic · Building_FuelTankBasic) · Economy(Economy_Default) — MVP 임시값
+│  │  └─ Configs/      설정 카드 에셋: OreVeins(Vein_TestA·TestB) · Mining(Mining_Default) · Workers(WorkerType_Rookie·Strong·Enduring·Veteran·Technician · WorkerRules_Default) · Equipment(Equipment_DumpTruckBasic) · Buildings(Building_GoldVaultBasic · Building_OreStorageBasic · Building_FuelTankBasic) · Economy(Economy_Default) — MVP 임시값
 │  ├─ Mining/        광맥, 매장량, 품위, 경도, 채굴
 │  ├─ Workers/       광부 채용, 능력치, 급여, 경험치, 피로도
 │  ├─ Vehicles/      덤프트럭, 채굴 장비
@@ -95,7 +95,7 @@ Assets/
 | WorkerRoster | Assets/_Game/Workers | 고용 광부 명부와 광부 데이터 변경의 유일한 곳(STEP 052, ISaveable `workers.roster` v1): TryAddWorker(유효한 유형 카드·이름(1~24자, 앞뒤 공백·줄바꿈 없음, 한글 가능)·능력치·급여 → 새 Worker ID, 경험치 0·피로도 0), TryRemoveWorker(번호는 다시 쓰지 않음), TryAddExperience(1 이상, 상한에서 멈춤), TryChangeFatigue(0~100 안에서 멈춤, 0은 거절), TotalDailySalary, WorkerIds(추가 순서). 검사 → 변경 → WorkerChangedEvent, 거절이면 그대로. 새 게임은 빈 명부(채용은 STEP 057). 저장: ID·이름·유형 키·능력치·급여·경험치·피로도, 손상 데이터(ID 0·중복, 이름, 모르는 유형, 능력치·급여·경험치·피로도 범위 밖) 거부 | STEP 052 |
 | WorkerChangedEvent / WorkerChange / WorkerResult | Assets/_Game/Workers | 광부 변경 알림(광부 ID·변화 종류·경험치·피로도) / 변화 종류(Added·Removed·ExperienceGained·FatigueChanged) / 요청 결과(Success·UnknownWorker·InvalidName·InvalidType·InvalidStats·InvalidSalary·InvalidAmount) | STEP 052 |
 | WorkerRosterSaveData / WorkerSaveData | Assets/_Game/Workers | 광부 명부 저장 데이터(광부 목록 / id·name·typeId·strength·endurance·skill·technique·dailySalary·experience·fatigue) | STEP 052 |
-| WorkerSystem | Assets/_Game/Workers | IGameSystem(GameBootstrap 자식 Workers, InitOrder 3000 = DependentDomains): Inspector의 광부 유형 카드 목록(WorkerType_Rookie) 검사(빈 칸·잘못된 카드·키 충돌·카드 없음이면 시작 오류) → WorkerRoster 생성, 광부 ID는 게임 ID 발급기(Worker), FindType(저장 불러오기용), Current . STEP 053: 규칙 카드(RulesCard → Rules, 없거나 잘못되면 시작 오류) | STEP 052·053 |
+| WorkerSystem | Assets/_Game/Workers | IGameSystem(GameBootstrap 자식 Workers, InitOrder 3000 = DependentDomains): Inspector의 광부 유형 카드 목록(054: 5종) 검사(빈 칸·잘못된 카드·키 충돌·카드 없음이면 시작 오류) → WorkerRoster 생성, 광부 ID는 게임 ID 발급기(Worker), FindType(저장 불러오기용), Current . STEP 053: 규칙 카드(RulesCard → Rules, 없거나 잘못되면 시작 오류) | STEP 052·053 |
 | WorkerRules | Assets/_Game/Workers | 광부 규칙의 정수 값(STEP 053, 읽기 전용): 효율 ‰(500~1500)·가중치 %·급여 기준 $, TryFrom(카드), default는 무효 → 모든 계산 0 | STEP 053 |
 | WorkerAbility | Assets/_Game/Workers | 능력치 → 숫자(STEP 053, 정수만 — 같은 능력치 = 같은 결과): TryMiningScore(가중 평균, 1/100 단위 0~10000), TryMiningEfficiency·MiningEfficiency(최저~최고 직선, 내림, 상한), CapEfficiency(나중 보너스(067)도 50~150% 안으로), AverageStatHundredths, TryDailySalary(기본 + 평균 × 1점당, 내림). **0~100 밖 능력치나 규칙 없음은 계산에 쓰지 않음**(Try는 false, 일반 함수는 0 = 일 안 함·급여 없음). 채용(055)·실제 채굴(065)에서 사용 | STEP 053 |
 | OreVeinView | Assets/_Game/Mining | 장면의 광맥 물체(STEP 047, Prefab `Prefabs/Mining/OreVein`): 자리 이름·카드·작업 위치(WorkSpots — 카드 최대 인원만큼 앞에서부터 사용)·광석 내려놓는 위치(OreDropPoint). Start에서 MiningSystem의 같은 자리 광맥을 찾아 SelectableObject에 ID 설정(Link, 불러오기 후 다시 호출), 표시(Marker) 켜기/끄기, Validate | STEP 047 |
@@ -131,7 +131,7 @@ Assets/
 | GameDefinition (추상) | Assets/_Game/Data/Definitions | 설정 카드 공통 틀: DefinitionId(`종류.이름`, 저장 키), DisplayName, Validate() → 오류 목록, Inspector 수정 시 경고(OnValidate) | STEP 025 |
 | DefinitionChecks / IntRange | Assets/_Game/Data/Definitions | 값 검사 도구(양수·0 이상·범위·최소≤최대·금액(039)·자원량(041)) / 최소~최대 정수 범위 | STEP 025 |
 | OreVeinDefinition | Assets/_Game/Data/Definitions | 매장량 1~100,000 t·금 품위 0.001~1,000 g/t·경도 1~10·난이도 1~10·최대 작업 인원 1~20, 범위 밖이면 Validate가 이유 보고, TotalReserveKilograms·GoldGrade·TotalGoldMilligrams(전체 금, 내림) | STEP 025·045 |
-| WorkerTypeDefinition | Assets/_Game/Data/Definitions | 근력·지구력·숙련도·기술력 생성 범위(0~100), 일급 범위, 채용 비용 | STEP 025 (상세 052~055) |
+| WorkerTypeDefinition | Assets/_Game/Data/Definitions | 광부 유형(STEP 054, 개발자 결정 — 추천안 표): 근력·지구력·숙련도·기술력 생성 범위(0~100), 채용 비용($), 장단점 한 줄(Summary, 80자 이내, 채용 화면용). **하루 급여 범위는 없앰** — 급여는 능력치로 계산(WorkerRulesDefinition). 카드 5종: Rookie(worker.rookie, 싸다)·Strong(worker.strong, 채굴·급여 대비 효율)·Enduring(worker.enduring, 지구력)·Veteran(worker.veteran, 최고 효율·최고 비용)·Technician(worker.technician, 장비) | STEP 025·054 |
 | EquipmentDefinition + EquipmentCategory | Assets/_Game/Data/Definitions | 종류(굴착기·덤프트럭), 가격·속도·적재량·연료·내구도·유지비·필요 기술력 | STEP 025 (상세 068) |
 | BuildingDefinition + BuildingCategory | Assets/_Game/Data/Definitions | 종류(금 창고·광석 저장소·쇄석기·금 가공·경비 초소·연료 탱크(042)), 건설비·점유 칸·운영비·저장 용량·최대 업그레이드. STEP 042: StoredResources(금 창고 = 금, 광석 저장소 = 원광석·가공 광석 각각, 연료 탱크 = 연료 — 용량은 자원마다 따로) | STEP 025 (상세 090) |
 | EconomyDefinition | Assets/_Game/Data/Definitions | 시작 자금·최대 자금·금 g당 가격·금 회수율(0~1) | STEP 025 (상세 039·086) |
@@ -178,6 +178,7 @@ Assets/
 | MiningProductionTests / MiningProductionSceneTests (테스트) | Tests/EditMode, Tests/PlayMode | 1분마다 광맥 감소 = 저장소 증가(금·품위 포함, 광맥 A 3명 1시간 1,300 kg), 분 단위 합 = 전체 계산(인원이 바뀌어도), 광부 없음·멈춤·고갈이면 생산 없음, 고갈까지 캐면 매장량 전부가 저장소에·음수 없음, 저장소 가득 → 그만큼만 캐고 대기·비우면 재개(버려지는 광석 없음), 같은 분·이전 분 한 번만·시간 건너뛰기, 배속 1x·2x·3x 결과 같음(게임 시계로), 재고 새 게임 뒤 새 저장소로, **무작위 20,000분(인원·멈춤·운반·중복 분) 동안 광석·금 총량 정확**, 잘못된 설정 거부 / 장면: 광석 저장소 연결, 광부 없으면 그대로, 배속별 실제 시계로 광맥 → 저장소, 일시 정지 중 생산 없음 | STEP 051 |
 | WorkerRosterTests / WorkerSystemTests (테스트) | Tests/EditMode, Tests/PlayMode | 새 게임 빈 명부, 광부마다 고유 ID·이름·유형·능력치 4개·급여·경험치 0·피로도 0, 한 광부를 바꿔도 다른 광부는 그대로·알림은 변경 후, 피로도 0~100에서 멈춤(넘침 없음), 경험치는 늘기만·상한, 잘못된 요청(이름 7종·카드·능력치·급여·모르는 광부·다른 종류 ID) 거절·아무것도 안 바뀜, 제거하면 사라지고 번호 재사용 없음, 저장 왕복(한글 이름 포함·알림 없음·같은 순서), 손상 데이터 12종·모르는 버전 거부 / 장면: GameBootstrap 자식·시작 순서·빈 명부·유형 카드, 게임 ID·게임 버스 알림 | STEP 052 |
 | WorkerAbilityTests (테스트) | Tests/EditMode | 규칙 카드 = 개발자 결정, 가중치별 효율(모두 0 = 50%·50 = 100%·100 = 150%, 근력만·숙련만·기술만, 지구력 무관, 내림), **무작위 20,000명 모두 50~150%·같은 능력치 = 같은 결과·근력/숙련이 오르면 효율이 줄지 않음·급여 $50~150**, 상한(보너스도 150%를 넘지 않음), **범위 밖 능력치 5종은 효율 0·급여 없음**, 규칙 없음, 급여(평균 35 → $85, 내림), 잘못된 카드 보고 + PlayMode WorkerSystemTests에 규칙 카드 확인 | STEP 053 |
+| WorkerTypeTests (테스트) | Tests/EditMode | 유형 카드 5종 유효·키 서로 다름·신입 키 유지, 유형별 능력치 범위·채용비 = 결정값, 효율·급여 범위 = 053 규칙 계산값, **유형마다 가장 잘하는 것**(신입 채용비·급여 최저, 근력형 근력·급여 대비 효율 최고, 지구력형 지구력, 베테랑 효율·채용비 최고, 장비 전문가 기술력), 만들 수 있는 모든 후보 능력치 유효 + PlayMode WorkerSystemTests에 5종 확인 | STEP 054 |
 
 > 네임스페이스 `GoldMineFrontier.<모듈>`, 테스트는 `GoldMineFrontier.Tests.EditMode/PlayMode`(STEP 022 확정). 테스트 asmdef는 모든 게임 모듈을 참조한다.
 
@@ -323,7 +324,7 @@ GameBootstrap            ← 항상 맨 위. 시스템은 이 오브젝트의 �
 ├─ Economy               ← 중앙 경제(STEP 040, InitOrder 1000). 설정 카드 Economy_Default, 지갑 시작 $10,000
 ├─ Inventory             ← 중앙 재고(STEP 042, InitOrder 1010). 시작 저장소: 금 창고(금 5,000 g)·광석 저장소(원광석·가공 광석 각 200 t)·연료 탱크(2,000 L, 처음 500 L). 장면의 건물 물체와 연결은 건설 단계(090+), 연료 탱크 건물 모형은 아직 없음
 ├─ Mining                ← 채굴(STEP 046, InitOrder 2000). 시작 광맥 자리: test_a(Vein_TestA)·test_b(Vein_TestB) → 광맥 상태와 OreVein ID. 장면의 광맥 물체(TestMine/OreVeins)가 같은 자리 이름으로 ID를 받음(047)
-└─ Workers               ← 광부(STEP 052, InitOrder 3000). 고용 광부 명부(새 게임은 비어 있음), 광부 유형 카드 WorkerType_Rookie
+└─ Workers               ← 광부(STEP 052, InitOrder 3000). 고용 광부 명부(새 게임은 비어 있음), 광부 유형 카드 5종(054)·규칙 카드(053)
 Main Camera              ← QuarterViewCamera(STEP 031): 원근, 내려다보는 각 50°, 대각선 45°, 시야 35°, 시작 시 광산 전체(60×8×60 m)가 화면에 들어오도록 거리 자동 계산(20:9 기준 약 135 m), 화면 비율이 바뀌면 다시 계산. QuarterViewCameraController(STEP 033·034·035): 끌어서 이동·미끄러짐·경계 제한, 확대·축소 15 m~전체 보기, 회전(자유 각도). SelectionController(STEP 036): 탭 선택
 EventSystem              ← EventSystem + InputSystemUIInputModule(새 입력 방식용 UI 모듈) + UiPointerFilter(화면 버튼 위 판정을 GameInput에 등록)
 HUD                      ← 상단 HUD(STEP 044): Canvas(화면 위 오버레이, 순서 10) + CanvasScaler(기준 1920×1080, 높이 맞춤) + HudController → SafeArea(SafeAreaFitter) → TopBar(높이 110, 반투명 짙은 회색, 가로 배치): MoneyText(초록) · TimeText · (빈 칸) · GoldText(금색) · OreText · SpeedButtons(II · 1x · 2x · 3x, 각 96×90 — 약 9 mm). 글자는 TextMeshPro 자동 크기(22~40), 좁은 화면에서 줄어듦 STEP 048: SafeArea 아래 VeinPanel(오른쪽 위, 480 × 700, 위쪽 바 아래 16 간격 — Header(제목·X 80×80)·Status·항목 6줄·Stop/Resume 버튼 높이 96), HUD 루트에 VeinInfoPanel.
