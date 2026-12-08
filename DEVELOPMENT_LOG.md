@@ -356,3 +356,9 @@ PHASE 05(게임 시간·자금·재고, STEP 037~044) 완료 → 마일스톤 "�
 - 개발자 확인 필요: Play → 광맥을 누르면 오른쪽에 정보 창이 뜨고 값이 맞는지, 다른 광맥을 누르면 내용이 바뀌는지, Stop을 누르면 Stopped(주황)·Resume으로 바뀌는지, X나 빈 땅을 누르면 닫히는지, 창 위를 눌러도 선택이 풀리지 않는지
 - Git: 이 단계 커밋(`git log --grep "STEP 048"`), GitHub push
 - 다음 작업: 개발자 확인 후 STEP 048 COMPLETED → STEP 049 기본 채굴 계산 로직
+
+## STEP 048 — COMPLETED (2026-12-08)
+
+개발자 화면 확인: 통과("확인완료" — 광맥 선택 시 오른쪽 정보 창과 실제 값, 선택 변경 시 내용 변경, Stop/Resume, 창 위 터치 시 선택 유지, X·빈 땅으로 닫힘). EditorSettings 임시 변경(KI-016)은 커밋하지 않음.
+- Git: 이 완료 커밋(`git log --grep "STEP 048"`), GitHub push
+- 다음 작업: STEP 049 기본 채굴 계산 로직
