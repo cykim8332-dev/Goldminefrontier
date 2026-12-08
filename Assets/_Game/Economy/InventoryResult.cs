@@ -36,5 +36,11 @@ namespace GoldMineFrontier.Economy
 
         /// <summary>A transfer named the same storage as source and destination (STEP 043).</summary>
         SameStorage = 9,
+
+        /// <summary>STEP 050: an ore-only request (gold content) for a resource that is not ore.</summary>
+        NotOre = 10,
+
+        /// <summary>STEP 050: the ore batch or batch id is invalid.</summary>
+        InvalidBatch = 11,
     }
 }

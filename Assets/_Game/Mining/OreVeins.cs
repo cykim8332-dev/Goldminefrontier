@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Data;
+using GoldMineFrontier.Economy;
 using UnityEngine;
 
 namespace GoldMineFrontier.Mining
@@ -170,6 +171,33 @@ namespace GoldMineFrontier.Mining
             {
                 GameLog.Info(LogCategory, vein.DisplayName + " (" + vein.Id + ") is depleted.");
                 Publish(vein, VeinChange.Depleted, 0, GameId.None);
+            }
+            return VeinResult.Success;
+        }
+
+        /// <summary>
+        /// Mines ore as a batch (STEP 050): takes up to <paramref name="requestKilograms"/> like <see cref="TryTakeOre"/> and returns
+        /// it as an OreBatch with id <paramref name="batchId"/>, this vein as its source and its gold content
+        /// (gold of produced-after minus produced-before, so all batches of a vein add up to its produced gold exactly).
+        /// Refused (nothing taken) for an invalid batch id or the same reasons as TryTakeOre.
+        /// </summary>
+        public VeinResult TryMineOre(GameId veinId, long requestKilograms, GameId batchId, out OreBatch batch)
+        {
+            batch = default;
+            if (!batchId.IsValid || batchId.Kind != EntityKind.OreBatch)
+            {
+                return Refuse(VeinResult.InvalidBatch, "mine a batch " + batchId + " from", veinId);
+            }
+            long goldBefore = _veins.TryGet(veinId, out OreVeinState vein) ? vein.ProducedGoldMilligrams : 0;
+            VeinResult result = TryTakeOre(veinId, requestKilograms, out long taken);
+            if (result != VeinResult.Success)
+            {
+                return result;
+            }
+            long gold = vein.ProducedGoldMilligrams - goldBefore;
+            if (!OreBatch.TryCreate(batchId, taken, gold, veinId, out batch))
+            {
+                throw new InvalidOperationException("Mined ore from " + veinId + " could not become a batch (" + taken + " kg, " + gold + " mg).");
             }
             return VeinResult.Success;
         }

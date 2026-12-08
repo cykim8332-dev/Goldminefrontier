@@ -370,3 +370,11 @@ PHASE 05(게임 시간·자금·재고, STEP 037~044) 완료 → 마일스톤 "�
 테스트: 컴파일 오류 0 / EditMode 227/227(신규 MiningCalculatorTests 8: 규칙 카드·잘못된 카드, 경도별 효율, 시간당 양, **같은 조건 = 같은 양(반복·무작위 1,000개가 공식과 일치)**, **분 단위 합 = 전체(배속 무관)**, 잘못된 값 0·넘침 없음, 광맥 남은 양·인원·고갈·멈춤 반영; DefinitionTests 기본값에 MiningDefinition 추가) / PlayMode 96/96(MiningSystemTests에 규칙 카드·계산 확인 추가) / PlayMode 중 MCP 일시 끊김(KI-020) 재시도로 결과 수신 / EditorSettings 변경(KI-016)은 커밋하지 않음. 화면 변화 없는 단계라 자동 테스트로 완료.
 - Git: 이 단계 커밋(`git log --grep "STEP 049"`), GitHub push
 - 다음 작업: STEP 050 광석 배치 및 품위 보존
+
+## STEP 050 — COMPLETED (2026-12-08)
+
+광석 배치 및 품위 보존. 개발자 결정: **저장소 안의 광석은 한 더미로 섞기**(품위는 섞인 평균). Economy: OreBatch(광석 kg + 금 mg + 출처 광맥, 품위는 계산값 — TryCreate·TrySplit(꺼낸 무게 비율만큼 금, 내림, 나머지 금은 남은 쪽)·TryMix(합, 같은 광맥끼리만 출처 유지)), Inventory 저장 v2(광석 더미의 금 gold, v1 저장도 불러옴 — 금 0): TryAddOre·TryRemoveOre, TryRemove·TryTransfer도 광석이면 금을 비율대로 함께 옮김(전부 꺼내면 금도 전부), GetOreGold·GetOreGrade·TotalOreGold, 결과 NotOre·InvalidBatch, InventorySystem.NewBatchId. Mining: OreVeinState 처음/캔/남은 금(남은 = 처음 − 캔이라 합이 정확), OreVeins.TryMineOre(캔 양과 그 금을 출처 광맥이 적힌 OreBatch로 — 나눠 캐도 금 합이 광맥 처음 금과 같음), VeinResult.InvalidBatch. OreBatch는 Economy에 두어 Mining → Economy 방향 참조만 사용.
+문서: PROJECT_STRUCTURE(클래스·테스트 표, 저장 대상, 4.3 생산 흐름), DEVELOPMENT_RULES(36·37), GAME_DESIGN(광석 품위 줄).
+테스트: 컴파일 오류 0 / EditMode 239/239(신규 OreBatchTests 5, InventoryOreTests 6 — **무작위 2,000번 넣기·꺼내기·이동 후 금 총량 그대로**, 저장 v2 왕복·v1 불러오기·손상 금 거부; OreVeinsTests에 캔 묶음 금 합 = 광맥 금 추가; InventoryTests 모르는 버전 거부를 v3으로) / PlayMode 96/96 / PlayMode 중 MCP 연결 끊김(KI-020)이 길게 이어졌으나 에디터는 정상 — 다시 연결된 뒤 결과 수신. 화면 변화 없는 단계라 자동 테스트로 완료. EditorSettings 변경(KI-016)은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 050"`), GitHub push
+- 다음 작업: STEP 051 채굴 및 광석 재고 통합 테스트

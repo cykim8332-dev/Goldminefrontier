@@ -88,6 +88,16 @@ namespace GoldMineFrontier.Economy
             return GameBootstrap.Instance.Ids.Next(EntityKind.Transaction);
         }
 
+        /// <summary>A new, never-used id for an ore batch (STEP 050).</summary>
+        public GameId NewBatchId()
+        {
+            if (GameBootstrap.Instance == null)
+            {
+                throw new InvalidOperationException("Batch ids need the running GameBootstrap.");
+            }
+            return GameBootstrap.Instance.Ids.Next(EntityKind.OreBatch);
+        }
+
         /// <summary>First storage that holds <paramref name="type"/> (e.g. the gold vault), or None.</summary>
         public GameId FindStorageFor(ResourceType type)
         {

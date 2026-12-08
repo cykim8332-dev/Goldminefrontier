@@ -15,5 +15,8 @@ namespace GoldMineFrontier.Mining
         InvalidWorker = 6,
         WorkerAlreadyAssigned = 7,
         WorkerNotAssigned = 8,
+
+        /// <summary>STEP 050: the id for the mined ore batch is not a valid OreBatch id.</summary>
+        InvalidBatch = 9,
     }
 }

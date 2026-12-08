@@ -379,6 +379,43 @@ namespace GoldMineFrontier.Tests.EditMode
         }
 
         [Test]
+        public void MinedBatches_CarryTheirVeinsGold_AndAddUpExactly()
+        {
+            long batchNo = 0;
+            System.Func<GameId> batchId = () => new GameId(EntityKind.OreBatch, ++batchNo);
+            OreVeinState a = Vein(_a);
+            Assert.AreEqual(3_200_000, a.InitialGoldMilligrams, "800 t × 4 g/t");
+
+            Assert.AreEqual(VeinResult.Success, _veins.TryMineOre(_a, 1_300, batchId(), out GoldMineFrontier.Economy.OreBatch first));
+            Assert.AreEqual(1_300, first.Kilograms);
+            Assert.AreEqual(5_200, first.GoldMilligrams, "1.3 t × 4 g/t = 5.2 g");
+            Assert.AreEqual(_a, first.SourceVeinId);
+            Assert.AreEqual(EntityKind.OreBatch, first.Id.Kind);
+            Assert.AreEqual(3_200_000 - 5_200, a.RemainingGoldMilligrams);
+
+            Assert.AreEqual(VeinResult.InvalidBatch, _veins.TryMineOre(_a, 10, new GameId(EntityKind.Storage, 1), out _));
+            Assert.AreEqual(VeinResult.UnknownVein, _veins.TryMineOre(new GameId(EntityKind.OreVein, 99), 10, batchId(), out _));
+            Assert.AreEqual(1_300, a.ProducedKilograms, "refused requests take nothing");
+
+            // Vein B (9 g/t): mine it out in odd-sized pieces; the batches' gold must add up to the vein's gold exactly.
+            OreVeinState b = Vein(_b);
+            var random = new System.Random(500);
+            long goldSum = 0, kgSum = 0;
+            while (!b.IsDepleted)
+            {
+                Assert.AreEqual(VeinResult.Success, _veins.TryMineOre(_b, random.Next(1, 997), batchId(), out GoldMineFrontier.Economy.OreBatch piece));
+                Assert.AreEqual(_b, piece.SourceVeinId);
+                goldSum += piece.GoldMilligrams;
+                kgSum += piece.Kilograms;
+                Assert.AreEqual(b.InitialGoldMilligrams, goldSum + b.RemainingGoldMilligrams, "mined gold + gold left = vein gold");
+            }
+            Assert.AreEqual(500_000, kgSum);
+            Assert.AreEqual(4_500_000, goldSum, "all 4,500 g of vein B, not a milligram more or less");
+            Assert.AreEqual(0, b.RemainingGoldMilligrams);
+            Assert.AreEqual(VeinResult.Depleted, _veins.TryMineOre(_b, 1, batchId(), out _));
+        }
+
+        [Test]
         public void ThousandsOfRandomRequests_KeepEveryVeinConsistent()
         {
             var random = new System.Random(46);

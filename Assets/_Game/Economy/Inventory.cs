@@ -14,6 +14,9 @@ namespace GoldMineFrontier.Economy
     /// <see cref="GetFreeSpace"/> and add only what fits. Stock never goes below 0 or above capacity.
     /// A failed change leaves everything as it was. After every successful change an InventoryChangedEvent is published.
     /// Moving stock between storages is one all-or-nothing transaction (<see cref="TryTransfer"/>, STEP 043).
+    /// STEP 050: ore (raw and crushed) also has a gold content per storage — one mixed pile (developer decision).
+    /// Mined ore enters with <see cref="TryAddOre"/> (an OreBatch); any ore leaving takes its weight share of the gold
+    /// (rounded down, the rest stays), so moving and mixing never create or lose gold.
     /// Saves as section "economy.inventory".
     /// (중앙 재고:재고가 바뀌는 유일한 곳. 저장소별·자원별 용량, 거래 번호 필수, 넘치면 전부 거절, 음수·초과 없음)
     /// </summary>
@@ -56,7 +59,8 @@ namespace GoldMineFrontier.Economy
 
         public string SaveKey => "economy.inventory";
 
-        public int SaveDataVersion => 1;
+        /// <summary>Version 2 (STEP 050) adds the gold content of ore; version 1 data loads with no gold.</summary>
+        public int SaveDataVersion => 2;
 
         /// <summary>Storage ids in creation order.</summary>
         public IReadOnlyList<GameId> StorageIds
@@ -80,6 +84,9 @@ namespace GoldMineFrontier.Economy
         /// <summary>True for the resource kinds the inventory can hold (RawOre, CrushedOre, Gold, Fuel).</summary>
         public static bool IsKnownResource(ResourceType type) => type >= ResourceType.RawOre && type <= ResourceType.Fuel;
 
+        /// <summary>True for ore (raw and crushed): these stocks also track gold content (STEP 050).</summary>
+        public static bool IsOre(ResourceType type) => type == ResourceType.RawOre || type == ResourceType.CrushedOre;
+
         public bool HasStorage(GameId storageId) => _byId.ContainsKey(storageId);
 
         /// <summary>Storage name, or null if there is no such storage.</summary>
@@ -102,6 +109,28 @@ namespace GoldMineFrontier.Economy
 
         /// <summary>How much more fits (capacity − amount). Add at most this much.</summary>
         public long GetFreeSpace(GameId storageId, ResourceType type) => GetCapacity(storageId, type) - GetAmount(storageId, type);
+
+        /// <summary>Gold content (mg) of the ore of this type in a storage (0 if unknown or not ore).</summary>
+        public long GetOreGold(GameId storageId, ResourceType type) =>
+            _byId.TryGetValue(storageId, out Storage s) && s.Gold.TryGetValue(type, out long g) ? g : 0;
+
+        /// <summary>Average grade of the ore pile in a storage (from its content, rounded down; Zero when empty).</summary>
+        public OreGrade GetOreGrade(GameId storageId, ResourceType type) =>
+            OreGrade.TryFromContent(GetAmount(storageId, type), GetOreGold(storageId, type), out OreGrade grade) ? grade : OreGrade.Zero;
+
+        /// <summary>Gold content (mg) of all ore of this type in all storages.</summary>
+        public long TotalOreGold(ResourceType type)
+        {
+            long total = 0;
+            foreach (Storage s in _storages)
+            {
+                if (s.Gold.TryGetValue(type, out long g))
+                {
+                    total += g;
+                }
+            }
+            return total;
+        }
 
         /// <summary>Total of one resource in all storages (e.g. gold for the HUD).</summary>
         public long TotalAmount(ResourceType type)
@@ -168,7 +197,10 @@ namespace GoldMineFrontier.Economy
             return true;
         }
 
-        /// <summary>Adds stock. Refused as a whole (nothing added) if it does not all fit.</summary>
+        /// <summary>
+        /// Adds stock. Refused as a whole (nothing added) if it does not all fit.
+        /// For ore this adds ore WITHOUT gold — mined ore must use <see cref="TryAddOre"/>.
+        /// </summary>
         public InventoryResult TryAdd(GameId transactionId, GameId storageId, ResourceType type, long amount, string reason)
         {
             InventoryResult check = Check(transactionId, storageId, type, amount, reason, out Storage storage);
@@ -181,11 +213,11 @@ namespace GoldMineFrontier.Economy
             {
                 return Report(InventoryResult.NotEnoughSpace, "add", transactionId, storageId, type, amount, reason);
             }
-            Apply(transactionId, storage, type, old, updated);
+            Apply(transactionId, storage, type, old, updated, GetGold(storage, type));
             return InventoryResult.Success;
         }
 
-        /// <summary>Takes stock. Refused (nothing taken) if there is not enough.</summary>
+        /// <summary>Takes stock. Refused (nothing taken) if there is not enough. Ore takes its weight share of the gold with it.</summary>
         public InventoryResult TryRemove(GameId transactionId, GameId storageId, ResourceType type, long amount, string reason)
         {
             InventoryResult check = Check(transactionId, storageId, type, amount, reason, out Storage storage);
@@ -198,7 +230,8 @@ namespace GoldMineFrontier.Economy
             {
                 return Report(InventoryResult.NotEnoughStock, "remove", transactionId, storageId, type, amount, reason);
             }
-            Apply(transactionId, storage, type, old, updated);
+            long gold = GetGold(storage, type);
+            Apply(transactionId, storage, type, old, updated, gold - OreBatch.GoldShare(old, gold, amount));
             return InventoryResult.Success;
         }
 
@@ -256,9 +289,17 @@ namespace GoldMineFrontier.Economy
                 return ReportTransfer(InventoryResult.NotEnoughSpace, transactionId, fromStorageId, toStorageId, type, amount, reason);
             }
 
+            // Ore: the moved weight takes its share of the gold (rounded down; the rest stays) — gold total unchanged.
+            long goldMoved = OreBatch.GoldShare(fromOld, GetGold(from, type), amount);
+
             _transactions.Remember(transactionId.Value);
             from.Amount[type] = fromNew;
             to.Amount[type] = toNew;
+            if (IsOre(type))
+            {
+                from.Gold[type] -= goldMoved;
+                to.Gold[type] += goldMoved;
+            }
             if (_events != null)
             {
                 string key = ResourceUnits.Key(type);
@@ -267,6 +308,65 @@ namespace GoldMineFrontier.Economy
             }
             return InventoryResult.Success;
         }
+
+        /// <summary>
+        /// Adds a batch of ore with its gold content to a storage's ore pile (STEP 050, e.g. mined ore).
+        /// Refused as a whole if it does not all fit (NotEnoughSpace), the batch is invalid (InvalidBatch)
+        /// or the resource is not ore (NotOre). The batch id is not kept: inside a storage ore is one mixed pile.
+        /// </summary>
+        public InventoryResult TryAddOre(GameId transactionId, GameId storageId, ResourceType type, OreBatch batch, string reason)
+        {
+            long kg = batch.Kilograms;
+            InventoryResult check = !IsOre(type) ? InventoryResult.NotOre
+                : !batch.IsValid || !OreBatch.IsValidContent(batch.Kilograms, batch.GoldMilligrams) ? InventoryResult.InvalidBatch
+                : Check(transactionId, storageId, type, kg, reason, out _);
+            if (check != InventoryResult.Success)
+            {
+                return Report(check, "add ore batch " + batch.Id + " to", transactionId, storageId, type, kg, reason);
+            }
+            Storage storage = _byId[storageId];
+            long old = storage.Amount[type];
+            if (!ResourceUnits.TryAdd(old, kg, out long updated) || updated > storage.Capacity[type]
+                || !ResourceUnits.TryAdd(storage.Gold[type], batch.GoldMilligrams, out long gold))
+            {
+                return Report(InventoryResult.NotEnoughSpace, "add ore batch " + batch.Id + " to", transactionId, storageId, type, kg, reason);
+            }
+            Apply(transactionId, storage, type, old, updated, gold);
+            return InventoryResult.Success;
+        }
+
+        /// <summary>
+        /// Takes <paramref name="kilograms"/> of ore from a storage's pile as a new batch with <paramref name="batchId"/> (STEP 050):
+        /// it carries its weight share of the pile's gold (rounded down, the rest stays). Its source is None (the pile is mixed).
+        /// Refused (nothing taken) if there is not enough ore, the id is not an OreBatch id, or the resource is not ore.
+        /// </summary>
+        public InventoryResult TryRemoveOre(GameId transactionId, GameId storageId, ResourceType type, long kilograms, GameId batchId,
+            string reason, out OreBatch removed)
+        {
+            removed = default;
+            InventoryResult check = !IsOre(type) ? InventoryResult.NotOre
+                : !batchId.IsValid || batchId.Kind != EntityKind.OreBatch ? InventoryResult.InvalidBatch
+                : Check(transactionId, storageId, type, kilograms, reason, out _);
+            if (check != InventoryResult.Success)
+            {
+                return Report(check, "take ore batch from", transactionId, storageId, type, kilograms, reason);
+            }
+            Storage storage = _byId[storageId];
+            long old = storage.Amount[type];
+            if (!ResourceUnits.TrySubtract(old, kilograms, out long updated))
+            {
+                return Report(InventoryResult.NotEnoughStock, "take ore batch from", transactionId, storageId, type, kilograms, reason);
+            }
+            long goldTaken = OreBatch.GoldShare(old, storage.Gold[type], kilograms);
+            if (!OreBatch.TryCreate(batchId, kilograms, goldTaken, GameId.None, out removed))
+            {
+                return Report(InventoryResult.InvalidBatch, "take ore batch from", transactionId, storageId, type, kilograms, reason);
+            }
+            Apply(transactionId, storage, type, old, updated, storage.Gold[type] - goldTaken);
+            return InventoryResult.Success;
+        }
+
+        private static long GetGold(Storage storage, ResourceType type) => storage.Gold.TryGetValue(type, out long g) ? g : 0;
 
         private InventoryResult ReportTransfer(InventoryResult result, GameId transactionId, GameId fromStorageId, GameId toStorageId,
             ResourceType type, long amount, string reason)
@@ -309,10 +409,14 @@ namespace GoldMineFrontier.Economy
             return InventoryResult.Success;
         }
 
-        private void Apply(GameId transactionId, Storage storage, ResourceType type, long old, long updated)
+        private void Apply(GameId transactionId, Storage storage, ResourceType type, long old, long updated, long gold)
         {
             _transactions.Remember(transactionId.Value);
             storage.Amount[type] = updated;
+            if (IsOre(type))
+            {
+                storage.Gold[type] = updated == 0 ? 0 : gold; // an empty pile holds no gold
+            }
             // After the change is final, so listeners read the new amount.
             _events?.Publish(new InventoryChangedEvent(storage.Id, ResourceUnits.Key(type), old, updated, transactionId));
         }
@@ -343,7 +447,7 @@ namespace GoldMineFrontier.Economy
                 var saved = new StorageSaveData { id = s.Id.Value, name = s.Name };
                 foreach (ResourceType type in s.Order)
                 {
-                    saved.stocks.Add(new StockSaveData { resource = (int)type, capacity = s.Capacity[type], amount = s.Amount[type] });
+                    saved.stocks.Add(new StockSaveData { resource = (int)type, capacity = s.Capacity[type], amount = s.Amount[type], gold = GetGold(s, type) });
                 }
                 data.storages.Add(saved);
             }
@@ -371,6 +475,10 @@ namespace GoldMineFrontier.Economy
                 foreach (StockSaveData stock in saved.stocks)
                 {
                     storage.Add((ResourceType)stock.resource, stock.capacity, stock.amount);
+                    if (IsOre((ResourceType)stock.resource))
+                    {
+                        storage.Gold[(ResourceType)stock.resource] = stock.gold;
+                    }
                 }
                 _storages.Add(storage);
                 _byId.Add(storage.Id, storage);
@@ -395,7 +503,7 @@ namespace GoldMineFrontier.Economy
         private bool TryParse(string json, int version, out InventorySaveData data, out string error)
         {
             data = null;
-            if (version != SaveDataVersion)
+            if (version < 1 || version > SaveDataVersion)
             {
                 error = "Unsupported inventory data version " + version + " (this game reads " + SaveDataVersion + ").";
                 return false;
@@ -420,6 +528,23 @@ namespace GoldMineFrontier.Economy
                 return false;
             }
             data.storages = data.storages ?? new List<StorageSaveData>();
+            if (version == 1)
+            {
+                // Version 1 had no gold content: old ore loads with no gold (migration).
+                foreach (StorageSaveData s in data.storages)
+                {
+                    if (s != null && s.stocks != null)
+                    {
+                        foreach (StockSaveData stock in s.stocks)
+                        {
+                            if (stock != null)
+                            {
+                                stock.gold = 0;
+                            }
+                        }
+                    }
+                }
+            }
             var ids = new HashSet<long>();
             foreach (StorageSaveData s in data.storages)
             {
@@ -467,6 +592,11 @@ namespace GoldMineFrontier.Economy
                 {
                     return "Storage " + s.id + " amount " + stock.amount + " is outside 0 to its capacity " + stock.capacity + ".";
                 }
+                bool ore = IsOre((ResourceType)stock.resource);
+                if ((!ore && stock.gold != 0) || (ore && !OreBatch.IsValidContent(stock.amount, stock.gold)))
+                {
+                    return "Storage " + s.id + " gold content " + stock.gold + " is impossible for " + stock.amount + " of resource " + stock.resource + ".";
+                }
             }
             return null;
         }
@@ -479,6 +609,7 @@ namespace GoldMineFrontier.Economy
             public readonly List<ResourceType> Order = new List<ResourceType>();
             public readonly Dictionary<ResourceType, long> Capacity = new Dictionary<ResourceType, long>();
             public readonly Dictionary<ResourceType, long> Amount = new Dictionary<ResourceType, long>();
+            public readonly Dictionary<ResourceType, long> Gold = new Dictionary<ResourceType, long>(); // ore only (STEP 050)
 
             public Storage(GameId id, string name)
             {
@@ -491,6 +622,10 @@ namespace GoldMineFrontier.Economy
                 Order.Add(type);
                 Capacity[type] = capacity;
                 Amount[type] = amount;
+                if (IsOre(type))
+                {
+                    Gold[type] = 0; // starting ore has no gold content
+                }
             }
         }
     }

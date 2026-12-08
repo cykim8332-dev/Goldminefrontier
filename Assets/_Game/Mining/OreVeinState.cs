@@ -53,8 +53,17 @@ namespace GoldMineFrontier.Mining
         public int MiningDifficulty => Definition.MiningDifficulty;
         public int MaxWorkers => Definition.MaxWorkers;
 
-        /// <summary>Gold still in the vein, mg (rounded down).</summary>
-        public long RemainingGoldMilligrams => Grade.TryGoldIn(RemainingKilograms, out long mg) ? mg : 0;
+        /// <summary>All gold in the vein at the start, mg (initial reserve × grade, rounded down).</summary>
+        public long InitialGoldMilligrams => Grade.TryGoldIn(InitialReserveKilograms, out long mg) ? mg : 0;
+
+        /// <summary>
+        /// Gold in all ore taken so far, mg (STEP 050): gold of the produced total, rounded down once. Each mined batch gets
+        /// the difference of this before and after, so the batches always add up to exactly this.
+        /// </summary>
+        public long ProducedGoldMilligrams => Grade.TryGoldIn(ProducedKilograms, out long mg) ? mg : 0;
+
+        /// <summary>Gold still in the vein, mg: initial − produced, so initial = produced + remaining exactly.</summary>
+        public long RemainingGoldMilligrams => InitialGoldMilligrams - ProducedGoldMilligrams;
 
         /// <summary>True when the player stopped mining here (developer decision: stop/resume).</summary>
         public bool IsStopped { get; private set; }

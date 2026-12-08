@@ -228,7 +228,7 @@ namespace GoldMineFrontier.Tests.EditMode
         public void BrokenSaveData_IsRejected_WithoutChanges()
         {
             string good = _inventory.CaptureJson();
-            Assert.IsFalse(_inventory.TryValidateJson(good, 2, out _), "newer version");
+            Assert.IsFalse(_inventory.TryValidateJson(good, 3, out _), "newer version (game reads up to 2 since STEP 050)");
             Assert.IsFalse(_inventory.TryValidateJson("", 1, out _));
             Assert.IsFalse(_inventory.TryValidateJson("not json", 1, out _));
             Assert.IsFalse(_inventory.TryValidateJson(Broken(d => d.storages[2].stocks[0].amount = d.storages[2].stocks[0].capacity + 1), 1, out _), "over capacity");
