@@ -53,6 +53,7 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.IsEmpty(Make<EquipmentDefinition>().Validate());
             Assert.IsEmpty(Make<EconomyDefinition>().Validate());
             Assert.IsEmpty(Make<MiningDefinition>().Validate());
+            Assert.IsEmpty(Make<WorkerRulesDefinition>().Validate());
             // A gold vault must store something, so give it capacity.
             Assert.IsEmpty(Make<BuildingDefinition>(edit: s => s.FindProperty("_storageCapacity").floatValue = 100).Validate());
         }

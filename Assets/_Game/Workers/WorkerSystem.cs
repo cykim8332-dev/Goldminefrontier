@@ -20,6 +20,9 @@ namespace GoldMineFrontier.Workers
         [Tooltip("Every worker type card the game uses (needed to load saved workers).")]
         [SerializeField] private List<WorkerTypeDefinition> _workerTypes = new List<WorkerTypeDefinition>();
 
+        [Tooltip("How stats turn into mining efficiency and salary (STEP 053).")]
+        [SerializeField] private WorkerRulesDefinition _rules;
+
         private readonly Dictionary<string, WorkerTypeDefinition> _types = new Dictionary<string, WorkerTypeDefinition>(StringComparer.Ordinal);
 
         /// <summary>The running worker system, or null before start / after shutdown.</summary>
@@ -29,6 +32,12 @@ namespace GoldMineFrontier.Workers
         public WorkerRoster Roster { get; private set; }
 
         public IReadOnlyList<WorkerTypeDefinition> WorkerTypes => _workerTypes;
+
+        /// <summary>The worker rules card (STEP 053).</summary>
+        public WorkerRulesDefinition RulesCard => _rules;
+
+        /// <summary>Whole-number worker rules for <see cref="WorkerAbility"/> (valid after start).</summary>
+        public WorkerRules Rules { get; private set; }
 
         public string SystemName => "Workers";
 
@@ -72,11 +81,16 @@ namespace GoldMineFrontier.Workers
             {
                 errors.Add("No worker type cards.");
             }
+            if (!WorkerRules.TryFrom(_rules, out WorkerRules rules))
+            {
+                errors.Add(_rules == null ? "No worker rules card." : "Worker rules card " + _rules.name + ": " + string.Join(" ", _rules.Validate()));
+            }
             if (errors.Count > 0)
             {
                 throw new InvalidOperationException("Worker setup is invalid: " + string.Join(" ", errors));
             }
 
+            Rules = rules;
             GameBootstrap bootstrap = GameBootstrap.Instance;
             Roster = new WorkerRoster(bootstrap.Events, () => bootstrap.Ids.Next(EntityKind.Worker), FindType);
             Current = this;
@@ -90,6 +104,7 @@ namespace GoldMineFrontier.Workers
                 Current = null;
             }
             Roster = null;
+            Rules = default;
         }
 
         /// <summary>The worker type card with this key, or null.</summary>

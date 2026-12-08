@@ -49,6 +49,9 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(0, _system.Roster.Count, "a new game has no workers yet (hiring: STEP 057)");
             Assert.IsNotNull(_system.FindType("worker.rookie"), "the rookie card is known for loading saves");
             Assert.IsNull(_system.FindType("worker.ghost"));
+            Assert.IsTrue(_system.Rules.IsValid, "worker rules card loaded (STEP 053)");
+            Assert.AreEqual("worker.rules", _system.RulesCard.DefinitionId);
+            Assert.AreEqual(1000, WorkerAbility.MiningEfficiency(_system.Rules, new WorkerStats(50, 50, 50, 50)), "an average worker mines at 100%");
         }
 
         [Test]

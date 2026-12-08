@@ -400,3 +400,11 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 272/272(신규 WorkerRosterTests 21: 빈 명부, 광부별 모든 기본 데이터·고유 ID, **한 광부를 바꿔도 다른 광부는 그대로**, 피로도 0~100·넘침 없음, 경험치 늘기만·상한, 잘못된 요청 거절·변화 없음, 제거·번호 재사용 없음, 저장 왕복(한글 이름), 손상 데이터 12종·모르는 버전) / PlayMode 102/102(신규 WorkerSystemTests 2: 장면 설정·빈 명부·유형 카드, 게임 ID·게임 버스 알림). 화면 변화 없는 단계라 자동 테스트로 완료. EditorSettings 변경(KI-016)은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 052"`), GitHub push
 - 다음 작업: STEP 053 광부 능력치 범위 및 검증
+
+## STEP 053 — COMPLETED (2026-12-08)
+
+광부 능력치 범위 및 검증. 개발자 결정: **채굴 효율 50%(능력치 0) ~ 150%(능력치 100), 150%가 상한** / **가중치 근력 50 · 숙련 30 · 기술 20**(지구력은 피로도용, STEP 066) / **하루 급여 $50 + 평균 능력치 × $1**(평균 50 → $100, $50~150). Data: WorkerRulesDefinition(효율 범위·가중치(합 100 검사)·급여 기준, 설정 한계 300%) + 카드 Configs/Workers/WorkerRules_Default(worker.rules). Workers: WorkerRules(정수 값, TryFrom), WorkerAbility(정수 계산 — 가중 점수, 효율(직선·내림·상한), CapEfficiency(나중 보너스도 범위 안), 평균 능력치, 급여(내림)). **능력치 범위(0~100) 밖이거나 규칙이 없으면 계산에 쓰지 않음**: Try 함수는 실패, 일반 함수는 효율 0(일 안 함)·급여 없음. WorkerSystem에 규칙 카드 연결(없거나 잘못되면 시작 오류), 장면 TestMine GameBootstrap/Workers에 카드 지정. 참고: 신입 유형 카드의 급여 범위($80~120)는 새 급여 기준(신입 능력치 범위로 약 $70~100)과 다름 → 유형 카드 정리는 STEP 054, 실제 급여 산정은 055. 실제 채굴에 효율을 연결하는 것은 STEP 065.
+문서: PROJECT_STRUCTURE(클래스·테스트 표, 설정 카드 목록), GAME_DESIGN(능력치 규칙 줄).
+테스트: 컴파일 오류 0 / EditMode 284/284(신규 WorkerAbilityTests 12: 카드 = 결정값, 가중치별 효율, **무작위 20,000명 모두 50~150%·같은 능력치 = 같은 결과·능력치가 오르면 효율이 줄지 않음**, 상한, **범위 밖 능력치 5종 → 효율 0·급여 없음**, 규칙 없음, 급여 계산·내림, 잘못된 카드 보고; DefinitionTests 기본값에 WorkerRulesDefinition 추가) / PlayMode 102/102(WorkerSystemTests에 규칙 카드·보통 광부 100% 확인 추가). 화면 변화 없는 단계라 자동 테스트로 완료. EditorSettings 변경(KI-016)은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 053"`), GitHub push
+- 다음 작업: STEP 054 광부 유형 설정
