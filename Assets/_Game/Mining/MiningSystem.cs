@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Data;
+using GoldMineFrontier.Economy;
 using UnityEngine;
 
 namespace GoldMineFrontier.Mining
@@ -39,6 +40,9 @@ namespace GoldMineFrontier.Mining
 
         /// <summary>Whole-number rates for <see cref="MiningCalculator"/> (valid after start).</summary>
         public MiningRates Rates { get; private set; }
+
+        /// <summary>Minute-by-minute mining into the ore storage (STEP 051, null before start).</summary>
+        public MiningProduction Production { get; private set; }
 
         public string SystemName => "Mining";
 
@@ -89,6 +93,16 @@ namespace GoldMineFrontier.Mining
             {
                 errors.Add(_rules == null ? "No mining rules card." : "Mining rules card " + _rules.name + ": " + string.Join(" ", _rules.Validate()));
             }
+            InventorySystem inventory = InventorySystem.Current;
+            GameId oreStorage = inventory != null ? inventory.FindStorageFor(ResourceType.RawOre) : GameId.None;
+            if (inventory == null || inventory.Inventory == null)
+            {
+                errors.Add("Mining needs the running InventorySystem (it starts before the domains).");
+            }
+            else if (!oreStorage.IsValid)
+            {
+                errors.Add("No storage holds raw ore, so mined ore has nowhere to go.");
+            }
             if (errors.Count > 0)
             {
                 throw new InvalidOperationException("Mining setup is invalid: " + string.Join(" ", errors));
@@ -97,18 +111,43 @@ namespace GoldMineFrontier.Mining
             Rates = rates;
             GameBootstrap bootstrap = GameBootstrap.Instance;
             Veins = new OreVeins(bootstrap.Events, _startingVeins, () => bootstrap.Ids.Next(EntityKind.OreVein), FindCard);
+            Production = new MiningProduction(Veins, inventory.Inventory, () => inventory.FindStorageFor(ResourceType.RawOre), rates, inventory.NewTransactionId, inventory.NewBatchId, CurrentMinute());
+            bootstrap.Events.Subscribe<GameMinutePassedEvent>(OnMinutePassed);
+            bootstrap.Events.Subscribe<GameTimeChangedEvent>(OnTimeChanged);
             Current = this;
             GameLog.Info(LogCategory, "Mining ready: " + Veins.Count + " ore veins.", this);
         }
 
         public void Shutdown()
         {
+            if (GameBootstrap.Instance != null)
+            {
+                GameBootstrap.Instance.Events.Unsubscribe<GameMinutePassedEvent>(OnMinutePassed);
+                GameBootstrap.Instance.Events.Unsubscribe<GameTimeChangedEvent>(OnTimeChanged);
+            }
+            Production = null;
             if (Current == this)
             {
                 Current = null;
             }
             Veins = null;
             Rates = default;
+        }
+
+        private static long CurrentMinute()
+        {
+            GameTimeSystem time = GameTimeSystem.Current;
+            return time != null && time.Clock != null ? time.Clock.TotalMinutes : 0;
+        }
+
+        private void OnMinutePassed(GameMinutePassedEvent e)
+        {
+            Production?.ProduceMinute(e.TotalMinutes);
+        }
+
+        private void OnTimeChanged(GameTimeChangedEvent e)
+        {
+            Production?.JumpTo(e.NewTotalMinutes);
         }
 
         private OreVeinDefinition FindCard(string definitionId)

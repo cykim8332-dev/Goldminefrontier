@@ -59,6 +59,24 @@ namespace GoldMineFrontier.Mining
             return Kilograms(rates, hardness, workers, minuteIndex + 1) - Kilograms(rates, hardness, workers, minuteIndex);
         }
 
+        /// <summary>Work units in one kilogram (STEP 051): kg/h × workers × permille is per hour, so one kg = 1000 permille × 60 minutes.</summary>
+        public const long WorkUnitsPerKilogram = (long)FullPermille * MinutesPerHour;
+
+        /// <summary>
+        /// Work done in one game minute (STEP 051), in units of 1/<see cref="WorkUnitsPerKilogram"/> kg: base kg/h × workers × efficiency.
+        /// Adding these up minute by minute and taking whole kilograms gives exactly <see cref="Kilograms"/> for the whole time,
+        /// even when the worker count changes between minutes. 0 for invalid inputs.
+        /// </summary>
+        public static long WorkUnitsPerMinute(MiningRates rates, int hardness, int workers)
+        {
+            int efficiency = EfficiencyPermille(rates, hardness);
+            if (efficiency <= 0 || workers <= 0 || workers > OreVeinDefinition.MaxWorkersLimit)
+            {
+                return 0;
+            }
+            return rates.BaseKilogramsPerWorkerHour * workers * efficiency;
+        }
+
         /// <summary>Limits an amount to the ore left (never negative).</summary>
         public static long LimitToRemaining(long kilograms, long remainingKilograms)
         {

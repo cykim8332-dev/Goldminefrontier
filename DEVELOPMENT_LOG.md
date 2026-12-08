@@ -378,3 +378,12 @@ PHASE 05(게임 시간·자금·재고, STEP 037~044) 완료 → 마일스톤 "�
 테스트: 컴파일 오류 0 / EditMode 239/239(신규 OreBatchTests 5, InventoryOreTests 6 — **무작위 2,000번 넣기·꺼내기·이동 후 금 총량 그대로**, 저장 v2 왕복·v1 불러오기·손상 금 거부; OreVeinsTests에 캔 묶음 금 합 = 광맥 금 추가; InventoryTests 모르는 버전 거부를 v3으로) / PlayMode 96/96 / PlayMode 중 MCP 연결 끊김(KI-020)이 길게 이어졌으나 에디터는 정상 — 다시 연결된 뒤 결과 수신. 화면 변화 없는 단계라 자동 테스트로 완료. EditorSettings 변경(KI-016)은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 050"`), GitHub push
 - 다음 작업: STEP 051 채굴 및 광석 재고 통합 테스트
+
+## STEP 051 — COMPLETED (2026-12-08)
+
+채굴 및 광석 재고 통합 테스트. 사전 분석: 게임 1분 → 광맥 채굴 → 광석 저장소로 이어지는 연결이 없어 통합 확인 대상이 없음 → 연결 부분을 최소로 추가. Mining: MiningProduction(게임 1분마다 광부가 있는 광맥을 계산기로 캐서 OreBatch로 광석 저장소 원광석 더미에 넣음 — 1 kg 미만 작업량은 광맥별로 다음 분에 이어 더해 손실 없음, 같은 분·이전 분은 무시, 시간 건너뛰면(불러오기) 건너뛴 시간은 생산 안 함, 남은 매장량까지만, 저장소 남은 공간을 먼저 확인해 그만큼만 캠 → 가득 차면 대기·경고 한 번·광석 버리지 않음, 광석 저장소는 매번 다시 찾음), MiningCalculator.WorkUnitsPerMinute·WorkUnitsPerKilogram, MiningSystem.Production(게임 버스의 GameMinutePassedEvent·GameTimeChangedEvent 구독, 재고 시스템·원광석 저장소 없으면 시작 오류). 시험 광맥에는 아직 광부가 없어 실제 게임 화면은 그대로(광부 배정은 STEP 064). 1 kg 미만 자투리는 저장하지 않음(광맥당 1 kg 미만).
+문제와 해결: 첫 PlayMode 실행에서 2개 실패 — 재고가 새 게임을 시작하면 저장소 ID가 새로 발급되는데 생산이 처음 저장소 ID를 기억해 "가득 참"으로 멈춤 → 광석 저장소를 매번 다시 찾도록 수정하고 EditMode 테스트 추가.
+문서: PROJECT_STRUCTURE(클래스·테스트 표), DEVELOPMENT_RULES(33 — 채굴 생산은 한 곳에서만).
+테스트: 컴파일 오류 0 / EditMode 251/251(신규 MiningProductionTests 12: 매장량 감소 = 재고 증가(금·품위), 분 단위 합 = 전체 계산(인원 변경 포함), 광부 없음·멈춤·고갈, 고갈까지 전부 저장소로·음수 없음, 저장소 포화 시 대기·비우면 재개, 같은 분 한 번만·시간 건너뛰기, 배속 1x·2x·3x, 재고 새 게임 뒤 새 저장소, **무작위 20,000분 광석·금 총량 정확**, 잘못된 설정) / PlayMode 100/100(신규 MiningProductionSceneTests 4: 장면 연결, 광부 없으면 그대로, 실제 게임 시계 배속별 광맥 → 저장소, 일시 정지 중 생산 없음) / PlayMode 중 MCP 일시 끊김(KI-020) 재시도로 결과 수신 / EditorSettings 변경(KI-016)은 커밋하지 않음. 화면 변화 없는 단계라 자동 테스트로 완료. PHASE 06 완료.
+- Git: 이 단계 커밋(`git log --grep "STEP 051"`), GitHub push
+- 다음 작업: (개발자 요청 시) 테스트 기기에서 광맥 선택·정보 창 터치 확인 → STEP 052 광부 기본 데이터
