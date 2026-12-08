@@ -84,6 +84,24 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(3f, Time.timeScale);
         }
 
+        [Test]
+        public void LoadingASave_AppliesSavedPauseAndSpeed_ToUnityTime()
+        {
+            GameClock clock = _time.Clock;
+            string normal = clock.CaptureJson();
+            clock.SetSpeedMultiplier(3f);
+            clock.SetPaused(true);
+            string pausedFast = clock.CaptureJson();
+            clock.RestoreJson(normal, 1);
+            Assert.AreEqual(1f, Time.timeScale);
+
+            clock.RestoreJson(pausedFast, 1);
+            Assert.IsTrue(_time.IsPaused);
+            Assert.AreEqual(0f, Time.timeScale, "restored pause reaches Unity time");
+            _time.Resume();
+            Assert.AreEqual(3f, Time.timeScale, "restored speed is used on resume");
+        }
+
         [UnityTest]
         public IEnumerator WhilePaused_NoGameTime_NoMovement()
         {

@@ -88,6 +88,7 @@ namespace GoldMineFrontier.Core
             Clock = new GameClock(_events, GameClock.ToTotalMinutes(_startDay, _startHour, 0), _minutesPerRealSecond);
             Clock.SetSpeedMultiplier(_speedOptions[0]);
             _events?.Subscribe<GameDayStartedEvent>(OnDayStarted);
+            _events?.Subscribe<GameTimeChangedEvent>(OnTimeChanged); // e.g. a save restored pause / speed
             Current = this;
             ApplyUnityTimeScale();
             GameLog.Info(LogCategory, "Clock started at " + Clock + ", " + _minutesPerRealSecond + " game min per real second (one day = "
@@ -97,6 +98,7 @@ namespace GoldMineFrontier.Core
         public void Shutdown()
         {
             _events?.Unsubscribe<GameDayStartedEvent>(OnDayStarted);
+            _events?.Unsubscribe<GameTimeChangedEvent>(OnTimeChanged);
             _events = null;
             if (Current == this)
             {
@@ -182,6 +184,11 @@ namespace GoldMineFrontier.Core
             {
                 GameLog.Info(LogCategory, (IsPaused ? "Paused" : "Speed x" + SpeedMultiplier) + " at " + Clock + ".", this);
             }
+        }
+
+        private void OnTimeChanged(GameTimeChangedEvent e)
+        {
+            ApplyUnityTimeScale();
         }
 
         private void OnDayStarted(GameDayStartedEvent e)

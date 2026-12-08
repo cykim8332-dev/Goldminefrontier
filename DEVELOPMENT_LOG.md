@@ -270,3 +270,10 @@ Assets/_Game 아래 기능 폴더 21개(Core, Data, Mining, Workers, Vehicles, L
 테스트: 컴파일 오류·경고 0 / EditMode 161/161(신규 WalletTests 12: 시작 자금, 입출금·변경 후 알림, 구매 가능 여부, 잔액 부족 그대로·재시도, 중복 한 번만, 잘못된 금액·사유·번호, 최대·넘침, 99달러×100 정확, 기억 제한·오래된 번호 거절, 잘못된 설정, 저장 왕복·손상 데이터 거부) / PlayMode 73/73(신규 EconomySystemTests 4: 장면 구성·$10,000, 새 거래 번호·게임 버스 알림, 잔액 부족, 같은 번호 한 번만) / 이벤트 해제 누락 경고 0 / 설정 에셋 Git 변경 없음. 화면 변화 없는 단계라 자동 테스트로 완료(자금 표시는 STEP 044).
 - Git: 이 단계 커밋(`git log --grep "STEP 040"`), GitHub push
 - 다음 작업: STEP 041 자원 데이터 규격
+
+## STEP 037 보완 — COMPLETED (2026-12-08)
+
+STEP 040 작업 중 발견: 저장 대상 표에 `core.time`(STEP 037~038 계획)이 미구현. 개발자 결정("지금 보완")으로 STEP 041 전에 추가. GameClock: ISaveable `core.time` v1(GameClockSaveData — 시각(분)·분 조각·고른 배속·일시 정지, 정상 속도 값은 설정이라 저장 안 함), TryValidateJson(검사만 — 음수 시각, 분 조각 0~1 밖, 배속 0 이하·10 초과, 빈 값·JSON 아님·새 버전 거부), RestoreJson(건너뛴 시간은 분 이벤트 없음, GameTimeChangedEvent 1번), ResetToNewGame(시작 시각·보통 속도·정지 해제). GameTimeSystem: GameTimeChangedEvent를 구독해 불러오기 등으로 바뀐 정지·배속을 Unity timeScale에 다시 반영(종료 시 해제).
+테스트: 컴파일 오류·경고 0 / EditMode 164/164(신규 GameClockSaveTests 3) / PlayMode 74/74(GameSpeedTests에 불러오기 → timeScale 반영 1개 추가) / 설정 에셋 Git 변경 없음.
+- Git: 이 보완 커밋(`git log --grep "STEP 037 follow-up"`), GitHub push
+- 다음 작업: STEP 041 자원 데이터 규격

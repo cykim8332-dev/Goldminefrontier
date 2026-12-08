@@ -8,9 +8,10 @@ namespace GoldMineFrontier.Core
     /// and every completed minute publishes one <see cref="GameMinutePassedEvent"/> (and a <see cref="GameDayStartedEvent"/> at midnight).
     /// Economy and production must count those minutes, so the same game time always gives the same result
     /// regardless of frame rate or game speed. Pause and fast forward (STEP 038) only change how many minutes pass per real second.
+    /// Saves as section "core.time" (time, minute fraction, speed, paused; added in the STEP 037 follow-up).
     /// (게임 달력: 현실 시간을 게임 분으로 바꾸고, 1분마다·하루마다 알림. 생산 계산은 이 분 단위로 한다)
     /// </summary>
-    public sealed class GameClock
+    public sealed class GameClock : ISaveable
     {
         public const int MinutesPerHour = 60;
         public const int HoursPerDay = 24;
@@ -35,6 +36,7 @@ namespace GoldMineFrontier.Core
         private const double WholeMinuteTolerance = 1e-6;
 
         private readonly EventBus _events;
+        private readonly long _startTotalMinutes;
         private double _minuteFraction;
 
         /// <param name="events">Bus to publish time events on (null = no events, e.g. in calculations).</param>
@@ -51,6 +53,7 @@ namespace GoldMineFrontier.Core
                 throw new ArgumentOutOfRangeException(nameof(minutesPerRealSecond), "Use 0 to " + MaxMinutesPerRealSecond + " game minutes per real second.");
             }
             _events = events;
+            _startTotalMinutes = startTotalMinutes;
             TotalMinutes = startTotalMinutes;
             BaseMinutesPerRealSecond = minutesPerRealSecond;
             SpeedMultiplier = 1f;
@@ -204,5 +207,101 @@ namespace GoldMineFrontier.Core
         public override string ToString() => Format(TotalMinutes);
 
         private static bool IsValidRate(float rate) => rate >= 0f && rate <= MaxMinutesPerRealSecond && !float.IsNaN(rate);
+
+        // ---------- Saving (ISaveable, section "core.time") ----------
+
+        public string SaveKey => "core.time";
+
+        public int SaveDataVersion => 1;
+
+        public GameClockSaveData CaptureState()
+        {
+            return new GameClockSaveData
+            {
+                totalMinutes = TotalMinutes,
+                minuteFraction = _minuteFraction,
+                speedMultiplier = SpeedMultiplier,
+                paused = IsPaused,
+            };
+        }
+
+        public string CaptureJson() => UnityEngine.JsonUtility.ToJson(CaptureState());
+
+        public bool TryValidateJson(string json, int version, out string error)
+        {
+            return TryParse(json, version, out _, out error);
+        }
+
+        /// <summary>Restores time, speed and pause. Skipped time sends no minute events; one GameTimeChangedEvent is sent.</summary>
+        public void RestoreJson(string json, int version)
+        {
+            if (!TryParse(json, version, out GameClockSaveData data, out string error))
+            {
+                throw new InvalidOperationException("RestoreJson called with invalid data: " + error);
+            }
+            long old = TotalMinutes;
+            TotalMinutes = data.totalMinutes;
+            _minuteFraction = data.minuteFraction;
+            SpeedMultiplier = data.speedMultiplier;
+            IsPaused = data.paused;
+            PublishChanged(old);
+        }
+
+        /// <summary>Back to the start time at normal speed, not paused.</summary>
+        public void ResetToNewGame()
+        {
+            long old = TotalMinutes;
+            TotalMinutes = _startTotalMinutes;
+            _minuteFraction = 0.0;
+            SpeedMultiplier = 1f;
+            IsPaused = false;
+            PublishChanged(old);
+        }
+
+        private bool TryParse(string json, int version, out GameClockSaveData data, out string error)
+        {
+            data = null;
+            if (version != SaveDataVersion)
+            {
+                error = "Unsupported time data version " + version + " (this game reads " + SaveDataVersion + ").";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                error = "Time data is empty.";
+                return false;
+            }
+            try
+            {
+                data = UnityEngine.JsonUtility.FromJson<GameClockSaveData>(json);
+            }
+            catch (ArgumentException e)
+            {
+                error = "Time data is not valid JSON: " + e.Message;
+                return false;
+            }
+            if (data == null)
+            {
+                error = "Time data is missing.";
+                return false;
+            }
+            if (data.totalMinutes < 0)
+            {
+                error = "Game time cannot be negative.";
+                return false;
+            }
+            if (!(data.minuteFraction >= 0.0 && data.minuteFraction < 1.0))
+            {
+                error = "Minute fraction must be 0 to below 1 (is " + data.minuteFraction + ").";
+                return false;
+            }
+            if (!(data.speedMultiplier > 0f) || data.speedMultiplier > MaxSpeedMultiplier)
+            {
+                error = "Speed " + data.speedMultiplier + " is outside 0 to " + MaxSpeedMultiplier + ".";
+                return false;
+            }
+            error = null;
+            return true;
+        }
     }
 }
