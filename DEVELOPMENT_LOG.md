@@ -341,3 +341,9 @@ PHASE 05(게임 시간·자금·재고, STEP 037~044) 완료 → 마일스톤 "�
 - 개발자 확인 필요: Unity에서 Play → 광맥 A·B를 눌러 선택했을 때 작업 위치(초록 원)·광석 내려놓는 위치(초록 네모)가 보이고, 빈 땅을 누르면 사라지는지
 - Git: 이 단계 커밋(`git log --grep "STEP 047"`), GitHub push
 - 다음 작업: 개발자 확인 후 STEP 047 COMPLETED → STEP 048 광맥 상세 정보 UI
+
+## STEP 047 — COMPLETED (2026-12-08)
+
+개발자 화면 확인: 통과("확인완료" — 광맥 A 선택 시 작업 위치 3곳·광석 내려놓는 위치, B 선택 시 2곳·내려놓는 위치, 다른 광맥 선택·빈 땅 클릭 시 표시 사라짐). EditorSettings 임시 변경(KI-016)은 커밋하지 않음.
+- Git: 이 완료 커밋(`git log --grep "STEP 047"`), GitHub push
+- 다음 작업: STEP 048 광맥 상세 정보 UI

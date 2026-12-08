@@ -4,8 +4,8 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 ## 현재 위치
-- 마지막 완료: STEP 046 (2026-12-08)
-- 진행 중: STEP 047 (광맥 Prefab 및 배치) — TEST_PENDING, 개발자 화면 확인 대기
+- 마지막 완료: STEP 047 (2026-12-08)
+- 진행 중: 없음 (다음 단계 승인 대기)
 - 다음 예정: STEP 048 (광맥 상세 정보 UI)
 
 ## 승인된 계획 변경 기록
@@ -110,7 +110,7 @@
 |---|---|---|---|
 | 045 | 광맥 설정 데이터 | COMPLETED | 2026-12-08 |
 | 046 | 광맥 런타임 상태 | COMPLETED | 2026-12-08 |
-| 047 | 광맥 Prefab 및 배치 | TEST_PENDING | 2026-12-08 |
+| 047 | 광맥 Prefab 및 배치 | COMPLETED | 2026-12-08 |
 | 048 | 광맥 상세 정보 UI | NOT_STARTED |  |
 | 049 | 기본 채굴 계산 로직 | NOT_STARTED |  |
 | 050 | 광석 배치 및 품위 보존 | NOT_STARTED |  |
