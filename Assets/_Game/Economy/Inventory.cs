@@ -13,8 +13,9 @@ namespace GoldMineFrontier.Economy
     /// Adding more than the free space is refused as a whole (developer decision "all or nothing"): callers ask
     /// <see cref="GetFreeSpace"/> and add only what fits. Stock never goes below 0 or above capacity.
     /// A failed change leaves everything as it was. After every successful change an InventoryChangedEvent is published.
+    /// Moving stock between storages is one all-or-nothing transaction (<see cref="TryTransfer"/>, STEP 043).
     /// Saves as section "economy.inventory".
-    /// (중앙 재고: 재고가 바뀌는 유일한 곳. 저장소별·자원별 용량, 거래 번호 필수, 넘치면 전부 거절, 음수·초과 없음)
+    /// (중앙 재고:재고가 바뀌는 유일한 곳. 저장소별·자원별 용량, 거래 번호 필수, 넘치면 전부 거절, 음수·초과 없음)
     /// </summary>
     public sealed class Inventory : ISaveable
     {
@@ -199,6 +200,83 @@ namespace GoldMineFrontier.Economy
             }
             Apply(transactionId, storage, type, old, updated);
             return InventoryResult.Success;
+        }
+
+        /// <summary>
+        /// How much of <paramref name="requested"/> can move right now from one storage to another (STEP 043):
+        /// the smallest of the request, the source stock and the destination's free space. 0 if the move is impossible
+        /// (unknown storage, same storage, resource not held, invalid request). Callers move exactly this much.
+        /// </summary>
+        public long GetMovableAmount(GameId fromStorageId, GameId toStorageId, ResourceType type, long requested)
+        {
+            if (requested <= 0 || fromStorageId == toStorageId
+                || !_byId.TryGetValue(fromStorageId, out Storage from) || !_byId.TryGetValue(toStorageId, out Storage to)
+                || !from.Capacity.ContainsKey(type) || !to.Capacity.ContainsKey(type))
+            {
+                return 0;
+            }
+            long free = to.Capacity[type] - to.Amount[type];
+            return Math.Min(requested, Math.Min(from.Amount[type], free));
+        }
+
+        /// <summary>
+        /// Moves stock between two storages as ONE transaction (STEP 043): both sides change together or neither does,
+        /// so the total never changes. Refused as a whole if the source has too little (NotEnoughStock) or the
+        /// destination has too little room (NotEnoughSpace) — use <see cref="GetMovableAmount"/> first.
+        /// On success two InventoryChangedEvents (source, then destination) carry the same transaction id,
+        /// published only after both amounts are final.
+        /// </summary>
+        public InventoryResult TryTransfer(GameId transactionId, GameId fromStorageId, GameId toStorageId, ResourceType type,
+            long amount, string reason)
+        {
+            InventoryResult check = Check(transactionId, fromStorageId, type, amount, reason, out Storage from);
+            if (check == InventoryResult.Success)
+            {
+                check = Check(transactionId, toStorageId, type, amount, reason, out _);
+            }
+            if (check == InventoryResult.Success && fromStorageId == toStorageId)
+            {
+                check = InventoryResult.SameStorage;
+            }
+            if (check != InventoryResult.Success)
+            {
+                return ReportTransfer(check, transactionId, fromStorageId, toStorageId, type, amount, reason);
+            }
+            Storage to = _byId[toStorageId];
+
+            // Work out both new amounts first; change nothing unless both are allowed.
+            long fromOld = from.Amount[type];
+            long toOld = to.Amount[type];
+            if (!ResourceUnits.TrySubtract(fromOld, amount, out long fromNew))
+            {
+                return ReportTransfer(InventoryResult.NotEnoughStock, transactionId, fromStorageId, toStorageId, type, amount, reason);
+            }
+            if (!ResourceUnits.TryAdd(toOld, amount, out long toNew) || toNew > to.Capacity[type])
+            {
+                return ReportTransfer(InventoryResult.NotEnoughSpace, transactionId, fromStorageId, toStorageId, type, amount, reason);
+            }
+
+            _transactions.Remember(transactionId.Value);
+            from.Amount[type] = fromNew;
+            to.Amount[type] = toNew;
+            if (_events != null)
+            {
+                string key = ResourceUnits.Key(type);
+                _events.Publish(new InventoryChangedEvent(from.Id, key, fromOld, fromNew, transactionId));
+                _events.Publish(new InventoryChangedEvent(to.Id, key, toOld, toNew, transactionId));
+            }
+            return InventoryResult.Success;
+        }
+
+        private InventoryResult ReportTransfer(InventoryResult result, GameId transactionId, GameId fromStorageId, GameId toStorageId,
+            ResourceType type, long amount, string reason)
+        {
+            if (result != InventoryResult.NotEnoughStock && result != InventoryResult.NotEnoughSpace)
+            {
+                GameLog.Warning(LogCategory, "Refused to move " + amount + " " + ResourceUnits.Key(type) + " from " + fromStorageId
+                    + " to " + toStorageId + " (" + reason + ", " + transactionId + "): " + result + ".");
+            }
+            return result;
         }
 
         private InventoryResult Check(GameId transactionId, GameId storageId, ResourceType type, long amount, string reason, out Storage storage)

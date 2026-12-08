@@ -33,5 +33,8 @@ namespace GoldMineFrontier.Economy
 
         /// <summary>That storage does not hold this resource (e.g. gold in an ore storage).</summary>
         ResourceNotStored = 8,
+
+        /// <summary>A transfer named the same storage as source and destination (STEP 043).</summary>
+        SameStorage = 9,
     }
 }

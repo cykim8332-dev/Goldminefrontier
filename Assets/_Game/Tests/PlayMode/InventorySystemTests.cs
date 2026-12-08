@@ -26,6 +26,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             yield return null;
             _system = InventorySystem.Current;
             Assert.IsNotNull(_system, "Inventory started");
+            _system.Inventory.ResetToNewGame(); // the system outlives scene loads; start every test from a new game
             _stockEvents = 0;
             GameBootstrap.Instance.Events.Subscribe<InventoryChangedEvent>(OnStock);
         }
@@ -36,6 +37,10 @@ namespace GoldMineFrontier.Tests.PlayMode
             if (GameBootstrap.Instance != null)
             {
                 GameBootstrap.Instance.Events.Unsubscribe<InventoryChangedEvent>(OnStock);
+            }
+            if (InventorySystem.Current != null)
+            {
+                InventorySystem.Current.Inventory.ResetToNewGame();
             }
         }
 
@@ -84,6 +89,28 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(InventoryResult.DuplicateTransaction, inventory.TryAdd(first, vault, ResourceType.Gold, 12_345, "test.gold"));
             Assert.AreNotEqual(first, _system.NewTransactionId());
             Assert.AreEqual(12_345, inventory.GetAmount(vault, ResourceType.Gold));
+        }
+
+        [Test]
+        public void Transfer_BetweenStorages_KeepsTheTotal_AndPublishesBothSides()
+        {
+            // STEP 043
+            Inventory inventory = _system.Inventory;
+            GameId tank = _system.FindStorageFor(ResourceType.Fuel);
+            Assert.IsTrue(inventory.TryCreateStorage(new StorageSetup("Excavator tank").Holds(ResourceType.Fuel, 300_000), out GameId machine));
+            Assert.AreEqual(EntityKind.Storage, machine.Kind);
+            long total = inventory.TotalAmount(ResourceType.Fuel);
+
+            long movable = inventory.GetMovableAmount(tank, machine, ResourceType.Fuel, 1_000_000);
+            Assert.AreEqual(300_000, movable, "limited by the machine tank");
+            GameId tx = _system.NewTransactionId();
+            Assert.AreEqual(InventoryResult.Success, inventory.TryTransfer(tx, tank, machine, ResourceType.Fuel, movable, "refuel"));
+            Assert.AreEqual(200_000, inventory.GetAmount(tank, ResourceType.Fuel));
+            Assert.AreEqual(300_000, inventory.GetAmount(machine, ResourceType.Fuel));
+            Assert.AreEqual(total, inventory.TotalAmount(ResourceType.Fuel), "total preserved");
+            Assert.AreEqual(2, _stockEvents, "both sides announced on the game bus");
+            Assert.AreEqual(tx, _lastEvent.TransactionId);
+            Assert.AreEqual(InventoryResult.DuplicateTransaction, inventory.TryTransfer(tx, tank, machine, ResourceType.Fuel, 1, "refuel"));
         }
 
         [Test]
