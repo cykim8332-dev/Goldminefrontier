@@ -387,3 +387,8 @@ PHASE 05(게임 시간·자금·재고, STEP 037~044) 완료 → 마일스톤 "�
 테스트: 컴파일 오류 0 / EditMode 251/251(신규 MiningProductionTests 12: 매장량 감소 = 재고 증가(금·품위), 분 단위 합 = 전체 계산(인원 변경 포함), 광부 없음·멈춤·고갈, 고갈까지 전부 저장소로·음수 없음, 저장소 포화 시 대기·비우면 재개, 같은 분 한 번만·시간 건너뛰기, 배속 1x·2x·3x, 재고 새 게임 뒤 새 저장소, **무작위 20,000분 광석·금 총량 정확**, 잘못된 설정) / PlayMode 100/100(신규 MiningProductionSceneTests 4: 장면 연결, 광부 없으면 그대로, 실제 게임 시계 배속별 광맥 → 저장소, 일시 정지 중 생산 없음) / PlayMode 중 MCP 일시 끊김(KI-020) 재시도로 결과 수신 / EditorSettings 변경(KI-016)은 커밋하지 않음. 화면 변화 없는 단계라 자동 테스트로 완료. PHASE 06 완료.
 - Git: 이 단계 커밋(`git log --grep "STEP 051"`), GitHub push
 - 다음 작업: (개발자 요청 시) 테스트 기기에서 광맥 선택·정보 창 터치 확인 → STEP 052 광부 기본 데이터
+
+## STEP 051 — 실기기 확인 (2026-12-08)
+
+Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s 설치·실행(오류 로그 없음, 광맥 2개·저장소 3개 준비). adb 자동 탭: 광맥 A 선택 → 테두리·작업 위치 3곳·내려놓는 위치, 오른쪽 정보 창 실제 값(800.00 / 800.00 t, 4 g/t, 3 / 10, 0 / 3), Stop → Stopped(주황)·Resume → 원래대로(스크린샷 Builds/Screenshots/step051_device_veinA.png, step051_device_stopped.png). 광부가 없어 채굴량 0은 정상(배정은 STEP 064). 개발자 실기기 확인: 통과("확인완료" — 광맥 B 선택 시 내용 변경·작업 위치 2곳, Stop/Resume 터치, 창 위 터치 시 선택 유지, 빈 땅·X로 닫힘, 글자 읽기). 빌드 후 ProjectSettings.asset 임시 변경(KI-018)은 커밋하지 않음.
+- 다음 작업: PHASE 07 STEP 052 광부 기본 데이터
