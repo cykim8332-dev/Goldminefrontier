@@ -1,0 +1,69 @@
+using System.Collections;
+using GoldMineFrontier.Core;
+using GoldMineFrontier.Workers;
+using NUnit.Framework;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace GoldMineFrontier.Tests.PlayMode
+{
+    /// <summary>
+    /// STEP 052: the worker system in the real scene — under GameBootstrap after the domains, starts with no workers,
+    /// gives workers ids from the game's id generator and announces changes on the game's EventBus.
+    /// (광부 시스템: 장면의 GameBootstrap 아래, 빈 명부로 시작, 게임 ID·게임 버스 알림)
+    /// </summary>
+    public class WorkerSystemTests
+    {
+        private WorkerSystem _system;
+        private int _events;
+
+        [UnitySetUp]
+        public IEnumerator LoadScene()
+        {
+            yield return SceneManager.LoadSceneAsync("TestMine", LoadSceneMode.Single);
+            yield return null;
+            _system = WorkerSystem.Current;
+            Assert.IsNotNull(_system, "Workers started");
+            _system.Roster.ResetToNewGame(); // the system outlives scene loads; start every test from a new game
+            _events = 0;
+            GameBootstrap.Instance.Events.Subscribe<WorkerChangedEvent>(OnWorker);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (GameBootstrap.Instance != null)
+            {
+                GameBootstrap.Instance.Events.Unsubscribe<WorkerChangedEvent>(OnWorker);
+            }
+            WorkerSystem.Current?.Roster.ResetToNewGame();
+        }
+
+        private void OnWorker(WorkerChangedEvent e) => _events++;
+
+        [Test]
+        public void WorkerSystem_IsSetUp_AfterTheDomains_WithNoWorkers()
+        {
+            Assert.AreSame(GameBootstrap.Instance.transform, _system.transform.parent, "child of GameBootstrap");
+            Assert.AreEqual(SystemInitOrder.DependentDomains, _system.InitOrder, "starts after mining");
+            Assert.AreEqual(0, _system.Roster.Count, "a new game has no workers yet (hiring: STEP 057)");
+            Assert.IsNotNull(_system.FindType("worker.rookie"), "the rookie card is known for loading saves");
+            Assert.IsNull(_system.FindType("worker.ghost"));
+        }
+
+        [Test]
+        public void AddingWorkers_UsesGameIds_AndTheGameBus()
+        {
+            WorkerRoster roster = _system.Roster;
+            Assert.AreEqual(WorkerResult.Success, roster.TryAddWorker(_system.FindType("worker.rookie"), "Jack Miller",
+                new WorkerStats(50, 50, 20, 20), 100, out GameId a));
+            Assert.AreEqual(WorkerResult.Success, roster.TryAddWorker(_system.FindType("worker.rookie"), "Rosa Diaz",
+                new WorkerStats(40, 60, 30, 10), 90, out GameId b));
+
+            Assert.AreEqual(EntityKind.Worker, a.Kind);
+            Assert.AreNotEqual(a, b);
+            Assert.AreEqual(2, _events, "announced on the game's EventBus");
+            Assert.AreEqual(190, roster.TotalDailySalary);
+        }
+    }
+}

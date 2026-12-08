@@ -392,3 +392,11 @@ PHASE 05(게임 시간·자금·재고, STEP 037~044) 완료 → 마일스톤 "�
 
 Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s 설치·실행(오류 로그 없음, 광맥 2개·저장소 3개 준비). adb 자동 탭: 광맥 A 선택 → 테두리·작업 위치 3곳·내려놓는 위치, 오른쪽 정보 창 실제 값(800.00 / 800.00 t, 4 g/t, 3 / 10, 0 / 3), Stop → Stopped(주황)·Resume → 원래대로(스크린샷 Builds/Screenshots/step051_device_veinA.png, step051_device_stopped.png). 광부가 없어 채굴량 0은 정상(배정은 STEP 064). 개발자 실기기 확인: 통과("확인완료" — 광맥 B 선택 시 내용 변경·작업 위치 2곳, Stop/Resume 터치, 창 위 터치 시 선택 유지, 빈 땅·X로 닫힘, 글자 읽기). 빌드 후 ProjectSettings.asset 임시 변경(KI-018)은 커밋하지 않음.
 - 다음 작업: PHASE 07 STEP 052 광부 기본 데이터
+
+## STEP 052 — COMPLETED (2026-12-08)
+
+광부 기본 데이터. 사전 분석: 광부 유형 카드(WorkerType_Rookie — 능력치 0~100 범위·급여 범위·채용 비용)는 있으나 고용된 광부 한 명의 데이터는 없음 → 광맥 목록(OreVeins)과 같은 구조로 추가. Workers: WorkerStats(근력·지구력·숙련도·기술력, 각 0~100), WorkerState(EntityState — Worker ID·이름·유형 카드·능력치·하루 급여 $·경험치(쌓이기만, 상한 10억)·피로도(0 쌩쌩 ~ 100 완전히 지침)), WorkerRoster(유일한 변경 장소, ISaveable `workers.roster` v1: TryAddWorker·TryRemoveWorker(번호 재사용 없음)·TryAddExperience·TryChangeFatigue(0~100에서 멈춤)·TotalDailySalary, 검사 → 변경 → WorkerChangedEvent, 거절이면 그대로, 손상 저장 거부), WorkerChange·WorkerResult·WorkerChangedEvent·저장 데이터, WorkerSystem(GameBootstrap/Workers, InitOrder 3000, 유형 카드 목록 검사, 새 게임은 빈 명부). 장면 TestMine: GameBootstrap/Workers 추가(유형 카드 WorkerType_Rookie). 이름은 1~24자·한글 가능(화면 글꼴의 한글은 이후 UI 단계에서). 능력치 범위 검증·가중치·급여 기준은 STEP 053, 이름·능력치 생성은 055, 채용은 057.
+문서: PROJECT_STRUCTURE(클래스·테스트 표, 장면 구성, 저장 대상), GAME_DESIGN(광부 데이터 줄), DEVELOPMENT_RULES(33 — 광부 데이터는 WorkerRoster로만).
+테스트: 컴파일 오류 0 / EditMode 272/272(신규 WorkerRosterTests 21: 빈 명부, 광부별 모든 기본 데이터·고유 ID, **한 광부를 바꿔도 다른 광부는 그대로**, 피로도 0~100·넘침 없음, 경험치 늘기만·상한, 잘못된 요청 거절·변화 없음, 제거·번호 재사용 없음, 저장 왕복(한글 이름), 손상 데이터 12종·모르는 버전) / PlayMode 102/102(신규 WorkerSystemTests 2: 장면 설정·빈 명부·유형 카드, 게임 ID·게임 버스 알림). 화면 변화 없는 단계라 자동 테스트로 완료. ProjectSettings.asset 빌드 임시 변경(KI-018)은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 052"`), GitHub push
+- 다음 작업: STEP 053 광부 능력치 범위 및 검증
