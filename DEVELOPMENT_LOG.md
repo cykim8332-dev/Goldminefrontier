@@ -332,3 +332,12 @@ PHASE 05(게임 시간·자금·재고, STEP 037~044) 완료 → 마일스톤 "�
 테스트: 컴파일 오류 0 / EditMode 215/215(신규 OreVeinsTests 11: 광맥마다 고유 ID·가득 찬 매장량, 캐면 그 광맥만 변경·알림은 변경 후, 남은 것보다 많이 캐면 남은 만큼 → 고갈·목록 유지·음수 없음, 멈춤·재개, 작업자 한도·한 광부 한 광맥, 잘못된 요청 그대로, 잘못된 카드·ID, 저장 왕복, 손상 데이터 10종, 새 게임 초기화, **고정 난수 3,000번 요청 후에도 남은 + 캔 = 처음**) / PlayMode 87/87(신규 MiningSystemTests 3) / 콘솔 경고는 잘못된 요청을 일부러 시험하는 테스트 로그뿐. 테스트 실행 중 Unity가 바꾼 EditorSettings(플레이 모드 옵션)는 계속 커밋하지 않음. 화면 변화 없는 단계라 자동 테스트로 완료.
 - Git: 이 단계 커밋(`git log --grep "STEP 046"`), GitHub push
 - 다음 작업: STEP 047 광맥 Prefab 및 배치
+
+## STEP 047 — TEST_PENDING (2026-12-08)
+
+광맥 Prefab 및 배치. 개발자 결정: **작업 위치·광석 내려놓는 위치 표시는 광맥을 선택했을 때만**. Prefab `Prefabs/Mining/OreVein`: 루트(SelectableObject OreVein + OreVeinView), Rock(임시 타원 암석, SphereCollider, Selectable 레이어 — 충돌체는 이것 하나), WorkSpots(WorkSpot_1~3, 각 Marker 초록 원 1.6 m), OreDropPoint(Marker 초록 네모 2.5 m). 장면의 시험 광맥 2개를 Prefab 사본으로 교체(위치·바위 크기·색·이름 그대로). 작업 위치는 바위 둘레 1.5 m 바깥에 배치, 광석 내려놓는 위치는 광석 저장소 쪽. 광맥 B는 최대 인원 2명이라 앞의 작업 위치 2개만 사용·표시. Mining: VeinSite(자리 이름 + 카드), OreVeinState.SiteKey, OreVeins.FindBySite·TryCreateVein(카드, 자리 이름)·저장 데이터에 site 추가(자리 이름 잘못·중복 거부 — 아직 실제 저장 파일이 없어 `mining.veins` v1 그대로), MiningSystem 시작 목록이 VeinSite(test_a·test_b)로 바뀜, OreVeinView(Start에서 같은 자리의 광맥 ID를 SelectableObject에 설정, 표시 켜기/끄기, 설정 검사). UI: VeinSpotMarkers(Main Camera, 선택한 광맥만 표시). 임시 머티리얼 M_Temp_WorkSpot(연두색 Unlit — 선택 테두리 하늘색과 구별되도록 추가).
+문서: PROJECT_STRUCTURE(클래스·테스트 표, 폴더, 장면 구성, 저장 대상), ART_GUIDE(작업 위치 색).
+테스트: 컴파일 오류 0 / EditMode 216/216(신규 OreVeinPrefabTests 1, OreVeinsTests 자리 이름 확인 보강 — 손상 데이터 13종) / PlayMode 90/90(신규 OreVeinPlacementTests 3: 자리 이름으로 각자 상태 ID 연결, 작업 위치 수 = 최대 인원·땅 위·바위 밖·겹침 없음, 선택한 광맥만 표시) / 에디터 화면 확인: 광맥 A 선택 시 초록 원 3개 + 네모 1개, B 선택 시 원 2개 + 네모 1개, 이전 광맥 표시는 꺼짐(Builds/Captures/step047_veinA_selected.png, step047_veinB_selected.png). PlayMode 테스트 후 EditorSettings 변경(KI-016)은 커밋하지 않음.
+- 개발자 확인 필요: Unity에서 Play → 광맥 A·B를 눌러 선택했을 때 작업 위치(초록 원)·광석 내려놓는 위치(초록 네모)가 보이고, 빈 땅을 누르면 사라지는지
+- Git: 이 단계 커밋(`git log --grep "STEP 047"`), GitHub push
+- 다음 작업: 개발자 확인 후 STEP 047 COMPLETED → STEP 048 광맥 상세 정보 UI

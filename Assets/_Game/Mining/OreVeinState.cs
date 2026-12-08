@@ -15,7 +15,7 @@ namespace GoldMineFrontier.Mining
     {
         private readonly List<GameId> _workers = new List<GameId>();
 
-        internal OreVeinState(GameId id, OreVeinDefinition definition, long initialReserveKilograms,
+        internal OreVeinState(GameId id, string siteKey, OreVeinDefinition definition, long initialReserveKilograms,
             long remainingKilograms, long producedKilograms, bool stopped)
             : base(id, definition != null ? definition.DefinitionId : null)
         {
@@ -23,12 +23,16 @@ namespace GoldMineFrontier.Mining
             {
                 throw new ArgumentException("An ore vein needs an OreVein id, got " + id + ".", nameof(id));
             }
+            SiteKey = siteKey;
             Definition = definition;
             InitialReserveKilograms = initialReserveKilograms;
             RemainingKilograms = remainingKilograms;
             ProducedKilograms = producedKilograms;
             IsStopped = stopped;
         }
+
+        /// <summary>Map place of this vein (STEP 047); the scene's OreVeinView with the same key shows it.</summary>
+        public string SiteKey { get; }
 
         /// <summary>The vein card (read-only settings).</summary>
         public OreVeinDefinition Definition { get; }

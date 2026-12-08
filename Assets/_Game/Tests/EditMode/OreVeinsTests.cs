@@ -12,7 +12,7 @@ namespace GoldMineFrontier.Tests.EditMode
 {
     /// <summary>
     /// STEP 046: ore vein runtime state — each vein has its own id, ore left, ore taken, workers and stop flag,
-    /// managed independently; refused requests change nothing; depleted veins stay listed; save round trip and broken data.
+    /// managed independently; refused requests change nothing; depleted veins stay listed; save round trip and broken data. STEP 047: veins are found by site key.
     /// (광맥 런타임 상태: 광맥마다 고유 ID·남은 양·캔 양·작업자·멈춤을 따로 관리, 거절 시 그대로, 고갈 유지, 저장)
     /// </summary>
     public class OreVeinsTests
@@ -55,7 +55,7 @@ namespace GoldMineFrontier.Tests.EditMode
 
         private OreVeins NewVeins(EventBus bus)
         {
-            return new OreVeins(bus, new[] { _cardA, _cardB }, () => new GameId(EntityKind.OreVein, ++_nextVein), FindCard);
+            return new OreVeins(bus, new[] { new VeinSite("test_a", _cardA), new VeinSite("test_b", _cardB) }, () => new GameId(EntityKind.OreVein, ++_nextVein), FindCard);
         }
 
         private OreVeinDefinition FindCard(string key)
@@ -97,6 +97,10 @@ namespace GoldMineFrontier.Tests.EditMode
 
             Assert.IsTrue(veins.TryGet(veins.VeinIds[0], out OreVeinState a));
             Assert.AreEqual("vein.test_a", a.DefinitionId);
+            Assert.AreEqual("test_a", a.SiteKey);
+            Assert.AreEqual(a.Id, veins.FindBySite("test_a"));
+            Assert.AreEqual(veins.VeinIds[1], veins.FindBySite("test_b"));
+            Assert.AreEqual(GameId.None, veins.FindBySite("nowhere"));
             Assert.AreSame(_cardA, a.Definition);
             Assert.AreEqual(800_000, a.InitialReserveKilograms);
             Assert.AreEqual(800_000, a.RemainingKilograms);
@@ -261,19 +265,22 @@ namespace GoldMineFrontier.Tests.EditMode
             so.FindProperty("_rockHardness").intValue = 0;
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            Assert.IsFalse(_veins.TryCreateVein(null, out GameId id));
-            Assert.IsFalse(_veins.TryCreateVein(broken, out id));
+            Assert.IsFalse(_veins.TryCreateVein(null, "test_c", out GameId id));
+            Assert.IsFalse(_veins.TryCreateVein(broken, "test_c", out id));
+            Assert.IsFalse(_veins.TryCreateVein(_cardA, "test_a", out id), "site already has a vein");
+            Assert.IsFalse(_veins.TryCreateVein(_cardA, "Bad Key", out id), "invalid site key");
+            Assert.IsFalse(_veins.TryCreateVein(_cardA, "", out id), "empty site key");
             Assert.AreEqual(GameId.None, id);
 
-            var badIds = new OreVeins(null, new OreVeinDefinition[0], () => new GameId(EntityKind.Storage, 1), FindCard);
-            Assert.IsFalse(badIds.TryCreateVein(_cardA, out id), "not an OreVein id");
+            var badIds = new OreVeins(null, new VeinSite[0], () => new GameId(EntityKind.Storage, 1), FindCard);
+            Assert.IsFalse(badIds.TryCreateVein(_cardA, "test_a", out id), "not an OreVein id");
             Assert.AreEqual(0, badIds.Count);
 
-            Assert.IsTrue(_veins.TryCreateVein(_cardA, out id), "same card can make a second vein");
+            Assert.IsTrue(_veins.TryCreateVein(_cardA, "test_c", out id), "same card can make a second vein at another site");
             Assert.AreEqual(3, _veins.Count);
             Assert.AreEqual(800_000, Vein(id).RemainingKilograms);
             Assert.AreEqual(800_000, Vein(_a).RemainingKilograms);
-            Assert.Throws<InvalidOperationException>(() => new OreVeins(null, new OreVeinDefinition[] { null },
+            Assert.Throws<InvalidOperationException>(() => new OreVeins(null, new VeinSite[] { null },
                 () => new GameId(EntityKind.OreVein, 1), FindCard));
         }
 
@@ -304,6 +311,8 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.IsTrue(a.IsStopped);
             CollectionAssert.AreEqual(new[] { Worker(7), Worker(3) }, a.WorkerIds);
             Assert.AreSame(_cardA, a.Definition);
+            Assert.AreEqual("test_a", a.SiteKey);
+            Assert.AreEqual(_b, loaded.FindBySite("test_b"));
             Assert.IsTrue(loaded.TryGet(_b, out OreVeinState b));
             Assert.IsTrue(b.IsDepleted);
             Assert.AreEqual(500_000, b.ProducedKilograms);
@@ -319,7 +328,7 @@ namespace GoldMineFrontier.Tests.EditMode
         public void BrokenSaveData_IsRefused_AndChangesNothing()
         {
             string before = _veins.CaptureJson();
-            string ok = "{\"veins\":[{\"id\":1,\"definitionId\":\"vein.test_a\",\"initialReserve\":800000,\"remaining\":700000,\"produced\":100000,\"stopped\":false,\"workers\":[1]}]}";
+            string ok = "{\"veins\":[{\"id\":1,\"site\":\"test_a\",\"definitionId\":\"vein.test_a\",\"initialReserve\":800000,\"remaining\":700000,\"produced\":100000,\"stopped\":false,\"workers\":[1]}]}";
             Assert.IsTrue(_veins.TryValidateJson(ok, 1, out string error), error);
 
             var broken = new Dictionary<string, string>
@@ -327,12 +336,15 @@ namespace GoldMineFrontier.Tests.EditMode
                 { "empty", "" },
                 { "not json", "{veins:[" },
                 { "vein id 0", ok.Replace("\"id\":1", "\"id\":0") },
-                { "duplicate vein id", "{\"veins\":[" + Entry(1, "vein.test_a", 10, 10, 0, "") + "," + Entry(1, "vein.test_b", 10, 10, 0, "") + "]}" },
+                { "duplicate vein id", "{\"veins\":[" + Entry(1, "s1", "vein.test_a", 10, 10, 0, "") + "," + Entry(1, "s2", "vein.test_b", 10, 10, 0, "") + "]}" },
+                { "duplicate site", "{\"veins\":[" + Entry(1, "s1", "vein.test_a", 10, 10, 0, "") + "," + Entry(2, "s1", "vein.test_b", 10, 10, 0, "") + "]}" },
+                { "missing site", ok.Replace("\"site\":\"test_a\",", "") },
+                { "bad site key", ok.Replace("test_a\",\"definitionId", "Test A\",\"definitionId") },
                 { "unknown card", ok.Replace("vein.test_a", "vein.missing") },
                 { "amounts do not add up", ok.Replace("\"produced\":100000", "\"produced\":99999") },
-                { "negative remaining", "{\"veins\":[" + Entry(1, "vein.test_a", 10, -5, 15, "") + "]}" },
+                { "negative remaining", "{\"veins\":[" + Entry(1, "s1", "vein.test_a", 10, -5, 15, "") + "]}" },
                 { "worker id 0", ok.Replace("\"workers\":[1]", "\"workers\":[0]") },
-                { "worker on two veins", "{\"veins\":[" + Entry(1, "vein.test_a", 10, 10, 0, "4") + "," + Entry(2, "vein.test_b", 10, 10, 0, "4") + "]}" },
+                { "worker on two veins", "{\"veins\":[" + Entry(1, "s1", "vein.test_a", 10, 10, 0, "4") + "," + Entry(2, "s2", "vein.test_b", 10, 10, 0, "4") + "]}" },
                 { "null entry", "{\"veins\":[null]}" },
             };
             foreach (KeyValuePair<string, string> pair in broken)
@@ -345,9 +357,9 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(before, _veins.CaptureJson(), "nothing changed");
         }
 
-        private static string Entry(long id, string card, long initial, long remaining, long produced, string workers)
+        private static string Entry(long id, string site, string card, long initial, long remaining, long produced, string workers)
         {
-            return "{\"id\":" + id + ",\"definitionId\":\"" + card + "\",\"initialReserve\":" + initial + ",\"remaining\":" + remaining
+            return "{\"id\":" + id + ",\"site\":\"" + site + "\",\"definitionId\":\"" + card + "\",\"initialReserve\":" + initial + ",\"remaining\":" + remaining
                 + ",\"produced\":" + produced + ",\"stopped\":false,\"workers\":[" + workers + "]}";
         }
 

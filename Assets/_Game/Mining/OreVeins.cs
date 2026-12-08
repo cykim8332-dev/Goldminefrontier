@@ -20,21 +20,21 @@ namespace GoldMineFrontier.Mining
         private readonly EventBus _events;
         private readonly Func<GameId> _newVeinId;
         private readonly Func<string, OreVeinDefinition> _findDefinition;
-        private readonly List<OreVeinDefinition> _newGameVeins;
+        private readonly List<VeinSite> _newGameVeins;
         private EntityRegistry<OreVeinState> _veins = new EntityRegistry<OreVeinState>(EntityKind.OreVein);
         private readonly List<GameId> _ids = new List<GameId>();
 
         /// <param name="events">Bus for <see cref="VeinChangedEvent"/> (may be null in tests).</param>
-        /// <param name="newGameVeins">Vein cards a new game starts with, in order (the same card may appear twice).</param>
+        /// <param name="newGameVeins">Vein sites a new game starts with, in order (the same card may appear at two sites).</param>
         /// <param name="newVeinId">Issues new OreVein ids.</param>
         /// <param name="findDefinition">Finds a vein card by its key when loading a save (null if unknown).</param>
-        public OreVeins(EventBus events, IEnumerable<OreVeinDefinition> newGameVeins, Func<GameId> newVeinId,
+        public OreVeins(EventBus events, IEnumerable<VeinSite> newGameVeins, Func<GameId> newVeinId,
             Func<string, OreVeinDefinition> findDefinition)
         {
             _events = events;
             _newVeinId = newVeinId ?? throw new ArgumentNullException(nameof(newVeinId));
             _findDefinition = findDefinition ?? throw new ArgumentNullException(nameof(findDefinition));
-            _newGameVeins = new List<OreVeinDefinition>(newGameVeins ?? throw new ArgumentNullException(nameof(newGameVeins)));
+            _newGameVeins = new List<VeinSite>(newGameVeins ?? throw new ArgumentNullException(nameof(newGameVeins)));
             ResetToNewGame();
         }
 
@@ -52,6 +52,19 @@ namespace GoldMineFrontier.Mining
         public bool Contains(GameId veinId) => _veins.Contains(veinId);
 
         public bool TryGet(GameId veinId, out OreVeinState vein) => _veins.TryGet(veinId, out vein);
+
+        /// <summary>The vein at a map place (STEP 047), or None.</summary>
+        public GameId FindBySite(string siteKey)
+        {
+            foreach (OreVeinState vein in _veins.All)
+            {
+                if (string.Equals(vein.SiteKey, siteKey, StringComparison.Ordinal))
+                {
+                    return vein.Id;
+                }
+            }
+            return GameId.None;
+        }
 
         /// <summary>The vein a worker is assigned to, or None.</summary>
         public GameId FindVeinOf(GameId workerId)
@@ -82,10 +95,20 @@ namespace GoldMineFrontier.Mining
 
         // ---------- Changes ----------
 
-        /// <summary>Creates a new vein from a valid card with its full reserve.</summary>
-        public bool TryCreateVein(OreVeinDefinition definition, out GameId veinId)
+        /// <summary>Creates a new vein from a valid card with its full reserve at a free map place.</summary>
+        public bool TryCreateVein(OreVeinDefinition definition, string siteKey, out GameId veinId)
         {
             veinId = GameId.None;
+            if (!VeinSite.IsValidKey(siteKey))
+            {
+                GameLog.Warning(LogCategory, "Vein not created: site key '" + siteKey + "' is invalid.");
+                return false;
+            }
+            if (FindBySite(siteKey).IsValid)
+            {
+                GameLog.Warning(LogCategory, "Vein not created: site '" + siteKey + "' already has a vein.");
+                return false;
+            }
             if (definition == null)
             {
                 GameLog.Warning(LogCategory, "Vein not created: no vein card.");
@@ -104,7 +127,7 @@ namespace GoldMineFrontier.Mining
                 return false;
             }
             long reserve = definition.TotalReserveKilograms;
-            var vein = new OreVeinState(id, definition, reserve, reserve, 0, false);
+            var vein = new OreVeinState(id, siteKey, definition, reserve, reserve, 0, false);
             if (!_veins.TryAdd(vein, out string error))
             {
                 GameLog.Warning(LogCategory, "Vein not created: " + error);
@@ -236,6 +259,7 @@ namespace GoldMineFrontier.Mining
                 var saved = new VeinSaveData
                 {
                     id = id.Value,
+                    site = vein.SiteKey,
                     definitionId = vein.DefinitionId,
                     initialReserve = vein.InitialReserveKilograms,
                     remaining = vein.RemainingKilograms,
@@ -265,7 +289,7 @@ namespace GoldMineFrontier.Mining
             Clear();
             foreach (VeinSaveData saved in data.veins)
             {
-                var vein = new OreVeinState(new GameId(EntityKind.OreVein, saved.id), _findDefinition(saved.definitionId),
+                var vein = new OreVeinState(new GameId(EntityKind.OreVein, saved.id), saved.site, _findDefinition(saved.definitionId),
                     saved.initialReserve, saved.remaining, saved.produced, saved.stopped);
                 foreach (long worker in saved.workers)
                 {
@@ -279,11 +303,11 @@ namespace GoldMineFrontier.Mining
         public void ResetToNewGame()
         {
             Clear();
-            foreach (OreVeinDefinition definition in _newGameVeins)
+            foreach (VeinSite site in _newGameVeins)
             {
-                if (!TryCreateVein(definition, out _))
+                if (site == null || !TryCreateVein(site.Definition, site.SiteKey, out _))
                 {
-                    throw new InvalidOperationException("Could not create new-game vein '" + (definition != null ? definition.name : "null") + "'.");
+                    throw new InvalidOperationException("Could not create new-game vein at site '" + (site != null ? site.SiteKey : "null") + "'.");
                 }
             }
         }
@@ -325,6 +349,7 @@ namespace GoldMineFrontier.Mining
             data.veins = data.veins ?? new List<VeinSaveData>();
             var veinIds = new HashSet<long>();
             var workerIds = new HashSet<long>();
+            var sites = new HashSet<string>(StringComparer.Ordinal);
             foreach (VeinSaveData v in data.veins)
             {
                 if (v == null)
@@ -335,6 +360,11 @@ namespace GoldMineFrontier.Mining
                 if (v.id <= 0 || !veinIds.Add(v.id))
                 {
                     error = "Vein id " + v.id + " is invalid or used twice.";
+                    return false;
+                }
+                if (!VeinSite.IsValidKey(v.site) || !sites.Add(v.site))
+                {
+                    error = "Vein " + v.id + " site '" + v.site + "' is invalid or used twice.";
                     return false;
                 }
                 if (_findDefinition(v.definitionId) == null)

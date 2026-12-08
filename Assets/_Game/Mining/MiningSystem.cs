@@ -8,8 +8,9 @@ namespace GoldMineFrontier.Mining
 {
     /// <summary>
     /// Mining system (STEP 046). Put it on a child of GameBootstrap; it starts with the domains (InitOrder Domains).
-    /// Creates <see cref="OreVeins"/> from the vein cards listed in the Inspector (TestMine: test veins A and B).
+    /// Creates <see cref="OreVeins"/> from the vein sites listed in the Inspector (TestMine: test_a, test_b).
     /// Each vein gets its own OreVein id; other systems keep only that id (PROJECT_STRUCTURE 4.6).
+    /// Scene vein objects (<see cref="OreVeinView"/>) find their state by the same site key (STEP 047).
     /// (채굴 시스템: Inspector의 광맥 카드로 광맥 상태를 만들고, 광맥마다 고유 ID를 발급)
     /// </summary>
     [DisallowMultipleComponent]
@@ -17,8 +18,8 @@ namespace GoldMineFrontier.Mining
     {
         private const string LogCategory = "Mining";
 
-        [Tooltip("Ore veins a new game starts with, in order. Also the cards used to load saved veins.")]
-        [SerializeField] private List<OreVeinDefinition> _startingVeins = new List<OreVeinDefinition>();
+        [Tooltip("Ore vein sites a new game starts with, in order. Their cards are also used to load saved veins.")]
+        [SerializeField] private List<VeinSite> _startingVeins = new List<VeinSite>();
 
         private readonly Dictionary<string, OreVeinDefinition> _cards = new Dictionary<string, OreVeinDefinition>(StringComparer.Ordinal);
 
@@ -28,7 +29,7 @@ namespace GoldMineFrontier.Mining
         /// <summary>All ore veins (null before start).</summary>
         public OreVeins Veins { get; private set; }
 
-        public IReadOnlyList<OreVeinDefinition> StartingVeins => _startingVeins;
+        public IReadOnlyList<VeinSite> StartingVeins => _startingVeins;
 
         public string SystemName => "Mining";
 
@@ -48,19 +49,26 @@ namespace GoldMineFrontier.Mining
             }
             _cards.Clear();
             var errors = new List<string>();
-            foreach (OreVeinDefinition card in _startingVeins)
+            var siteKeys = new HashSet<string>(StringComparer.Ordinal);
+            foreach (VeinSite site in _startingVeins)
             {
-                if (card == null)
+                if (site == null)
                 {
                     errors.Add("A starting vein entry is empty.");
                     continue;
                 }
-                List<string> cardErrors = card.Validate();
-                if (cardErrors.Count > 0)
+                int before = errors.Count;
+                site.Validate(errors);
+                if (errors.Count > before)
                 {
-                    errors.Add(card.name + ": " + string.Join(" ", cardErrors));
                     continue;
                 }
+                if (!siteKeys.Add(site.SiteKey))
+                {
+                    errors.Add("Two starting veins use the site key '" + site.SiteKey + "'.");
+                    continue;
+                }
+                OreVeinDefinition card = site.Definition;
                 if (_cards.TryGetValue(card.DefinitionId, out OreVeinDefinition other) && other != card)
                 {
                     errors.Add("Two different vein cards use the key '" + card.DefinitionId + "'.");
