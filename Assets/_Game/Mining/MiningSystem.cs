@@ -21,6 +21,9 @@ namespace GoldMineFrontier.Mining
         [Tooltip("Ore vein sites a new game starts with, in order. Their cards are also used to load saved veins.")]
         [SerializeField] private List<VeinSite> _startingVeins = new List<VeinSite>();
 
+        [Tooltip("Basic mining numbers (STEP 049): base t per worker hour and hardness efficiency.")]
+        [SerializeField] private MiningDefinition _rules;
+
         private readonly Dictionary<string, OreVeinDefinition> _cards = new Dictionary<string, OreVeinDefinition>(StringComparer.Ordinal);
 
         /// <summary>The running mining system, or null before start / after shutdown.</summary>
@@ -30,6 +33,12 @@ namespace GoldMineFrontier.Mining
         public OreVeins Veins { get; private set; }
 
         public IReadOnlyList<VeinSite> StartingVeins => _startingVeins;
+
+        /// <summary>The mining rules card (STEP 049).</summary>
+        public MiningDefinition Rules => _rules;
+
+        /// <summary>Whole-number rates for <see cref="MiningCalculator"/> (valid after start).</summary>
+        public MiningRates Rates { get; private set; }
 
         public string SystemName => "Mining";
 
@@ -76,11 +85,16 @@ namespace GoldMineFrontier.Mining
                 }
                 _cards[card.DefinitionId] = card;
             }
+            if (!MiningRates.TryFrom(_rules, out MiningRates rates))
+            {
+                errors.Add(_rules == null ? "No mining rules card." : "Mining rules card " + _rules.name + ": " + string.Join(" ", _rules.Validate()));
+            }
             if (errors.Count > 0)
             {
-                throw new InvalidOperationException("Starting veins are invalid: " + string.Join(" ", errors));
+                throw new InvalidOperationException("Mining setup is invalid: " + string.Join(" ", errors));
             }
 
+            Rates = rates;
             GameBootstrap bootstrap = GameBootstrap.Instance;
             Veins = new OreVeins(bootstrap.Events, _startingVeins, () => bootstrap.Ids.Next(EntityKind.OreVein), FindCard);
             Current = this;
@@ -94,6 +108,7 @@ namespace GoldMineFrontier.Mining
                 Current = null;
             }
             Veins = null;
+            Rates = default;
         }
 
         private OreVeinDefinition FindCard(string definitionId)

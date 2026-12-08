@@ -3253,6 +3253,7 @@ MonoBehaviour:
     _definition: {fileID: 11400000, guid: 5abed9267db9ae44a8ec325f4f7a9c6a, type: 2}
   - _siteKey: test_b
     _definition: {fileID: 11400000, guid: f4684f7a86affaf4a88ef8acf84438e5, type: 2}
+  _rules: {fileID: 11400000, guid: 2ba2ae4652f78ec48ad597ea186eeb1f, type: 2}
 --- !u!1 &734719382
 GameObject:
   m_ObjectHideFlags: 0

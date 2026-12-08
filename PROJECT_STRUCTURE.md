@@ -24,7 +24,7 @@ Assets/
 │  ├─ Core/          게임 시작(부트스트랩), 시간, 이벤트, 공용 기능
 │  ├─ Data/          ScriptableObject 고정 데이터(광맥, 광부, 건물, 가격)
 │  │  ├─ Definitions/  설정 카드 C# 클래스(GameDefinition 등)
-│  │  └─ Configs/      설정 카드 에셋: OreVeins(Vein_TestA·TestB) · Workers(WorkerType_Rookie) · Equipment(Equipment_DumpTruckBasic) · Buildings(Building_GoldVaultBasic · Building_OreStorageBasic · Building_FuelTankBasic) · Economy(Economy_Default) — MVP 임시값
+│  │  └─ Configs/      설정 카드 에셋: OreVeins(Vein_TestA·TestB) · Mining(Mining_Default) · Workers(WorkerType_Rookie) · Equipment(Equipment_DumpTruckBasic) · Buildings(Building_GoldVaultBasic · Building_OreStorageBasic · Building_FuelTankBasic) · Economy(Economy_Default) — MVP 임시값
 │  ├─ Mining/        광맥, 매장량, 품위, 경도, 채굴
 │  ├─ Workers/       광부 채용, 능력치, 급여, 경험치, 피로도
 │  ├─ Vehicles/      덤프트럭, 채굴 장비
@@ -84,7 +84,9 @@ Assets/
 | OreVeins | Assets/_Game/Mining | 광맥 목록과 상태 변경의 유일한 곳(STEP 046, ISaveable `mining.veins` v1): TryCreateVein(유효한 카드·빈 자리 이름(047), 새 OreVein ID, 같은 카드로 여러 자리 가능), FindBySite(047), TryTakeOre(남은 양까지만 — 마지막 광석이면 고갈, 멈춤·고갈이면 거절), TrySetStopped(멈춤/재개), TryAddWorker(최대 인원·한 광부는 한 광맥만·고갈이면 거절)·TryRemoveWorker, FindVeinOf, TotalRemainingKilograms. 검사 후 변경 → VeinChangedEvent. 고갈된 광맥도 목록에 남음(개발자 결정). 저장: ID·자리 이름(047)·카드 키·처음/남은/캔 양·멈춤·작업자, 손상 데이터(자리 이름 잘못·중복, 합이 안 맞음·음수·모르는 카드·ID 중복·한 광부가 두 광맥) 거부 | STEP 046 |
 | VeinChangedEvent / VeinChange / VeinResult | Assets/_Game/Mining | 광맥 변경 알림(광맥 ID·변화 종류·이번에 캔 양·남은 양·캔 양·인원·광부 ID) / 변화 종류(Created·OreTaken·Depleted·Stopped·Resumed·WorkerAdded·WorkerRemoved) / 요청 결과(Success·UnknownVein·InvalidAmount·Depleted·Stopped·WorkersFull·InvalidWorker·WorkerAlreadyAssigned·WorkerNotAssigned) | STEP 046 |
 | OreVeinsSaveData / VeinSaveData | Assets/_Game/Mining | 광맥 저장 데이터(광맥 목록 / ID·definitionId·initialReserve·remaining·produced·stopped·workers) | STEP 046 |
-| MiningSystem | Assets/_Game/Mining | IGameSystem(GameBootstrap 자식 Mining, InitOrder 2000 = Domains): Inspector 시작 광맥 자리(VeinSite, TestMine: test_a·test_b — 047) 검사(자리 이름 중복·카드 키 충돌) → OreVeins 생성, 광맥 ID는 게임 ID 발급기(OreVein), 저장 불러오기 때 카드 키로 카드 찾기, Current | STEP 046 |
+| MiningSystem | Assets/_Game/Mining | IGameSystem(GameBootstrap 자식 Mining, InitOrder 2000 = Domains): 채굴 규칙 카드(Rules, 049 — Mining_Default → Rates), Inspector 시작 광맥 자리(VeinSite, TestMine: test_a·test_b — 047) 검사(자리 이름 중복·카드 키 충돌) → OreVeins 생성, 광맥 ID는 게임 ID 발급기(OreVein), 저장 불러오기 때 카드 키로 카드 찾기, Current | STEP 046 |
+| MiningRates | Assets/_Game/Mining | 채굴 계산용 정수 값(STEP 049): 시간당 기본 kg·무른/단단한 암석 효율(천분율, 1000 = 100%). TryFrom(MiningDefinition) — 카드가 없거나 잘못되면 false, 기본값은 "값 없음"(채굴 0) | STEP 049 |
+| MiningCalculator | Assets/_Game/Mining | 기본 채굴 계산(STEP 049, 정적·정수만 → 같은 조건 = 같은 양): EfficiencyPermille(경도 1~10 직선, 100% → 40%: 경도 3 = 867‰·6 = 667‰), Kilograms(기본 kg/h × 인원 × 효율 × 분 ÷ 60, 내림, 최대 1억 분), KilogramsInMinute(누적 총량의 차이 → 분 단위 합 = 전체, 자투리 손실 없음), LimitToRemaining, KilogramsFromVein(광맥 경도·인원 한도·멈춤/고갈·남은 양 반영, 광맥은 바꾸지 않음). 잘못된 값은 0. 게임 분 기준이라 배속과 무관. 광부 능력치는 STEP 065 | STEP 049 |
 | VeinSite | Assets/_Game/Mining | 지도 위 광맥 자리(STEP 047): 자리 이름(소문자·숫자·`_`, 저장됨 — 바꾸지 않음) + 광맥 카드, Validate. 자리 이름으로 광맥 상태(OreVeinState.SiteKey)와 장면 물체(OreVeinView.SiteKey)를 연결 | STEP 047 |
 | OreVeinView | Assets/_Game/Mining | 장면의 광맥 물체(STEP 047, Prefab `Prefabs/Mining/OreVein`): 자리 이름·카드·작업 위치(WorkSpots — 카드 최대 인원만큼 앞에서부터 사용)·광석 내려놓는 위치(OreDropPoint). Start에서 MiningSystem의 같은 자리 광맥을 찾아 SelectableObject에 ID 설정(Link, 불러오기 후 다시 호출), 표시(Marker) 켜기/끄기, Validate | STEP 047 |
 | Money | Assets/_Game/Core | 돈 규칙(STEP 039, 개발자 결정: 최소 단위 1달러, 정수 long): Symbol "$", MaxAmount $999,999,999,999(두 금액을 더해도 long 넘침 없음), IsValidAmount(0~최대), TryAdd·TrySubtract·TryMultiply(한계 초과·음수·넘침이면 실패, 결과 0), TryValueOf(수량 × 단가를 decimal로 정확히 계산 후 내림 — 나눠 팔아도 돈이 생기지 않음), Format("$12,345", 음수 "-$1,200", 기기 언어와 무관), FormatChange("+$500"), FormatCompact(10만 이상 "$123.4K"·"$12.3M"·"$1.2B", 항상 내림) | STEP 039 |
@@ -123,6 +125,7 @@ Assets/
 | EquipmentDefinition + EquipmentCategory | Assets/_Game/Data/Definitions | 종류(굴착기·덤프트럭), 가격·속도·적재량·연료·내구도·유지비·필요 기술력 | STEP 025 (상세 068) |
 | BuildingDefinition + BuildingCategory | Assets/_Game/Data/Definitions | 종류(금 창고·광석 저장소·쇄석기·금 가공·경비 초소·연료 탱크(042)), 건설비·점유 칸·운영비·저장 용량·최대 업그레이드. STEP 042: StoredResources(금 창고 = 금, 광석 저장소 = 원광석·가공 광석 각각, 연료 탱크 = 연료 — 용량은 자원마다 따로) | STEP 025 (상세 090) |
 | EconomyDefinition | Assets/_Game/Data/Definitions | 시작 자금·최대 자금·금 g당 가격·금 회수율(0~1) | STEP 025 (상세 039·086) |
+| MiningDefinition | Assets/_Game/Data/Definitions | 기본 채굴 설정(STEP 049, 개발자 결정): 광부 1명·경도 1 기준 시간당 채굴량(t, 0.5 t → 500 kg), 가장 무른 암석 효율 %(100)·가장 단단한 암석 효율 %(40), 단단한 쪽 ≤ 무른 쪽 검사. 카드 Configs/Mining/Mining_Default(mining.default) | STEP 049 |
 | DefinitionAudit | Assets/_Game/Editor | 메뉴 Tools > Gold Mine Frontier > Validate All Definitions: 전체 카드 값 검사 + 고유 키 중복 검사 | STEP 025 |
 | ProjectSetupTests (테스트) | Assets/_Game/Tests/EditMode | 패키지명·IL2CPP/ARM64·SDK 36/25·가로 전용·빌드 장면·Input System 전용 설정 감시 | STEP 019 |
 | PlayModeSmokeTests (테스트) | Assets/_Game/Tests/PlayMode | 프레임 진행, 메인 장면 로드·카메라·조명 존재 확인 | STEP 019 |
@@ -159,6 +162,7 @@ Assets/
 | OreVeinPlacementTests (테스트) | Tests/PlayMode | 장면 광맥 2개가 자리 이름으로 각자 상태 ID에 연결(선택 물체 ID·카드 일치), 작업 위치 수 = 최대 인원(A 3·B 2), 모든 위치가 땅 위·바위 밖·다른 충돌체와 안 겹침·서로 1.5 m 이상, 선택한 광맥만 표시(다른 광맥 선택 시 이전 표시 꺼짐, 해제 시 꺼짐) | STEP 047 |
 | VeinInfoFormatTests (테스트) | Tests/EditMode | 정보 창 글자: 미터법·내림, 품위·단계·인원, 상태(고갈 우선)·버튼 글자 | STEP 048 |
 | VeinInfoPanelTests (테스트) | Tests/PlayMode | 오른쪽 위·위쪽 바 아래·폭 1/3 미만·처음엔 닫힘·버튼 크기, 광맥 A·B 선택 시 실제 값 표시·선택 변경 반영·해제 시 닫힘, 열려 있을 때 값 변화 반영(다른 광맥 변화는 무시), Stop/Resume 버튼(그 광맥만), 고갈 표시·버튼 비활성, X 버튼·건물 선택 시 닫힘 | STEP 048 |
+| MiningCalculatorTests (테스트) | Tests/EditMode | 규칙 카드(0.5 t·100% → 40%)·잘못된 카드 보고, 경도별 효율 10단계, 시간당 양(광맥 A 3명 1,300 kg·B 2명 667 kg·하루 31.21 t), 같은 조건 = 같은 양(1,000번·무작위 1,000개 = 공식), 분 단위 합 = 전체(배속과 무관), 잘못된 값 0·최대값 넘침 없음, 광맥 남은 양·인원 한도·고갈·멈춤 반영(광맥 그대로) | STEP 049 |
 
 > 네임스페이스 `GoldMineFrontier.<모듈>`, 테스트는 `GoldMineFrontier.Tests.EditMode/PlayMode`(STEP 022 확정). 테스트 asmdef는 모든 게임 모듈을 참조한다.
 

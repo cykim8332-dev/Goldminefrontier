@@ -67,6 +67,12 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(500_000, b.RemainingKilograms, "500 t");
             Assert.IsTrue(a.CanMine);
             Assert.IsTrue(b.CanMine);
+
+            Assert.IsNotNull(_system.Rules, "mining rules card connected (STEP 049)");
+            Assert.AreEqual("mining.default", _system.Rules.DefinitionId);
+            Assert.IsTrue(_system.Rates.IsValid);
+            Assert.AreEqual(500, _system.Rates.BaseKilogramsPerWorkerHour);
+            Assert.AreEqual(1_300, MiningCalculator.KilogramsFromVein(_system.Rates, a, 3, 60), "vein A, 3 workers, 1 game hour");
         }
 
         [Test]

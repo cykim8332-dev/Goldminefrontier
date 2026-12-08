@@ -1,0 +1,85 @@
+using System;
+using GoldMineFrontier.Data;
+
+namespace GoldMineFrontier.Mining
+{
+    /// <summary>
+    /// Basic mining calculation (STEP 049). Whole numbers only, so the same inputs always give the same amount on every
+    /// device. Amount for a work time = base kg/h × workers × hardness efficiency × minutes ÷ 60, rounded down, never more
+    /// than the ore left. To mine minute by minute without losing fractions, use <see cref="KilogramsInMinute"/>: it gives
+    /// the difference of two running totals, so the minutes always add up to the total for the whole time.
+    /// Based on game minutes only, so speed (1x/2x/3x) changes nothing per game minute. Invalid inputs give 0.
+    /// (기본 채굴 계산: 정수 계산, 같은 조건 = 같은 양, 내림, 남은 매장량까지만, 잘못된 값은 0)
+    /// </summary>
+    public static class MiningCalculator
+    {
+        /// <summary>Longest work time one calculation accepts (about 190 game years) — keeps the math far from overflow.</summary>
+        public const long MaxMinutes = 100_000_000;
+
+        private const int MinutesPerHour = 60;
+        private const int FullPermille = 1000;
+
+        /// <summary>
+        /// Efficiency at a hardness in permille: a straight line from SoftestPermille at hardness 1 to HardestPermille at the
+        /// highest hardness, rounded toward the softer value. 0 for invalid rates or hardness.
+        /// </summary>
+        public static int EfficiencyPermille(MiningRates rates, int hardness)
+        {
+            if (!rates.IsValid || hardness < OreVeinDefinition.MinLevel || hardness > OreVeinDefinition.MaxHardness)
+            {
+                return 0;
+            }
+            int drop = rates.SoftestPermille - rates.HardestPermille;
+            return rates.SoftestPermille - drop * (hardness - OreVeinDefinition.MinLevel) / (OreVeinDefinition.MaxHardness - OreVeinDefinition.MinLevel);
+        }
+
+        /// <summary>Ore mined by <paramref name="workers"/> in <paramref name="minutes"/> on rock of this hardness, kg (rounded down, no ore limit).</summary>
+        public static long Kilograms(MiningRates rates, int hardness, int workers, long minutes)
+        {
+            int efficiency = EfficiencyPermille(rates, hardness);
+            if (efficiency <= 0 || workers <= 0 || workers > OreVeinDefinition.MaxWorkersLimit || minutes <= 0 || minutes > MaxMinutes)
+            {
+                return 0;
+            }
+            // decimal keeps every step exact; the result always fits in a long for the limits above.
+            decimal grams = (decimal)rates.BaseKilogramsPerWorkerHour * workers * efficiency * minutes;
+            return (long)Math.Floor(grams / (FullPermille * MinutesPerHour));
+        }
+
+        /// <summary>
+        /// Ore mined in minute number <paramref name="minuteIndex"/> (0 = first minute) of a work session, kg:
+        /// total after the minute minus total before it. Summing minutes 0..n-1 equals <see cref="Kilograms"/> for n minutes.
+        /// </summary>
+        public static long KilogramsInMinute(MiningRates rates, int hardness, int workers, long minuteIndex)
+        {
+            if (minuteIndex < 0 || minuteIndex >= MaxMinutes)
+            {
+                return 0;
+            }
+            return Kilograms(rates, hardness, workers, minuteIndex + 1) - Kilograms(rates, hardness, workers, minuteIndex);
+        }
+
+        /// <summary>Limits an amount to the ore left (never negative).</summary>
+        public static long LimitToRemaining(long kilograms, long remainingKilograms)
+        {
+            if (kilograms <= 0 || remainingKilograms <= 0)
+            {
+                return 0;
+            }
+            return Math.Min(kilograms, remainingKilograms);
+        }
+
+        /// <summary>
+        /// Ore a vein would give in <paramref name="minutes"/> with <paramref name="workers"/> workers: uses the vein's hardness,
+        /// gives 0 when it cannot be mined (stopped, depleted) or the worker count is above its limit, and never more than is left.
+        /// </summary>
+        public static long KilogramsFromVein(MiningRates rates, OreVeinState vein, int workers, long minutes)
+        {
+            if (vein == null || !vein.CanMine || workers > vein.MaxWorkers)
+            {
+                return 0;
+            }
+            return LimitToRemaining(Kilograms(rates, vein.RockHardness, workers, minutes), vein.RemainingKilograms);
+        }
+    }
+}

@@ -362,3 +362,11 @@ PHASE 05(게임 시간·자금·재고, STEP 037~044) 완료 → 마일스톤 "�
 개발자 화면 확인: 통과("확인완료" — 광맥 선택 시 오른쪽 정보 창과 실제 값, 선택 변경 시 내용 변경, Stop/Resume, 창 위 터치 시 선택 유지, X·빈 땅으로 닫힘). EditorSettings 임시 변경(KI-016)은 커밋하지 않음.
 - Git: 이 완료 커밋(`git log --grep "STEP 048"`), GitHub push
 - 다음 작업: STEP 049 기본 채굴 계산 로직
+
+## STEP 049 — COMPLETED (2026-12-08)
+
+기본 채굴 계산 로직. 개발자 결정: **광부 1명·경도 1 암석에서 게임 1시간에 0.5 t**, **경도 효율 100%(경도 1) → 40%(경도 10) 직선**. Data: MiningDefinition(기본 채굴량 t/h·무른/단단한 암석 효율 %, 값 검사) + 카드 Configs/Mining/Mining_Default. Mining: MiningRates(정수 값: 500 kg/h, 1000‰ → 400‰), MiningCalculator(정수만 써서 같은 조건이면 어느 기기에서나 같은 양 — 효율 천분율(경도 3 = 86.7%, 6 = 66.7%), 채굴량 = 기본 kg/h × 인원 × 효율 × 분 ÷ 60 내림, 남은 매장량까지만, 분 단위 채굴은 누적 총량의 차이로 계산해 자투리 손실 없음, 잘못된 값(인원·경도·시간 범위 밖, 규칙 없음)은 0, 광맥 경도·인원 한도·멈춤·고갈 반영, 계산만 하고 광맥은 바꾸지 않음). MiningSystem에 규칙 카드 연결(Rules·Rates, 카드가 없거나 잘못되면 시작 오류). 예: 광맥 A 광부 3명 1시간 1,300 kg·하루 31.21 t, 광맥 B 2명 1시간 667 kg. 채굴 난이도·광부 능력치는 STEP 065, 실제 광맥 → 광석 재고 연결은 050~051.
+문서: GAME_DESIGN(기본 채굴량 줄), PROJECT_STRUCTURE(클래스·테스트 표, 설정 카드 목록).
+테스트: 컴파일 오류 0 / EditMode 227/227(신규 MiningCalculatorTests 8: 규칙 카드·잘못된 카드, 경도별 효율, 시간당 양, **같은 조건 = 같은 양(반복·무작위 1,000개가 공식과 일치)**, **분 단위 합 = 전체(배속 무관)**, 잘못된 값 0·넘침 없음, 광맥 남은 양·인원·고갈·멈춤 반영; DefinitionTests 기본값에 MiningDefinition 추가) / PlayMode 96/96(MiningSystemTests에 규칙 카드·계산 확인 추가) / PlayMode 중 MCP 일시 끊김(KI-020) 재시도로 결과 수신 / EditorSettings 변경(KI-016)은 커밋하지 않음. 화면 변화 없는 단계라 자동 테스트로 완료.
+- Git: 이 단계 커밋(`git log --grep "STEP 049"`), GitHub push
+- 다음 작업: STEP 050 광석 배치 및 품위 보존
