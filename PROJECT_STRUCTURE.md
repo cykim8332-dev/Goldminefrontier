@@ -39,7 +39,8 @@ Assets/
 │  ├─ Online/        주간 랭킹, 서버 검증(MVP 이후)
 │  ├─ Save/          JSON 저장·불러오기
 │  ├─ UI/            화면, HUD, 팝업, 안전 영역
-│  │  └─ Camera/       쿼터뷰 게임 카메라(QuarterViewCamera, QuarterViewMath — STEP 031)
+│  │  ├─ Camera/       쿼터뷰 게임 카메라(QuarterViewCamera, QuarterViewMath — STEP 031)
+│  │  └─ Veins/        광맥 정보 창(VeinInfoPanel, VeinInfoFormat — STEP 048)
 │  ├─ Art/           모델, 텍스처, 머티리얼, 애니메이션
 │  │  └─ Materials/Temp/  임시 단색 머티리얼(M_Temp_*, URP Lit) — MVP용, 정식 아트(STEP 111~) 때 교체
 │  ├─ Audio/         음악, 효과음
@@ -104,6 +105,8 @@ Assets/
 | SelectionController | Assets/_Game/UI/Selection | Main Camera에 부착: Tap 명령만 읽어 카메라에서 탭 지점으로 광선 → Selectable 레이어만 맞힘(땅·경계·테스트 공간 제외). 정확히 안 맞으면 탭 근처 3 mm(화면 dpi 환산) 안의 가장 가까운 물체(작은 광부용). 빈 곳 탭 = 해제, 입력 차단 중 무시, 선택 물체가 없어지면 해제. Current, SelectionChanged(UI 모듈 안 C# 이벤트), TryPick, PickRadius, 선택 바뀔 때 로그 1줄 | STEP 036 |
 | SelectionHighlight | Assets/_Game/UI/Selection | 선택 표시: 고른 물체의 충돌체 바닥 둘레에 하늘색 테두리(LineRenderer, M_Temp_Selection, 여백 0.5 m, 최소 1.8 m 폭), 물체를 따라감, 카메라 거리에 맞춰 선 굵기 조절(멀리서도 같은 굵기로 보임), 선택 없으면 숨김 | STEP 036 |
 | VeinSpotMarkers | Assets/_Game/UI/Selection | 선택한 광맥의 작업 위치·광석 내려놓는 위치 표시만 켬(STEP 047, 개발자 결정: 선택했을 때만). SelectionController.SelectionChanged 구독, 선택이 바뀌면 이전 광맥 표시 끔. Main Camera(SelectionController 옆)에 있음 | STEP 047 |
+| VeinInfoPanel | Assets/_Game/UI/Veins | 광맥 정보 창(STEP 048, 개발자 결정: 오른쪽 세로 창, 위쪽 바 아래): 광맥을 선택하면 열림 → 이름·상태(Mining 초록/Stopped 주황/Depleted 빨강)·남은/처음 매장량·품위·경도·난이도·인원(지금/최대)·캔 양. 매 프레임 확인해 값이 바뀔 때만 글자 갱신, 선택이 바뀌면 다른 광맥 표시, 해제·X 버튼·광맥 아닌 물체 선택 시 닫힘. Stop/Resume 버튼은 OreVeins.TrySetStopped만 호출(고갈이면 못 누름). HUD 루트에 있음 | STEP 048 |
+| VeinInfoFormat | Assets/_Game/UI/Veins | 광맥 정보 창 글자 형식(영어, 양은 내림): "798.75 / 800.00 t", "1.25 t", "4 g/t", "3 / 10", "1 / 3", 상태(고갈이 멈춤보다 우선), 버튼 글자 | STEP 048 |
 | WorldScale | Assets/_Game/Core | 월드 크기 기준 상수: 1 unit = 1 m, 지면 y = 0, 건설 격자 셀 2 m, 광부 키 1.75 m(1.60~1.90), 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m, 도로 폭 2셀. CellsToMeters, IsOnGrid(격자 정렬 검사). 값 설명은 ART_GUIDE 3절 | STEP 030 |
 | EntityStateChangedEvent | Assets/_Game/Core | 개체 상태 변경 알림: EntityId·Change(`모듈.항목`)·OldValue·NewValue | STEP 028 |
 | MoneyChangedEvent / InventoryChangedEvent | Assets/_Game/Economy | 자금 변경 알림(이전·이후·Delta·거래 ID·사유) / 재고 변경 알림(저장소 ID·자원 키(ResourceUnits.Key)·기본 단위 이전·이후·Delta·거래 ID). 발행은 Wallet(040)·Inventory(042)만 | STEP 028 |
@@ -154,6 +157,8 @@ Assets/
 | MiningSystemTests (테스트) | Tests/PlayMode | 장면 GameBootstrap 아래 Mining(InitOrder Domains), 시험 광맥 A 800 t·B 500 t 상태와 서로 다른 OreVein ID, 새 ID는 게임 ID 발급기에서(재사용 없음), 변경 알림이 게임 버스로, 멈춘 광맥은 그대로 | STEP 046 |
 | OreVeinPrefabTests (테스트) | Tests/EditMode | 광맥 Prefab: SelectableObject(OreVein)·OreVeinView, 바위 충돌체가 Selectable 레이어(충돌체는 바위 하나뿐), 작업 위치 3개 이상·땅 위, 광석 내려놓는 위치, 표시는 처음에 숨김 | STEP 047 |
 | OreVeinPlacementTests (테스트) | Tests/PlayMode | 장면 광맥 2개가 자리 이름으로 각자 상태 ID에 연결(선택 물체 ID·카드 일치), 작업 위치 수 = 최대 인원(A 3·B 2), 모든 위치가 땅 위·바위 밖·다른 충돌체와 안 겹침·서로 1.5 m 이상, 선택한 광맥만 표시(다른 광맥 선택 시 이전 표시 꺼짐, 해제 시 꺼짐) | STEP 047 |
+| VeinInfoFormatTests (테스트) | Tests/EditMode | 정보 창 글자: 미터법·내림, 품위·단계·인원, 상태(고갈 우선)·버튼 글자 | STEP 048 |
+| VeinInfoPanelTests (테스트) | Tests/PlayMode | 오른쪽 위·위쪽 바 아래·폭 1/3 미만·처음엔 닫힘·버튼 크기, 광맥 A·B 선택 시 실제 값 표시·선택 변경 반영·해제 시 닫힘, 열려 있을 때 값 변화 반영(다른 광맥 변화는 무시), Stop/Resume 버튼(그 광맥만), 고갈 표시·버튼 비활성, X 버튼·건물 선택 시 닫힘 | STEP 048 |
 
 > 네임스페이스 `GoldMineFrontier.<모듈>`, 테스트는 `GoldMineFrontier.Tests.EditMode/PlayMode`(STEP 022 확정). 테스트 asmdef는 모든 게임 모듈을 참조한다.
 
@@ -301,7 +306,7 @@ GameBootstrap            ← 항상 맨 위. 시스템은 이 오브젝트의 �
 └─ Mining                ← 채굴(STEP 046, InitOrder 2000). 시작 광맥 자리: test_a(Vein_TestA)·test_b(Vein_TestB) → 광맥 상태와 OreVein ID. 장면의 광맥 물체(TestMine/OreVeins)가 같은 자리 이름으로 ID를 받음(047)
 Main Camera              ← QuarterViewCamera(STEP 031): 원근, 내려다보는 각 50°, 대각선 45°, 시야 35°, 시작 시 광산 전체(60×8×60 m)가 화면에 들어오도록 거리 자동 계산(20:9 기준 약 135 m), 화면 비율이 바뀌면 다시 계산. QuarterViewCameraController(STEP 033·034·035): 끌어서 이동·미끄러짐·경계 제한, 확대·축소 15 m~전체 보기, 회전(자유 각도). SelectionController(STEP 036): 탭 선택
 EventSystem              ← EventSystem + InputSystemUIInputModule(새 입력 방식용 UI 모듈) + UiPointerFilter(화면 버튼 위 판정을 GameInput에 등록)
-HUD                      ← 상단 HUD(STEP 044): Canvas(화면 위 오버레이, 순서 10) + CanvasScaler(기준 1920×1080, 높이 맞춤) + HudController → SafeArea(SafeAreaFitter) → TopBar(높이 110, 반투명 짙은 회색, 가로 배치): MoneyText(초록) · TimeText · (빈 칸) · GoldText(금색) · OreText · SpeedButtons(II · 1x · 2x · 3x, 각 96×90 — 약 9 mm). 글자는 TextMeshPro 자동 크기(22~40), 좁은 화면에서 줄어듦
+HUD                      ← 상단 HUD(STEP 044): Canvas(화면 위 오버레이, 순서 10) + CanvasScaler(기준 1920×1080, 높이 맞춤) + HudController → SafeArea(SafeAreaFitter) → TopBar(높이 110, 반투명 짙은 회색, 가로 배치): MoneyText(초록) · TimeText · (빈 칸) · GoldText(금색) · OreText · SpeedButtons(II · 1x · 2x · 3x, 각 96×90 — 약 9 mm). 글자는 TextMeshPro 자동 크기(22~40), 좁은 화면에서 줄어듦 STEP 048: SafeArea 아래 VeinPanel(오른쪽 위, 480 × 700, 위쪽 바 아래 16 간격 — Header(제목·X 80×80)·Status·항목 6줄·Stop/Resume 버튼 높이 96), HUD 루트에 VeinInfoPanel.
 SelectionHighlight       ← 선택 표시(STEP 036): LineRenderer 하늘색 테두리, 선택 없으면 숨김
 Environment
 ├─ Directional Light     ← 회전(50, 330, 0), 부드러운 그림자, 밝기 1.2

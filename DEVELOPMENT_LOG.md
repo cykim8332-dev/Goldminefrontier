@@ -347,3 +347,12 @@ PHASE 05(게임 시간·자금·재고, STEP 037~044) 완료 → 마일스톤 "�
 개발자 화면 확인: 통과("확인완료" — 광맥 A 선택 시 작업 위치 3곳·광석 내려놓는 위치, B 선택 시 2곳·내려놓는 위치, 다른 광맥 선택·빈 땅 클릭 시 표시 사라짐). EditorSettings 임시 변경(KI-016)은 커밋하지 않음.
 - Git: 이 완료 커밋(`git log --grep "STEP 047"`), GitHub push
 - 다음 작업: STEP 048 광맥 상세 정보 UI
+
+## STEP 048 — TEST_PENDING (2026-12-08)
+
+광맥 상세 정보 UI. 개발자 결정: **오른쪽 세로 창**(위쪽 바 아래). UI/Veins: VeinInfoPanel(광맥 선택 시 열림 — 이름·상태·남은/처음 매장량·품위·경도·난이도·인원·캔 양, 값이 바뀔 때만 글자 갱신, 선택 변경 시 다른 광맥, 해제·X·광맥 아닌 물체 선택 시 닫힘, STEP 046 결정의 Stop/Resume 버튼 — OreVeins.TrySetStopped만 호출, 고갈이면 비활성), VeinInfoFormat(글자 형식). 장면: HUD/SafeArea/VeinPanel(480 × 700, 짙은 반투명, 글자 영어 — 기본 글꼴에 한글 없음). 상태 색: 채굴 중 초록·멈춤 주황·고갈 빨강.
+문서: PROJECT_STRUCTURE(클래스·테스트 표, 폴더, 장면 구성), ART_GUIDE(정보 창 색).
+테스트: 컴파일 오류 0 / EditMode 219/219(신규 VeinInfoFormatTests 3) / PlayMode 96/96(신규 VeinInfoPanelTests 6: 위치·크기·처음 닫힘, 실제 값·선택 변경·해제, 값 변화 반영, Stop/Resume, 고갈 표시, X·건물 선택 시 닫힘) / 에디터 화면 확인: 광맥 A(1.25 t 캔 뒤·광부 1명) 창에 798.75 / 800.00 t·4 g/t·3 / 10·1 / 3·1.25 t·Mining 표시, 광맥 B 고갈 상태 Depleted(Builds/Captures/step048_veinA_panel.png, step048_veinB_depleted.png). 참고: Unity 창이 뒤에 있으면 게임 화면이 다시 그려지지 않아 ScreenCapture가 옛 화면을 저장 → 카메라에 직접 그려서 저장하는 방식으로 촬영. PlayMode 테스트 중 MCP 연결 일시 끊김(KI-020) — 재시도로 결과 수신. EditorSettings 변경(KI-016)은 커밋하지 않음.
+- 개발자 확인 필요: Play → 광맥을 누르면 오른쪽에 정보 창이 뜨고 값이 맞는지, 다른 광맥을 누르면 내용이 바뀌는지, Stop을 누르면 Stopped(주황)·Resume으로 바뀌는지, X나 빈 땅을 누르면 닫히는지, 창 위를 눌러도 선택이 풀리지 않는지
+- Git: 이 단계 커밋(`git log --grep "STEP 048"`), GitHub push
+- 다음 작업: 개발자 확인 후 STEP 048 COMPLETED → STEP 049 기본 채굴 계산 로직
