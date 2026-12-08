@@ -324,3 +324,11 @@ PHASE 05(게임 시간·자금·재고, STEP 037~044) 완료 → 마일스톤 "�
 테스트: 컴파일 오류 0 / EditMode 204/204(신규 OreVeinDefinitionTests 6: 특성이 다른 광맥 만들기·값 유지, 범위 끝값 허용, 범위 밖·NaN·무한대 15종 보고, 잘못된 값은 0, 시험 광맥 A·B 유효·성격 다름·금 3,200 g/4,500 g, 모든 광맥 카드 유효·ID 중복 없음) / PlayMode 84/84 / 설정 에셋 Git 변경 없음. 테스트 실행 중 Unity가 바꾼 EditorSettings(플레이 모드 옵션)는 커밋하지 않음. 화면 변화 없는 단계라 자동 테스트로 완료.
 - Git: 이 단계 커밋(`git log --grep "STEP 045"`), GitHub push
 - 다음 작업: STEP 046 광맥 런타임 상태
+
+## STEP 046 — COMPLETED (2026-12-08)
+
+광맥 런타임 상태. 개발자 결정: **멈춤/재개 넣기**(플레이어가 광맥 채굴을 멈출 수 있음 — 버튼은 STEP 048), **고갈된 광맥은 목록에 남기고 '고갈' 표시**(캔 양 기록 유지). Mining 모듈 첫 코드: OreVeinState(EntityState — OreVein ID·카드 키, 처음·남은 매장량·캔 양, 멈춤·고갈·채굴 가능, 작업자 ID 목록, 품위·경도·난이도·최대 인원은 카드에서 읽음), OreVeins(광맥 상태가 바뀌는 유일한 곳 — TryCreateVein·TryTakeOre(남은 양까지만, 마지막 광석이면 고갈)·TrySetStopped·TryAddWorker(최대 인원, 한 광부는 한 광맥만)·TryRemoveWorker, 검사 후 변경 → VeinChangedEvent, ISaveable `mining.veins` v1 — 남은 + 캔 = 처음이 아니거나 음수·모르는 카드·ID 중복·한 광부가 두 광맥이면 거부), VeinChangedEvent·VeinChange·VeinResult, 저장 데이터 2종, MiningSystem(IGameSystem, InitOrder 2000, Inspector 시작 광맥 카드 → 광맥 상태, ID는 게임 ID 발급기). 장면: GameBootstrap 아래 Mining(시험 광맥 A·B). 장면의 광맥 물체와 상태 ID 연결은 STEP 047, 실제 채굴량 계산은 049, 채굴 → 광석 재고·생산 중복 검사는 050~051, 작업 위치 예약은 064. 규칙 33에 "광맥 상태는 OreVeins로만" 추가.
+문서: DEVELOPMENT_RULES 33, PROJECT_STRUCTURE(클래스·테스트 표, 장면 구성, 저장 대상 `mining.veins` ✓).
+테스트: 컴파일 오류 0 / EditMode 215/215(신규 OreVeinsTests 11: 광맥마다 고유 ID·가득 찬 매장량, 캐면 그 광맥만 변경·알림은 변경 후, 남은 것보다 많이 캐면 남은 만큼 → 고갈·목록 유지·음수 없음, 멈춤·재개, 작업자 한도·한 광부 한 광맥, 잘못된 요청 그대로, 잘못된 카드·ID, 저장 왕복, 손상 데이터 10종, 새 게임 초기화, **고정 난수 3,000번 요청 후에도 남은 + 캔 = 처음**) / PlayMode 87/87(신규 MiningSystemTests 3) / 콘솔 경고는 잘못된 요청을 일부러 시험하는 테스트 로그뿐. 테스트 실행 중 Unity가 바꾼 EditorSettings(플레이 모드 옵션)는 계속 커밋하지 않음. 화면 변화 없는 단계라 자동 테스트로 완료.
+- Git: 이 단계 커밋(`git log --grep "STEP 046"`), GitHub push
+- 다음 작업: STEP 047 광맥 Prefab 및 배치
