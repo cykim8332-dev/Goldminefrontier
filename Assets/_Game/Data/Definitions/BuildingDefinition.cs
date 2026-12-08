@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GoldMineFrontier.Core;
 using UnityEngine;
 
 namespace GoldMineFrontier.Data
@@ -34,6 +35,10 @@ namespace GoldMineFrontier.Data
         public Vector2Int FootprintCells => _footprintCells;
         public long OperatingCostPerDay => _operatingCostPerDay;
         public float StorageCapacity => _storageCapacity;
+
+        /// <summary>Storage capacity in base units (kg of ore, or mg of gold for a vault; STEP 041), nearest. 0 if invalid.</summary>
+        public long StorageCapacityBaseUnits => ResourceUnits.TryFromDisplayNearest(_storageCapacity, out long amount) ? amount : 0;
+
         public int MaxUpgradeLevel => _maxUpgradeLevel;
 
         protected override void ValidateValues(List<string> errors)
@@ -43,6 +48,7 @@ namespace GoldMineFrontier.Data
             DefinitionChecks.InRange(errors, "Footprint Z (cells)", _footprintCells.y, 1, MaxFootprintCells);
             DefinitionChecks.MoneyAmount(errors, "Operating cost per day", _operatingCostPerDay);
             DefinitionChecks.NonNegative(errors, "Storage capacity", _storageCapacity);
+            DefinitionChecks.ResourceAmount(errors, "Storage capacity", _storageCapacity);
             bool storesThings = _category == BuildingCategory.GoldVault || _category == BuildingCategory.OreStorage;
             if (storesThings)
             {

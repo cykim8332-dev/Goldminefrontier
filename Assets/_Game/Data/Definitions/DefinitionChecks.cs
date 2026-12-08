@@ -50,6 +50,15 @@ namespace GoldMineFrontier.Data
             }
         }
 
+        /// <summary>Resource amount in screen units (t, g or L): must convert to whole base units within ResourceUnits.MaxAmount (STEP 041).</summary>
+        public static void ResourceAmount(List<string> errors, string label, double displayValue)
+        {
+            if (!ResourceUnits.TryFromDisplayNearest(displayValue, out _))
+            {
+                errors.Add(label + " must be between 0 and " + ResourceUnits.ToDisplay(ResourceUnits.MaxAmount) + " (is " + displayValue + ").");
+            }
+        }
+
         public static void InRange(List<string> errors, string label, double value, double min, double max)
         {
             if (!(value >= min && value <= max))

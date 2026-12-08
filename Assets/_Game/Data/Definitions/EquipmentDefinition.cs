@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GoldMineFrontier.Core;
 using UnityEngine;
 
 namespace GoldMineFrontier.Data
@@ -38,6 +39,13 @@ namespace GoldMineFrontier.Data
         public float WorkSpeed => _workSpeed;
         public float CapacityTons => _capacityTons;
         public float FuelPerHour => _fuelPerHour;
+
+        /// <summary>Load capacity in kilograms (STEP 041 base unit), nearest kg. 0 if invalid.</summary>
+        public long CapacityKilograms => ResourceUnits.TryFromDisplayNearest(_capacityTons, out long kg) ? kg : 0;
+
+        /// <summary>Fuel per game hour in milliliters (STEP 041 base unit), nearest mL. 0 if invalid.</summary>
+        public long FuelPerHourMilliliters => ResourceUnits.TryFromDisplayNearest(_fuelPerHour, out long ml) ? ml : 0;
+
         public float MaxDurability => _maxDurability;
         public long MaintenancePerDay => _maintenancePerDay;
         public int RequiredTechnique => _requiredTechnique;
@@ -47,11 +55,13 @@ namespace GoldMineFrontier.Data
             DefinitionChecks.MoneyAmount(errors, "Purchase price", _purchasePrice);
             DefinitionChecks.Positive(errors, "Work speed", _workSpeed);
             DefinitionChecks.NonNegative(errors, "Capacity (t)", _capacityTons);
+            DefinitionChecks.ResourceAmount(errors, "Capacity (t)", _capacityTons);
             if (_category == EquipmentCategory.DumpTruck)
             {
                 DefinitionChecks.Positive(errors, "Dump truck capacity (t)", _capacityTons);
             }
             DefinitionChecks.NonNegative(errors, "Fuel per hour", _fuelPerHour);
+            DefinitionChecks.ResourceAmount(errors, "Fuel per hour (L)", _fuelPerHour);
             DefinitionChecks.Positive(errors, "Max durability", _maxDurability);
             DefinitionChecks.MoneyAmount(errors, "Maintenance per day", _maintenancePerDay);
             DefinitionChecks.InRange(errors, "Required technique", _requiredTechnique, 0, 100);

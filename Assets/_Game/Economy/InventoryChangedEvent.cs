@@ -21,7 +21,7 @@ namespace GoldMineFrontier.Economy
         /// <summary>The storage that changed (EntityKind.Storage).</summary>
         public GameId StorageId { get; }
 
-        /// <summary>Which resource, e.g. "ore", "crushed_ore", "gold". Units are fixed in STEP 042.</summary>
+        /// <summary>Which resource: ResourceUnits.Key (e.g. "ore", "crushed_ore", "gold", "fuel"). Amounts are base units (kg, mg, mL; STEP 041).</summary>
         public string ResourceKey { get; }
 
         public long OldAmount { get; }

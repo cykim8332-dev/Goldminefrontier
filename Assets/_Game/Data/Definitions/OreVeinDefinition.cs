@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GoldMineFrontier.Core;
 using UnityEngine;
 
 namespace GoldMineFrontier.Data
@@ -10,6 +11,8 @@ namespace GoldMineFrontier.Data
     [CreateAssetMenu(menuName = "Gold Mine Frontier/Ore Vein Definition", fileName = "Vein_New")]
     public sealed class OreVeinDefinition : GameDefinition
     {
+        /// <summary>Smallest grade: grades are stored to 0.001 g/t (STEP 041).</summary>
+        public const float MinGradeGramsPerTon = 0.001f;
         public const float MaxGradeGramsPerTon = 1000f;
         public const int MaxHardness = 10;
         public const int MaxDifficulty = 10;
@@ -32,6 +35,13 @@ namespace GoldMineFrontier.Data
 
         public float TotalReserveTons => _totalReserveTons;
         public float GoldGradeGramsPerTon => _goldGradeGramsPerTon;
+
+        /// <summary>Reserve in kilograms (STEP 041 base unit), nearest kg. 0 if the value is invalid.</summary>
+        public long TotalReserveKilograms => ResourceUnits.TryFromDisplayNearest(_totalReserveTons, out long kg) ? kg : 0;
+
+        /// <summary>Grade as an exact <see cref="OreGrade"/> (nearest 0.001 g/t). Zero if the value is invalid.</summary>
+        public OreGrade GoldGrade => OreGrade.TryFromGramsPerTonne(_goldGradeGramsPerTon, out OreGrade grade) ? grade : OreGrade.Zero;
+
         public int RockHardness => _rockHardness;
         public int MiningDifficulty => _miningDifficulty;
         public int MaxWorkers => _maxWorkers;
@@ -39,7 +49,8 @@ namespace GoldMineFrontier.Data
         protected override void ValidateValues(List<string> errors)
         {
             DefinitionChecks.Positive(errors, "Total reserve (t)", _totalReserveTons);
-            DefinitionChecks.InRange(errors, "Gold grade (g/t)", _goldGradeGramsPerTon, 0.0001, MaxGradeGramsPerTon);
+            DefinitionChecks.ResourceAmount(errors, "Total reserve (t)", _totalReserveTons);
+            DefinitionChecks.InRange(errors, "Gold grade (g/t)", _goldGradeGramsPerTon, MinGradeGramsPerTon, MaxGradeGramsPerTon);
             DefinitionChecks.InRange(errors, "Rock hardness", _rockHardness, 1, MaxHardness);
             DefinitionChecks.InRange(errors, "Mining difficulty", _miningDifficulty, 1, MaxDifficulty);
             DefinitionChecks.InRange(errors, "Max workers", _maxWorkers, 1, MaxWorkersLimit);

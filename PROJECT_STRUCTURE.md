@@ -1,3 +1,7 @@
+| ResourceUnitsTests (테스트) | Tests/EditMode | 종류 번호·키 고정, 미터법 단위, 한계·넘침 안전, 더하기·빼기 음수 불가, 설정 값 반올림(1.1 t = 1,100 kg 정확)·계산 값 내림, 표시 형식(내림·영어 숫자), 품위 저장·표시, 광석 1 kg × 4 g/t = 금 4 mg·4.5 mg은 4 mg(내림), 함유량에서 품위(섞기 7.333 g/t), 설정 카드 기본 단위 값(시험 광맥 A 800 t·4 g/t = 금 3,200 g) | STEP 041 |
+| ResourceType (열거형) | Assets/_Game/Core | 자원 종류(STEP 041): RawOre=1(원광석)·CrushedOre=2(가공 광석)·Gold=3(금)·Fuel=4(연료). 저장 파일에 숫자로 기록 — 번호 변경·재사용 금지 | STEP 041 |
+| ResourceUnits | Assets/_Game/Core | 자원 단위 규칙(STEP 041, 개발자 결정: 미터법 표시): 내부는 정수 long 기본 단위(광석 kg·금 mg·연료 mL), 화면은 1000배 단위(t·g·L), Key("ore"·"crushed_ore"·"gold"·"fuel" — 이벤트·저장용), MaxAmount 10^15, TryAdd·TrySubtract(한계·음수면 실패), TryFromDisplayNearest(설정 카드 값 → 가장 가까운 기본 단위), TryFromDisplayDown(계산 값 → 내림), Format("12.35 t"·"1,234.56 g"·"12.3 L", 항상 내림, 기기 언어 무관) | STEP 041 |
+| OreGrade | Assets/_Game/Core | 광석 품위(STEP 041): g/t를 mg/t 정수로 정확히 저장(0.001 g/t 단위, 최대 1,000,000 g/t). TryFromGramsPerTonne(설정 값, 반올림), TryFromContent(광석 kg·금 mg → 품위, 내림 — 섞어도 금 총량은 함유량으로 보존), TryGoldIn(광석 kg × 품위 = 금 mg, 내림), ToString "4.5 g/t" | STEP 041 |
 # PROJECT_STRUCTURE — 폴더 구조와 시스템 책임
 
 > 폴더·클래스·시스템이 바뀌면 이 문서를 갱신한다. 시스템 의존 관계는 4절(STEP 021 확정), 네임스페이스·Assembly Definition은 STEP 022에서 확정한다.
@@ -91,7 +95,7 @@ Assets/
 | SelectionHighlight | Assets/_Game/UI/Selection | 선택 표시: 고른 물체의 충돌체 바닥 둘레에 하늘색 테두리(LineRenderer, M_Temp_Selection, 여백 0.5 m, 최소 1.8 m 폭), 물체를 따라감, 카메라 거리에 맞춰 선 굵기 조절(멀리서도 같은 굵기로 보임), 선택 없으면 숨김 | STEP 036 |
 | WorldScale | Assets/_Game/Core | 월드 크기 기준 상수: 1 unit = 1 m, 지면 y = 0, 건설 격자 셀 2 m, 광부 키 1.75 m(1.60~1.90), 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m, 도로 폭 2셀. CellsToMeters, IsOnGrid(격자 정렬 검사). 값 설명은 ART_GUIDE 3절 | STEP 030 |
 | EntityStateChangedEvent | Assets/_Game/Core | 개체 상태 변경 알림: EntityId·Change(`모듈.항목`)·OldValue·NewValue | STEP 028 |
-| MoneyChangedEvent / InventoryChangedEvent | Assets/_Game/Economy | 자금 변경 알림(이전·이후·Delta·거래 ID·사유) / 재고 변경 알림(저장소 ID·자원 키·이전·이후·Delta·거래 ID). 발행은 Wallet(040)·Inventory(042)만 | STEP 028 |
+| MoneyChangedEvent / InventoryChangedEvent | Assets/_Game/Economy | 자금 변경 알림(이전·이후·Delta·거래 ID·사유) / 재고 변경 알림(저장소 ID·자원 키(ResourceUnits.Key)·기본 단위 이전·이후·Delta·거래 ID). 발행은 Wallet(040)·Inventory(042)만 | STEP 028 |
 | SaveFileData / SaveSectionData | Assets/_Game/Save | 저장 파일 전체(formatVersion·gameVersion·savedAtUtc·구역 목록) / 시스템별 구역(key·version·json) | STEP 027 |
 | SaveGameSerializer | Assets/_Game/Save | 저장 텍스트 만들기(키 형식·중복·버전 검사, 키 순 정렬) / 읽기(빈 값·깨진 JSON·새 게임 파일·중복 구역 거부) / 복원(전체 검사 후 적용, 없는 구역은 새 게임 초기화, 모르는 구역은 무시 + 알림). 파일 쓰기는 STEP 108 | STEP 027 |
 | IdValidator | Assets/_Game/Core | ID 목록의 중복·잘못된 ID 검사(불러오기용) | STEP 024 |
@@ -99,7 +103,7 @@ Assets/
 | EntityRegistry&lt;TState&gt; | Assets/_Game/Core | 한 종류의 현재 개체 목록: TryAdd(null·종류 불일치·중복·삭제 번호 재등록 거부), Remove, TryGet, Contains, ID 순 반복, Added/Removed 알림 | STEP 026 |
 | DefinitionCatalog | Assets/_Game/Data/Definitions | 카드 키 → 설정 카드 조회(타입 확인), 빈 항목·키 중복 거부 | STEP 026 |
 | GameDefinition (추상) | Assets/_Game/Data/Definitions | 설정 카드 공통 틀: DefinitionId(`종류.이름`, 저장 키), DisplayName, Validate() → 오류 목록, Inspector 수정 시 경고(OnValidate) | STEP 025 |
-| DefinitionChecks / IntRange | Assets/_Game/Data/Definitions | 값 검사 도구(양수·0 이상·범위·최소≤최대) / 최소~최대 정수 범위 | STEP 025 |
+| DefinitionChecks / IntRange | Assets/_Game/Data/Definitions | 값 검사 도구(양수·0 이상·범위·최소≤최대·금액(039)·자원량(041)) / 최소~최대 정수 범위 | STEP 025 |
 | OreVeinDefinition | Assets/_Game/Data/Definitions | 매장량(t)·금 품위(g/t)·경도 1~10·난이도 1~10·최대 작업 인원 1~20 | STEP 025 (상세 045) |
 | WorkerTypeDefinition | Assets/_Game/Data/Definitions | 근력·지구력·숙련도·기술력 생성 범위(0~100), 일급 범위, 채용 비용 | STEP 025 (상세 052~055) |
 | EquipmentDefinition + EquipmentCategory | Assets/_Game/Data/Definitions | 종류(굴착기·덤프트럭), 가격·속도·적재량·연료·내구도·유지비·필요 기술력 | STEP 025 (상세 068) |

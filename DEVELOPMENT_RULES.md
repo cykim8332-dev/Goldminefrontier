@@ -86,8 +86,8 @@
 33. 자원 변경은 중앙 재고 시스템에서만 처리한다.
 34. 자금과 재고가 음수가 되지 않게 한다. (STEP 039: 돈은 **1달러 단위 정수(long)** — float·double로 저장·계산하지 않는다. 0 ~ $999,999,999,999(`Money.MaxAmount`), 더하기·빼기·곱하기는 `Money.TryAdd`·`TrySubtract`·`TryMultiply`(한계를 넘거나 음수면 실패), 수량 × 단가(금 판매 등)는 `Money.TryValueOf`로 계산하고 달러 미만은 **내림**, 화면 표시는 `Money.Format`·`FormatChange`·`FormatCompact`. 설정 카드의 금액은 `DefinitionChecks.MoneyAmount`로 검사)
 35. 같은 거래가 두 번 실행되지 않게 한다. (STEP 040: 모든 자금 거래에 Transaction ID. 같은 요청이 두 번 올 수 있는 곳(이벤트 처리, 저장 후 재시도)은 요청을 만들 때 받은 번호를 끝까지 같이 쓴다)
-36. 자원 이동 중 복제와 손실을 막는다.
-37. 광석 품위 정보를 채굴부터 가공까지 유지한다.
+36. 자원 이동 중 복제와 손실을 막는다. (STEP 041: 자원량은 **기본 단위 정수(long)** — 광석 kg·금 mg·연료 mL. float·double로 저장·계산하지 않는다. 더하기·빼기는 `ResourceUnits.TryAdd`·`TrySubtract`, 생산·지급·나누기처럼 자원을 만드는 계산은 **내림**(`TryFromDisplayDown`), 설정 카드의 t·g·L 값만 반올림(`TryFromDisplayNearest`, 정의의 `...Kilograms`·`...Milliliters`·`StorageCapacityBaseUnits`). 화면 표시는 `ResourceUnits.Format`. 이벤트·저장의 자원 이름은 `ResourceUnits.Key`)
+37. 광석 품위 정보를 채굴부터 가공까지 유지한다. (STEP 041: 품위는 `OreGrade`(mg/t 정수). 광석 묶음은 품위가 아니라 **금 함유량(광석 kg + 금 mg)**을 들고 다니고, 품위는 `OreGrade.TryFromContent`로 계산 — 섞어도 금이 생기거나 사라지지 않는다. 광석 → 금은 `TryGoldIn`(내림))
 38. 모든 생산 계산은 공통 게임 시간을 쓴다. (STEP 037: `GameMinutePassedEvent` 1번 = 게임 1분으로 계산, 하루 단위는 `GameDayStartedEvent`, 움직임만 `SimulationDeltaTime`. `Time.deltaTime`으로 생산·비용을 계산하지 않는다. STEP 038: 일시 정지·배속은 GameTimeSystem의 Pause·Resume·SetSpeed로만 바꾸고 Time.timeScale을 직접 바꾸지 않는다. 카메라·입력·UI 애니메이션은 unscaled 시간)
 39. 애니메이션과 실제 생산량 계산을 분리한다.
 40. 일시 정지 중에는 생산과 비용 계산을 멈춘다.

@@ -277,3 +277,11 @@ STEP 040 작업 중 발견: 저장 대상 표에 `core.time`(STEP 037~038 계획
 테스트: 컴파일 오류·경고 0 / EditMode 164/164(신규 GameClockSaveTests 3) / PlayMode 74/74(GameSpeedTests에 불러오기 → timeScale 반영 1개 추가) / 설정 에셋 Git 변경 없음.
 - Git: 이 보완 커밋(`git log --grep "STEP 037 follow-up"`), GitHub push
 - 다음 작업: STEP 041 자원 데이터 규격
+
+## STEP 041 — COMPLETED (2026-12-08)
+
+자원 데이터 규격. 개발자 결정: **미터법 표시**(광석 t·금 g·연료 L). Core(돈 규칙처럼 Data·Economy·채굴·가공·UI가 같은 규칙을 쓰도록): ResourceType(원광석 1·가공 광석 2·금 3·연료 4, 저장용 번호 고정), ResourceUnits(내부는 정수 기본 단위 — 광석 kg·금 mg·연료 mL, 화면 단위는 1000배, 키 "ore"·"crushed_ore"·"gold"·"fuel", 한계 10^15(더해도 넘침 없음), TryAdd·TrySubtract(음수·한계 초과 실패), 설정 값 → 기본 단위 반올림·계산 값 → 내림(decimal로 정확), Format "12.35 t"·"1,234.56 g"·"12.3 L"(항상 내림, 기기 언어 무관)), OreGrade(g/t를 mg/t 정수로 저장 — 0.001 g/t 단위, 광석 kg × 품위 = 금 mg 내림, 금 함유량에서 품위 계산(내림) — 광석을 섞어도 금 총량 보존, "4.5 g/t" 표시). Data: DefinitionChecks.ResourceAmount 추가(광맥 매장량·장비 적재량·연료·건물 저장 용량), 기본 단위 값 제공(OreVeinDefinition.TotalReserveKilograms·GoldGrade, EquipmentDefinition.CapacityKilograms·FuelPerHourMilliliters, BuildingDefinition.StorageCapacityBaseUnits), 최소 품위 0.0001 → 0.001 g/t(저장 정밀도에 맞춤). InventoryChangedEvent 설명을 자원 키·기본 단위로 갱신. 실제 재고(Inventory)는 STEP 042, 광석 묶음의 품위 유지는 STEP 050.
+문서: GAME_DESIGN 자원 단위 줄, DEVELOPMENT_RULES 36·37, PROJECT_STRUCTURE 4.4-4 표.
+테스트: 컴파일 오류·경고 0 / EditMode 174/174(신규 ResourceUnitsTests 10: 번호·키, 단위, 한계, 더하기·빼기, 반올림·내림(1.1 t = 1,100 kg 정확), 표시 형식, 품위 저장·표시, 광석 → 금 내림(1 kg × 4.5 g/t = 4 mg), 함유량 → 품위(섞기 7.333 g/t), 설정 카드 기본 단위(시험 광맥 A = 800,000 kg·4 g/t·금 3,200 g)) / PlayMode 74/74(회귀) / 설정 에셋 Git 변경 없음. 화면 변화 없는 단계라 자동 테스트로 완료(재고 표시는 이후 UI 단계).
+- Git: 이 단계 커밋(`git log --grep "STEP 041"`), GitHub push
+- 다음 작업: STEP 042 중앙 재고 및 저장 용량

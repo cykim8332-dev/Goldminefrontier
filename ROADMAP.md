@@ -4,9 +4,9 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 ## 현재 위치
-- 마지막 완료: STEP 040 (2026-12-08)
+- 마지막 완료: STEP 041 (2026-12-08)
 - 진행 중: 없음 (다음 단계 승인 대기)
-- 다음 예정: STEP 041 (자원 데이터 규격) — STEP 037 보완(core.time 저장) 2026-12-08 완료
+- 다음 예정: STEP 042 (중앙 재고 및 저장 용량)
 
 ## 승인된 계획 변경 기록
 
@@ -99,7 +99,7 @@
 | 038 | 일시 정지 및 배속 | COMPLETED | 2026-12-08 |
 | 039 | 자금 데이터 및 단위 | COMPLETED | 2026-12-08 |
 | 040 | 중앙 경제 시스템 | COMPLETED | 2026-12-08 |
-| 041 | 자원 데이터 규격 | NOT_STARTED |  |
+| 041 | 자원 데이터 규격 | COMPLETED | 2026-12-08 |
 | 042 | 중앙 재고 및 저장 용량 | NOT_STARTED |  |
 | 043 | 안전한 자원 이전 시스템 | NOT_STARTED |  |
 | 044 | 경제·재고 HUD 및 자동 테스트 | NOT_STARTED |  |
