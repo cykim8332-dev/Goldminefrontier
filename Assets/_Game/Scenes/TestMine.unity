@@ -566,6 +566,7 @@ Transform:
   - {fileID: 1081817534}
   - {fileID: 1581189764}
   - {fileID: 760358266}
+  - {fileID: 386172950}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &232008161
@@ -855,6 +856,62 @@ MonoBehaviour:
   _camera: {fileID: 0}
   _tapToleranceMm: 3
   _logSelection: 1
+--- !u!1 &386172949
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 386172950}
+  - component: {fileID: 386172951}
+  m_Layer: 0
+  m_Name: Inventory
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &386172950
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 386172949}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 206243334}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &386172951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 386172949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 194cd7a6baa9da9449e1900f18554fcf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.Economy::GoldMineFrontier.Economy.InventorySystem
+  _startingStorages:
+  - _name: "\uAE08 \uCC3D\uACE0"
+    _building: {fileID: 11400000, guid: fbec4e4051e3436418a289483592d317, type: 2}
+    _startingStock: []
+  - _name: "\uAD11\uC11D \uC800\uC7A5\uC18C"
+    _building: {fileID: 11400000, guid: 63e5f3cc160a98046a6b6a0f60608d2a, type: 2}
+    _startingStock: []
+  - _name: "\uC5F0\uB8CC \uD0F1\uD06C"
+    _building: {fileID: 11400000, guid: ead67c8dd34a500439ae52e2681ce256, type: 2}
+    _startingStock:
+    - _resource: 4
+      _amount: 500
 --- !u!1 &395791695
 GameObject:
   m_ObjectHideFlags: 0

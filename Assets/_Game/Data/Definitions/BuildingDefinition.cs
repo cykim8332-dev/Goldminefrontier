@@ -24,7 +24,7 @@ namespace GoldMineFrontier.Data
         [Tooltip("Operating cost per game day.")]
         [Min(0)] [SerializeField] private long _operatingCostPerDay = 10;
 
-        [Tooltip("Storage capacity (tonnes of ore, or grams of gold for a vault). 0 if it stores nothing.")]
+        [Tooltip("Storage capacity in screen units: tonnes of EACH ore type (ore storage), grams of gold (vault), litres of fuel (fuel tank). 0 if it stores nothing.")]
         [Min(0)] [SerializeField] private float _storageCapacity = 0f;
 
         [Tooltip("Highest upgrade level (0 = cannot be upgraded).")]
@@ -41,6 +41,29 @@ namespace GoldMineFrontier.Data
 
         public int MaxUpgradeLevel => _maxUpgradeLevel;
 
+        /// <summary>
+        /// Resources this kind of building stores (STEP 042). Each one gets the full <see cref="StorageCapacityBaseUnits"/>
+        /// separately (developer decision: capacity per resource, not shared). Empty for buildings that store nothing.
+        /// </summary>
+        public IReadOnlyList<ResourceType> StoredResources => StoredResourcesOf(_category);
+
+        /// <summary>Resources stored by a building category (see <see cref="StoredResources"/>).</summary>
+        public static IReadOnlyList<ResourceType> StoredResourcesOf(BuildingCategory category)
+        {
+            switch (category)
+            {
+                case BuildingCategory.GoldVault: return GoldOnly;
+                case BuildingCategory.OreStorage: return OreTypes;
+                case BuildingCategory.FuelTank: return FuelOnly;
+                default: return Nothing;
+            }
+        }
+
+        private static readonly ResourceType[] GoldOnly = { ResourceType.Gold };
+        private static readonly ResourceType[] OreTypes = { ResourceType.RawOre, ResourceType.CrushedOre };
+        private static readonly ResourceType[] FuelOnly = { ResourceType.Fuel };
+        private static readonly ResourceType[] Nothing = new ResourceType[0];
+
         protected override void ValidateValues(List<string> errors)
         {
             DefinitionChecks.MoneyAmount(errors, "Build cost", _buildCost);
@@ -49,7 +72,7 @@ namespace GoldMineFrontier.Data
             DefinitionChecks.MoneyAmount(errors, "Operating cost per day", _operatingCostPerDay);
             DefinitionChecks.NonNegative(errors, "Storage capacity", _storageCapacity);
             DefinitionChecks.ResourceAmount(errors, "Storage capacity", _storageCapacity);
-            bool storesThings = _category == BuildingCategory.GoldVault || _category == BuildingCategory.OreStorage;
+            bool storesThings = StoredResourcesOf(_category).Count > 0;
             if (storesThings)
             {
                 DefinitionChecks.Positive(errors, _category + " storage capacity", _storageCapacity);

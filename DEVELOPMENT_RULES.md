@@ -83,7 +83,7 @@
 ## 3. 데이터 및 경제 규칙
 31. 모든 주요 게임 개체는 고유 ID를 쓴다.
 32. 자금 변경은 중앙 경제 시스템에서만 처리한다. (STEP 040: `EconomySystem.Current.Wallet`의 TryAdd·TrySpend 또는 EconomySystem.TryEarn·TrySpend만 사용. 결과 `MoneyResult`가 Success가 아니면 잔액은 그대로다 — 반드시 결과를 확인하고, 살 수 있는지는 `CanAfford`로 미리 보여 준다. 사유는 `"sale.gold"`·`"wage"`·`"purchase.equipment"`처럼 `분류.세부`)
-33. 자원 변경은 중앙 재고 시스템에서만 처리한다.
+33. 자원 변경은 중앙 재고 시스템에서만 처리한다. (STEP 042: `InventorySystem.Current.Inventory`의 TryAdd·TryRemove만 사용하고, 요청마다 `NewTransactionId()`로 받은 번호를 끝까지 같이 쓴다. 결과 `InventoryResult`가 Success가 아니면 재고는 그대로다. 남은 공간보다 많이 넣으면 **전부 거절**되므로 채굴·가공처럼 넣는 쪽은 `GetFreeSpace`로 들어갈 양만 넣고, 가득 차면 생산을 멈춘다(넣지 못한 자원을 버리지 않는다). 사유는 `"mining"`·`"processing.gold"`·`"sale.gold"`처럼 `분류.세부`)
 34. 자금과 재고가 음수가 되지 않게 한다. (STEP 039: 돈은 **1달러 단위 정수(long)** — float·double로 저장·계산하지 않는다. 0 ~ $999,999,999,999(`Money.MaxAmount`), 더하기·빼기·곱하기는 `Money.TryAdd`·`TrySubtract`·`TryMultiply`(한계를 넘거나 음수면 실패), 수량 × 단가(금 판매 등)는 `Money.TryValueOf`로 계산하고 달러 미만은 **내림**, 화면 표시는 `Money.Format`·`FormatChange`·`FormatCompact`. 설정 카드의 금액은 `DefinitionChecks.MoneyAmount`로 검사)
 35. 같은 거래가 두 번 실행되지 않게 한다. (STEP 040: 모든 자금 거래에 Transaction ID. 같은 요청이 두 번 올 수 있는 곳(이벤트 처리, 저장 후 재시도)은 요청을 만들 때 받은 번호를 끝까지 같이 쓴다)
 36. 자원 이동 중 복제와 손실을 막는다. (STEP 041: 자원량은 **기본 단위 정수(long)** — 광석 kg·금 mg·연료 mL. float·double로 저장·계산하지 않는다. 더하기·빼기는 `ResourceUnits.TryAdd`·`TrySubtract`, 생산·지급·나누기처럼 자원을 만드는 계산은 **내림**(`TryFromDisplayDown`), 설정 카드의 t·g·L 값만 반올림(`TryFromDisplayNearest`, 정의의 `...Kilograms`·`...Milliliters`·`StorageCapacityBaseUnits`). 화면 표시는 `ResourceUnits.Format`. 이벤트·저장의 자원 이름은 `ResourceUnits.Key`)

@@ -11,5 +11,8 @@ namespace GoldMineFrontier.Data
         Crusher = 2,
         GoldProcessing = 3,
         GuardPost = 4,
+
+        /// <summary>Holds diesel for equipment (STEP 042).</summary>
+        FuelTank = 5,
     }
 }

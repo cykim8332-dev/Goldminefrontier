@@ -26,9 +26,7 @@ namespace GoldMineFrontier.Economy
 
         private readonly EventBus _events;
         private readonly long _startingBalance;
-        private readonly HashSet<long> _processed = new HashSet<long>();
-        private readonly Queue<long> _processedOrder = new Queue<long>();
-        private long _forgottenUpTo;
+        private readonly TransactionLog _transactions = new TransactionLog(RememberedTransactions);
 
         /// <param name="events">Bus for MoneyChangedEvent (null = no events, e.g. in calculations).</param>
         /// <param name="startingBalance">Money at the start of a new game (whole dollars).</param>
@@ -56,7 +54,7 @@ namespace GoldMineFrontier.Economy
         public long MaxBalance { get; }
 
         /// <summary>Number of processed transaction ids currently remembered.</summary>
-        public int RememberedCount => _processed.Count;
+        public int RememberedCount => _transactions.Count;
 
         public string SaveKey => "economy.wallet";
 
@@ -66,8 +64,7 @@ namespace GoldMineFrontier.Economy
         public bool CanAfford(long cost) => Money.IsValidAmount(cost) && cost <= Balance;
 
         /// <summary>True if this transaction was already applied (or is too old to accept).</summary>
-        public bool IsProcessed(GameId transactionId) =>
-            _processed.Contains(transactionId.Value) || (transactionId.Value > 0 && transactionId.Value <= _forgottenUpTo);
+        public bool IsProcessed(GameId transactionId) => _transactions.Contains(transactionId.Value);
 
         /// <summary>Adds money (sales, rewards). Fails without change if the balance would pass the maximum.</summary>
         public MoneyResult TryAdd(GameId transactionId, long amount, string reason)
@@ -125,21 +122,9 @@ namespace GoldMineFrontier.Economy
         private void Apply(GameId transactionId, long newBalance, string reason)
         {
             long old = Balance;
-            Remember(transactionId.Value);
+            _transactions.Remember(transactionId.Value);
             Balance = newBalance;
             _events?.Publish(new MoneyChangedEvent(old, newBalance, transactionId, reason)); // after the change is final
-        }
-
-        private void Remember(long number)
-        {
-            _processed.Add(number);
-            _processedOrder.Enqueue(number);
-            while (_processedOrder.Count > RememberedTransactions)
-            {
-                long oldest = _processedOrder.Dequeue();
-                _processed.Remove(oldest);
-                _forgottenUpTo = Math.Max(_forgottenUpTo, oldest);
-            }
         }
 
         private MoneyResult Report(MoneyResult result, string action, GameId transactionId, long amount, string reason)
@@ -159,8 +144,8 @@ namespace GoldMineFrontier.Economy
             return new WalletSaveData
             {
                 balance = Balance,
-                recentTransactions = new List<long>(_processedOrder),
-                forgottenUpTo = _forgottenUpTo,
+                recentTransactions = _transactions.ToList(),
+                forgottenUpTo = _transactions.ForgottenUpTo,
             };
         }
 
@@ -178,22 +163,13 @@ namespace GoldMineFrontier.Economy
                 throw new InvalidOperationException("RestoreJson called with invalid data: " + error);
             }
             Balance = data.balance;
-            _processed.Clear();
-            _processedOrder.Clear();
-            foreach (long n in data.recentTransactions)
-            {
-                _processed.Add(n);
-                _processedOrder.Enqueue(n);
-            }
-            _forgottenUpTo = data.forgottenUpTo;
+            _transactions.Restore(data.recentTransactions, data.forgottenUpTo);
         }
 
         public void ResetToNewGame()
         {
             Balance = _startingBalance;
-            _processed.Clear();
-            _processedOrder.Clear();
-            _forgottenUpTo = 0;
+            _transactions.Clear();
         }
 
         private bool TryParse(string json, int version, out WalletSaveData data, out string error)
@@ -228,27 +204,12 @@ namespace GoldMineFrontier.Economy
                 error = "Balance " + data.balance + " is outside $0 to " + Money.Format(MaxBalance) + ".";
                 return false;
             }
-            if (data.forgottenUpTo < 0)
-            {
-                error = "Forgotten transaction number cannot be negative.";
-                return false;
-            }
             data.recentTransactions = data.recentTransactions ?? new List<long>();
-            if (data.recentTransactions.Count > RememberedTransactions)
+            error = TransactionLog.Validate(data.recentTransactions, data.forgottenUpTo, RememberedTransactions);
+            if (error != null)
             {
-                error = "Too many remembered transactions (" + data.recentTransactions.Count + ").";
                 return false;
             }
-            var seen = new HashSet<long>();
-            foreach (long n in data.recentTransactions)
-            {
-                if (n <= 0 || !seen.Add(n))
-                {
-                    error = "Transaction number " + n + " is invalid or repeated.";
-                    return false;
-                }
-            }
-            error = null;
             return true;
         }
     }

@@ -285,3 +285,11 @@ STEP 040 작업 중 발견: 저장 대상 표에 `core.time`(STEP 037~038 계획
 테스트: 컴파일 오류·경고 0 / EditMode 174/174(신규 ResourceUnitsTests 10: 번호·키, 단위, 한계, 더하기·빼기, 반올림·내림(1.1 t = 1,100 kg 정확), 표시 형식, 품위 저장·표시, 광석 → 금 내림(1 kg × 4.5 g/t = 4 mg), 함유량 → 품위(섞기 7.333 g/t), 설정 카드 기본 단위(시험 광맥 A = 800,000 kg·4 g/t·금 3,200 g)) / PlayMode 74/74(회귀) / 설정 에셋 Git 변경 없음. 화면 변화 없는 단계라 자동 테스트로 완료(재고 표시는 이후 UI 단계).
 - Git: 이 단계 커밋(`git log --grep "STEP 041"`), GitHub push
 - 다음 작업: STEP 042 중앙 재고 및 저장 용량
+
+## STEP 042 — COMPLETED (2026-12-08)
+
+중앙 재고 및 저장 용량. 개발자 결정: **자원별 용량 따로**(광석 저장소의 원광석·가공 광석 각각), **남은 공간보다 많으면 전부 거절**(넣는 쪽이 남은 공간만큼 넣고 가득 차면 생산 멈춤 — 자원이 몰래 사라지지 않음), **연료 탱크도 추가**(2,000 L, 처음 500 L). Economy: Inventory(순수 C#, 재고가 바뀌는 유일한 곳 — TryAdd·TryRemove(거래 번호·수량·사유 필수), 음수·용량 초과 없음, 같은 거래 한 번만, 실패하면 그대로이고 같은 번호로 재시도 가능, 성공 후에만 InventoryChangedEvent, 남은 공간·합계 조회, TryCreateStorage, ISaveable `economy.inventory` v1 — 저장소 ID·이름·자원별 용량·수량·처리 번호, 용량 초과·음수·중복 ID·모르는 자원 등 손상 데이터 거부), InventoryResult, StorageSetup, 저장 데이터 3종, InventorySystem(IGameSystem, InitOrder 1010, Inspector 시작 저장소 → 재고 생성, NewTransactionId, FindStorageFor), StartingStorage·StartingStock(건물 설정 카드 + 처음 재고, 화면 단위 → 기본 단위). TransactionLog: 지갑의 "처리한 거래 번호 기억"을 공용 도구로 분리해 Wallet·Inventory가 같이 사용(지갑 저장 형식 그대로, 기존 지갑 테스트 통과). Data: BuildingCategory.FuelTank(5) 추가, BuildingDefinition.StoredResources(금 창고 = 금, 광석 저장소 = 원광석·가공 광석, 연료 탱크 = 연료), 설정 카드 Building_OreStorageBasic(200 t)·Building_FuelTankBasic(2,000 L) 추가(건설비 등은 임시값). 장면: GameBootstrap 아래 Inventory(금 창고·광석 저장소·연료 탱크). 장면 건물 물체와의 연결은 건설 단계(090+), 연료 탱크 모형은 아직 없음. 저장소 사이 이동은 STEP 043, 재고 표시는 STEP 044.
+문서: DEVELOPMENT_RULES 33, GAME_DESIGN 저장소 줄, PROJECT_STRUCTURE(클래스·테스트 표, 장면 구성, 저장 대상 `economy.inventory` ✓, 설정 카드 목록).
+테스트: 컴파일 오류·경고 0 / EditMode 187/187(신규 InventoryTests 13: 시작 저장소·자원별 용량, 넣기·빼기·알림, 넘치면 전부 거절·딱 맞게 허용, 자원별 용량 독립, 음수 없음, 중복 한 번만·재시도, 잘못된 요청 거절, 합계, 잘못된 설정, 저장 왕복, 손상 데이터 12종 거부, TransactionLog, 건물 카드 → 저장소) / PlayMode 77/77(신규 InventorySystemTests 3: 장면 구성·시작 저장소 용량·연료 500 L, 새 거래 번호·게임 버스 알림·중복 거절, 넘치기·모자라기 거절) / 콘솔 경고는 중복 거절을 일부러 시험하는 테스트 로그뿐 / 설정 에셋 Git 변경 없음. 화면 변화 없는 단계라 자동 테스트로 완료.
+- Git: 이 단계 커밋(`git log --grep "STEP 042"`), GitHub push
+- 다음 작업: STEP 043 안전한 자원 이전 시스템

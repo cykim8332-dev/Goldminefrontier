@@ -1,0 +1,419 @@
+using System;
+using System.Collections.Generic;
+using GoldMineFrontier.Core;
+using UnityEngine;
+
+namespace GoldMineFrontier.Economy
+{
+    /// <summary>
+    /// All resource stock in the mine — the ONLY place stock changes (STEP 042, rule 33). Pure C#, fully testable.
+    /// Stock lives in storages (gold vault, ore storage, fuel tank ...), each with a capacity PER resource
+    /// (developer decision: not shared). Amounts are whole base units (kg, mg, mL; STEP 041).
+    /// Every change needs a Transaction id, a positive amount and a reason; a transaction id is applied at most once.
+    /// Adding more than the free space is refused as a whole (developer decision "all or nothing"): callers ask
+    /// <see cref="GetFreeSpace"/> and add only what fits. Stock never goes below 0 or above capacity.
+    /// A failed change leaves everything as it was. After every successful change an InventoryChangedEvent is published.
+    /// Saves as section "economy.inventory".
+    /// (중앙 재고: 재고가 바뀌는 유일한 곳. 저장소별·자원별 용량, 거래 번호 필수, 넘치면 전부 거절, 음수·초과 없음)
+    /// </summary>
+    public sealed class Inventory : ISaveable
+    {
+        /// <summary>How many processed transaction ids are remembered (same rule as the wallet).</summary>
+        public const int RememberedTransactions = 4096;
+
+        private const string LogCategory = "Inventory";
+
+        private readonly EventBus _events;
+        private readonly List<StorageSetup> _newGameStorages;
+        private readonly Func<GameId> _newStorageId;
+        private readonly List<Storage> _storages = new List<Storage>();
+        private readonly Dictionary<GameId, Storage> _byId = new Dictionary<GameId, Storage>();
+        private readonly TransactionLog _transactions = new TransactionLog(RememberedTransactions);
+
+        /// <param name="events">Bus for InventoryChangedEvent (null = no events).</param>
+        /// <param name="newGameStorages">Storages a new game starts with (validated here).</param>
+        /// <param name="newStorageId">Issues a new Storage id (IdGenerator in the game, a counter in tests).</param>
+        public Inventory(EventBus events, IEnumerable<StorageSetup> newGameStorages, Func<GameId> newStorageId)
+        {
+            _events = events;
+            _newStorageId = newStorageId ?? throw new ArgumentNullException(nameof(newStorageId));
+            _newGameStorages = new List<StorageSetup>(newGameStorages ?? new StorageSetup[0]);
+            foreach (StorageSetup setup in _newGameStorages)
+            {
+                if (setup == null)
+                {
+                    throw new ArgumentException("A new-game storage setup is missing.", nameof(newGameStorages));
+                }
+                List<string> errors = setup.Validate();
+                if (errors.Count > 0)
+                {
+                    throw new ArgumentException(string.Join(" ", errors), nameof(newGameStorages));
+                }
+            }
+            ResetToNewGame();
+        }
+
+        public string SaveKey => "economy.inventory";
+
+        public int SaveDataVersion => 1;
+
+        /// <summary>Storage ids in creation order.</summary>
+        public IReadOnlyList<GameId> StorageIds
+        {
+            get
+            {
+                var ids = new List<GameId>(_storages.Count);
+                foreach (Storage s in _storages)
+                {
+                    ids.Add(s.Id);
+                }
+                return ids;
+            }
+        }
+
+        public int StorageCount => _storages.Count;
+
+        /// <summary>Number of processed transaction ids currently remembered.</summary>
+        public int RememberedCount => _transactions.Count;
+
+        /// <summary>True for the resource kinds the inventory can hold (RawOre, CrushedOre, Gold, Fuel).</summary>
+        public static bool IsKnownResource(ResourceType type) => type >= ResourceType.RawOre && type <= ResourceType.Fuel;
+
+        public bool HasStorage(GameId storageId) => _byId.ContainsKey(storageId);
+
+        /// <summary>Storage name, or null if there is no such storage.</summary>
+        public string GetName(GameId storageId) => _byId.TryGetValue(storageId, out Storage s) ? s.Name : null;
+
+        /// <summary>True if that storage can hold this resource.</summary>
+        public bool Holds(GameId storageId, ResourceType type) => _byId.TryGetValue(storageId, out Storage s) && s.Capacity.ContainsKey(type);
+
+        /// <summary>Resources that storage holds (empty if unknown).</summary>
+        public IReadOnlyList<ResourceType> ResourcesOf(GameId storageId) =>
+            _byId.TryGetValue(storageId, out Storage s) ? s.Order : (IReadOnlyList<ResourceType>)new ResourceType[0];
+
+        /// <summary>Amount in base units (0 if the storage or resource is unknown).</summary>
+        public long GetAmount(GameId storageId, ResourceType type) =>
+            _byId.TryGetValue(storageId, out Storage s) && s.Amount.TryGetValue(type, out long a) ? a : 0;
+
+        /// <summary>Capacity in base units (0 if the storage does not hold it).</summary>
+        public long GetCapacity(GameId storageId, ResourceType type) =>
+            _byId.TryGetValue(storageId, out Storage s) && s.Capacity.TryGetValue(type, out long c) ? c : 0;
+
+        /// <summary>How much more fits (capacity − amount). Add at most this much.</summary>
+        public long GetFreeSpace(GameId storageId, ResourceType type) => GetCapacity(storageId, type) - GetAmount(storageId, type);
+
+        /// <summary>Total of one resource in all storages (e.g. gold for the HUD).</summary>
+        public long TotalAmount(ResourceType type)
+        {
+            long total = 0;
+            foreach (Storage s in _storages)
+            {
+                if (s.Amount.TryGetValue(type, out long a))
+                {
+                    total += a; // each ≤ 10^15; thousands of storages still fit in a long
+                }
+            }
+            return total;
+        }
+
+        /// <summary>Total capacity of one resource in all storages.</summary>
+        public long TotalCapacity(ResourceType type)
+        {
+            long total = 0;
+            foreach (Storage s in _storages)
+            {
+                if (s.Capacity.TryGetValue(type, out long c))
+                {
+                    total += c;
+                }
+            }
+            return total;
+        }
+
+        /// <summary>True if this transaction was already applied (or is too old to accept).</summary>
+        public bool IsProcessed(GameId transactionId) => _transactions.Contains(transactionId.Value);
+
+        /// <summary>
+        /// Creates a storage from a setup (new game, or a newly built storage building later).
+        /// False (nothing created) if the setup is invalid.
+        /// </summary>
+        public bool TryCreateStorage(StorageSetup setup, out GameId storageId)
+        {
+            storageId = GameId.None;
+            if (setup == null)
+            {
+                return false;
+            }
+            List<string> errors = setup.Validate();
+            if (errors.Count > 0)
+            {
+                GameLog.Warning(LogCategory, "Storage not created: " + string.Join(" ", errors));
+                return false;
+            }
+            GameId id = _newStorageId();
+            if (!id.IsValid || id.Kind != EntityKind.Storage || _byId.ContainsKey(id))
+            {
+                GameLog.Warning(LogCategory, "Storage not created: id " + id + " is not a new Storage id.");
+                return false;
+            }
+            var storage = new Storage(id, setup.Name);
+            foreach (ResourceType type in setup.Resources)
+            {
+                storage.Add(type, setup.CapacityOf(type), setup.StartingAmountOf(type));
+            }
+            _storages.Add(storage);
+            _byId.Add(id, storage);
+            storageId = id;
+            return true;
+        }
+
+        /// <summary>Adds stock. Refused as a whole (nothing added) if it does not all fit.</summary>
+        public InventoryResult TryAdd(GameId transactionId, GameId storageId, ResourceType type, long amount, string reason)
+        {
+            InventoryResult check = Check(transactionId, storageId, type, amount, reason, out Storage storage);
+            if (check != InventoryResult.Success)
+            {
+                return Report(check, "add", transactionId, storageId, type, amount, reason);
+            }
+            long old = storage.Amount[type];
+            if (!ResourceUnits.TryAdd(old, amount, out long updated) || updated > storage.Capacity[type])
+            {
+                return Report(InventoryResult.NotEnoughSpace, "add", transactionId, storageId, type, amount, reason);
+            }
+            Apply(transactionId, storage, type, old, updated);
+            return InventoryResult.Success;
+        }
+
+        /// <summary>Takes stock. Refused (nothing taken) if there is not enough.</summary>
+        public InventoryResult TryRemove(GameId transactionId, GameId storageId, ResourceType type, long amount, string reason)
+        {
+            InventoryResult check = Check(transactionId, storageId, type, amount, reason, out Storage storage);
+            if (check != InventoryResult.Success)
+            {
+                return Report(check, "remove", transactionId, storageId, type, amount, reason);
+            }
+            long old = storage.Amount[type];
+            if (!ResourceUnits.TrySubtract(old, amount, out long updated))
+            {
+                return Report(InventoryResult.NotEnoughStock, "remove", transactionId, storageId, type, amount, reason);
+            }
+            Apply(transactionId, storage, type, old, updated);
+            return InventoryResult.Success;
+        }
+
+        private InventoryResult Check(GameId transactionId, GameId storageId, ResourceType type, long amount, string reason, out Storage storage)
+        {
+            storage = null;
+            if (!transactionId.IsValid || transactionId.Kind != EntityKind.Transaction)
+            {
+                return InventoryResult.InvalidTransactionId;
+            }
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                return InventoryResult.MissingReason;
+            }
+            if (amount <= 0 || amount > ResourceUnits.MaxAmount)
+            {
+                return InventoryResult.InvalidAmount;
+            }
+            if (!_byId.TryGetValue(storageId, out storage))
+            {
+                return InventoryResult.UnknownStorage;
+            }
+            if (!storage.Capacity.ContainsKey(type))
+            {
+                return InventoryResult.ResourceNotStored;
+            }
+            if (_transactions.Contains(transactionId.Value))
+            {
+                return InventoryResult.DuplicateTransaction;
+            }
+            return InventoryResult.Success;
+        }
+
+        private void Apply(GameId transactionId, Storage storage, ResourceType type, long old, long updated)
+        {
+            _transactions.Remember(transactionId.Value);
+            storage.Amount[type] = updated;
+            // After the change is final, so listeners read the new amount.
+            _events?.Publish(new InventoryChangedEvent(storage.Id, ResourceUnits.Key(type), old, updated, transactionId));
+        }
+
+        private InventoryResult Report(InventoryResult result, string action, GameId transactionId, GameId storageId,
+            ResourceType type, long amount, string reason)
+        {
+            // Not enough stock / space is a normal game situation; everything else points to a bug in the caller.
+            if (result != InventoryResult.NotEnoughStock && result != InventoryResult.NotEnoughSpace)
+            {
+                GameLog.Warning(LogCategory, "Refused to " + action + " " + amount + " " + ResourceUnits.Key(type) + " in " + storageId
+                    + " (" + reason + ", " + transactionId + "): " + result + ".");
+            }
+            return result;
+        }
+
+        // ---------- Saving (ISaveable) ----------
+
+        public InventorySaveData CaptureState()
+        {
+            var data = new InventorySaveData
+            {
+                recentTransactions = _transactions.ToList(),
+                forgottenUpTo = _transactions.ForgottenUpTo,
+            };
+            foreach (Storage s in _storages)
+            {
+                var saved = new StorageSaveData { id = s.Id.Value, name = s.Name };
+                foreach (ResourceType type in s.Order)
+                {
+                    saved.stocks.Add(new StockSaveData { resource = (int)type, capacity = s.Capacity[type], amount = s.Amount[type] });
+                }
+                data.storages.Add(saved);
+            }
+            return data;
+        }
+
+        public string CaptureJson() => JsonUtility.ToJson(CaptureState());
+
+        public bool TryValidateJson(string json, int version, out string error)
+        {
+            return TryParse(json, version, out _, out error);
+        }
+
+        public void RestoreJson(string json, int version)
+        {
+            if (!TryParse(json, version, out InventorySaveData data, out string error))
+            {
+                throw new InvalidOperationException("RestoreJson called with invalid data: " + error);
+            }
+            _storages.Clear();
+            _byId.Clear();
+            foreach (StorageSaveData saved in data.storages)
+            {
+                var storage = new Storage(new GameId(EntityKind.Storage, saved.id), saved.name);
+                foreach (StockSaveData stock in saved.stocks)
+                {
+                    storage.Add((ResourceType)stock.resource, stock.capacity, stock.amount);
+                }
+                _storages.Add(storage);
+                _byId.Add(storage.Id, storage);
+            }
+            _transactions.Restore(data.recentTransactions, data.forgottenUpTo);
+        }
+
+        public void ResetToNewGame()
+        {
+            _storages.Clear();
+            _byId.Clear();
+            _transactions.Clear();
+            foreach (StorageSetup setup in _newGameStorages)
+            {
+                if (!TryCreateStorage(setup, out _))
+                {
+                    throw new InvalidOperationException("Could not create new-game storage '" + setup.Name + "'.");
+                }
+            }
+        }
+
+        private bool TryParse(string json, int version, out InventorySaveData data, out string error)
+        {
+            data = null;
+            if (version != SaveDataVersion)
+            {
+                error = "Unsupported inventory data version " + version + " (this game reads " + SaveDataVersion + ").";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                error = "Inventory data is empty.";
+                return false;
+            }
+            try
+            {
+                data = JsonUtility.FromJson<InventorySaveData>(json);
+            }
+            catch (ArgumentException e)
+            {
+                error = "Inventory data is not valid JSON: " + e.Message;
+                return false;
+            }
+            if (data == null)
+            {
+                error = "Inventory data is missing.";
+                return false;
+            }
+            data.storages = data.storages ?? new List<StorageSaveData>();
+            var ids = new HashSet<long>();
+            foreach (StorageSaveData s in data.storages)
+            {
+                error = ValidateStorage(s, ids);
+                if (error != null)
+                {
+                    return false;
+                }
+            }
+            data.recentTransactions = data.recentTransactions ?? new List<long>();
+            error = TransactionLog.Validate(data.recentTransactions, data.forgottenUpTo, RememberedTransactions);
+            return error == null;
+        }
+
+        private static string ValidateStorage(StorageSaveData s, HashSet<long> ids)
+        {
+            if (s == null)
+            {
+                return "A storage entry is missing.";
+            }
+            if (s.id <= 0 || !ids.Add(s.id))
+            {
+                return "Storage number " + s.id + " is invalid or repeated.";
+            }
+            if (string.IsNullOrWhiteSpace(s.name))
+            {
+                return "Storage " + s.id + " has no name.";
+            }
+            if (s.stocks == null || s.stocks.Count == 0)
+            {
+                return "Storage " + s.id + " holds no resource.";
+            }
+            var types = new HashSet<int>();
+            foreach (StockSaveData stock in s.stocks)
+            {
+                if (stock == null || !IsKnownResource((ResourceType)stock.resource) || !types.Add(stock.resource))
+                {
+                    return "Storage " + s.id + " has a missing, unknown or repeated resource.";
+                }
+                if (stock.capacity <= 0 || !ResourceUnits.IsValidAmount(stock.capacity))
+                {
+                    return "Storage " + s.id + " capacity " + stock.capacity + " is invalid.";
+                }
+                if (!ResourceUnits.IsValidAmount(stock.amount) || stock.amount > stock.capacity)
+                {
+                    return "Storage " + s.id + " amount " + stock.amount + " is outside 0 to its capacity " + stock.capacity + ".";
+                }
+            }
+            return null;
+        }
+
+        /// <summary>One storage's state (inside the inventory only).</summary>
+        private sealed class Storage
+        {
+            public readonly GameId Id;
+            public readonly string Name;
+            public readonly List<ResourceType> Order = new List<ResourceType>();
+            public readonly Dictionary<ResourceType, long> Capacity = new Dictionary<ResourceType, long>();
+            public readonly Dictionary<ResourceType, long> Amount = new Dictionary<ResourceType, long>();
+
+            public Storage(GameId id, string name)
+            {
+                Id = id;
+                Name = name;
+            }
+
+            public void Add(ResourceType type, long capacity, long amount)
+            {
+                Order.Add(type);
+                Capacity[type] = capacity;
+                Amount[type] = amount;
+            }
+        }
+    }
+}
