@@ -27,4 +27,5 @@ MonoBehaviour:
     _min: 15
     _max: 35
   _hireCost: 250
+  _candidateWeight: 20
   _summary: Works long shifts before resting. Average miner.

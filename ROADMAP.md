@@ -4,9 +4,9 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 ## 현재 위치
-- 마지막 완료: STEP 054 (2026-12-08)
+- 마지막 완료: STEP 055 (2026-12-08)
 - 진행 중: 없음 (다음 단계 승인 대기)
-- 다음 예정: STEP 055 (채용 후보 생성)
+- 다음 예정: STEP 056 (채용 시장 및 후보 갱신)
 
 ## 승인된 계획 변경 기록
 
@@ -123,7 +123,7 @@
 | 052 | 광부 기본 데이터 | COMPLETED | 2026-12-08 |
 | 053 | 광부 능력치 범위 및 검증 | COMPLETED | 2026-12-08 |
 | 054 | 광부 유형 설정 | COMPLETED | 2026-12-09 |
-| 055 | 채용 후보 생성 | NOT_STARTED |  |
+| 055 | 채용 후보 생성 | COMPLETED | 2026-12-09 |
 | 056 | 채용 시장 및 후보 갱신 | NOT_STARTED |  |
 | 057 | 광부 채용 거래 | NOT_STARTED |  |
 | 058 | 채용 및 능력치 비교 UI | NOT_STARTED |  |

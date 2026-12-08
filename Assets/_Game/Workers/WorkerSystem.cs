@@ -23,7 +23,11 @@ namespace GoldMineFrontier.Workers
         [Tooltip("How stats turn into mining efficiency and salary (STEP 053).")]
         [SerializeField] private WorkerRulesDefinition _rules;
 
+        [Tooltip("Name lists for hiring candidates (STEP 055).")]
+        [SerializeField] private WorkerNamesDefinition _names;
+
         private readonly Dictionary<string, WorkerTypeDefinition> _types = new Dictionary<string, WorkerTypeDefinition>(StringComparer.Ordinal);
+        private readonly List<WorkerTypeDefinition> _typeOrder = new List<WorkerTypeDefinition>();
 
         /// <summary>The running worker system, or null before start / after shutdown.</summary>
         public static WorkerSystem Current { get; private set; }
@@ -38,6 +42,9 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>Whole-number worker rules for <see cref="WorkerAbility"/> (valid after start).</summary>
         public WorkerRules Rules { get; private set; }
+
+        /// <summary>Makes hiring candidates from the type cards, rules and names (STEP 055, valid after start).</summary>
+        public CandidateGenerator Candidates { get; private set; }
 
         public string SystemName => "Workers";
 
@@ -56,6 +63,7 @@ namespace GoldMineFrontier.Workers
                 throw new InvalidOperationException("WorkerSystem needs the running GameBootstrap (events and ids).");
             }
             _types.Clear();
+            _typeOrder.Clear();
             var errors = new List<string>();
             foreach (WorkerTypeDefinition type in _workerTypes)
             {
@@ -75,6 +83,10 @@ namespace GoldMineFrontier.Workers
                     errors.Add("Two different worker type cards use the key '" + type.DefinitionId + "'.");
                     continue;
                 }
+                if (!_types.ContainsKey(type.DefinitionId))
+                {
+                    _typeOrder.Add(type); // Inspector order, so the same seed always gives the same candidates
+                }
                 _types[type.DefinitionId] = type;
             }
             if (_types.Count == 0 && errors.Count == 0)
@@ -85,12 +97,21 @@ namespace GoldMineFrontier.Workers
             {
                 errors.Add(_rules == null ? "No worker rules card." : "Worker rules card " + _rules.name + ": " + string.Join(" ", _rules.Validate()));
             }
+            if (_names == null)
+            {
+                errors.Add("No worker name lists.");
+            }
+            else if (_names.Validate().Count > 0)
+            {
+                errors.Add("Worker names " + _names.name + ": " + string.Join(" ", _names.Validate()));
+            }
             if (errors.Count > 0)
             {
                 throw new InvalidOperationException("Worker setup is invalid: " + string.Join(" ", errors));
             }
 
             Rules = rules;
+            Candidates = new CandidateGenerator(rules, _typeOrder, _names);
             GameBootstrap bootstrap = GameBootstrap.Instance;
             Roster = new WorkerRoster(bootstrap.Events, () => bootstrap.Ids.Next(EntityKind.Worker), FindType);
             Current = this;
@@ -105,6 +126,17 @@ namespace GoldMineFrontier.Workers
             }
             Roster = null;
             Rules = default;
+            Candidates = null;
+        }
+
+        /// <summary>A new, never-used hiring candidate id (STEP 055).</summary>
+        public GameId NewCandidateId()
+        {
+            if (GameBootstrap.Instance == null)
+            {
+                throw new InvalidOperationException("Candidate ids need the running GameBootstrap.");
+            }
+            return GameBootstrap.Instance.Ids.Next(EntityKind.Candidate);
         }
 
         /// <summary>The worker type card with this key, or null.</summary>

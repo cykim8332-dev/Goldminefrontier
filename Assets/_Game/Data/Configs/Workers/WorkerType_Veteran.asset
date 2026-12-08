@@ -27,4 +27,5 @@ MonoBehaviour:
     _min: 40
     _max: 60
   _hireCost: 600
+  _candidateWeight: 10
   _summary: Best miner. Costs the most to hire and pay.

@@ -164,6 +164,7 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(7, (int)EntityKind.OreBatch);
             Assert.AreEqual(8, (int)EntityKind.Guard);
             Assert.AreEqual(9, (int)EntityKind.Thief);
+            Assert.AreEqual(10, (int)EntityKind.Candidate);
         }
     }
 }

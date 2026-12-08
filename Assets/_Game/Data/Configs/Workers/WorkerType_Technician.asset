@@ -27,4 +27,5 @@ MonoBehaviour:
     _min: 80
     _max: 100
   _hireCost: 450
+  _candidateWeight: 15
   _summary: Expert with equipment. Average with a pickaxe.

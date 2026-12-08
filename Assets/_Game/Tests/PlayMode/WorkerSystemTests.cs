@@ -56,6 +56,12 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsTrue(_system.Rules.IsValid, "worker rules card loaded (STEP 053)");
             Assert.AreEqual("worker.rules", _system.RulesCard.DefinitionId);
             Assert.AreEqual(1000, WorkerAbility.MiningEfficiency(_system.Rules, new WorkerStats(50, 50, 50, 50)), "an average worker mines at 100%");
+            Assert.IsNotNull(_system.Candidates, "candidate generator ready (STEP 055)");
+            Assert.AreEqual(5, _system.Candidates.Types.Count);
+            GameId candidateId = _system.NewCandidateId();
+            Assert.AreEqual(EntityKind.Candidate, candidateId.Kind);
+            WorkerCandidate candidate = _system.Candidates.Generate(new GameRandom(1), candidateId);
+            Assert.IsTrue(candidate.IsValid, candidate.ToString());
         }
 
         [Test]

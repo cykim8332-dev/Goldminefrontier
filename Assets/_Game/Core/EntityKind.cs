@@ -17,5 +17,6 @@ namespace GoldMineFrontier.Core
         OreBatch = 7,
         Guard = 8,
         Thief = 9,
+        Candidate = 10, // STEP 055 hiring candidate (becomes a Worker with a new id when hired)
     }
 }

@@ -27,4 +27,5 @@ MonoBehaviour:
     _min: 5
     _max: 25
   _hireCost: 100
+  _candidateWeight: 35
   _summary: Cheap to hire and pay. Weak at everything.

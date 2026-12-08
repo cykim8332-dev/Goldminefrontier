@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0c03309a6f742c4584e4ddc2eca4d86, type: 3}
+  m_Name: WorkerNames_English
+  m_EditorClassIdentifier: GoldMineFrontier.Data::GoldMineFrontier.Data.WorkerNamesDefinition
+  _definitionId: worker.names_english
+  _displayName: English Names
+  _firstNames:
+  - Jack
+  - Rosa
+  - Sam
+  - Ella
+  - Hank
+  - Mabel
+  - Otis
+  - Ruby
+  - Wade
+  - June
+  - Clyde
+  - Hazel
+  - Silas
+  - Iris
+  - Gus
+  - Nell
+  - Amos
+  - Cora
+  - Eli
+  - Ada
+  - Jesse
+  - Lottie
+  - Walt
+  - Daisy
+  - Abe
+  - Flora
+  - Cal
+  - Edna
+  - Roy
+  - Opal
+  _lastNames:
+  - Miller
+  - Diaz
+  - Carter
+  - Hayes
+  - Brooks
+  - Turner
+  - Walsh
+  - Porter
+  - Reed
+  - Mason
+  - Fisher
+  - Barlow
+  - Cooper
+  - Grant
+  - Hale
+  - Lowe
+  - Murphy
+  - Nash
+  - Quinn
+  - Rhodes
+  - Sloan
+  - Tate
+  - Vance
+  - Webb
+  - Young
+  - Boone
+  - Crane
+  - Dalton
+  - Foster
+  - Garrett

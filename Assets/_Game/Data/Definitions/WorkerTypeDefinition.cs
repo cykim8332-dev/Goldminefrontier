@@ -16,6 +16,7 @@ namespace GoldMineFrontier.Data
         public const int StatMin = 0;
         public const int StatMax = 100;
         public const int MaxSummaryLength = 80;
+        public const int MaxCandidateWeight = 100;
 
         [Header("Stat ranges for generated candidates (0-100)")]
         [SerializeField] private IntRange _strength = new IntRange(30, 60);
@@ -26,6 +27,10 @@ namespace GoldMineFrontier.Data
         [Header("Money")]
         [Tooltip("One-time cost to hire, dollars. Daily salary comes from the stats (worker rules card).")]
         [Min(0)] [SerializeField] private long _hireCost = 200;
+
+        [Header("Hiring market")]
+        [Tooltip("How often this type appears among candidates, compared with the other types (0 = never). STEP 055: rookie 35, strong 20, enduring 20, technician 15, veteran 10.")]
+        [Range(0, MaxCandidateWeight)] [SerializeField] private int _candidateWeight = 20;
 
         [Header("Hiring screen")]
         [Tooltip("Short strengths / weaknesses line shown on the candidate card (English for now: the UI font has no Korean).")]
@@ -38,6 +43,9 @@ namespace GoldMineFrontier.Data
         public long HireCost => _hireCost;
         public string Summary => _summary;
 
+        /// <summary>Relative chance to appear as a hiring candidate (STEP 055).</summary>
+        public int CandidateWeight => _candidateWeight;
+
         protected override void ValidateValues(List<string> errors)
         {
             CheckStat(errors, "Strength", _strength);
@@ -45,6 +53,7 @@ namespace GoldMineFrontier.Data
             CheckStat(errors, "Skill", _skill);
             CheckStat(errors, "Technique", _technique);
             DefinitionChecks.MoneyAmount(errors, "Hire cost", _hireCost);
+            DefinitionChecks.InRange(errors, "Candidate weight", _candidateWeight, 0, MaxCandidateWeight);
             if (string.IsNullOrWhiteSpace(_summary))
             {
                 errors.Add("Summary is empty.");

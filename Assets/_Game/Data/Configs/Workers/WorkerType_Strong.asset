@@ -27,4 +27,5 @@ MonoBehaviour:
     _min: 10
     _max: 30
   _hireCost: 300
+  _candidateWeight: 20
   _summary: Breaks rock fast. Little skill with machines.

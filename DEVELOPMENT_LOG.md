@@ -416,3 +416,11 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 297/297(신규 WorkerTypeTests 13: 5종 유효·키, 유형별 범위·채용비, 효율·급여 범위 = 규칙 계산, **유형마다 가장 잘하는 것이 다름**, 모든 후보 능력치 유효; DefinitionTests 급여 범위 검사 → 장단점 줄 검사로 교체) / PlayMode 102/102(WorkerSystemTests에 5종 확인 추가). 화면 변화 없는 단계라 자동 테스트로 완료. EditorSettings 변경(KI-016)은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 054"`), GitHub push
 - 다음 작업: STEP 055 채용 후보 생성
+
+## STEP 055 — COMPLETED (2026-12-09)
+
+채용 후보 생성. 개발자 결정: **유형 등장 비율 신입 35 · 근력 20 · 지구력 20 · 장비 15 · 베테랑 10**, **영어 이름 목록**(지금 글꼴에 한글 없음). Core: EntityKind.Candidate = 10(끝에 추가), GameRandom(SplitMix64 — 같은 시드 = 같은 숫자, 모든 기기 동일, 상태가 숫자 하나라 저장·이어 쓰기 가능, Range·PickWeighted). Data: WorkerTypeDefinition에 후보 등장 가중치(CandidateWeight) 추가·5종 카드에 결정값, WorkerNamesDefinition(이름 11자·성 12자 이내, 글자·-·' 만, 중복 검사) + 카드 WorkerNames_English(30 × 30 = 900가지). Workers: WorkerCandidate(Candidate ID·이름·유형·능력치·급여·채용비, IsValid), CandidateGenerator(가중치로 유형 → 유형 범위 안 능력치 → 이름 → 능력치 급여·채용비, 설정 검사), WorkerSystem(이름 카드 연결, Candidates, NewCandidateId — 유형은 Inspector 순서로 넘겨 같은 시드 = 같은 후보 보장). 장면 GameBootstrap/Workers에 이름 카드 지정. 예: 시드 55 첫 후보 Gus Brooks(신입, 39/26/20/17, $75/일, 채용비 $100). 목록 크기·갱신 주기·중복 방지·저장은 STEP 056.
+문서: PROJECT_STRUCTURE(클래스·정의·테스트 표, ID 종류, 설정 카드 목록), GAME_DESIGN(채용 후보 줄).
+테스트: 컴파일 오류·경고 0 / EditMode 309/309(신규 GameRandomTests 4: 기준값 고정·같은 시드·상태 이어 쓰기·고른 분포·가중치; CandidateGeneratorTests 8: 결정값, **같은 시드 = 같은 후보**, 고정 시드 첫 후보 3명 고정값, 5,000명 유효·유형 범위·급여·채용비·이름, 범위 양끝 등장, **2만 명 유형 비율 = 결정값**, 가중치 0 제외, 잘못된 설정·ID 거부; IdSystemTests에 Candidate = 10 고정 확인) / PlayMode 102/102(WorkerSystemTests에 생성기·Candidate ID·후보 확인). 화면 변화 없는 단계라 자동 테스트로 완료. EditorSettings 변경(KI-016)은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 055"`), GitHub push
+- 다음 작업: STEP 056 채용 시장 및 후보 갱신
