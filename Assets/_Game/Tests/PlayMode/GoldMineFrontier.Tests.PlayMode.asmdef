@@ -20,6 +20,7 @@
     "GoldMineFrontier.Online",
     "GoldMineFrontier.UI",
     "UnityEngine.UI",
+    "Unity.TextMeshPro",
     "Unity.InputSystem"
   ],
   "includePlatforms": [],

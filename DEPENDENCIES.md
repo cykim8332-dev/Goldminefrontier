@@ -1,3 +1,4 @@
+| TMP Essential Resources(TextMeshPro 기본 자원, Unity 기본 제공 com.unity.ugui 2.0.0 안의 패키지에서 가져옴) | Assets/TextMesh Pro | 기본 글꼴 LiberationSans SDF·TMP 설정·셰이더(STEP 044 HUD). 영어·숫자만 들어 있음 — 한국어 현지화 때 한글 글꼴 별도 추가 | 무료(LiberationSans: SIL OFL 1.1, Unity 패키지 라이선스) |
 # DEPENDENCIES — 버전·패키지·도구·서비스
 
 > 패키지·도구·서비스를 추가·변경·제거하면 이 문서를 갱신한다. 유료 항목은 설치 전 개발자 승인 필요. (기준일 2026-12-06, STEP 015 점검 결과)

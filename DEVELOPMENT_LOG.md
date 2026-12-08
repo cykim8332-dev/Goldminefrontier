@@ -300,3 +300,12 @@ STEP 040 작업 중 발견: 저장 대상 표에 `core.time`(STEP 037~038 계획
 테스트: 컴파일 오류·경고 0 / EditMode 194/194(신규 InventoryTransferTests 7: 양쪽 함께·총량 보존·알림 순서와 시점, 이동 가능 수량, 부족 시 전부 거절·재시도, 같은 거래 한 번만, 잘못된 이전 9종 거절, **고정 난수 2,000번 이동 후에도 총량 그대로·모든 저장소 0~용량**, 저장·불러오기 후 이동 반복 안 됨) / PlayMode 78/78(InventorySystemTests에 장면 이동 테스트 1개 추가, 테스트마다 재고를 새 게임 상태로 초기화하도록 보강) / 콘솔 경고는 중복 거절을 일부러 시험하는 테스트 로그뿐 / 설정 에셋 Git 변경 없음. 화면 변화 없는 단계라 자동 테스트로 완료.
 - Git: 이 단계 커밋(`git log --grep "STEP 043"`), GitHub push
 - 다음 작업: STEP 044 경제·재고 HUD 및 자동 테스트
+
+## STEP 044 — TEST_PENDING (2026-12-08)
+
+경제·재고 HUD 및 자동 테스트. 개발자 결정: **위쪽 가로 한 줄**, 광석은 **원광석 양 / 용량**. 글자는 영어 기본(GAME_DESIGN). TextMeshPro 기본 자원(TMP Essential Resources) 가져옴 → Assets/TextMesh Pro(글꼴은 Git LFS). UI/Hud: HudController(자금·날짜/시각·금 합계·원광석 합계/용량·일시 정지·1·2·3배 버튼, 매 프레임 값을 읽고 바뀐 것만 다시 그림, 배속 버튼은 재개 포함, 켜진 버튼 주황), HudFormat(글자 형식, 내림), SafeAreaFitter(노치·펀치홀 피하기 — KI-003 해결). 장면: HUD 캔버스(기준 1920×1080, 높이 맞춤, 바 높이 110, 버튼 96×90 ≈ 9 mm, 글자 자동 크기 22~40). 에디터 2400×1080(A52s와 같은 비율) 화면 확인: 한 줄에 모두 들어가고 광산 전체가 바 아래로 보임.
+문서: DEVELOPMENT_RULES "화면 UI" 규칙, DEPENDENCIES(TMP 기본 자원), ART_GUIDE(임시 HUD 색), KNOWN_ISSUES KI-003 해결, PROJECT_STRUCTURE(클래스·테스트 표, 장면 구성).
+테스트: 컴파일 오류·경고 0 / EditMode 198/198(신규 HudFormatTests 4) / PlayMode 84/84(신규 HudTests 6: HUD 구성·안전 영역, 처음 값, 돈·재고·시간 변화 반영, **거래 실패·재고 초과·중복 거래 시 화면 값 그대로**, 일시 정지·배속 버튼, 버튼 위 터치는 UI) / 설정 에셋 Git 변경 없음.
+- 개발자 확인 필요: 휴대폰에서 HUD가 노치·펀치홀에 가리지 않는지, 글자 크기·버튼 누르기 편한지, 배속 버튼이 동작하는지(시각이 빨라지고 멈추는지), 바 위를 끌어도 지도가 움직이지 않는지
+- Git: 이 단계 커밋(`git log --grep "STEP 044"`), GitHub push
+- 다음 작업: 개발자 확인 후 STEP 044 COMPLETED → PHASE 06 STEP 045 광맥 설정 데이터

@@ -7,7 +7,7 @@
 | ID | 내용 | 관련 파일/위치 | 심각도 | 해결 시점 | 상태 |
 |---|---|---|---|---|---|
 | KI-001 | ClaudeCodeForUnity의 구식 API 경고 CS0618 4건 (GetApplicationIdentifier 등). 서드파티라 수정하지 않음 | Assets/DropBearGames/ClaudeCodeForUnity/Editor/Tools/ProjectSettingsTool.cs | 낮음 | 도구 업데이트 시 | 미해결 |
-| KI-003 | 안전 영역 밖까지 렌더링(renderOutsideSafeArea = on) → 노치·펀치홀에 UI가 가려질 수 있음 | ProjectSettings (Android) | 중간 | UI 단계(STEP 044 HUD / 120) | 미해결 |
+| KI-003 | 안전 영역 밖까지 렌더링(renderOutsideSafeArea = on) → 노치·펀치홀에 UI가 가려질 수 있음 | ProjectSettings (Android) | 중간 | UI 단계(STEP 044 HUD / 120) | 해결(STEP 044: SafeAreaFitter로 HUD를 안전 영역 안에 둠, 이후 모든 UI도 SafeArea 안 — 개발 규칙. 3D 화면은 그대로 끝까지 그림) |
 | KI-004 | 미사용 패키지 유지 중: AI Inference, Version Control(collab-proxy), Multiplayer Center, Rider (개발자 결정) | Packages/manifest.json | 낮음 | 필요 시 재검토 | 미해결 |
 | KI-005 | 프로젝트가 HDD에 있어 첫 빌드 약 25분, 이후 약 7분. C: SSD 여유 약 54GB | D:\user\Goldminefrontier | 낮음 | 필요 시 SSD 이전 검토 | 미해결 |
 | KI-007 | Unity Personal 라이선스 조건(매출·투자 한도)을 출시 전 공식 문서로 재확인 필요 | — | 중간 | STEP 146 출시 준비 | 미해결 |
