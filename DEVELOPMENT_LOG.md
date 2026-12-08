@@ -316,3 +316,11 @@ STEP 040 작업 중 발견: 저장 대상 표에 `core.time`(STEP 037~038 계획
 PHASE 05(게임 시간·자금·재고, STEP 037~044) 완료 → 마일스톤 "게임 핵심 기반(카메라, 시간, 자금, 재고)" 달성.
 - Git: 이 완료 커밋(`git log --grep "STEP 044"`), GitHub push
 - 다음 작업: PHASE 06 STEP 045 광맥 설정 데이터
+
+## STEP 045 — COMPLETED (2026-12-08)
+
+광맥 설정 데이터(PHASE 06 시작). 광맥 설정 카드(OreVeinDefinition)는 STEP 025·041에서 이미 있었기 때문에 이번에는 점검·보강. 개발자 결정: **시험 광맥 값 유지**(A 800 t·4 g/t·경도 3·난이도 3·최대 3명 = 크고 쉬움 / B 500 t·9 g/t·경도 6·난이도 5·최대 2명 = 작지만 금이 많고 단단함, 균형은 STEP 049 후 조정). OreVeinDefinition: 매장량 범위 1~100,000 t 추가(전에는 0보다 크기만 하면 됨), MinLevel 상수, TotalGoldMilligrams(전체 매장량 속 금, 내림, 잘못된 값이면 0), 설명·툴팁에 범위와 사용 단계 정리. 광맥 카드 에셋 값은 그대로.
+문서: GAME_DESIGN 광맥 줄(범위·시험 광맥 성격), PROJECT_STRUCTURE(클래스·테스트 표). PROJECT_STRUCTURE 정리: STEP 041~044 때 문서 수정 도구가 표에 넣어야 할 줄 6개를 문서 맨 위에 넣었던 것을 발견해 3절 표 안으로 옮기고, Inventory 줄의 STEP 043 설명을 복구(내용 손실 없음).
+테스트: 컴파일 오류 0 / EditMode 204/204(신규 OreVeinDefinitionTests 6: 특성이 다른 광맥 만들기·값 유지, 범위 끝값 허용, 범위 밖·NaN·무한대 15종 보고, 잘못된 값은 0, 시험 광맥 A·B 유효·성격 다름·금 3,200 g/4,500 g, 모든 광맥 카드 유효·ID 중복 없음) / PlayMode 84/84 / 설정 에셋 Git 변경 없음. 테스트 실행 중 Unity가 바꾼 EditorSettings(플레이 모드 옵션)는 커밋하지 않음. 화면 변화 없는 단계라 자동 테스트로 완료.
+- Git: 이 단계 커밋(`git log --grep "STEP 045"`), GitHub push
+- 다음 작업: STEP 046 광맥 런타임 상태

@@ -4,9 +4,9 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 ## 현재 위치
-- 마지막 완료: STEP 044 (2026-12-08) — PHASE 05 완료, 마일스톤 "게임 핵심 기반" 달성
+- 마지막 완료: STEP 045 (2026-12-08) — PHASE 06 시작
 - 진행 중: 없음 (다음 단계 승인 대기)
-- 다음 예정: STEP 045 (광맥 설정 데이터) — PHASE 06 시작
+- 다음 예정: STEP 046 (광맥 런타임 상태)
 
 ## 승인된 계획 변경 기록
 
@@ -108,7 +108,7 @@
 
 | 단계 | 이름 | 상태 | 완료일 |
 |---|---|---|---|
-| 045 | 광맥 설정 데이터 | NOT_STARTED |  |
+| 045 | 광맥 설정 데이터 | COMPLETED | 2026-12-08 |
 | 046 | 광맥 런타임 상태 | NOT_STARTED |  |
 | 047 | 광맥 Prefab 및 배치 | NOT_STARTED |  |
 | 048 | 광맥 상세 정보 UI | NOT_STARTED |  |
