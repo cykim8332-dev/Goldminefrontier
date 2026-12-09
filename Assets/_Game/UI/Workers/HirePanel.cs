@@ -238,6 +238,12 @@ namespace GoldMineFrontier.UI
             {
                 _panel.SetActive(open);
             }
+            // The Hire button sits under the panel's bottom edge; hide it while
+            // the panel is open so its label does not show through the message.
+            if (_openButton != null && _openButton.gameObject.activeSelf == open)
+            {
+                _openButton.gameObject.SetActive(!open);
+            }
         }
 
         private static void SetText(TMP_Text text, string value)

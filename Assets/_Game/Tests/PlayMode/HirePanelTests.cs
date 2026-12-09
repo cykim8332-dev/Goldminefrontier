@@ -73,6 +73,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             _hire.OpenButton.onClick.Invoke();
             yield return null;
             Assert.IsTrue(_hire.IsOpen);
+            Assert.IsFalse(_hire.OpenButton.gameObject.activeSelf, "the Hire button hides while open so it never shows through");
             Assert.AreEqual(4, _hire.Cards.Count, "one card per market place");
             float y = _hire.Cards.Select(c => ScreenRect((RectTransform)c.transform).y).Distinct().Count();
             Assert.AreEqual(1, y, "the four cards are in one row");
@@ -83,6 +84,7 @@ namespace GoldMineFrontier.Tests.PlayMode
 
             _hire.CloseButton.onClick.Invoke();
             Assert.IsFalse(_hire.IsOpen, "X closes");
+            Assert.IsTrue(_hire.OpenButton.gameObject.activeSelf, "the Hire button comes back");
         }
 
         [Test]
