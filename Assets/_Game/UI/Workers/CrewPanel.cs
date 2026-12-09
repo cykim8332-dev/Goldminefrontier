@@ -27,6 +27,7 @@ namespace GoldMineFrontier.UI
         [Header("Header")]
         [SerializeField] private TMP_Text _workerCountText;
         [SerializeField] private TMP_Text _payrollText;
+        [SerializeField] private TMP_Text _nextPayText;
         [SerializeField] private TMP_Text _messageText;
 
         [Header("List and details")]
@@ -46,6 +47,8 @@ namespace GoldMineFrontier.UI
         private GameId _pending;
         private int _shownCount = -1;
         private long _shownPayroll = -1;
+        private long _shownOwed = -1;
+        private string _shownNextPay;
         private bool _redraw = true;
 
         public bool IsOpen => _panel != null && _panel.activeSelf;
@@ -54,6 +57,7 @@ namespace GoldMineFrontier.UI
         public Button CloseButton => _closeButton;
         public TMP_Text WorkerCountText => _workerCountText;
         public TMP_Text PayrollText => _payrollText;
+        public TMP_Text NextPayText => _nextPayText;
         public TMP_Text MessageText => _messageText;
         public TMP_Text ConfirmText => _confirmText;
         public Button ConfirmYes => _confirmYes;
@@ -108,6 +112,8 @@ namespace GoldMineFrontier.UI
             SetText(_messageText, "");
             _shownIds.Clear();
             _shownCount = -1;
+            _shownOwed = -1;
+            _shownNextPay = null;
             _shownPayroll = -1;
             _redraw = true;
             CloseConfirm();
@@ -173,9 +179,10 @@ namespace GoldMineFrontier.UI
                 }
                 if (i < ids.Count && roster.TryGet(ids[i], out WorkerState worker))
                 {
-                    if (listChanged || _rows[i].WorkerId != worker.Id)
+                    bool unpaid = workers.Payroll != null && workers.Payroll.IsUnpaid(worker.Id);
+                    if (listChanged || _rows[i].WorkerId != worker.Id || _rows[i].IsUnpaid != unpaid)
                     {
-                        _rows[i].Show(worker, WorkerAbility.MiningEfficiency(workers.Rules, worker.Stats), worker.Id == _selected);
+                        _rows[i].Show(worker, WorkerAbility.MiningEfficiency(workers.Rules, worker.Stats), worker.Id == _selected, unpaid);
                     }
                     else if (_rows[i].IsSelected != (worker.Id == _selected))
                     {
@@ -196,7 +203,8 @@ namespace GoldMineFrontier.UI
             {
                 if (roster.TryGet(_selected, out WorkerState selected))
                 {
-                    _detail.Show(selected, WorkerAbility.MiningEfficiency(workers.Rules, selected.Stats), workers.Dismissal.DescribeJob(selected.Id));
+                    _detail.Show(selected, WorkerAbility.MiningEfficiency(workers.Rules, selected.Stats), workers.Dismissal.DescribeJob(selected.Id),
+                        workers.Payroll != null ? workers.Payroll.Owed(selected.Id) : 0);
                 }
                 else if (!_detail.IsEmpty || listChanged)
                 {
@@ -211,10 +219,19 @@ namespace GoldMineFrontier.UI
                 SetText(_workerCountText, HireFormat.WorkerCountText(roster.Count, max));
             }
             long payroll = roster.TotalDailySalary;
-            if (payroll != _shownPayroll)
+            long owed = workers.Payroll != null ? workers.Payroll.TotalOwed : 0;
+            if (payroll != _shownPayroll || owed != _shownOwed)
             {
                 _shownPayroll = payroll;
-                SetText(_payrollText, CrewFormat.PayrollText(payroll));
+                _shownOwed = owed;
+                SetText(_payrollText, CrewFormat.PayrollText(payroll, owed));
+            }
+            long minutes = GameTimeSystem.Current != null && GameTimeSystem.Current.Clock != null ? GameTimeSystem.Current.Clock.TotalMinutes : 0;
+            string nextPay = CrewFormat.NextPayText(minutes);
+            if (nextPay != _shownNextPay)
+            {
+                _shownNextPay = nextPay;
+                SetText(_nextPayText, nextPay);
             }
         }
 

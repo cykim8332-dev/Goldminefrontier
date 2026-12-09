@@ -60,6 +60,9 @@ namespace GoldMineFrontier.Workers
         /// <summary>Dismisses workers: releases their vein places, removes them, no money involved (STEP 059, valid after start).</summary>
         public WorkerDismissal Dismissal { get; private set; }
 
+        /// <summary>Pays wages every game midnight; unpaid workers keep owed wages (STEP 060, valid after start).</summary>
+        public Payroll Payroll { get; private set; }
+
         public string SystemName => "Workers";
 
         public int InitOrder => SystemInitOrder.DependentDomains;
@@ -140,6 +143,7 @@ namespace GoldMineFrontier.Workers
                 name => Roster != null && Roster.HasWorkerNamed(name), FindType, bootstrap.Events);
             Hiring = new WorkerHiring(Market, Roster, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, _rules.MaxWorkers, bootstrap.Events);
             Dismissal = new WorkerDismissal(Roster, new IWorkerLinks[] { new VeinWorkerLinks(MiningSystem.Current.Veins) }, bootstrap.Events);
+            Payroll = new Payroll(Roster, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, CurrentDay, bootstrap.Events);
             _events = bootstrap.Events;
             _events.Subscribe<GameDayStartedEvent>(OnDayStarted);
             Current = this;
@@ -161,6 +165,7 @@ namespace GoldMineFrontier.Workers
             Market = null;
             Hiring = null;
             Dismissal = null;
+            Payroll = null;
         }
 
         /// <summary>A new, never-used hiring candidate id (STEP 055).</summary>
@@ -175,6 +180,7 @@ namespace GoldMineFrontier.Workers
 
         private void OnDayStarted(GameDayStartedEvent e)
         {
+            Payroll?.OnDayStarted(e.Day); // the finished day is paid before the new candidate list
             Market?.OnDayStarted(e.Day);
         }
 

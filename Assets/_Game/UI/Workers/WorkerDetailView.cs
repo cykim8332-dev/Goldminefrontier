@@ -29,6 +29,9 @@ namespace GoldMineFrontier.UI
         [SerializeField] private TMP_Text _fatigueText;
         [SerializeField] private TMP_Text _jobText;
 
+        [Tooltip("Red unpaid-wages line (STEP 060), empty when paid up.")]
+        [SerializeField] private TMP_Text _owedText;
+
         [Header("Fire button")]
         [SerializeField] private Button _fireButton;
 
@@ -44,6 +47,7 @@ namespace GoldMineFrontier.UI
         public TMP_Text ExperienceText => _experienceText;
         public TMP_Text FatigueText => _fatigueText;
         public TMP_Text JobText => _jobText;
+        public TMP_Text OwedText => _owedText;
         public Image Portrait => _portrait;
 
         /// <summary>Stat value text, 0 strength, 1 endurance, 2 skill, 3 technique.</summary>
@@ -53,7 +57,7 @@ namespace GoldMineFrontier.UI
         public RectTransform StatFill(int index) => _statFills[index];
 
         /// <summary>Shows a worker; called every frame while open, texts only change when the values do.</summary>
-        public void Show(WorkerState worker, int miningPermille, string job)
+        public void Show(WorkerState worker, int miningPermille, string job, long owed = 0)
         {
             WorkerId = worker.Id;
             SetActive(_content, true);
@@ -87,6 +91,7 @@ namespace GoldMineFrontier.UI
             SetText(_experienceText, CrewFormat.ExperienceText(worker.Experience));
             SetText(_fatigueText, CrewFormat.FatigueText(worker.Fatigue));
             SetText(_jobText, CrewFormat.JobText(job));
+            SetText(_owedText, CrewFormat.OwedText(owed));
             if (_fireButton != null)
             {
                 _fireButton.interactable = true;

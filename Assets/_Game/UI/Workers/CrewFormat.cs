@@ -20,6 +20,40 @@ namespace GoldMineFrontier.UI
         /// <summary>"Payroll $170 / day" (all daily salaries).</summary>
         public static string PayrollText(long totalDailySalary) => "Payroll " + Money.Format(totalDailySalary) + " / day";
 
+        /// <summary>Red color for unpaid wages (rich text).</summary>
+        public const string UnpaidColor = "#F06A5A";
+
+        public const string UnpaidMark = "Unpaid";
+
+        /// <summary>"Payroll $170 / day", with " · Owed $120" in red when wages are owed (STEP 060).</summary>
+        public static string PayrollText(long totalDailySalary, long owed)
+        {
+            string text = PayrollText(totalDailySalary);
+            return owed > 0 ? text + "  <color=" + UnpaidColor + ">Owed " + Money.Format(owed) + "</color>" : text;
+        }
+
+        /// <summary>"Next pay in 5h 07m": game time until the next midnight, when wages are paid (STEP 060).</summary>
+        public static string NextPayText(long totalMinutes)
+        {
+            long minutes = GameClock.MinutesPerDay - (totalMinutes % GameClock.MinutesPerDay + GameClock.MinutesPerDay) % GameClock.MinutesPerDay;
+            long hours = minutes / GameClock.MinutesPerHour;
+            long rest = minutes % GameClock.MinutesPerHour;
+            return "Next pay in " + (hours > 0 ? hours + "h " + rest.ToString("00", System.Globalization.CultureInfo.InvariantCulture) + "m" : rest + "m");
+        }
+
+        /// <summary>The unpaid line on the details: "Unpaid: $89 owed. Not working until paid." or empty.</summary>
+        public static string OwedText(long owed) => owed > 0 ? "Unpaid: " + Money.Format(owed) + " owed. Not working until paid." : "";
+
+        /// <summary>The payday notice, or null when there was nobody to pay.</summary>
+        public static string PaidNotice(PayrollPaidEvent e)
+        {
+            if (e.UnpaidWorkers > 0)
+            {
+                return "Not enough money for wages: " + e.UnpaidWorkers + (e.UnpaidWorkers == 1 ? " worker" : " workers") + " unpaid, " + Money.Format(e.OwedTotal) + " owed";
+            }
+            return e.PaidTotal > 0 ? "Paid wages " + Money.Format(e.PaidTotal) : null;
+        }
+
         /// <summary>"XP 1,250".</summary>
         public static string ExperienceText(long experience) => "XP " + experience.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
 

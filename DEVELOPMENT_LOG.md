@@ -471,3 +471,12 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 343/343 / PlayMode 115/115(구현 커밋 때 실행) / 실기기 확인: 통과(개발자 확인완료). 광부를 광맥에 배치하는 기능은 STEP 064라 "일하던 광부 해고 시 광맥 자리 해제"는 자동 테스트로만 확인.
 - Git: 완료 기록 커밋(`git log --grep "STEP 059"`), GitHub push
 - 다음 작업: STEP 060 급여 및 인력 경영 테스트
+
+## STEP 060 — TEST_PENDING (2026-12-09)
+
+급여 및 인력 경영 테스트. 개발자 결정: **매일 자정, 그 순간 고용된 광부에게 하루치 전액**, **돈이 모자라면 밀린 급여 기록·일 멈춤(Unpaid)**, **Crew 화면 표시 + 지급 알림**. Workers: Payroll(ISaveable `workers.payroll` v1, 유일한 급여 지급 장소 — 끝난 날을 한 번만 지급(PaidThroughDay), 밀린 급여 먼저(`wage.backpay`) → 하루 급여(`wage.daily`), 명부 순서, 지급마다 새 거래 번호, 자금은 0 밑으로 안 감, 못 받은 광부는 밀린 급여로 기록·IsUnpaid, 해고하면 밀린 급여 사라짐, 새 게임은 지난 날 지급 안 함, 손상 데이터 거부), PayrollPaidEvent, PayrollSaveData, OwedWageSaveData, WorkerSystem.Payroll(날 시작 이벤트에서 급여 먼저 → 새 후보 목록). UI: CrewPanel 머리줄 Next pay in·Owed(빨강), 목록 Unpaid(빨강)·상세 밀린 금액, PayrollNotice(자정 알림 4초, 모자라면 빨강), CrewFormat 급여 글자. 장면: CrewPanel/NextPayText, Detail/OwedText, SafeArea/PayrollNotice, HUD 루트에 PayrollNotice. 일을 시키는 규칙은 STEP 064부터 IsUnpaid를 확인(DEVELOPMENT_RULES 33).
+**인력 구성별 비용 비교**(4명, 유형 능력치 범위 가운데, 30일 = 채용비 + 급여 30일): 신입 $75/일·4명 $300/일·채용 $400·채굴 75%·100% 채굴당 $100.0/일·30일 $9,400 | 근력형 $95·$380·$1,200·103%·$92.2·$12,600 | 지구력형 $97·$388·$1,000·89%·$109.0·$12,640 | 장비 전문가 $106·$424·$1,800·102%·$103.4·$14,520 | 베테랑 $115·$460·$2,400·118%·$97.5·$16,200. 신입이 가장 싸고 베테랑이 가장 비쌈, 채굴 효율당 비용은 근력형이 가장 쌈(STEP 054 의도와 일치). 수치는 MVP 임시값.
+**작업 중 고친 것**: STEP 059 문서 PROJECT_STRUCTURE의 WorkerSystem 줄 끝 표 칸이 깨져 있던 것("| STEP 052·…·057 |·059 |")을 바로잡음.
+테스트: 컴파일 오류 0 / EditMode 355/355(신규 PayrollTests 11: 하루 한 번·같은 날/옛날 무시, 10일 = 10번, 돈 부족 → 밀린 급여·다음 날 먼저 지급, 해고하면 밀린 급여 사라짐, 저장 왕복·손상 거부, **40일 무작위 채용·해고 반복 → 쓴 돈 = 채용비 + 자정마다 고용된 광부 급여 합 정확히 일치**, 구성별 비용 비교; CrewFormatTests 1 추가) / PlayMode 117/117(CrewPanelTests 2 추가: Next pay·Owed·Unpaid 표시와 해소, 지급 알림·빨강·열린 화면 위) / 개발용 APK 빌드 성공(Builds/Android/step060_dev.apk) / 실기기(제가 화면을 찍어 확인): 2명 채용 후 Crew에 "Next pay in 17h 17m"·Payroll $172, 3배속으로 자정을 넘기자 $9,600 → $9,428(−$172)·"Paid wages $172" 알림·Next pay in 23h 53m. 돈 부족(Unpaid) 화면은 기기에서 돈을 줄일 방법이 아직 없어 자동 테스트로만 확인. **개발자 실기기 확인: 대기**. 빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 060"`), GitHub push
+- 다음 작업: 개발자 실기기 확인 → "확인완료" 후 STEP 060 COMPLETED → PHASE 07 끝, 다음 STEP 061(캐릭터 이동 기반), STEP 062 끝나면 실기기 확인 일정

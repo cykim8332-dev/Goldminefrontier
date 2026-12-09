@@ -56,6 +56,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             MiningSystem.Current?.Veins.ResetToNewGame();
             WorkerSystem.Current?.Roster.ResetToNewGame();
             WorkerSystem.Current?.Market.ResetToNewGame();
+            WorkerSystem.Current?.Payroll.ResetToNewGame();
             EconomySystem.Current?.Wallet?.ResetToNewGame();
         }
 
@@ -213,6 +214,59 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(0, _workers.Roster.Count);
             Assert.IsTrue(_crew.Detail.IsEmpty);
             Assert.IsTrue(_crew.EmptyList.activeSelf);
+        }
+
+        [Test]
+        public void Payroll_ShowsNextPay_OwedWages_AndUnpaidWorkers()
+        {
+            GameId a = HireOne();
+            GameId b = HireOne();
+            _workers.Roster.TryGet(a, out WorkerState wa);
+            _workers.Roster.TryGet(b, out WorkerState wb);
+            _crew.Open();
+            StringAssert.StartsWith("Next pay in ", _crew.NextPayText.text);
+            Assert.AreEqual(CrewFormat.PayrollText(wa.DailySalary + wb.DailySalary, 0), _crew.PayrollText.text);
+
+            // Only enough money for the first worker at midnight.
+            long target = wa.DailySalary;
+            Assert.AreEqual(MoneyResult.Success, _wallet.TrySpend(EconomySystem.Current.NewTransactionId(), _wallet.Balance - target, "test.set"));
+            Assert.IsTrue(_workers.Payroll.OnDayStarted(GameTimeSystem.Current.Clock.Day + 1));
+            _crew.Refresh();
+
+            Assert.AreEqual(0, _wallet.Balance);
+            Assert.AreEqual(HireFormat.MiningText(WorkerAbility.MiningEfficiency(_workers.Rules, wa.Stats)), _crew.Rows[0].MiningText.text, "paid: mining as usual");
+            Assert.AreEqual(CrewFormat.UnpaidMark, _crew.Rows[1].MiningText.text, "unpaid: red mark in the list");
+            Assert.AreEqual(CrewFormat.PayrollText(wa.DailySalary + wb.DailySalary, wb.DailySalary), _crew.PayrollText.text, "owed total in the header");
+            Assert.AreEqual("", _crew.Detail.OwedText.text);
+            _crew.Rows[1].Button.onClick.Invoke();
+            Assert.AreEqual(CrewFormat.OwedText(wb.DailySalary), _crew.Detail.OwedText.text);
+
+            // Paid up the next midnight: the marks go away.
+            Assert.AreEqual(MoneyResult.Success, _wallet.TryAdd(EconomySystem.Current.NewTransactionId(), 10000, "test.set"));
+            Assert.IsTrue(_workers.Payroll.OnDayStarted(GameTimeSystem.Current.Clock.Day + 2));
+            _crew.Refresh();
+            Assert.IsFalse(_crew.Rows[1].IsUnpaid);
+            Assert.AreEqual("", _crew.Detail.OwedText.text);
+            Assert.AreEqual(CrewFormat.PayrollText(wa.DailySalary + wb.DailySalary, 0), _crew.PayrollText.text);
+        }
+
+        [Test]
+        public void PaydayNotice_ShowsTheWages_RedWhenShort()
+        {
+            var notice = Object.FindAnyObjectByType<PayrollNotice>();
+            Assert.IsNotNull(notice, "payday notice in the scene");
+            Assert.IsFalse(notice.IsShowing);
+            GameBootstrap.Instance.Events.Publish(new PayrollPaidEvent(1, 280, 3, 0, 0));
+            Assert.IsTrue(notice.IsShowing);
+            Assert.AreEqual("Paid wages $280", notice.Text.text);
+            GameBootstrap.Instance.Events.Publish(new PayrollPaidEvent(2, 0, 0, 2, 190));
+            StringAssert.StartsWith("Not enough money for wages", notice.Text.text);
+            Assert.Greater(notice.Text.color.r, notice.Text.color.g, "red when short");
+            notice.Hide();
+            GameBootstrap.Instance.Events.Publish(new PayrollPaidEvent(3, 0, 0, 0, 0));
+            Assert.IsFalse(notice.IsShowing, "nothing when nobody is hired");
+            var rect = (RectTransform)notice.Text.transform.parent;
+            Assert.AreEqual(rect.parent.childCount - 1, rect.GetSiblingIndex(), "drawn above the open screens");
         }
 
         [Test]

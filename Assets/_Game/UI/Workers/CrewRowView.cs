@@ -15,6 +15,8 @@ namespace GoldMineFrontier.UI
     {
         private static readonly Color Normal = new Color(0.16f, 0.17f, 0.19f, 1f);
         private static readonly Color Selected = new Color(0.30f, 0.27f, 0.16f, 1f);
+        private static readonly Color MiningTextColor = new Color(0.70f, 0.72f, 0.75f, 1f);
+        private static readonly Color UnpaidTextColor = new Color(0.94f, 0.42f, 0.35f, 1f);
 
         [SerializeField] private Button _button;
         [SerializeField] private Image _background;
@@ -28,6 +30,9 @@ namespace GoldMineFrontier.UI
         public Core.GameId WorkerId { get; private set; }
 
         public bool IsSelected { get; private set; }
+
+        /// <summary>The worker is owed wages: the line shows a red "Unpaid" instead of mining (STEP 060).</summary>
+        public bool IsUnpaid { get; private set; }
         public Button Button => _button;
         public TMP_Text NameText => _nameText;
         public TMP_Text TypeText => _typeText;
@@ -35,7 +40,7 @@ namespace GoldMineFrontier.UI
         public TMP_Text InitialsText => _initialsText;
         public Image Portrait => _portrait;
 
-        public void Show(WorkerState worker, int miningPermille, bool selected)
+        public void Show(WorkerState worker, int miningPermille, bool selected, bool unpaid = false)
         {
             WorkerId = worker.Id;
             if (!gameObject.activeSelf)
@@ -54,7 +59,12 @@ namespace GoldMineFrontier.UI
             {
                 _typeText.color = color;
             }
-            SetText(_miningText, HireFormat.MiningText(miningPermille));
+            IsUnpaid = unpaid;
+            SetText(_miningText, unpaid ? CrewFormat.UnpaidMark : HireFormat.MiningText(miningPermille));
+            if (_miningText != null)
+            {
+                _miningText.color = unpaid ? UnpaidTextColor : MiningTextColor;
+            }
             SetSelected(selected);
         }
 
@@ -71,6 +81,7 @@ namespace GoldMineFrontier.UI
         {
             WorkerId = Core.GameId.None;
             IsSelected = false;
+            IsUnpaid = false;
             if (gameObject.activeSelf)
             {
                 gameObject.SetActive(false);

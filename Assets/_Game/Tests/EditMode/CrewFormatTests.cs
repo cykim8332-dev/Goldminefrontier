@@ -27,5 +27,22 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual("That worker is no longer hired.", CrewFormat.ResultText(DismissResult.UnknownWorker, "x"));
             StringAssert.Contains("LinksRemain", CrewFormat.ResultText(DismissResult.LinksRemain, "x"));
         }
+
+        [Test]
+        public void PayrollTexts_ReadAsExpected()
+        {
+            Assert.AreEqual("Payroll $280 / day", CrewFormat.PayrollText(280, 0));
+            Assert.AreEqual("Payroll $280 / day  <color=" + CrewFormat.UnpaidColor + ">Owed $120</color>", CrewFormat.PayrollText(280, 120));
+            Assert.AreEqual("Next pay in 17h 30m", CrewFormat.NextPayText(390), "06:30 on day 1");
+            Assert.AreEqual("Next pay in 1m", CrewFormat.NextPayText(1439));
+            Assert.AreEqual("Next pay in 24h 00m", CrewFormat.NextPayText(1440), "right after midnight");
+            Assert.AreEqual("Next pay in 23h 59m", CrewFormat.NextPayText(1440 * 3 + 1));
+            Assert.AreEqual("", CrewFormat.OwedText(0));
+            Assert.AreEqual("Unpaid: $89 owed. Not working until paid.", CrewFormat.OwedText(89));
+            Assert.AreEqual("Paid wages $280", CrewFormat.PaidNotice(new PayrollPaidEvent(1, 280, 3, 0, 0)));
+            Assert.IsNull(CrewFormat.PaidNotice(new PayrollPaidEvent(1, 0, 0, 0, 0)), "no notice without workers");
+            Assert.AreEqual("Not enough money for wages: 1 worker unpaid, $95 owed", CrewFormat.PaidNotice(new PayrollPaidEvent(1, 80, 1, 1, 95)));
+            Assert.AreEqual("Not enough money for wages: 2 workers unpaid, $190 owed", CrewFormat.PaidNotice(new PayrollPaidEvent(1, 0, 0, 2, 190)));
+        }
     }
 }
