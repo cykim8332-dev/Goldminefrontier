@@ -504,3 +504,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 358/358(신규 MinerPrefabTests 2) / PlayMode 129/129(신규 MinerSpawnTests 6: 새 게임 광부 없음·등장 자리, 채용 → 하나·ID·이름·색·지도 위, 8명 떨어져 섬, 탭 선택·이름표·해고 즉시 사라짐, 새 게임·불러오기 후 맞춤, 장면 재로드 후 복원. 작업 중 색 비교가 소수점 끝자리 차이로 1번 실패 → 허용 오차 0.01로 고침) / 개발용 APK 빌드 성공(Builds/Android/step062_dev.apk) / 실기기(제가 화면을 찍어 확인, Galaxy A52s): 걸을 수 있는 지도 계산 **46 ms**, 3명 채용 → 광석 저장소 옆에 유형 색 광부 3명(보라·초록·보라), 초록 광부 탭 → 선택 테두리 + "Flora Miller" 이름표, Crew에서 1명 해고 → 그 광부만 바로 사라지고 2명 남음. **개발자 실기기 확인: 대기**. EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 062"`), GitHub push
 - 다음 작업: 개발자 실기기 확인 → "확인완료" 후 STEP 062 COMPLETED → STEP 063 광부 상태 머신
+
+## STEP 062 — COMPLETED (2026-12-09)
+
+개발자 실기기(Galaxy A52s) 확인 "확인완료": Hire로 채용하면 광석 저장소 옆에 유형 색 광부가 나타남, 광부를 탭하면 선택 테두리와 머리 위 이름표, 빈 곳 탭하면 사라짐, Crew에서 해고하면 그 광부만 바로 사라짐. 코드 변경 없음(구현 커밋 c9fbc6b).
+테스트: EditMode 358/358 / PlayMode 129/129(구현 커밋 때 실행) / 실기기 확인: 통과(개발자 확인완료). 기기 지도 계산 46 ms.
+- Git: 완료 기록 커밋(`git log --grep "STEP 062"`), GitHub push
+- 다음 작업: STEP 063 광부 상태 머신
