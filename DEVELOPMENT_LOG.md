@@ -480,3 +480,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 355/355(신규 PayrollTests 11: 하루 한 번·같은 날/옛날 무시, 10일 = 10번, 돈 부족 → 밀린 급여·다음 날 먼저 지급, 해고하면 밀린 급여 사라짐, 저장 왕복·손상 거부, **40일 무작위 채용·해고 반복 → 쓴 돈 = 채용비 + 자정마다 고용된 광부 급여 합 정확히 일치**, 구성별 비용 비교; CrewFormatTests 1 추가) / PlayMode 117/117(CrewPanelTests 2 추가: Next pay·Owed·Unpaid 표시와 해소, 지급 알림·빨강·열린 화면 위) / 개발용 APK 빌드 성공(Builds/Android/step060_dev.apk) / 실기기(제가 화면을 찍어 확인): 2명 채용 후 Crew에 "Next pay in 17h 17m"·Payroll $172, 3배속으로 자정을 넘기자 $9,600 → $9,428(−$172)·"Paid wages $172" 알림·Next pay in 23h 53m. 돈 부족(Unpaid) 화면은 기기에서 돈을 줄일 방법이 아직 없어 자동 테스트로만 확인. **개발자 실기기 확인: 대기**. 빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 060"`), GitHub push
 - 다음 작업: 개발자 실기기 확인 → "확인완료" 후 STEP 060 COMPLETED → PHASE 07 끝, 다음 STEP 061(캐릭터 이동 기반), STEP 062 끝나면 실기기 확인 일정
+
+## STEP 060 — COMPLETED (2026-12-09)
+
+개발자 실기기(Galaxy A52s) 확인 "확인완료": Crew 화면 Next pay 시간 감소, 자정에 "Paid wages" 알림과 돈이 하루 급여만큼 감소, 인원을 바꾸면 바뀐 인원만큼 지급. 코드 변경 없음(구현 커밋 895ed61). PHASE 07(광부 채용 및 인력 관리, STEP 054~060) 완료.
+테스트: EditMode 355/355 / PlayMode 117/117(구현 커밋 때 실행) / 실기기 확인: 통과(개발자 확인완료). 돈 부족(Unpaid) 화면은 자동 테스트로만 확인.
+- Git: 완료 기록 커밋(`git log --grep "STEP 060"`), GitHub push
+- 다음 작업: STEP 061 캐릭터 이동 기반(PHASE 08 시작, STEP 062 끝나면 실기기 확인)
