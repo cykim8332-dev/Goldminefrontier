@@ -13,6 +13,14 @@ namespace GoldMineFrontier.Tests.EditMode
     public class WorldScaleTests
     {
         [Test]
+        public void MinerWalkSpeed_IsTheDevelopersChoice()
+        {
+            Assert.AreEqual(2.5f, WorldScale.MinerWalkSpeed, "STEP 061 developer decision");
+            Assert.IsTrue(GoldMineFrontier.AI.CharacterMover.IsWithinArrival(new UnityEngine.Vector3(1f, 0f, 1f), new UnityEngine.Vector3(1.2f, 5f, 1.1f)), "height does not matter");
+            Assert.IsFalse(GoldMineFrontier.AI.CharacterMover.IsWithinArrival(UnityEngine.Vector3.zero, new UnityEngine.Vector3(0.31f, 0f, 0f)));
+        }
+
+        [Test]
         public void BaseUnits_AreFixed()
         {
             Assert.AreEqual(1f, WorldScale.MetersPerUnit);

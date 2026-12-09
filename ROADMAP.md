@@ -4,9 +4,9 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 ## 현재 위치
-- 마지막 완료: STEP 060 (2026-12-09)
-- 진행 중: 없음 (STEP 061 승인 대기)
-- 다음 예정: STEP 061 (캐릭터 이동 기반)
+- 마지막 완료: STEP 061 (2026-12-09)
+- 진행 중: 없음 (STEP 062 승인 대기)
+- 다음 예정: STEP 062 (광부 Prefab 및 데이터 연결 — 끝나면 실기기 확인)
 
 ## 승인된 계획 변경 기록
 
@@ -134,7 +134,7 @@
 
 | 단계 | 이름 | 상태 | 완료일 |
 |---|---|---|---|
-| 061 | 캐릭터 이동 기반 | NOT_STARTED |  |
+| 061 | 캐릭터 이동 기반 | COMPLETED | 2026-12-09 |
 | 062 | 광부 Prefab 및 데이터 연결 | NOT_STARTED |  |
 | 063 | 광부 상태 머신 | NOT_STARTED |  |
 | 064 | 광부 작업 배정 | NOT_STARTED |  |

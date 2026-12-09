@@ -487,3 +487,12 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 355/355 / PlayMode 117/117(구현 커밋 때 실행) / 실기기 확인: 통과(개발자 확인완료). 돈 부족(Unpaid) 화면은 자동 테스트로만 확인.
 - Git: 완료 기록 커밋(`git log --grep "STEP 060"`), GitHub push
 - 다음 작업: STEP 061 캐릭터 이동 기반(PHASE 08 시작, STEP 062 끝나면 실기기 확인)
+
+## STEP 061 — COMPLETED (2026-12-09)
+
+캐릭터 이동 기반(PHASE 08 시작). 개발자 결정: **광부 걷는 속도 초당 2.5 m**, **걸을 수 있는 지도는 게임 시작 때 계산**(구운 파일 없음). Core: WorldScale.MinerWalkSpeed 2.5. AI: NavMap(NavMeshSurface를 시작 때 BuildNavMesh·걸린 시간 기록, TrySnap 1 m, HasFullPath), CharacterMover(NavMeshAgent로 MoveTo — 지도 없음·지도 밖·길 없음은 출발 전 거절, 도착 0.3 m, 길 막힘 Blocked·3초 제자리 Stuck, Arrived·Failed 이벤트, Stop; 배속·일시 정지는 Time.timeScale을 그대로 따름), MoveState, MoveFailure. 장면 TestMine: Navigation(NavMeshSurface + NavMap, 물리 Collider 기준, Humanoid 기본 에이전트 — ProjectSettings 변경 없음), TestWalker(테스트 공간의 이동 시험 캡슐 — 광부 Prefab은 STEP 062), 건물 Body 5·광맥 Rock 2·트럭·굴착기에 Not Walkable 볼륨.
+**작업 중 찾아 고친 것**: ① 상자·구 Collider는 속이 빈 면으로 계산되어 건물 안쪽 바닥(y 0.02)과 지붕(y 3.02)이 걸을 수 있는 섬으로 남음(PlayMode 테스트 2개 실패로 발견) → 각 장애물에 NavMeshModifierVolume(Not Walkable) 추가. ② 지도를 Awake에서 만들면 볼륨이 아직 등록 전(OnEnable 전)이라 빠짐 → Start에서 만들도록 바꿈(실행 순서 -500이라 캐릭터 Start보다 먼저).
+에디터에서 지도 계산 시간 16~33 ms(실기기 시간은 STEP 062 기기 확인 때 로그로 측정). 광부를 실제로 걷게 하는 것은 STEP 063~064.
+테스트: 컴파일 오류 0 / EditMode 356/356(WorldScaleTests 1 추가) / PlayMode 123/123(신규 NavigationTests 6: 지도·장애물·경계, 건물 돌아가기, 속도 1배·3배·일시 정지, 걸을 수 없는 목적지 거절, Stop, 가는 길 막힘 포기) / 실기기 확인: 미실행(화면 변화가 없는 기반 단계 — STEP 062 끝나고 기기 확인). EditorSettings(KI-016) 변경은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 061"`), GitHub push
+- 다음 작업: STEP 062 광부 Prefab 및 데이터 연결(끝나면 실기기 확인)

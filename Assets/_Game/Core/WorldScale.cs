@@ -26,6 +26,10 @@ namespace GoldMineFrontier.Core
         /// <summary>Allowed miner height range (body variety), meters.</summary>
         public static readonly Vector2 MinerHeightRange = new Vector2(1.60f, 1.90f);
 
+        /// <summary>Miner walking speed in meters per real second at 1x game speed (STEP 061, developer decision: 2.5 — a bit
+        /// faster than a real walk so movement reads well in the quarter view; 2x and 3x speed it up through Time.timeScale).</summary>
+        public const float MinerWalkSpeed = 2.5f;
+
         /// <summary>Basic 10 t dump truck: width (X) x height (Y) x length (Z), meters.</summary>
         public static readonly Vector3 DumpTruckSize = new Vector3(2.6f, 3.0f, 7.0f);
 

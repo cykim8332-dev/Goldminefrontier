@@ -33,7 +33,7 @@ Assets/
 │  ├─ Economy/       중앙 자금·재고, 판매, 급여(중복 지출 방지)
 │  ├─ Construction/  그리드 배치, 도로, 철거, 업그레이드
 │  ├─ Combat/        경비원·도둑 전투, 명령
-│  ├─ AI/            유닛 판단과 이동
+│  ├─ AI/            유닛 판단과 이동 (STEP 061: NavMap 걸을 수 있는 지도 · CharacterMover 캐릭터 이동 · MoveState · MoveFailure)
 │  ├─ Input/         마우스·터치 → 공통 명령(이동·확대·회전·탭), 입력 잠시 끄기 (STEP 032)
 │  ├─ Raid/          도둑 습격, 도난·회수
 │  ├─ Online/        주간 랭킹, 서버 검증(MVP 이후)
@@ -139,7 +139,10 @@ Assets/
 | CrewRowView · WorkerDetailView | Assets/_Game/UI/Workers | 목록 한 줄(임시 초상화·이름·유형·Mining %, 선택 줄 강조) / 선택한 광부 상세(초상화·이름·유형·능력치 막대 4개·Mining·급여·XP·Fatigue·Job(작업 중이면 광맥 이름, 아니면 Idle)·빨간 Fire 버튼, 선택 없으면 "Select a worker") | STEP 059 |
 | CrewFormat | Assets/_Game/UI/Workers | 광부 목록 화면 글자(영어): "Payroll $170 / day", "XP 1,250", "Fatigue 35%", "Job: Idle", 확인 문구("Fire 이름?" + 채용비 안 돌려줌 + 하던 작업), 결과 문구. STEP 060: PayrollText(owed — 빨간 rich text), NextPayText("Next pay in 17h 30m"), OwedText, PaidNotice | STEP 059·060 |
 | PayrollNotice | Assets/_Game/UI/Workers | 급여 지급 알림(STEP 060, 개발자 결정): PayrollPaidEvent를 받으면 아래 가운데에 4초(실제 시간 — 3배속·일시정지에도 읽힘) "Paid wages $280", 모자라면 빨간 "Not enough money for wages: 2 workers unpaid, $190 owed". 고용 광부가 없으면 표시 안 함. 열린 화면 위에 그림. HUD 루트에 있음 | STEP 060 |
-| WorldScale | Assets/_Game/Core | 월드 크기 기준 상수: 1 unit = 1 m, 지면 y = 0, 건설 격자 셀 2 m, 광부 키 1.75 m(1.60~1.90), 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m, 도로 폭 2셀. CellsToMeters, IsOnGrid(격자 정렬 검사). 값 설명은 ART_GUIDE 3절 | STEP 030 |
+| NavMap | Assets/_Game/AI | 걸을 수 있는 지도(STEP 061, 개발자 결정: **게임 시작 때 계산**, 구운 파일 없음): NavMeshSurface를 Start에서 BuildNavMesh(실행 순서 -500 — 캐릭터보다 먼저, 건물 볼륨이 등록된 뒤), 걸린 시간 BuildMilliseconds, IsReady, Current. TrySnap(1 m 안의 걸을 수 있는 점), HasFullPath(끝까지 이어진 길) | STEP 061 |
+| CharacterMover | Assets/_Game/AI | 캐릭터 이동(STEP 061, NavMeshAgent 필요): MoveTo(목적지) — 지도 없음 NoNavMesh·지도 밖 TargetOffMap·길 없음 Unreachable은 움직이지 않고 거절(경고 로그), 이미 가까우면 바로 도착. 도착 판정 0.3 m, 가는 중 길이 막히면 한 번 다시 찾고 안 되면 Blocked, 3초(게임 시간) 동안 0.1 m도 못 가면 Stuck. Arrived·Failed 이벤트, Stop, 속도 기본 2.5 m/s(배속·일시 정지는 Time.timeScale로 따라감) | STEP 061 |
+| MoveState · MoveFailure (열거형) | Assets/_Game/AI | 이동 상태 Idle·Moving·Arrived·Failed / 실패 이유 None·NoNavMesh·TargetOffMap·Unreachable·Blocked·Stuck | STEP 061 |
+| WorldScale | Assets/_Game/Core | 월드 크기 기준 상수: 1 unit = 1 m, 지면 y = 0, 건설 격자 셀 2 m, 광부 키 1.75 m(1.60~1.90), 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m, 도로 폭 2셀, 광부 걷는 속도 2.5 m/s(STEP 061 MinerWalkSpeed). CellsToMeters, IsOnGrid(격자 정렬 검사). 값 설명은 ART_GUIDE 3절 | STEP 030·061 |
 | EntityStateChangedEvent | Assets/_Game/Core | 개체 상태 변경 알림: EntityId·Change(`모듈.항목`)·OldValue·NewValue | STEP 028 |
 | MoneyChangedEvent / InventoryChangedEvent | Assets/_Game/Economy | 자금 변경 알림(이전·이후·Delta·거래 ID·사유) / 재고 변경 알림(저장소 ID·자원 키(ResourceUnits.Key)·기본 단위 이전·이후·Delta·거래 ID). 발행은 Wallet(040)·Inventory(042)만 | STEP 028 |
 | SaveFileData / SaveSectionData | Assets/_Game/Save | 저장 파일 전체(formatVersion·gameVersion·savedAtUtc·구역 목록) / 시스템별 구역(key·version·json) | STEP 027 |
@@ -179,7 +182,7 @@ Assets/
 | SelectionMathTests / SelectionTests (테스트) | Tests/EditMode, Tests/PlayMode | 허용 범위 계산(화면 픽셀 → 실제 거리, 거리에 비례, 잘못된 입력 0), Selectable 레이어 8번 / 장면 설정(시설·광맥·광부·장비 종류, 충돌체 레이어, 땅·경계·테스트 공간 제외), 건물 탭 → 시설 선택·같은 물체 다시 탭은 변경 아님, 멀리서도 광부 탭 → 광부, 작은 물체 옆 탭도 선택, 빈 곳 탭 해제·멀면 선택 없음, 입력 차단 시 무시, 카메라 명령은 선택 안 바꿈, 회전·확대 후에도 정확, 테두리가 물체를 둘러싸고 해제 시 숨김, 멀리서 굵게, 없어진 물체 해제 | STEP 036 |
 | CameraPanTests (테스트) | Tests/PlayMode | 끌면 잡은 땅 지점이 손가락 밑에 그대로(5 cm 이내), 끄는 방향 반대로 시야 이동, 아무리 끌어도 광산 밖으로 못 나감, 놓으면 미끄러지다 4초 안에 멈춤, 멈춰 있다 놓으면 안 미끄러짐, 화면 누르기·입력 차단 시 멈춤, 확대·탭·회전 명령은 이동에 영향 없음 (+ QuarterViewMathTests 3: 지면 지점, 경계 제한, 감속) | STEP 033 |
 | GestureRecognizerTests / GameInputTests (테스트) | Tests/EditMode, Tests/PlayMode | 탭·길게 누름, 이동 거리 1:1, 마우스 = 한 손가락, 확대만·축소·회전만(서로 안 섞임), 두 손가락 뒤 남은 손가락 무시, 이동 중 두 번째 손가락, UI에서 시작한 제스처 무시·UI에 손가락 닿으면 중단, 입력 차단 후 다시 동작, 손가락 바뀜 무시, 휠 배율·UI 위 휠 무시, 오른쪽 끌기 회전 / 실제 장면: 시작·순서·터치 읽기 켜짐, 차단 이유별 켜고 끄기, EventSystem·Input System UI 모듈·UI 판정 등록, 버튼 영역 판정 | STEP 032 |
-| WorldScaleTests (테스트) | Tests/EditMode | 기본 단위·셀 크기·도로 폭 고정, 크기 기준 상호 일관성(트럭이 차로에 들어감 등), 격자 정렬 판정, 모든 건물 카드가 광산 안에 들어감 | STEP 030 |
+| WorldScaleTests (테스트) | Tests/EditMode | 기본 단위·셀 크기·도로 폭 고정, 크기 기준 상호 일관성(트럭이 차로에 들어감 등), 격자 정렬 판정, 모든 건물 카드가 광산 안에 들어감, 광부 걷는 속도 2.5 m/s(061) | STEP 030·061 |
 | SaveFormatTests (테스트) | Tests/EditMode | 저장→읽기→복원 왕복(값·ID 연결·ID 이어서 발급), 양식 버전 기록, 빈/깨진/새 게임 파일 거부, 키 규칙, 구역 버전(새 버전 거부·옛 버전 변환), 없는/모르는 구역, 하나라도 틀리면 아무것도 안 바뀜 | STEP 027 |
 | ResourceType (열거형) | Assets/_Game/Core | 자원 종류(STEP 041): RawOre=1(원광석)·CrushedOre=2(가공 광석)·Gold=3(금)·Fuel=4(연료). 저장 파일에 숫자로 기록 — 번호 변경·재사용 금지 | STEP 041 |
 | ResourceUnits | Assets/_Game/Core | 자원 단위 규칙(STEP 041, 개발자 결정: 미터법 표시): 내부는 정수 long 기본 단위(광석 kg·금 mg·연료 mL), 화면은 1000배 단위(t·g·L), Key("ore"·"crushed_ore"·"gold"·"fuel" — 이벤트·저장용), MaxAmount 10^15, TryAdd·TrySubtract(한계·음수면 실패), TryFromDisplayNearest(설정 카드 값 → 가장 가까운 기본 단위), TryFromDisplayDown(계산 값 → 내림), Format("12.35 t"·"1,234.56 g"·"12.3 L", 항상 내림, 기기 언어 무관) | STEP 041 |
@@ -196,6 +199,7 @@ Assets/
 | VeinInfoPanelTests (테스트) | Tests/PlayMode | 오른쪽 위·위쪽 바 아래·폭 1/3 미만·처음엔 닫힘·버튼 크기, 광맥 A·B 선택 시 실제 값 표시·선택 변경 반영·해제 시 닫힘, 열려 있을 때 값 변화 반영(다른 광맥 변화는 무시), Stop/Resume 버튼(그 광맥만), 고갈 표시·버튼 비활성, X 버튼·건물 선택 시 닫힘 | STEP 048 |
 | HireFormatTests / HirePanelTests (테스트) | Tests/EditMode, Tests/PlayMode | 글자·남은 시간·머리글자·막대·유형 색 / 장면: Hire 버튼 왼쪽 아래·크기·처음엔 닫힘, 카드 4장 한 줄, 열면 지도 터치 막힘, X 닫기, **카드 = 실제 후보 값**(이름·유형·능력치·막대·효율·급여·장단점·비용·색), **채용 버튼 연속 2번 → 한 번만 지급·그 카드만 빈칸·다른 카드 제자리**·인원·결과 문구, 돈 부족 → Need·회색·돈이 생기면 다시 가능, 8명 → Roster full, 열려 있을 때 새 목록 반영 | STEP 058 |
 | WorkerDismissalTests / CrewFormatTests / CrewPanelTests (테스트) | Tests/EditMode, Tests/PlayMode | 해고: 명부에서 제거·알림 한 번·**돈 그대로**·급여 합 감소, **광맥에서 일하던 광부는 광맥에서 빠지고 다른 광부는 그대로·그 자리 바로 재사용**, 해고 후 저장(광맥·명부)에 흔적 없음, 연속 클릭에도 한 번, 해고 안 해고 Busy, 풀리지 않는 연결이면 광부 그대로(LinksRemain), 8명 → 해고하면 자리 생김·새 광부는 새 ID, 잘못된 설정 거부 / 글자 / 장면: Crew 버튼 Hire 오른쪽·같은 줄·크기, 열면 두 버튼 숨김·지도 터치 막힘, 빈 명부 안내·Fire 못 누름, **목록·상세 = 실제 광부 값**(작업 중 광맥 이름, 피로도·경험치 변화 반영), 목록이 상세 칸을 침범하지 않음, **Fire → 확인 창 → Cancel이면 그대로, 확인 Fire 두 번 → 한 번만 해고·돈 그대로·광맥 해제**·다음 광부 선택, 화면을 닫거나 광부가 이미 없으면 확인 창 닫힘 | STEP 059 |
+| NavigationTests (테스트, STEP 061) | Tests/PlayMode | 시작 때 지도 만들어짐·테스트 공간·빈 땅은 걸을 수 있고 건물·광맥 안·광산 밖은 아님, 광석 저장소를 돌아서 감(건물 칸에 들어가지 않음·직선보다 긴 거리·도착 한 번), 속도 1배 2.0~2.7 m/s·3배 6~8 m/s·일시 정지 0, 건물 안·지도 밖·벽 너머 목적지 거절·안 움직임, Stop 후 그대로, 가는 길을 벽으로 막으면 Blocked/Stuck으로 포기 | STEP 061 |
 | PayrollTests (테스트, STEP 060) | Tests/EditMode | 자정에 광부마다 하루치 한 번·사유·알림, **같은 날·옛날 이벤트는 지급 안 함**·새 게임은 지난 날 지급 안 함, 10일 = 급여 10번(날마다 한 번, 순서대로), 광부 없으면 0, **돈 부족 → 앞 광부만 지급·나머지 밀린 급여(Unpaid), 다음 날 쌓임, 돈이 생기면 밀린 급여 먼저·모두 해소**, 밀린 급여만 갚고 오늘 몫은 다시 밀림, 해고하면 밀린 급여 사라짐, 저장 왕복(불러와도 같은 날 다시 지급 안 함), 손상 데이터 거부, **40일 무작위 채용·해고 반복 → 쓴 돈 = 채용비 합 + 자정마다 고용된 광부 급여 합(정확히 일치)**, 유형별 4인 구성 하루 비용·채용비·채굴 효율당 비용 비교(신입 가장 쌈·베테랑 가장 비쌈·근력형 효율당 가장 쌈). CrewFormatTests·CrewPanelTests에 급여 글자·Next pay·Owed·Unpaid 표시·지급 알림 추가 | STEP 060 |
 | MiningCalculatorTests (테스트) | Tests/EditMode | 규칙 카드(0.5 t·100% → 40%)·잘못된 카드 보고, 경도별 효율 10단계, 시간당 양(광맥 A 3명 1,300 kg·B 2명 667 kg·하루 31.21 t), 같은 조건 = 같은 양(1,000번·무작위 1,000개 = 공식), 분 단위 합 = 전체(배속과 무관), 잘못된 값 0·최대값 넘침 없음, 광맥 남은 양·인원 한도·고갈·멈춤 반영(광맥 그대로) | STEP 049 |
 | OreBatchTests / InventoryOreTests (테스트) | Tests/EditMode | 묶음 만들기·잘못된 값 거절, 나누면 무게·금 합 그대로·마지막은 금 전부, 섞으면 합·품위·출처(같은 광맥만 유지) / 광석 더미 넣기·꺼내기(비율대로 금), 금만 있는 광석 거절·광석 아닌 자원 거절, 이동·빼기에 금이 함께 움직임, 저장 v2 왕복·v1 불러오기(금 0)·손상 금 거부, **무작위 2,000번 넣기·꺼내기·이동 후에도 금 총량 그대로** + OreVeinsTests: 캔 묶음의 금 합 = 광맥 처음 금(나눠 캐도 정확) | STEP 050 |
@@ -355,6 +359,8 @@ GameBootstrap            ← 항상 맨 위. 시스템은 이 오브젝트의 �
 Main Camera              ← QuarterViewCamera(STEP 031): 원근, 내려다보는 각 50°, 대각선 45°, 시야 35°, 시작 시 광산 전체(60×8×60 m)가 화면에 들어오도록 거리 자동 계산(20:9 기준 약 135 m), 화면 비율이 바뀌면 다시 계산. QuarterViewCameraController(STEP 033·034·035): 끌어서 이동·미끄러짐·경계 제한, 확대·축소 15 m~전체 보기, 회전(자유 각도). SelectionController(STEP 036): 탭 선택
 EventSystem              ← EventSystem + InputSystemUIInputModule(새 입력 방식용 UI 모듈) + UiPointerFilter(화면 버튼 위 판정을 GameInput에 등록)
 HUD                      ← 상단 HUD(STEP 044): Canvas(화면 위 오버레이, 순서 10) + CanvasScaler(기준 1920×1080, 높이 맞춤) + HudController → SafeArea(SafeAreaFitter) → TopBar(높이 110, 반투명 짙은 회색, 가로 배치): MoneyText(초록) · TimeText · (빈 칸) · GoldText(금색) · OreText · SpeedButtons(II · 1x · 2x · 3x, 각 96×90 — 약 9 mm). 글자는 TextMeshPro 자동 크기(22~40), 좁은 화면에서 줄어듦 STEP 048: SafeArea 아래 VeinPanel(오른쪽 위, 480 × 700, 위쪽 바 아래 16 간격 — Header(제목·X 80×80)·Status·항목 6줄·Stop/Resume 버튼 높이 96), HUD 루트에 VeinInfoPanel. STEP 058: SafeArea 아래 HireButton(왼쪽 아래, 220 × 110)·HirePanel(위쪽 바 아래 전체, 바깥 여백 24 — 제목·인원·다음 목록·X 100×100, Cards(카드 4장 가로, 간격 24 — 초상화 120·이름·유형·능력치 막대 4줄·Mining·급여·장단점·Hire 버튼 높이 96, 빈 카드 Hired), 결과 문구), HUD 루트에 HirePanel. STEP 059: SafeArea 아래 CrewButton(Hire 오른쪽, (260, 24), 220 × 110)·CrewPanel(HirePanel과 같은 틀, 배경 불투명도 0.97 — 제목 Crew·인원·Payroll·X, List(GridLayout 2열, 칸 548 × 165, 간격 16 — 줄 8개: 초상화 120·이름·유형·Mining), EmptyListText, Detail(오른쪽 절반 — 초상화·이름·유형·능력치 막대 4줄·Mining·급여 | XP·Fatigue·Job·빨간 Fire 360 × 96), 결과 문구, Confirm(패널 전체 어둡게 + 가운데 상자 1000 × 460 — 질문·빨간 Fire·회색 Cancel 각 340 × 110)), HUD 루트에 CrewPanel. STEP 060: CrewPanel 머리줄에 NextPayText(인원 0.18~0.38 · 다음 지급 0.38~0.58 · Payroll 0.58~), Detail에 OwedText(빨강, y −546), SafeArea 맨 위에 PayrollNotice(아래 가운데, 1100 × 84, 짙은 배경 — 처음엔 숨김), HUD 루트에 PayrollNotice.
+Navigation               ← 걸을 수 있는 지도(STEP 061): NavMeshSurface(Humanoid 에이전트 반지름 0.5·높이 2·계단 0.75, 모든 물체의 물리 Collider로 계산) + NavMap. 장면에 구운 지도 파일 없음 — 시작할 때 계산
+TestWalker               ← 이동 시험용 캡슐(STEP 061, (11, 0, 6) 테스트 공간): Body(광부 머티리얼, Collider 없음) + NavMeshAgent(반지름 0.35·높이 1.75·속도 2.5) + CharacterMover. 광부 Prefab은 STEP 062
 SelectionHighlight       ← 선택 표시(STEP 036): LineRenderer 하늘색 테두리, 선택 없으면 숨김
 Environment
 ├─ Directional Light     ← 회전(50, 330, 0), 부드러운 그림자, 밝기 1.2
@@ -376,4 +382,5 @@ TestMine                 ← 모두 Static(정적 배칭)
 └─ ScaleReference        ← 크기 비교용(테스트 공간 안): 광부 캡슐 1.75 m × 2, 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m
 ```
 - **선택 가능(STEP 036)**: 건물 5개(Building)·광맥 2개(OreVein)·광부 캡슐 2개(Worker)·트럭·굴착기(Equipment)에 SelectableObject, 그 충돌체는 Selectable 레이어. 땅·경계·테스트 공간은 Default(선택 안 됨).
+- **걸을 수 없는 곳(STEP 061)**: 건물 Body 5개·광맥 Rock 2개·크기 비교 트럭·굴착기에 NavMeshModifierVolume(Not Walkable, 크기 1 × 2 × 1 — 물체 크기 기준, 높이 2배로 지붕까지). 상자·구 Collider는 속이 비어 계산되어 안쪽 바닥과 지붕이 걸을 수 있는 섬이 되기 때문. 새 건물·장애물에도 같은 볼륨을 붙인다.
 - 좌표는 (x, z). 북쪽 = +z. 광맥·건물·테스트 공간은 서로 겹치지 않고 모두 경계 안, 건물은 2 m 격자에 정렬(자동 검사: TestMineSceneTests).
