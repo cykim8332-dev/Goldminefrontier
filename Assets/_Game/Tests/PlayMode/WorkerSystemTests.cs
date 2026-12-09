@@ -38,6 +38,7 @@ namespace GoldMineFrontier.Tests.PlayMode
                 GameBootstrap.Instance.Events.Unsubscribe<WorkerChangedEvent>(OnWorker);
             }
             WorkerSystem.Current?.Roster.ResetToNewGame();
+            GoldMineFrontier.Economy.EconomySystem.Current?.Wallet?.ResetToNewGame();
         }
 
         private void OnWorker(WorkerChangedEvent e) => _events++;
@@ -97,6 +98,35 @@ namespace GoldMineFrontier.Tests.PlayMode
             finally
             {
                 GameBootstrap.Instance.Events.Unsubscribe(onMarket);
+            }
+        }
+
+        [Test]
+        public void Hiring_PaysFromTheGameWallet_AndAddsTheWorker()
+        {
+            WorkerHiring hiring = _system.Hiring;
+            Assert.IsNotNull(hiring, "hiring ready (STEP 057)");
+            Assert.AreEqual(8, hiring.MaxWorkers);
+            GoldMineFrontier.Economy.Wallet wallet = GoldMineFrontier.Economy.EconomySystem.Current.Wallet;
+            wallet.ResetToNewGame();
+            long before = wallet.Balance;
+            WorkerCandidate c = _system.Market.Candidates[0];
+            int hired = 0;
+            System.Action<WorkerHiredEvent> onHired = e => hired++;
+            GameBootstrap.Instance.Events.Subscribe(onHired);
+            try
+            {
+                Assert.AreEqual(HireResult.Success, hiring.TryHire(c.Id, out GameId workerId));
+                Assert.AreEqual(HireResult.CandidateNotAvailable, hiring.TryHire(c.Id, out _), "second tap");
+                Assert.AreEqual(before - c.HireCost, wallet.Balance, "paid once from the game wallet");
+                Assert.IsTrue(_system.Roster.Contains(workerId));
+                Assert.AreEqual(1, _system.Roster.Count);
+                Assert.AreEqual(3, _system.Market.Count);
+                Assert.AreEqual(1, hired, "announced once on the game bus");
+            }
+            finally
+            {
+                GameBootstrap.Instance.Events.Unsubscribe(onHired);
             }
         }
 

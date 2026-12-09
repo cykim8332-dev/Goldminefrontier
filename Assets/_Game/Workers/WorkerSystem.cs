@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Data;
+using GoldMineFrontier.Economy;
 using UnityEngine;
 
 namespace GoldMineFrontier.Workers
@@ -50,6 +51,9 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>The candidates the player can hire now (STEP 056, valid after start).</summary>
         public RecruitmentMarket Market { get; private set; }
+
+        /// <summary>Hires candidates from the market: pays once, adds the worker, removes the candidate (STEP 057, valid after start).</summary>
+        public WorkerHiring Hiring { get; private set; }
 
         public string SystemName => "Workers";
 
@@ -110,6 +114,10 @@ namespace GoldMineFrontier.Workers
             {
                 errors.Add("Worker names " + _names.name + ": " + string.Join(" ", _names.Validate()));
             }
+            if (EconomySystem.Current == null || EconomySystem.Current.Wallet == null)
+            {
+                errors.Add("Hiring needs the running EconomySystem (wallet).");
+            }
             if (errors.Count > 0)
             {
                 throw new InvalidOperationException("Worker setup is invalid: " + string.Join(" ", errors));
@@ -121,11 +129,12 @@ namespace GoldMineFrontier.Workers
             Roster = new WorkerRoster(bootstrap.Events, () => bootstrap.Ids.Next(EntityKind.Worker), FindType);
             Market = new RecruitmentMarket(Candidates, _rules.CandidateCount, _rules.MarketRefreshDays, NewCandidateId, NewSeed, CurrentDay,
                 name => Roster != null && Roster.HasWorkerNamed(name), FindType, bootstrap.Events);
+            Hiring = new WorkerHiring(Market, Roster, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, _rules.MaxWorkers, bootstrap.Events);
             _events = bootstrap.Events;
             _events.Subscribe<GameDayStartedEvent>(OnDayStarted);
             Current = this;
             GameLog.Info(LogCategory, "Workers ready: " + Roster.Count + " hired, " + _types.Count + " worker types, "
-                + Market.Count + " candidates (new list every " + Market.RefreshDays + " day(s)).", this);
+                + Market.Count + " candidates (new list every " + Market.RefreshDays + " day(s)), up to " + Hiring.MaxWorkers + " workers.", this);
         }
 
         public void Shutdown()
@@ -140,6 +149,7 @@ namespace GoldMineFrontier.Workers
             Rules = default;
             Candidates = null;
             Market = null;
+            Hiring = null;
         }
 
         /// <summary>A new, never-used hiring candidate id (STEP 055).</summary>

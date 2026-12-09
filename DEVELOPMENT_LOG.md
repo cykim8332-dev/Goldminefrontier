@@ -432,3 +432,11 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류·경고 0 / EditMode 320/320(신규 RecruitmentMarketTests 11: 카드 = 결정값, 새 게임 꽉 찬 목록, **같은 시드 = 같은 목록**, 새 날 전체 교체, 갱신 3일·시간 건너뛰기, **채용된 자리는 다음 목록까지 빈칸**·두 번 제거 불가, **이름 중복 없음(목록 안·고용 광부)**, 저장 왕복·다음 목록 동일, 새 게임 초기화, 손상 데이터 거부, 잘못된 설정 거부) / PlayMode 103/103(WorkerSystemTests에 장면 시장 4명·날 시작 이벤트로 갱신 추가). 화면 변화 없는 단계라 자동 테스트로 완료. EditorSettings 변경(KI-016)은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 056"`), GitHub push
 - 다음 작업: STEP 057 광부 채용 거래
+
+## STEP 057 — COMPLETED (2026-12-09)
+
+광부 채용 거래. 개발자 결정: **고용 상한 8명**(광맥 자리 5 + 장비 운전·교대 여유). Data: WorkerRulesDefinition에 고용 상한(8, 1~100) 추가, 카드 WorkerRules_Default에 저장. Workers: WorkerHiring(유일한 채용 장소 — TryHire: 검사(후보가 목록에 있음·값 유효·8명 미만·자금 충분) → 새 거래 번호로 채용비 한 번 지급(`hire.worker`) → 후보 값 그대로 광부 등록(경험치·피로도 0) → 후보를 목록에서 제거 → WorkerHiredEvent 한 번. 실패하면 아무것도 안 바뀜. **연속 클릭**: 두 번째 요청은 후보가 이미 없어 거절, 채용 처리 중(이벤트 안)에 다시 채용하면 Busy로 거절. 검사 후 등록이 실패하면(원래 일어나지 않음) 환불 `hire.refund`. CheckHire는 바꾸지 않고 결과만 알려 줌(058 버튼 회색 표시용)), HireResult, WorkerHiredEvent, WorkerRoster.CanAddWorker, WorkerSystem.Hiring(EconomySystem 지갑 필요). 매일 급여 지급은 STEP 060.
+문서: PROJECT_STRUCTURE(클래스·정의·테스트 표), GAME_DESIGN(채용 줄), DEVELOPMENT_RULES(33 — 채용은 WorkerHiring.TryHire 하나로).
+테스트: 컴파일 오류·경고 0 / EditMode 330/330(신규 WorkerHiringTests 10: 카드 = 8명, **채용비 한 번·광부 등록·후보 제거·알림 한 번**, **연속 10번 클릭에도 한 번만 지급**, 채용 중 재채용 Busy, 돈 부족은 그대로·딱 맞는 돈은 성공(잔액 0), **8명이면 거절·한 명 나가면 다시 가능**, 어제·모르는 후보 거절, 4명 채용 후 잔액·급여 합 일치, 잘못된 설정 거부) / PlayMode 104/104(WorkerSystemTests에 게임 지갑으로 채용·두 번째 클릭 거절 추가). 화면 변화 없는 단계라 자동 테스트로 완료. EditorSettings 변경(KI-016)은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 057"`), GitHub push
+- 다음 작업: STEP 058 채용 및 능력치 비교 UI(끝나면 실기기 확인)

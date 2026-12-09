@@ -179,6 +179,12 @@ namespace GoldMineFrontier.Workers
             return WorkerResult.Success;
         }
 
+        /// <summary>What <see cref="TryAddWorker"/> would answer for these values, without adding anyone (hiring checks first, STEP 057).</summary>
+        public WorkerResult CanAddWorker(WorkerTypeDefinition type, string name, WorkerStats stats, long dailySalary)
+        {
+            return CheckNewWorker(type, name, stats, dailySalary);
+        }
+
         private static WorkerResult CheckNewWorker(WorkerTypeDefinition type, string name, WorkerStats stats, long dailySalary)
         {
             if (!IsValidName(name))

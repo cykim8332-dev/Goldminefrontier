@@ -24,3 +24,4 @@ MonoBehaviour:
   _salaryPerStatPoint: 1
   _candidateCount: 4
   _marketRefreshDays: 1
+  _maxWorkers: 8
