@@ -496,3 +496,11 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 356/356(WorldScaleTests 1 추가) / PlayMode 123/123(신규 NavigationTests 6: 지도·장애물·경계, 건물 돌아가기, 속도 1배·3배·일시 정지, 걸을 수 없는 목적지 거절, Stop, 가는 길 막힘 포기) / 실기기 확인: 미실행(화면 변화가 없는 기반 단계 — STEP 062 끝나고 기기 확인). EditorSettings(KI-016) 변경은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 061"`), GitHub push
 - 다음 작업: STEP 062 광부 Prefab 및 데이터 연결(끝나면 실기기 확인)
+
+## STEP 062 — TEST_PENDING (2026-12-09)
+
+광부 Prefab 및 데이터 연결. 개발자 결정: **광석 저장소 옆에 줄지어 등장**, **해고하면 바로 사라짐**, **유형 색 캡슐 + 선택했을 때만 머리 위 이름표**, **STEP 061 시험 캡슐(TestWalker) 삭제**. Workers: MinerView(광부 물체 — Bind로 SelectableObject에 광부 ID·이름, 유형 색은 MaterialPropertyBlock, 데이터는 명부에서만), MinerSpawner(WorkerChangedEvent로 생성·즉시 제거, 광부마다 정확히 하나, 시작 때·명부가 이벤트 없이 바뀌면 Sync — 불러오기는 STEP 109가 Sync 호출, 자리 4열 × 2줄 1.5 m), WorkerTypeColors(HireFormat에서 옮김 — 채용 화면과 같은 색). UI: MinerNameTag(선택한 광부 머리 위 이름표). Prefab `Prefabs/Workers/Miner`(TestWalker를 바탕으로 — 몸통 CapsuleCollider를 Selectable 레이어에, NavMeshAgent 반지름 0.35·높이 1.75·속도 2.5, CharacterMover). 장면 TestMine: Miners(MinerSpawner, SpawnPoint (-2, 0, -6)), HUD/SafeArea/MinerNameTag, TestWalker 삭제. NavigationTests는 채용한 광부로 시험하도록 바꿈. 광부는 아직 서 있기만 함(상태 머신 STEP 063).
+문서: PROJECT_STRUCTURE(폴더·클래스·테스트 표, 장면 구성), GAME_DESIGN(광산의 광부 줄), DEVELOPMENT_RULES(33 — 광부 물체는 MinerSpawner만, 불러오기 뒤 Sync), ART_GUIDE(임시 광부 캐릭터·유형 색).
+테스트: 컴파일 오류 0 / EditMode 358/358(신규 MinerPrefabTests 2) / PlayMode 129/129(신규 MinerSpawnTests 6: 새 게임 광부 없음·등장 자리, 채용 → 하나·ID·이름·색·지도 위, 8명 떨어져 섬, 탭 선택·이름표·해고 즉시 사라짐, 새 게임·불러오기 후 맞춤, 장면 재로드 후 복원. 작업 중 색 비교가 소수점 끝자리 차이로 1번 실패 → 허용 오차 0.01로 고침) / 개발용 APK 빌드 성공(Builds/Android/step062_dev.apk) / 실기기(제가 화면을 찍어 확인, Galaxy A52s): 걸을 수 있는 지도 계산 **46 ms**, 3명 채용 → 광석 저장소 옆에 유형 색 광부 3명(보라·초록·보라), 초록 광부 탭 → 선택 테두리 + "Flora Miller" 이름표, Crew에서 1명 해고 → 그 광부만 바로 사라지고 2명 남음. **개발자 실기기 확인: 대기**. EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 062"`), GitHub push
+- 다음 작업: 개발자 실기기 확인 → "확인완료" 후 STEP 062 COMPLETED → STEP 063 광부 상태 머신

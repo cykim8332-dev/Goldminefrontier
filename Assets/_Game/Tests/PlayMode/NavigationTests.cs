@@ -1,6 +1,9 @@
 using System.Collections;
 using GoldMineFrontier.AI;
 using GoldMineFrontier.Core;
+using GoldMineFrontier.Economy;
+using GoldMineFrontier.Mining;
+using GoldMineFrontier.Workers;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.AI;
@@ -11,7 +14,7 @@ namespace GoldMineFrontier.Tests.PlayMode
 {
     /// <summary>
     /// STEP 061: walking in the real scene — the walkable map is built when the game starts (ground walkable; buildings, ore rocks
-    /// and walls are obstacles; outside the boundary cannot be reached); the test walker walks around a building to its
+    /// and walls are obstacles; outside the boundary cannot be reached); a hired miner (STEP 062) walks around a building to its
     /// destination and reports arrival once; it walks 2.5 m per second at 1x, three times as fast at 3x and not at all while
     /// paused; destinations off the map or walled off are refused with a reason and nothing moves; a path closed on the way is
     /// given up with a reason.
@@ -32,9 +35,13 @@ namespace GoldMineFrontier.Tests.PlayMode
             yield return SceneManager.LoadSceneAsync("TestMine", LoadSceneMode.Single);
             yield return null;
             _map = NavMap.Current;
-            _walker = Object.FindAnyObjectByType<CharacterMover>();
             Assert.IsNotNull(_map, "walkable map in the scene");
-            Assert.IsNotNull(_walker, "test walker in the scene");
+            // STEP 062: the walker is a real hired miner (the scene's test capsule was replaced by the miner prefab).
+            ResetGame();
+            Assert.AreEqual(HireResult.Success, WorkerSystem.Current.Hiring.TryHire(WorkerSystem.Current.Market.Candidates[0].Id, out GameId worker));
+            Assert.IsTrue(Object.FindAnyObjectByType<MinerSpawner>().TryGetMiner(worker, out MinerView miner), "the hired miner is in the mine");
+            _walker = miner.Mover;
+            yield return null;
             _arrived = 0;
             _failed = 0;
             _failure = MoveFailure.None;
@@ -52,11 +59,21 @@ namespace GoldMineFrontier.Tests.PlayMode
         [TearDown]
         public void TearDown()
         {
+            ResetGame();
             if (GameTimeSystem.Current != null)
             {
                 GameTimeSystem.Current.SetSpeed(1f);
                 GameTimeSystem.Current.Resume();
             }
+        }
+
+        private static void ResetGame()
+        {
+            MiningSystem.Current?.Veins.ResetToNewGame();
+            WorkerSystem.Current?.Roster.ResetToNewGame();
+            WorkerSystem.Current?.Market.ResetToNewGame();
+            WorkerSystem.Current?.Payroll.ResetToNewGame();
+            EconomySystem.Current?.Wallet?.ResetToNewGame();
         }
 
         private void Place(Vector3 position)

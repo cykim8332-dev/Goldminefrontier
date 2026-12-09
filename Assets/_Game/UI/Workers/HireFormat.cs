@@ -84,18 +84,7 @@ namespace GoldMineFrontier.UI
         /// <summary>Stat bar fill, 0..1 for stats 0..100.</summary>
         public static float StatFill(int stat) => Mathf.Clamp01(stat / (float)WorkerStats.Max);
 
-        /// <summary>Placeholder portrait color by worker type (real portraits come with the art steps).</summary>
-        public static Color TypeColor(string typeKey)
-        {
-            switch (typeKey)
-            {
-                case "worker.rookie": return new Color(0.45f, 0.65f, 0.85f, 1f);
-                case "worker.strong": return new Color(0.85f, 0.40f, 0.30f, 1f);
-                case "worker.enduring": return new Color(0.40f, 0.75f, 0.45f, 1f);
-                case "worker.veteran": return new Color(0.90f, 0.70f, 0.20f, 1f);
-                case "worker.technician": return new Color(0.65f, 0.50f, 0.85f, 1f);
-                default: return new Color(0.55f, 0.55f, 0.55f, 1f);
-            }
-        }
+        /// <summary>Placeholder portrait color by worker type — the same color as the miner in the mine (STEP 062, <see cref="WorkerTypeColors"/>).</summary>
+        public static Color TypeColor(string typeKey) => WorkerTypeColors.For(typeKey);
     }
 }
