@@ -448,3 +448,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류·경고 0 / EditMode 333/333(신규 HireFormatTests 3) / PlayMode 110/110(신규 HirePanelTests 6: 버튼 위치·크기·처음 닫힘·카드 한 줄·열면 지도 터치 막힘·X, 카드 = 실제 후보 값, 채용 버튼 연속 2번 → 한 번만 지급·그 카드만 빈칸, 돈 부족 Need·회색, 8명 Roster full, 열려 있을 때 새 목록 반영) / 개발용 APK 빌드 성공(Builds/Android/step058_dev.apk) / **실기기 확인: 미실행(기기 연결 대기)**. EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 058"`), GitHub push
 - 다음 작업: 실기기(Galaxy A52s)에서 채용 화면 확인 → 개발자 "확인완료" 후 STEP 058 COMPLETED
+
+## STEP 058 — COMPLETED (2026-12-09)
+
+실기기(Galaxy A52s, 2400 × 1080) 확인. 개발용 APK 설치 후 Hire 버튼으로 채용 화면 열기 → 카드 4장 한 줄(유형 색 초상화·이름·유형·능력치 막대 4개·Mining %·하루 급여·장단점·채용 버튼) → 채용 1명: 돈 $10,000 → $9,900, Workers 0/8 → 1/8, 그 카드만 제자리에서 "Hired", 결과 문구 "Hired Cal Brooks!", 열려 있는 동안 게임 시간 흐름 확인. **기기에서 찾은 문제**: 채용 화면 아래 결과 문구 뒤로 Hire 버튼 글자가 비쳐 겹침 → 화면이 열려 있는 동안 Hire 버튼을 숨기고 닫으면 다시 보이게 수정(HirePanel.SetOpen), HirePanelTests에 숨김·복귀 확인 추가. 다시 빌드·설치 후 겹침 없음 확인. 개발자 직접 확인 후 "확인완료".
+테스트: 컴파일 오류 0 / EditMode 333/333 / PlayMode 110/110 / 개발용 APK 재빌드 성공(오류 0) / 실기기 확인: 통과(개발자 확인완료). EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
+- Git: 수정 커밋 fecbac0, 완료 기록 커밋(`git log --grep "STEP 058"`), GitHub push
+- 다음 작업: STEP 059 고용 광부 목록 및 해고
