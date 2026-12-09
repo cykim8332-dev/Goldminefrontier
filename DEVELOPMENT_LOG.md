@@ -424,3 +424,11 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류·경고 0 / EditMode 309/309(신규 GameRandomTests 4: 기준값 고정·같은 시드·상태 이어 쓰기·고른 분포·가중치; CandidateGeneratorTests 8: 결정값, **같은 시드 = 같은 후보**, 고정 시드 첫 후보 3명 고정값, 5,000명 유효·유형 범위·급여·채용비·이름, 범위 양끝 등장, **2만 명 유형 비율 = 결정값**, 가중치 0 제외, 잘못된 설정·ID 거부; IdSystemTests에 Candidate = 10 고정 확인) / PlayMode 102/102(WorkerSystemTests에 생성기·Candidate ID·후보 확인). 화면 변화 없는 단계라 자동 테스트로 완료. EditorSettings 변경(KI-016)은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 055"`), GitHub push
 - 다음 작업: STEP 056 채용 시장 및 후보 갱신
+
+## STEP 056 — COMPLETED (2026-12-09)
+
+채용 시장 및 후보 갱신. 개발자 결정: **후보 4명**, **게임 1일마다(자정) 목록 전체 교체**, **채용된 후보 자리는 다음 갱신까지 빈칸**. Data: WorkerRulesDefinition에 채용 시장 설정(후보 수 4 — 1~10, 갱신 주기 1일 — 1~30) 추가, 카드 WorkerRules_Default에 저장. Workers: RecruitmentMarket(ISaveable `workers.recruitment` v1 — 새 게임은 꽉 찬 목록, OnDayStarted로 갱신일이 되면 목록 전체 교체(시간을 건너뛰어도 한 번), TryRemoveCandidate(채용 STEP 057이 부름), 중복 방지: 후보마다 새 Candidate ID·목록 안과 고용 광부의 이름과 겹치면 다시 만듦, 난수 상태를 저장해 불러와도 다음 목록이 똑같이 이어짐, 손상 데이터 거부), RecruitmentChange·RecruitmentChangedEvent·RecruitmentSaveData·CandidateSaveData, WorkerRoster.HasWorkerNamed, WorkerSystem(Market 생성, GameDayStartedEvent 구독·해제, 새 게임 시드는 무작위). 돈을 내고 바로 새로 고치는 기능은 MVP 범위 밖이라 넣지 않음. 전체 저장 파일 연결은 STEP 107~109.
+문서: PROJECT_STRUCTURE(클래스·정의·테스트 표, 저장 대상), GAME_DESIGN(채용 시장 줄), DEVELOPMENT_RULES(33 — 후보 목록은 RecruitmentMarket으로만).
+테스트: 컴파일 오류·경고 0 / EditMode 320/320(신규 RecruitmentMarketTests 11: 카드 = 결정값, 새 게임 꽉 찬 목록, **같은 시드 = 같은 목록**, 새 날 전체 교체, 갱신 3일·시간 건너뛰기, **채용된 자리는 다음 목록까지 빈칸**·두 번 제거 불가, **이름 중복 없음(목록 안·고용 광부)**, 저장 왕복·다음 목록 동일, 새 게임 초기화, 손상 데이터 거부, 잘못된 설정 거부) / PlayMode 103/103(WorkerSystemTests에 장면 시장 4명·날 시작 이벤트로 갱신 추가). 화면 변화 없는 단계라 자동 테스트로 완료. EditorSettings 변경(KI-016)은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 056"`), GitHub push
+- 다음 작업: STEP 057 광부 채용 거래

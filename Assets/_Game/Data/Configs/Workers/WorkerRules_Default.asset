@@ -22,3 +22,5 @@ MonoBehaviour:
   _techniqueWeight: 20
   _baseDailySalary: 50
   _salaryPerStatPoint: 1
+  _candidateCount: 4
+  _marketRefreshDays: 1

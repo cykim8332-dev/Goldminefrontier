@@ -8,7 +8,8 @@ namespace GoldMineFrontier.Workers
 {
     /// <summary>
     /// Worker system (STEP 052). Put it on a child of GameBootstrap; it starts after the domains (InitOrder DependentDomains).
-    /// Holds the <see cref="WorkerRoster"/> of hired workers (empty in a new game — hiring comes in STEP 057).
+    /// Holds the <see cref="WorkerRoster"/> of hired workers (empty in a new game — hiring comes in STEP 057)
+    /// and the <see cref="RecruitmentMarket"/> of candidates, which gets a new list at the start of game days (STEP 056).
     /// The worker type cards listed in the Inspector are used to find a worker's card when loading a save.
     /// (광부 시스템: 고용 광부 명부, 광부 ID는 게임 ID 발급기)
     /// </summary>
@@ -28,6 +29,7 @@ namespace GoldMineFrontier.Workers
 
         private readonly Dictionary<string, WorkerTypeDefinition> _types = new Dictionary<string, WorkerTypeDefinition>(StringComparer.Ordinal);
         private readonly List<WorkerTypeDefinition> _typeOrder = new List<WorkerTypeDefinition>();
+        private EventBus _events;
 
         /// <summary>The running worker system, or null before start / after shutdown.</summary>
         public static WorkerSystem Current { get; private set; }
@@ -45,6 +47,9 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>Makes hiring candidates from the type cards, rules and names (STEP 055, valid after start).</summary>
         public CandidateGenerator Candidates { get; private set; }
+
+        /// <summary>The candidates the player can hire now (STEP 056, valid after start).</summary>
+        public RecruitmentMarket Market { get; private set; }
 
         public string SystemName => "Workers";
 
@@ -114,12 +119,19 @@ namespace GoldMineFrontier.Workers
             Candidates = new CandidateGenerator(rules, _typeOrder, _names);
             GameBootstrap bootstrap = GameBootstrap.Instance;
             Roster = new WorkerRoster(bootstrap.Events, () => bootstrap.Ids.Next(EntityKind.Worker), FindType);
+            Market = new RecruitmentMarket(Candidates, _rules.CandidateCount, _rules.MarketRefreshDays, NewCandidateId, NewSeed, CurrentDay,
+                name => Roster != null && Roster.HasWorkerNamed(name), FindType, bootstrap.Events);
+            _events = bootstrap.Events;
+            _events.Subscribe<GameDayStartedEvent>(OnDayStarted);
             Current = this;
-            GameLog.Info(LogCategory, "Workers ready: " + Roster.Count + " hired, " + _types.Count + " worker types.", this);
+            GameLog.Info(LogCategory, "Workers ready: " + Roster.Count + " hired, " + _types.Count + " worker types, "
+                + Market.Count + " candidates (new list every " + Market.RefreshDays + " day(s)).", this);
         }
 
         public void Shutdown()
         {
+            _events?.Unsubscribe<GameDayStartedEvent>(OnDayStarted);
+            _events = null;
             if (Current == this)
             {
                 Current = null;
@@ -127,6 +139,7 @@ namespace GoldMineFrontier.Workers
             Roster = null;
             Rules = default;
             Candidates = null;
+            Market = null;
         }
 
         /// <summary>A new, never-used hiring candidate id (STEP 055).</summary>
@@ -137,6 +150,24 @@ namespace GoldMineFrontier.Workers
                 throw new InvalidOperationException("Candidate ids need the running GameBootstrap.");
             }
             return GameBootstrap.Instance.Ids.Next(EntityKind.Candidate);
+        }
+
+        private void OnDayStarted(GameDayStartedEvent e)
+        {
+            Market?.OnDayStarted(e.Day);
+        }
+
+        // Today's game day from the clock (1 before the clock runs).
+        private static int CurrentDay()
+        {
+            GameClock clock = GameTimeSystem.Current != null ? GameTimeSystem.Current.Clock : null;
+            return clock != null ? clock.Day : 1;
+        }
+
+        // A new game gets an unpredictable seed; after that the market's random state is saved and continued.
+        private static ulong NewSeed()
+        {
+            return BitConverter.ToUInt64(Guid.NewGuid().ToByteArray(), 0);
         }
 
         /// <summary>The worker type card with this key, or null.</summary>

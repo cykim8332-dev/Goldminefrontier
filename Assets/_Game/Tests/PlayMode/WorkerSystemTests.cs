@@ -25,6 +25,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             _system = WorkerSystem.Current;
             Assert.IsNotNull(_system, "Workers started");
             _system.Roster.ResetToNewGame(); // the system outlives scene loads; start every test from a new game
+            _system.Market.ResetToNewGame();
             _events = 0;
             GameBootstrap.Instance.Events.Subscribe<WorkerChangedEvent>(OnWorker);
         }
@@ -62,6 +63,41 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(EntityKind.Candidate, candidateId.Kind);
             WorkerCandidate candidate = _system.Candidates.Generate(new GameRandom(1), candidateId);
             Assert.IsTrue(candidate.IsValid, candidate.ToString());
+        }
+
+        [Test]
+        public void Market_HasFourCandidates_AndRefreshesAtTheStartOfADay()
+        {
+            RecruitmentMarket market = _system.Market;
+            Assert.IsNotNull(market, "hiring market ready (STEP 056)");
+            Assert.AreEqual(4, market.Size);
+            Assert.AreEqual(1, market.RefreshDays);
+            Assert.AreEqual(4, market.Count, "a new game starts with a full list");
+            foreach (WorkerCandidate c in market.Candidates)
+            {
+                Assert.IsTrue(c.IsValid, c.ToString());
+            }
+            Assert.AreEqual(GameTimeSystem.Current.Clock.Day + 1, market.NextRefreshDay);
+
+            int refreshed = 0;
+            System.Action<RecruitmentChangedEvent> onMarket = e => { if (e.Change == RecruitmentChange.Refreshed) refreshed++; };
+            GameBootstrap.Instance.Events.Subscribe(onMarket);
+            try
+            {
+                GameId first = market.Candidates[0].Id;
+                Assert.IsTrue(market.TryRemoveCandidate(first));
+                Assert.AreEqual(3, market.Count);
+                int day = market.NextRefreshDay;
+                GameBootstrap.Instance.Events.Publish(new GameDayStartedEvent(day, 0));
+                Assert.AreEqual(1, refreshed, "the game bus day event brings a new list");
+                Assert.AreEqual(4, market.Count);
+                Assert.AreEqual(day + 1, market.NextRefreshDay);
+                Assert.IsFalse(market.TryGet(first, out _));
+            }
+            finally
+            {
+                GameBootstrap.Instance.Events.Unsubscribe(onMarket);
+            }
         }
 
         [Test]

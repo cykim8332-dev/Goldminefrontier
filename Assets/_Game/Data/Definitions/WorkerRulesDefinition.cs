@@ -9,6 +9,7 @@ namespace GoldMineFrontier.Data
     ///   The highest value is also the efficiency cap.
     /// - Mining weights: strength 50%, skill 30%, technique 20% (endurance is used for fatigue, STEP 066).
     /// - Daily salary: $50 + average of the four stats × $1 (average 50 → $100/day).
+    /// - Hiring market (STEP 056): 4 candidates, a new list every game day; a hired candidate's place stays empty until then.
     /// Stats are whole numbers 0-100 (<see cref="WorkerTypeDefinition.StatMin"/>..<see cref="WorkerTypeDefinition.StatMax"/>).
     /// (광부 능력치 규칙: 채굴 효율 범위·상한, 능력치별 가중치, 급여 기준)
     /// </summary>
@@ -19,6 +20,12 @@ namespace GoldMineFrontier.Data
         public const int MaxEfficiencyPercent = 300;
 
         public const int TotalWeightPercent = 100;
+
+        /// <summary>The hiring market never shows more candidates than this.</summary>
+        public const int MaxCandidateCount = 10;
+
+        /// <summary>The longest allowed time between two new candidate lists, game days.</summary>
+        public const int MaxMarketRefreshDays = 30;
 
         [Header("Mining efficiency (percent of the base rate)")]
         [Tooltip("Efficiency when every mining stat is 0.")]
@@ -40,6 +47,13 @@ namespace GoldMineFrontier.Data
         [Tooltip("Added for every point of the worker's average stat (average of the four stats, rounded down at the end).")]
         [Min(0)] [SerializeField] private long _salaryPerStatPoint = 1;
 
+        [Header("Hiring market (STEP 056)")]
+        [Tooltip("How many candidates the hiring market shows.")]
+        [Range(1, MaxCandidateCount)] [SerializeField] private int _candidateCount = 4;
+
+        [Tooltip("Game days between two new candidate lists (at midnight). Hired candidates leave an empty place until then.")]
+        [Range(1, MaxMarketRefreshDays)] [SerializeField] private int _marketRefreshDays = 1;
+
         public int LowestEfficiencyPercent => _lowestEfficiencyPercent;
         public int HighestEfficiencyPercent => _highestEfficiencyPercent;
         public int StrengthWeight => _strengthWeight;
@@ -48,6 +62,8 @@ namespace GoldMineFrontier.Data
         public int TechniqueWeight => _techniqueWeight;
         public long BaseDailySalary => _baseDailySalary;
         public long SalaryPerStatPoint => _salaryPerStatPoint;
+        public int CandidateCount => _candidateCount;
+        public int MarketRefreshDays => _marketRefreshDays;
 
         protected override void ValidateValues(List<string> errors)
         {
@@ -65,6 +81,8 @@ namespace GoldMineFrontier.Data
             DefinitionChecks.MoneyAmount(errors, "Base daily salary", _baseDailySalary);
             DefinitionChecks.MoneyAmount(errors, "Salary per stat point", _salaryPerStatPoint);
             DefinitionChecks.InRange(errors, "Salary per stat point", _salaryPerStatPoint, 0, 1_000_000);
+            DefinitionChecks.InRange(errors, "Candidate count", _candidateCount, 1, MaxCandidateCount);
+            DefinitionChecks.InRange(errors, "Market refresh (days)", _marketRefreshDays, 1, MaxMarketRefreshDays);
         }
     }
 }

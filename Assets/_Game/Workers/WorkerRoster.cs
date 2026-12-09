@@ -77,6 +77,19 @@ namespace GoldMineFrontier.Workers
                 && name.IndexOf('\n') < 0 && name.IndexOf('\r') < 0 && name.IndexOf('\t') < 0;
         }
 
+        /// <summary>True when a hired worker has exactly this name (the hiring market avoids it, STEP 056).</summary>
+        public bool HasWorkerNamed(string name)
+        {
+            foreach (WorkerState worker in _workers.All)
+            {
+                if (string.Equals(worker.Name, name, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public static bool IsValidFatigue(int fatigue) => fatigue >= MinFatigue && fatigue <= MaxFatigue;
 
         public static bool IsValidExperience(long experience) => experience >= 0 && experience <= MaxExperience;
