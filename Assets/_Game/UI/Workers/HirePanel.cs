@@ -23,6 +23,9 @@ namespace GoldMineFrontier.UI
         [SerializeField] private GameObject _panel;
         [SerializeField] private Button _closeButton;
 
+        [Tooltip("Hidden while the screen is open, besides the Hire button (e.g. the Crew button, STEP 059).")]
+        [SerializeField] private GameObject[] _hideWhileOpen = new GameObject[0];
+
         [Header("Header")]
         [SerializeField] private TMP_Text _workerCountText;
         [SerializeField] private TMP_Text _nextListText;
@@ -243,6 +246,13 @@ namespace GoldMineFrontier.UI
             if (_openButton != null && _openButton.gameObject.activeSelf == open)
             {
                 _openButton.gameObject.SetActive(!open);
+            }
+            foreach (GameObject target in _hideWhileOpen)
+            {
+                if (target != null && target.activeSelf == open)
+                {
+                    target.SetActive(!open);
+                }
             }
         }
 

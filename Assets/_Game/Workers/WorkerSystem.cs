@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Data;
 using GoldMineFrontier.Economy;
+using GoldMineFrontier.Mining;
 using UnityEngine;
 
 namespace GoldMineFrontier.Workers
@@ -11,6 +12,7 @@ namespace GoldMineFrontier.Workers
     /// Worker system (STEP 052). Put it on a child of GameBootstrap; it starts after the domains (InitOrder DependentDomains).
     /// Holds the <see cref="WorkerRoster"/> of hired workers (empty in a new game — hiring comes in STEP 057)
     /// and the <see cref="RecruitmentMarket"/> of candidates, which gets a new list at the start of game days (STEP 056).
+    /// Hiring (STEP 057) and dismissal (STEP 059, needs MiningSystem for vein places) go through <see cref="Hiring"/> and <see cref="Dismissal"/>.
     /// The worker type cards listed in the Inspector are used to find a worker's card when loading a save.
     /// (광부 시스템: 고용 광부 명부, 광부 ID는 게임 ID 발급기)
     /// </summary>
@@ -54,6 +56,9 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>Hires candidates from the market: pays once, adds the worker, removes the candidate (STEP 057, valid after start).</summary>
         public WorkerHiring Hiring { get; private set; }
+
+        /// <summary>Dismisses workers: releases their vein places, removes them, no money involved (STEP 059, valid after start).</summary>
+        public WorkerDismissal Dismissal { get; private set; }
 
         public string SystemName => "Workers";
 
@@ -118,6 +123,10 @@ namespace GoldMineFrontier.Workers
             {
                 errors.Add("Hiring needs the running EconomySystem (wallet).");
             }
+            if (MiningSystem.Current == null || MiningSystem.Current.Veins == null)
+            {
+                errors.Add("Dismissal needs the running MiningSystem (vein places).");
+            }
             if (errors.Count > 0)
             {
                 throw new InvalidOperationException("Worker setup is invalid: " + string.Join(" ", errors));
@@ -130,6 +139,7 @@ namespace GoldMineFrontier.Workers
             Market = new RecruitmentMarket(Candidates, _rules.CandidateCount, _rules.MarketRefreshDays, NewCandidateId, NewSeed, CurrentDay,
                 name => Roster != null && Roster.HasWorkerNamed(name), FindType, bootstrap.Events);
             Hiring = new WorkerHiring(Market, Roster, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, _rules.MaxWorkers, bootstrap.Events);
+            Dismissal = new WorkerDismissal(Roster, new IWorkerLinks[] { new VeinWorkerLinks(MiningSystem.Current.Veins) }, bootstrap.Events);
             _events = bootstrap.Events;
             _events.Subscribe<GameDayStartedEvent>(OnDayStarted);
             Current = this;
@@ -150,6 +160,7 @@ namespace GoldMineFrontier.Workers
             Candidates = null;
             Market = null;
             Hiring = null;
+            Dismissal = null;
         }
 
         /// <summary>A new, never-used hiring candidate id (STEP 055).</summary>

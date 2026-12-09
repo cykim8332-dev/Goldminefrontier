@@ -455,3 +455,12 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 333/333 / PlayMode 110/110 / 개발용 APK 재빌드 성공(오류 0) / 실기기 확인: 통과(개발자 확인완료). EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
 - Git: 수정 커밋 fecbac0, 완료 기록 커밋(`git log --grep "STEP 058"`), GitHub push
 - 다음 작업: STEP 059 고용 광부 목록 및 해고
+
+## STEP 059 — TEST_PENDING (2026-12-09)
+
+고용 광부 목록 및 해고. 개발자 결정: **Hire 옆 Crew 버튼으로 열기**, **해고는 무료**(채용비 돌려받지 않음), **해고 전 확인 창**, **일하던 광부도 바로 해고·작업 자동 해제**. Workers: WorkerDismissal(유일한 해고 장소 — TryDismiss: 고용된 광부인지 → IWorkerLinks가 모두 자리를 풀어 줌 → 남은 연결 0 확인 → 명부에서 제거(번호 재사용 없음) → WorkerDismissedEvent 한 번. 돈은 건드리지 않음. 두 번째 요청은 광부가 없어 UnknownWorker, 해고 이벤트 안 재해고는 Busy, 연결이 남으면 LinksRemain으로 광부를 그대로 둠), IWorkerLinks + VeinWorkerLinks(광맥 작업 자리 — OreVeins.TryRemoveWorker), DismissResult, WorkerDismissedEvent, WorkerSystem.Dismissal(MiningSystem 필요). 장비 운전석은 장비가 생기는 STEP 072에서 IWorkerLinks로 추가(AddLinks). UI/Workers: CrewPanel(머리줄 Crew·Workers·Payroll·X, 왼쪽 목록 2열 × 4줄, 오른쪽 상세, 확인 창, 결과 문구, 해고 후 다음 광부 선택, 열려 있는 동안 Hire·Crew 버튼 숨김), CrewRowView, WorkerDetailView(능력치·Mining·급여·XP·Fatigue·Job·Fire), CrewFormat. HirePanel도 열려 있는 동안 Crew 버튼을 숨김. 장면 TestMine: HUD/SafeArea에 CrewButton·CrewPanel, HUD 루트에 CrewPanel.
+**작업 중 찾아 고친 것**: ① 광부가 없을 때 처음 열면 Fire 버튼이 눌리는 상태로 남음(PlayMode 테스트 실패로 발견) → 열 때마다 전체 다시 그림. ② 실기기 화면에서 목록 오른쪽 줄이 상세 칸에 16 px 걸침 → 칸 폭 560 → 548, 침범 검사 테스트 추가. ③ 배경 너머로 지도가 비침 → 배경 불투명도 0.92 → 0.97.
+문서: PROJECT_STRUCTURE(폴더·클래스·테스트 표, 장면 구성), GAME_DESIGN(광부 목록·해고 줄), ART_GUIDE(목록 화면 색), DEVELOPMENT_RULES(33 — 해고는 Dismissal.TryDismiss 하나로, 광부 ID를 드는 새 시스템은 IWorkerLinks 등록).
+테스트: 컴파일 오류 0 / EditMode 343/343(신규 WorkerDismissalTests 8, CrewFormatTests 2) / PlayMode 115/115(신규 CrewPanelTests 5) / 개발용 APK 빌드 성공(Builds/Android/step059_dev.apk) / 실기기(제가 화면을 찍어 확인): 빈 목록 안내, 3명 채용 → 목록·상세·Payroll, Fire → 확인 창 → 해고: 돈 그대로($9,150), Workers 3 → 2, Payroll $280 → $201, 다음 광부 선택, "… has left the mine." 확인. **개발자 실기기 확인: 대기**. 빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 059"`), GitHub push
+- 다음 작업: 개발자 실기기 확인 → "확인완료" 후 STEP 059 COMPLETED

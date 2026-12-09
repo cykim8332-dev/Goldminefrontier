@@ -121,7 +121,7 @@ namespace GoldMineFrontier.Workers
             return WorkerResult.Success;
         }
 
-        /// <summary>Removes a worker. Its id is never used again. Clearing its job and equipment links comes in STEP 059.</summary>
+        /// <summary>Removes a worker. Its id is never used again. Dismiss through <see cref="WorkerDismissal"/>, which releases its jobs first (STEP 059).</summary>
         public WorkerResult TryRemoveWorker(GameId workerId)
         {
             if (!_workers.TryGet(workerId, out WorkerState worker))
