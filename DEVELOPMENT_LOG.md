@@ -464,3 +464,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 343/343(신규 WorkerDismissalTests 8, CrewFormatTests 2) / PlayMode 115/115(신규 CrewPanelTests 5) / 개발용 APK 빌드 성공(Builds/Android/step059_dev.apk) / 실기기(제가 화면을 찍어 확인): 빈 목록 안내, 3명 채용 → 목록·상세·Payroll, Fire → 확인 창 → 해고: 돈 그대로($9,150), Workers 3 → 2, Payroll $280 → $201, 다음 광부 선택, "… has left the mine." 확인. **개발자 실기기 확인: 대기**. 빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 059"`), GitHub push
 - 다음 작업: 개발자 실기기 확인 → "확인완료" 후 STEP 059 COMPLETED
+
+## STEP 059 — COMPLETED (2026-12-09)
+
+개발자 실기기(Galaxy A52s) 확인 "확인완료": Crew 버튼으로 목록 열기, 줄을 눌러 상세 전환, Fire → 확인 창 → Cancel이면 그대로·Fire면 해고(돈 그대로, 인원·급여 합 감소), 닫고 다시 채용하면 목록에 반영. 코드 변경 없음(구현 커밋 e6e983d).
+테스트: EditMode 343/343 / PlayMode 115/115(구현 커밋 때 실행) / 실기기 확인: 통과(개발자 확인완료). 광부를 광맥에 배치하는 기능은 STEP 064라 "일하던 광부 해고 시 광맥 자리 해제"는 자동 테스트로만 확인.
+- Git: 완료 기록 커밋(`git log --grep "STEP 059"`), GitHub push
+- 다음 작업: STEP 060 급여 및 인력 경영 테스트
