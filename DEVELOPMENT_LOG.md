@@ -440,3 +440,11 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류·경고 0 / EditMode 330/330(신규 WorkerHiringTests 10: 카드 = 8명, **채용비 한 번·광부 등록·후보 제거·알림 한 번**, **연속 10번 클릭에도 한 번만 지급**, 채용 중 재채용 Busy, 돈 부족은 그대로·딱 맞는 돈은 성공(잔액 0), **8명이면 거절·한 명 나가면 다시 가능**, 어제·모르는 후보 거절, 4명 채용 후 잔액·급여 합 일치, 잘못된 설정 거부) / PlayMode 104/104(WorkerSystemTests에 게임 지갑으로 채용·두 번째 클릭 거절 추가). 화면 변화 없는 단계라 자동 테스트로 완료. EditorSettings 변경(KI-016)은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 057"`), GitHub push
 - 다음 작업: STEP 058 채용 및 능력치 비교 UI(끝나면 실기기 확인)
+
+## STEP 058 — TEST_PENDING (2026-12-09)
+
+채용 및 능력치 비교 UI. 개발자 결정: **왼쪽 아래 Hire 버튼으로 열기**, **후보 카드 4장 가로 한 줄**, **열려 있어도 게임 시간은 흐름**. UI/Workers: HirePanel(머리줄 — 제목·Workers 지금/최대·다음 목록까지 남은 게임 시간·X, 카드 4장, 결과 문구. 열려 있을 때만 매 프레임 확인 — 새 목록이면 카드 다시 그림, 채용된 후보는 그 자리만 "Hired" 빈 카드(다른 카드는 제자리), 돈·인원이 바뀌면 버튼만 갱신. 채용 버튼은 WorkerHiring.TryHire만 호출, 버튼 상태·글자는 CheckHire — Hire $비용 / Need $비용 / Roster full), CandidateCardView(임시 초상화 = 유형 색 네모 + 머리글자, 이름, 유형, 능력치 막대 4개 STR·END·SKL·TEC와 숫자, 작업 적합도 = Mining %(STEP 053 채굴 효율), 하루 급여, 장단점 한 줄, 채용 버튼), HireFormat(글자·색). 장면 TestMine: HUD/SafeArea에 HireButton(220 × 110)·HirePanel(위쪽 바 아래 전체), HUD 루트에 HirePanel. 글자는 영어(글꼴에 한글 없음).
+문서: PROJECT_STRUCTURE(폴더·클래스·테스트 표, 장면 구성), GAME_DESIGN(채용 화면 줄), ART_GUIDE(채용 화면 색·임시 초상화).
+테스트: 컴파일 오류·경고 0 / EditMode 333/333(신규 HireFormatTests 3) / PlayMode 110/110(신규 HirePanelTests 6: 버튼 위치·크기·처음 닫힘·카드 한 줄·열면 지도 터치 막힘·X, 카드 = 실제 후보 값, 채용 버튼 연속 2번 → 한 번만 지급·그 카드만 빈칸, 돈 부족 Need·회색, 8명 Roster full, 열려 있을 때 새 목록 반영) / 개발용 APK 빌드 성공(Builds/Android/step058_dev.apk) / **실기기 확인: 미실행(기기 연결 대기)**. EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 058"`), GitHub push
+- 다음 작업: 실기기(Galaxy A52s)에서 채용 화면 확인 → 개발자 "확인완료" 후 STEP 058 COMPLETED

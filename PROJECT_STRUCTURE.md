@@ -40,7 +40,8 @@ Assets/
 │  ├─ Save/          JSON 저장·불러오기
 │  ├─ UI/            화면, HUD, 팝업, 안전 영역
 │  │  ├─ Camera/       쿼터뷰 게임 카메라(QuarterViewCamera, QuarterViewMath — STEP 031)
-│  │  └─ Veins/        광맥 정보 창(VeinInfoPanel, VeinInfoFormat — STEP 048)
+│  │  ├─ Veins/        광맥 정보 창(VeinInfoPanel, VeinInfoFormat — STEP 048)
+│  │  └─ Workers/      채용 화면(HirePanel, CandidateCardView, HireFormat — STEP 058)
 │  ├─ Art/           모델, 텍스처, 머티리얼, 애니메이션
 │  │  └─ Materials/Temp/  임시 단색 머티리얼(M_Temp_*, URP Lit) — MVP용, 정식 아트(STEP 111~) 때 교체
 │  ├─ Audio/         음악, 효과음
@@ -126,6 +127,9 @@ Assets/
 | VeinSpotMarkers | Assets/_Game/UI/Selection | 선택한 광맥의 작업 위치·광석 내려놓는 위치 표시만 켬(STEP 047, 개발자 결정: 선택했을 때만). SelectionController.SelectionChanged 구독, 선택이 바뀌면 이전 광맥 표시 끔. Main Camera(SelectionController 옆)에 있음 | STEP 047 |
 | VeinInfoPanel | Assets/_Game/UI/Veins | 광맥 정보 창(STEP 048, 개발자 결정: 오른쪽 세로 창, 위쪽 바 아래): 광맥을 선택하면 열림 → 이름·상태(Mining 초록/Stopped 주황/Depleted 빨강)·남은/처음 매장량·품위·경도·난이도·인원(지금/최대)·캔 양. 매 프레임 확인해 값이 바뀔 때만 글자 갱신, 선택이 바뀌면 다른 광맥 표시, 해제·X 버튼·광맥 아닌 물체 선택 시 닫힘. Stop/Resume 버튼은 OreVeins.TrySetStopped만 호출(고갈이면 못 누름). HUD 루트에 있음 | STEP 048 |
 | VeinInfoFormat | Assets/_Game/UI/Veins | 광맥 정보 창 글자 형식(영어, 양은 내림): "798.75 / 800.00 t", "1.25 t", "4 g/t", "3 / 10", "1 / 3", 상태(고갈이 멈춤보다 우선), 버튼 글자 | STEP 048 |
+| HirePanel | Assets/_Game/UI/Workers | 채용 화면(STEP 058, 개발자 결정: 왼쪽 아래 Hire 버튼으로 열기, 카드 4장 가로 한 줄, 열려 있어도 시간 흐름): 머리줄(Hire Workers·Workers 지금/최대·다음 목록까지 게임 시간·X), 카드, 결과 문구. 열려 있을 때 매 프레임 확인 — 목록이 바뀌면 카드 다시 그림, **채용된 후보는 그 자리만 빈 카드(다른 카드는 그대로)**, 돈·인원이 바뀌면 버튼만 갱신. 채용 버튼은 WorkerHiring.TryHire만 호출, 버튼 상태는 CheckHire. HUD 루트에 있음 | STEP 058 |
+| CandidateCardView | Assets/_Game/UI/Workers | 후보 카드 하나: 임시 초상화(유형 색 + 머리글자), 이름, 유형(유형 색), 능력치 막대 4개(STR·END·SKL·TEC, 길이 = 값/100)와 숫자, 작업 적합도(Mining %), 하루 급여, 장단점 한 줄(유형 카드 Summary), 채용 버튼(Hire 비용 / Need 비용·Roster full이면 회색). 빈 카드 = "Hired" | STEP 058 |
+| HireFormat | Assets/_Game/UI/Workers | 채용 화면 글자(영어): "Workers 2 / 8", "New list in 5h 07m", "Mining 93%"(내림), " / day", 버튼 글자, 결과 문구, 머리글자 "GB", 막대 길이, 유형별 임시 초상화 색 | STEP 058 |
 | WorldScale | Assets/_Game/Core | 월드 크기 기준 상수: 1 unit = 1 m, 지면 y = 0, 건설 격자 셀 2 m, 광부 키 1.75 m(1.60~1.90), 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m, 도로 폭 2셀. CellsToMeters, IsOnGrid(격자 정렬 검사). 값 설명은 ART_GUIDE 3절 | STEP 030 |
 | EntityStateChangedEvent | Assets/_Game/Core | 개체 상태 변경 알림: EntityId·Change(`모듈.항목`)·OldValue·NewValue | STEP 028 |
 | MoneyChangedEvent / InventoryChangedEvent | Assets/_Game/Economy | 자금 변경 알림(이전·이후·Delta·거래 ID·사유) / 재고 변경 알림(저장소 ID·자원 키(ResourceUnits.Key)·기본 단위 이전·이후·Delta·거래 ID). 발행은 Wallet(040)·Inventory(042)만 | STEP 028 |
@@ -181,6 +185,7 @@ Assets/
 | OreVeinPlacementTests (테스트) | Tests/PlayMode | 장면 광맥 2개가 자리 이름으로 각자 상태 ID에 연결(선택 물체 ID·카드 일치), 작업 위치 수 = 최대 인원(A 3·B 2), 모든 위치가 땅 위·바위 밖·다른 충돌체와 안 겹침·서로 1.5 m 이상, 선택한 광맥만 표시(다른 광맥 선택 시 이전 표시 꺼짐, 해제 시 꺼짐) | STEP 047 |
 | VeinInfoFormatTests (테스트) | Tests/EditMode | 정보 창 글자: 미터법·내림, 품위·단계·인원, 상태(고갈 우선)·버튼 글자 | STEP 048 |
 | VeinInfoPanelTests (테스트) | Tests/PlayMode | 오른쪽 위·위쪽 바 아래·폭 1/3 미만·처음엔 닫힘·버튼 크기, 광맥 A·B 선택 시 실제 값 표시·선택 변경 반영·해제 시 닫힘, 열려 있을 때 값 변화 반영(다른 광맥 변화는 무시), Stop/Resume 버튼(그 광맥만), 고갈 표시·버튼 비활성, X 버튼·건물 선택 시 닫힘 | STEP 048 |
+| HireFormatTests / HirePanelTests (테스트) | Tests/EditMode, Tests/PlayMode | 글자·남은 시간·머리글자·막대·유형 색 / 장면: Hire 버튼 왼쪽 아래·크기·처음엔 닫힘, 카드 4장 한 줄, 열면 지도 터치 막힘, X 닫기, **카드 = 실제 후보 값**(이름·유형·능력치·막대·효율·급여·장단점·비용·색), **채용 버튼 연속 2번 → 한 번만 지급·그 카드만 빈칸·다른 카드 제자리**·인원·결과 문구, 돈 부족 → Need·회색·돈이 생기면 다시 가능, 8명 → Roster full, 열려 있을 때 새 목록 반영 | STEP 058 |
 | MiningCalculatorTests (테스트) | Tests/EditMode | 규칙 카드(0.5 t·100% → 40%)·잘못된 카드 보고, 경도별 효율 10단계, 시간당 양(광맥 A 3명 1,300 kg·B 2명 667 kg·하루 31.21 t), 같은 조건 = 같은 양(1,000번·무작위 1,000개 = 공식), 분 단위 합 = 전체(배속과 무관), 잘못된 값 0·최대값 넘침 없음, 광맥 남은 양·인원 한도·고갈·멈춤 반영(광맥 그대로) | STEP 049 |
 | OreBatchTests / InventoryOreTests (테스트) | Tests/EditMode | 묶음 만들기·잘못된 값 거절, 나누면 무게·금 합 그대로·마지막은 금 전부, 섞으면 합·품위·출처(같은 광맥만 유지) / 광석 더미 넣기·꺼내기(비율대로 금), 금만 있는 광석 거절·광석 아닌 자원 거절, 이동·빼기에 금이 함께 움직임, 저장 v2 왕복·v1 불러오기(금 0)·손상 금 거부, **무작위 2,000번 넣기·꺼내기·이동 후에도 금 총량 그대로** + OreVeinsTests: 캔 묶음의 금 합 = 광맥 처음 금(나눠 캐도 정확) | STEP 050 |
 | MiningProductionTests / MiningProductionSceneTests (테스트) | Tests/EditMode, Tests/PlayMode | 1분마다 광맥 감소 = 저장소 증가(금·품위 포함, 광맥 A 3명 1시간 1,300 kg), 분 단위 합 = 전체 계산(인원이 바뀌어도), 광부 없음·멈춤·고갈이면 생산 없음, 고갈까지 캐면 매장량 전부가 저장소에·음수 없음, 저장소 가득 → 그만큼만 캐고 대기·비우면 재개(버려지는 광석 없음), 같은 분·이전 분 한 번만·시간 건너뛰기, 배속 1x·2x·3x 결과 같음(게임 시계로), 재고 새 게임 뒤 새 저장소로, **무작위 20,000분(인원·멈춤·운반·중복 분) 동안 광석·금 총량 정확**, 잘못된 설정 거부 / 장면: 광석 저장소 연결, 광부 없으면 그대로, 배속별 실제 시계로 광맥 → 저장소, 일시 정지 중 생산 없음 | STEP 051 |
@@ -338,7 +343,7 @@ GameBootstrap            ← 항상 맨 위. 시스템은 이 오브젝트의 �
 └─ Workers               ← 광부(STEP 052, InitOrder 3000). 고용 광부 명부(새 게임은 비어 있음), 광부 유형 카드 5종(054)·규칙 카드(053)
 Main Camera              ← QuarterViewCamera(STEP 031): 원근, 내려다보는 각 50°, 대각선 45°, 시야 35°, 시작 시 광산 전체(60×8×60 m)가 화면에 들어오도록 거리 자동 계산(20:9 기준 약 135 m), 화면 비율이 바뀌면 다시 계산. QuarterViewCameraController(STEP 033·034·035): 끌어서 이동·미끄러짐·경계 제한, 확대·축소 15 m~전체 보기, 회전(자유 각도). SelectionController(STEP 036): 탭 선택
 EventSystem              ← EventSystem + InputSystemUIInputModule(새 입력 방식용 UI 모듈) + UiPointerFilter(화면 버튼 위 판정을 GameInput에 등록)
-HUD                      ← 상단 HUD(STEP 044): Canvas(화면 위 오버레이, 순서 10) + CanvasScaler(기준 1920×1080, 높이 맞춤) + HudController → SafeArea(SafeAreaFitter) → TopBar(높이 110, 반투명 짙은 회색, 가로 배치): MoneyText(초록) · TimeText · (빈 칸) · GoldText(금색) · OreText · SpeedButtons(II · 1x · 2x · 3x, 각 96×90 — 약 9 mm). 글자는 TextMeshPro 자동 크기(22~40), 좁은 화면에서 줄어듦 STEP 048: SafeArea 아래 VeinPanel(오른쪽 위, 480 × 700, 위쪽 바 아래 16 간격 — Header(제목·X 80×80)·Status·항목 6줄·Stop/Resume 버튼 높이 96), HUD 루트에 VeinInfoPanel.
+HUD                      ← 상단 HUD(STEP 044): Canvas(화면 위 오버레이, 순서 10) + CanvasScaler(기준 1920×1080, 높이 맞춤) + HudController → SafeArea(SafeAreaFitter) → TopBar(높이 110, 반투명 짙은 회색, 가로 배치): MoneyText(초록) · TimeText · (빈 칸) · GoldText(금색) · OreText · SpeedButtons(II · 1x · 2x · 3x, 각 96×90 — 약 9 mm). 글자는 TextMeshPro 자동 크기(22~40), 좁은 화면에서 줄어듦 STEP 048: SafeArea 아래 VeinPanel(오른쪽 위, 480 × 700, 위쪽 바 아래 16 간격 — Header(제목·X 80×80)·Status·항목 6줄·Stop/Resume 버튼 높이 96), HUD 루트에 VeinInfoPanel. STEP 058: SafeArea 아래 HireButton(왼쪽 아래, 220 × 110)·HirePanel(위쪽 바 아래 전체, 바깥 여백 24 — 제목·인원·다음 목록·X 100×100, Cards(카드 4장 가로, 간격 24 — 초상화 120·이름·유형·능력치 막대 4줄·Mining·급여·장단점·Hire 버튼 높이 96, 빈 카드 Hired), 결과 문구), HUD 루트에 HirePanel.
 SelectionHighlight       ← 선택 표시(STEP 036): LineRenderer 하늘색 테두리, 선택 없으면 숨김
 Environment
 ├─ Directional Light     ← 회전(50, 330, 0), 부드러운 그림자, 밝기 1.2
