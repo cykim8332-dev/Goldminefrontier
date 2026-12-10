@@ -26,6 +26,9 @@ namespace GoldMineFrontier.UI
         [SerializeField] private TMP_Text _typeText;
         [SerializeField] private TMP_Text _miningText;
 
+        [Tooltip("What the miner is doing (STEP 063), top right.")]
+        [SerializeField] private TMP_Text _activityText;
+
         /// <summary>The worker on this line, or None when the line is hidden.</summary>
         public Core.GameId WorkerId { get; private set; }
 
@@ -37,6 +40,23 @@ namespace GoldMineFrontier.UI
         public TMP_Text NameText => _nameText;
         public TMP_Text TypeText => _typeText;
         public TMP_Text MiningText => _miningText;
+        public TMP_Text ActivityText => _activityText;
+
+        /// <summary>What the shown miner is doing (STEP 063).</summary>
+        public MinerActivity Activity { get; private set; }
+
+        /// <summary>Shows what the miner is doing; called every frame, only changes the text when the activity does.</summary>
+        public void SetActivity(MinerActivity activity)
+        {
+            if (_activityText == null || (Activity == activity && _activityText.text.Length > 0))
+            {
+                Activity = activity;
+                return;
+            }
+            Activity = activity;
+            _activityText.text = CrewFormat.ActivityText(activity);
+            _activityText.color = CrewFormat.ActivityColor(activity);
+        }
         public TMP_Text InitialsText => _initialsText;
         public Image Portrait => _portrait;
 

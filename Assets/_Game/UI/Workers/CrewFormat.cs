@@ -61,7 +61,27 @@ namespace GoldMineFrontier.UI
         public static string FatigueText(int fatigue) => "Fatigue " + fatigue + "%";
 
         /// <summary>"Job: Mining Test Vein A" or "Job: Idle".</summary>
-        public static string JobText(string job) => "Job: " + (string.IsNullOrEmpty(job) ? "Idle" : job);
+        public static string JobText(string job) => "Job: " + (string.IsNullOrEmpty(job) ? "None" : job);
+
+        /// <summary>What a miner is doing, one word (STEP 063): Idle, Moving, Mining, Driving, Resting, Finishing.</summary>
+        public static string ActivityText(MinerActivity activity) => activity.ToString();
+
+        /// <summary>Status line in the details (STEP 063): "Status: Mining".</summary>
+        public static string StatusText(MinerActivity activity) => "Status: " + ActivityText(activity);
+
+        /// <summary>Color of a status (STEP 063): work states warm, resting green, moving blue, idle gray.</summary>
+        public static UnityEngine.Color ActivityColor(MinerActivity activity)
+        {
+            switch (activity)
+            {
+                case MinerActivity.Moving: return new UnityEngine.Color(0.55f, 0.78f, 0.95f, 1f);
+                case MinerActivity.Mining: return new UnityEngine.Color(0.95f, 0.78f, 0.30f, 1f);
+                case MinerActivity.Driving: return new UnityEngine.Color(0.95f, 0.60f, 0.30f, 1f);
+                case MinerActivity.Resting: return new UnityEngine.Color(0.55f, 0.88f, 0.55f, 1f);
+                case MinerActivity.Finishing: return new UnityEngine.Color(0.85f, 0.85f, 0.70f, 1f);
+                default: return new UnityEngine.Color(0.70f, 0.72f, 0.75f, 1f);
+            }
+        }
 
         /// <summary>The question in the confirm window.</summary>
         public static string ConfirmText(string name, string job)

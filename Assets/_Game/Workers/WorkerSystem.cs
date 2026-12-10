@@ -13,6 +13,7 @@ namespace GoldMineFrontier.Workers
     /// Holds the <see cref="WorkerRoster"/> of hired workers (empty in a new game — hiring comes in STEP 057)
     /// and the <see cref="RecruitmentMarket"/> of candidates, which gets a new list at the start of game days (STEP 056).
     /// Hiring (STEP 057) and dismissal (STEP 059, needs MiningSystem for vein places) go through <see cref="Hiring"/> and <see cref="Dismissal"/>.
+    /// What each miner is doing is kept by <see cref="Activities"/> (STEP 063; after loading call its ResetToRoster).
     /// The worker type cards listed in the Inspector are used to find a worker's card when loading a save.
     /// (광부 시스템: 고용 광부 명부, 광부 ID는 게임 ID 발급기)
     /// </summary>
@@ -62,6 +63,9 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>Pays wages every game midnight; unpaid workers keep owed wages (STEP 060, valid after start).</summary>
         public Payroll Payroll { get; private set; }
+
+        /// <summary>What every hired miner is doing — one state at a time (STEP 063, valid after start).</summary>
+        public MinerActivities Activities { get; private set; }
 
         public string SystemName => "Workers";
 
@@ -144,6 +148,7 @@ namespace GoldMineFrontier.Workers
             Hiring = new WorkerHiring(Market, Roster, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, _rules.MaxWorkers, bootstrap.Events);
             Dismissal = new WorkerDismissal(Roster, new IWorkerLinks[] { new VeinWorkerLinks(MiningSystem.Current.Veins) }, bootstrap.Events);
             Payroll = new Payroll(Roster, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, CurrentDay, bootstrap.Events);
+            Activities = new MinerActivities(Roster, Payroll.IsUnpaid, bootstrap.Events);
             _events = bootstrap.Events;
             _events.Subscribe<GameDayStartedEvent>(OnDayStarted);
             Current = this;
@@ -155,6 +160,8 @@ namespace GoldMineFrontier.Workers
         {
             _events?.Unsubscribe<GameDayStartedEvent>(OnDayStarted);
             _events = null;
+            Activities?.Dispose();
+            Activities = null;
             if (Current == this)
             {
                 Current = null;

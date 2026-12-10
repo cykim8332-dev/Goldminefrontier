@@ -511,3 +511,11 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 358/358 / PlayMode 129/129(구현 커밋 때 실행) / 실기기 확인: 통과(개발자 확인완료). 기기 지도 계산 46 ms.
 - Git: 완료 기록 커밋(`git log --grep "STEP 062"`), GitHub push
 - 다음 작업: STEP 063 광부 상태 머신
+
+## STEP 063 — COMPLETED (2026-12-11)
+
+광부 상태 머신. 개발자 결정: **작업 종료 = 일을 마무리하는 짧은 단계(게임 5분) 뒤 대기**, **불러오면 모두 대기에서 시작(상태 저장 안 함)**, **Crew 화면에 상태 표시**, **급여를 못 받은 광부는 일 시작 거부 + 급여일에 Unpaid가 되면 하던 일 즉시 멈춤**. AI: StateMachine<TState>(범용 — 상태 하나, 허용 목록, TryChange·Force, 알리는 도중 전환 거절; STEP 080 차량에서 다시 씀). Workers: MinerActivities(광부마다 상태 머신, 유일한 광부 상태 변경 장소 — 대기 → 이동·휴식, 이동 → 대기·채굴·운전·휴식, 채굴·운전 → 작업 종료 → 대기, 휴식 → 대기; Stop 긴급 정지; 새 광부 대기·해고하면 잊음·ResetToRoster), MinerActivity, MinerActivityResult, MinerActivityChangedEvent, WorkerSystem.Activities. UI: CrewFormat 상태 글자·색, CrewRowView 상태(오른쪽 위), WorkerDetailView Status 줄. 일이 없을 때 Job 글자를 "Job: Idle" → "Job: None"으로 바꿈(상태 Idle과 겹치지 않게). 장면: CrewPanel 목록 줄 ActivityText 8개, Detail StatusText. 실제로 상태를 바꾸는 작업 배정은 STEP 064.
+문서: PROJECT_STRUCTURE(클래스·테스트 표, 장면 구성), GAME_DESIGN(광부 상태 줄), DEVELOPMENT_RULES(33 — 광부 상태는 Activities로만, 불러온 뒤 ResetToRoster, 다른 유닛도 StateMachine 사용).
+테스트: 컴파일 오류 0 / EditMode 370/370(신규 StateMachineTests 4, MinerActivitiesTests 8 — **6 × 6 모든 전환이 규칙표와 같음, 무작위 요청 3,000번에도 광부마다 상태 하나**(완료 기준: 동시에 여러 작업 상태 없음), 실제 Payroll로 돈 부족 → 그 광부만 멈춤. 작업 중 테스트 광부 이름이 24자를 넘어 1번 실패 → 짧은 이름으로 고침) / PlayMode 130/130(CrewPanelTests 1 추가: 목록·상세 상태 표시·색·변경 따라감·글자 겹침 없음) / 개발용 APK 빌드 성공(Builds/Android/step063_dev.apk) / 실기기(제가 화면을 찍어 확인, Galaxy A52s): 2명 채용 후 Crew 목록 줄 오른쪽 위 "Idle", 상세 "Status: Idle · Job: None", 글자 겹침 없음. 상태를 바꾸는 기능이 아직 없어 개발자 기기 확인은 STEP 064와 함께. EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 063"`), GitHub push
+- 다음 작업: STEP 064 광부 작업 배정(끝나면 실기기 확인)

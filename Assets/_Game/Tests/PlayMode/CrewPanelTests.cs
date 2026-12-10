@@ -167,7 +167,44 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual("XP 1,250", d.ExperienceText.text);
             _crew.Rows[2].Button.onClick.Invoke();
             Assert.AreEqual(c, _crew.SelectedWorker);
-            Assert.AreEqual("Job: Idle", d.JobText.text);
+            Assert.AreEqual("Job: None", d.JobText.text);
+        }
+
+        [Test]
+        public void Status_ShowsWhatEachMinerIsDoing_AndFollowsChanges()
+        {
+            GameId a = HireOne();
+            GameId b = HireOne();
+            _crew.Open();
+            _crew.Select(b);
+            _crew.Refresh();
+            WorkerDetailView d = _crew.Detail;
+            Assert.AreEqual("Idle", _crew.Rows[0].ActivityText.text, "developer decision: status on the Crew screen");
+            Assert.AreEqual("Idle", _crew.Rows[1].ActivityText.text);
+            Assert.AreEqual("Status: Idle", d.StatusText.text);
+
+            MinerActivities activities = _workers.Activities;
+            Assert.AreEqual(MinerActivityResult.Success, activities.TryChange(b, MinerActivity.Moving));
+            Assert.AreEqual(MinerActivityResult.Success, activities.TryChange(b, MinerActivity.Mining));
+            _crew.Refresh();
+            Assert.AreEqual("Idle", _crew.Rows[0].ActivityText.text);
+            Assert.AreEqual("Mining", _crew.Rows[1].ActivityText.text, "follows the change while open");
+            Assert.AreEqual(CrewFormat.ActivityColor(MinerActivity.Mining), _crew.Rows[1].ActivityText.color);
+            Assert.AreEqual("Status: Mining", d.StatusText.text);
+            Assert.AreEqual(CrewFormat.ActivityColor(MinerActivity.Mining), d.StatusText.color);
+
+            Assert.IsTrue(activities.Stop(b));
+            _crew.Refresh();
+            Assert.AreEqual("Idle", _crew.Rows[1].ActivityText.text);
+            Assert.AreEqual("Status: Idle", d.StatusText.text);
+
+            // The status and name never overlap in a line, and status and job share the details line side by side.
+            Rect name = ScreenRect(_crew.Rows[1].NameText.rectTransform);
+            Rect status = ScreenRect(_crew.Rows[1].ActivityText.rectTransform);
+            Assert.LessOrEqual(name.xMax, status.xMin + 0.5f, "name ends before the status starts");
+            Assert.LessOrEqual(ScreenRect(d.StatusText.rectTransform).xMax, ScreenRect(d.JobText.rectTransform).xMin + 0.5f);
+            Assert.AreEqual(0, activities.Count(MinerActivity.Mining));
+            Assert.AreNotEqual(a, b);
         }
 
         [Test]

@@ -188,6 +188,7 @@ namespace GoldMineFrontier.UI
                     {
                         _rows[i].SetSelected(worker.Id == _selected);
                     }
+                    _rows[i].SetActivity(workers.Activities != null ? workers.Activities.Get(worker.Id) : MinerActivity.Idle);
                 }
                 else
                 {
@@ -204,7 +205,8 @@ namespace GoldMineFrontier.UI
                 if (roster.TryGet(_selected, out WorkerState selected))
                 {
                     _detail.Show(selected, WorkerAbility.MiningEfficiency(workers.Rules, selected.Stats), workers.Dismissal.DescribeJob(selected.Id),
-                        workers.Payroll != null ? workers.Payroll.Owed(selected.Id) : 0);
+                        workers.Payroll != null ? workers.Payroll.Owed(selected.Id) : 0,
+                        workers.Activities != null ? workers.Activities.Get(selected.Id) : MinerActivity.Idle);
                 }
                 else if (!_detail.IsEmpty || listChanged)
                 {

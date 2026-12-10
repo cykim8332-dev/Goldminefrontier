@@ -29,6 +29,9 @@ namespace GoldMineFrontier.UI
         [SerializeField] private TMP_Text _fatigueText;
         [SerializeField] private TMP_Text _jobText;
 
+        [Tooltip("Status line (STEP 063): what the miner is doing.")]
+        [SerializeField] private TMP_Text _statusText;
+
         [Tooltip("Red unpaid-wages line (STEP 060), empty when paid up.")]
         [SerializeField] private TMP_Text _owedText;
 
@@ -47,6 +50,7 @@ namespace GoldMineFrontier.UI
         public TMP_Text ExperienceText => _experienceText;
         public TMP_Text FatigueText => _fatigueText;
         public TMP_Text JobText => _jobText;
+        public TMP_Text StatusText => _statusText;
         public TMP_Text OwedText => _owedText;
         public Image Portrait => _portrait;
 
@@ -57,7 +61,7 @@ namespace GoldMineFrontier.UI
         public RectTransform StatFill(int index) => _statFills[index];
 
         /// <summary>Shows a worker; called every frame while open, texts only change when the values do.</summary>
-        public void Show(WorkerState worker, int miningPermille, string job, long owed = 0)
+        public void Show(WorkerState worker, int miningPermille, string job, long owed = 0, MinerActivity activity = MinerActivity.Idle)
         {
             WorkerId = worker.Id;
             SetActive(_content, true);
@@ -91,6 +95,11 @@ namespace GoldMineFrontier.UI
             SetText(_experienceText, CrewFormat.ExperienceText(worker.Experience));
             SetText(_fatigueText, CrewFormat.FatigueText(worker.Fatigue));
             SetText(_jobText, CrewFormat.JobText(job));
+            SetText(_statusText, CrewFormat.StatusText(activity));
+            if (_statusText != null)
+            {
+                _statusText.color = CrewFormat.ActivityColor(activity);
+            }
             SetText(_owedText, CrewFormat.OwedText(owed));
             if (_fireButton != null)
             {
