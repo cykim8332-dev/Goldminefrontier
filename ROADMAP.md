@@ -4,9 +4,9 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 ## 현재 위치
-- 마지막 완료: STEP 063 (2026-12-11)
-- 진행 중: STEP 064 (TEST_PENDING — 개발자 실기기 확인 대기)
-- 다음 예정: STEP 064 (광부 작업 배정 — 끝나면 실기기 확인)
+- 마지막 완료: STEP 064 (2026-12-11)
+- 진행 중: 없음 (STEP 065 승인 대기)
+- 다음 예정: STEP 065 (능력치 기반 자동 채굴 — 끝나면 실기기 확인)
 
 ## 승인된 계획 변경 기록
 
@@ -137,7 +137,7 @@
 | 061 | 캐릭터 이동 기반 | COMPLETED | 2026-12-09 |
 | 062 | 광부 Prefab 및 데이터 연결 | COMPLETED | 2026-12-09 |
 | 063 | 광부 상태 머신 | COMPLETED | 2026-12-11 |
-| 064 | 광부 작업 배정 | TEST_PENDING | 2026-12-11 |
+| 064 | 광부 작업 배정 | COMPLETED | 2026-12-11 |
 | 065 | 능력치 기반 자동 채굴 | NOT_STARTED |  |
 | 066 | 피로도 및 자동 휴식 | NOT_STARTED |  |
 | 067 | 경험치·성장 및 통합 테스트 | NOT_STARTED |  |
