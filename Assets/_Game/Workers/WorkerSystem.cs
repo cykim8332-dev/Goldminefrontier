@@ -13,7 +13,8 @@ namespace GoldMineFrontier.Workers
     /// Holds the <see cref="WorkerRoster"/> of hired workers (empty in a new game — hiring comes in STEP 057)
     /// and the <see cref="RecruitmentMarket"/> of candidates, which gets a new list at the start of game days (STEP 056).
     /// Hiring (STEP 057) and dismissal (STEP 059, needs MiningSystem for vein places) go through <see cref="Hiring"/> and <see cref="Dismissal"/>.
-    /// What each miner is doing is kept by <see cref="Activities"/> (STEP 063; after loading call its ResetToRoster).
+    /// What each miner is doing is kept by <see cref="Activities"/> (STEP 063; after loading call its ResetToRoster),
+    /// vein jobs by <see cref="Jobs"/> (STEP 064; after loading call its ResetToVeins).
     /// The worker type cards listed in the Inspector are used to find a worker's card when loading a save.
     /// (광부 시스템: 고용 광부 명부, 광부 ID는 게임 ID 발급기)
     /// </summary>
@@ -66,6 +67,9 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>What every hired miner is doing — one state at a time (STEP 063, valid after start).</summary>
         public MinerActivities Activities { get; private set; }
+
+        /// <summary>Which miner works which vein spot (STEP 064, valid after start).</summary>
+        public MinerJobs Jobs { get; private set; }
 
         public string SystemName => "Workers";
 
@@ -149,6 +153,12 @@ namespace GoldMineFrontier.Workers
             Dismissal = new WorkerDismissal(Roster, new IWorkerLinks[] { new VeinWorkerLinks(MiningSystem.Current.Veins) }, bootstrap.Events);
             Payroll = new Payroll(Roster, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, CurrentDay, bootstrap.Events);
             Activities = new MinerActivities(Roster, Payroll.IsUnpaid, bootstrap.Events);
+            Jobs = new MinerJobs(MiningSystem.Current.Veins, Roster, Activities, Payroll.IsUnpaid, bootstrap.Events);
+            if (MiningSystem.Current.Production != null)
+            {
+                // Developer decision (STEP 064): only miners at their spot and mining produce ore.
+                MiningSystem.Current.Production.IsWorkerWorking = IsMining;
+            }
             _events = bootstrap.Events;
             _events.Subscribe<GameDayStartedEvent>(OnDayStarted);
             Current = this;
@@ -160,6 +170,12 @@ namespace GoldMineFrontier.Workers
         {
             _events?.Unsubscribe<GameDayStartedEvent>(OnDayStarted);
             _events = null;
+            Jobs?.Dispose();
+            Jobs = null;
+            if (MiningSystem.Current != null && MiningSystem.Current.Production != null && MiningSystem.Current.Production.IsWorkerWorking == (Func<GameId, bool>)IsMining)
+            {
+                MiningSystem.Current.Production.IsWorkerWorking = null;
+            }
             Activities?.Dispose();
             Activities = null;
             if (Current == this)
@@ -174,6 +190,9 @@ namespace GoldMineFrontier.Workers
             Dismissal = null;
             Payroll = null;
         }
+
+        // A worker on a vein counts for production only while Mining (STEP 064).
+        private bool IsMining(GameId workerId) => Activities != null && Activities.Get(workerId) == MinerActivity.Mining;
 
         /// <summary>A new, never-used hiring candidate id (STEP 055).</summary>
         public GameId NewCandidateId()

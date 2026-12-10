@@ -92,6 +92,24 @@ namespace GoldMineFrontier.Workers
         /// <summary>Every miner in the mine (a copy).</summary>
         public List<MinerView> GetMiners() => new List<MinerView>(_views.Values);
 
+        /// <summary>Every miner in the mine (no copy; do not add or remove miners while looping).</summary>
+        public IReadOnlyCollection<MinerView> Miners => _views.Values;
+
+        /// <summary>
+        /// Where a miner waits when it has no job (STEP 064, developer decision: back to its place next to the ore storage).
+        /// False when the worker has no miner here.
+        /// </summary>
+        public bool TryGetHome(GameId workerId, out Vector3 home)
+        {
+            if (_places.TryGetValue(workerId, out int place))
+            {
+                home = PlacePosition(place);
+                return true;
+            }
+            home = default;
+            return false;
+        }
+
         /// <summary>Where place <paramref name="index"/> of the spawn spot is (rows of <c>columns</c>, centered on the spawn point).</summary>
         public Vector3 PlacePosition(int index)
         {

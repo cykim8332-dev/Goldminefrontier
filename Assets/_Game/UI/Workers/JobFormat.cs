@@ -1,0 +1,51 @@
+using GoldMineFrontier.Workers;
+
+namespace GoldMineFrontier.UI
+{
+    /// <summary>
+    /// English texts for vein jobs (STEP 064): the miners on a vein in its info window, and the miner picker of "Assign".
+    /// (광맥 작업 배정 글자: 광맥 창 광부 줄, 광부 고르기 창)
+    /// </summary>
+    public static class JobFormat
+    {
+        public const string AssignButton = "Assign";
+        public const string EmptySpot = "Free spot";
+        public const string NoMiners = "No miners hired yet.\nHire some with the Hire button.";
+
+        /// <summary>Picker title: "Assign to Test Vein A".</summary>
+        public static string PickerTitle(string veinName) => "Assign to " + (string.IsNullOrEmpty(veinName) ? "vein" : veinName);
+
+        /// <summary>
+        /// Second line of a miner in the picker: its status when it can be picked, otherwise why not
+        /// (On Test Vein B / Unpaid / Busy).
+        /// </summary>
+        public static string PickNote(AssignResult check, MinerActivity activity, string currentVeinName)
+        {
+            switch (check)
+            {
+                case AssignResult.Success: return CrewFormat.ActivityText(activity);
+                case AssignResult.AlreadyAssigned: return "On " + (string.IsNullOrEmpty(currentVeinName) ? "a vein" : currentVeinName);
+                case AssignResult.Unpaid: return CrewFormat.UnpaidMark;
+                case AssignResult.Busy: return "Busy (" + CrewFormat.ActivityText(activity) + ")";
+                case AssignResult.VeinFull: return "Vein full";
+                case AssignResult.VeinDepleted: return "Vein depleted";
+                default: return "-";
+            }
+        }
+
+        /// <summary>Message after tapping a miner in the picker.</summary>
+        public static string ResultText(AssignResult result, string name, string veinName)
+        {
+            switch (result)
+            {
+                case AssignResult.Success: return name + " is heading to " + veinName + ".";
+                case AssignResult.AlreadyAssigned: return name + " already works a vein.";
+                case AssignResult.VeinFull: return veinName + " has no free work spot.";
+                case AssignResult.VeinDepleted: return veinName + " has no ore left.";
+                case AssignResult.Unpaid: return name + " is owed wages and will not work.";
+                case AssignResult.Busy: return name + " is busy. Try again in a moment.";
+                default: return "Could not assign " + name + " (" + result + ").";
+            }
+        }
+    }
+}

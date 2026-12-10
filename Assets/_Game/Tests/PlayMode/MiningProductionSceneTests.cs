@@ -20,6 +20,8 @@ namespace GoldMineFrontier.Tests.PlayMode
         private GameClock _clock;
         private long _nextWorker = 900_000;
 
+        private System.Func<GameId, bool> _savedFilter;
+
         [UnitySetUp]
         public IEnumerator LoadScene()
         {
@@ -32,11 +34,19 @@ namespace GoldMineFrontier.Tests.PlayMode
             _mining.Veins.ResetToNewGame();
             _inventory.ResetToNewGame();
             _mining.Production.Reset(_clock.TotalMinutes);
+            // STEP 064: production counts only miners standing at the vein in Mining. These tests list fake workers
+            // straight on the vein, so the filter is switched off here and put back after.
+            _savedFilter = _mining.Production.IsWorkerWorking;
+            _mining.Production.IsWorkerWorking = null;
         }
 
         [TearDown]
         public void TearDown()
         {
+            if (MiningSystem.Current != null)
+            {
+                MiningSystem.Current.Production.IsWorkerWorking = _savedFilter;
+            }
             if (GameTimeSystem.Current != null)
             {
                 GameTimeSystem.Current.SetSpeed(1f);

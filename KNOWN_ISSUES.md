@@ -23,6 +23,7 @@
 | KI-018 | Android 빌드 직후 ProjectSettings.asset의 preloadedAssets에 InputSystem_Actions가 임시로 추가되었다가 이후 Unity가 다시 제거함(Input System이 입력 액션을 빌드에 포함시키는 정상 동작, 기능 영향 없음). 빌드 직후 커밋하면 이 임시값이 들어가므로, 빌드 후에는 SaveAssets 뒤 diff를 확인하고 `preloadedAssets: []` 상태로 커밋 | ProjectSettings/ProjectSettings.asset | 낮음 | 빌드 후 git diff에 나타나면 이 항목 참고. 입력 단계(STEP 032)에서 재확인 | 정보 |
 | KI-019 | 첫 장면을 다시 불러오면 장면 안의 GameBootstrap 사본이 "Duplicate GameBootstrap removed" 경고를 남김(의도된 중복 제거, 동작 정상) | Assets/_Game/Core/GameBootstrap.cs | 낮음 | 장면이 여러 개가 되면 전용 Boot 장면(한 번만 로드) 도입 검토 | 정보 |
 | KI-020 | PlayMode 테스트 실행 중 MCP 연결이 잠시 끊겨 "No Unity Editor instances found"가 나올 수 있음 → 잠시 후 get_test_job 재시도하면 결과 정상 수신 | Unity MCP | 낮음 | 반복되면 unity-mcp-recovery 스킬 사용 | 정보 |
+| KI-021 | adb `input tap`처럼 누르고 떼는 사이가 매우 짧은 탭으로 광부 고르기 창의 카드를 누르면, 창이 닫힌 뒤 같은 탭이 뒤의 빈 땅으로 처리되어 광맥 선택이 풀리고 광맥 창도 닫힘(배정 자체는 정상). 손가락이나 0.2초 누르기에서는 재현되지 않음 | Input/GestureRecognizer(손가락이 처음 보일 때 UI 위인지 확인) | 낮음 | STEP 064 실기기 확인에서 손가락으로 재확인. 재현되면 누를 때 UI 위였는지를 기억하도록 입력 보완 | 미해결 |
 
 ## 해결됨
 | ID | 내용 | 해결 단계 |

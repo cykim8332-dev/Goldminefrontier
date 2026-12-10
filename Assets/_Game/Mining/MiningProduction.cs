@@ -68,6 +68,35 @@ namespace GoldMineFrontier.Mining
         public long LeftoverWork(GameId veinId) => _leftoverWork.TryGetValue(veinId, out long work) ? work : 0;
 
         /// <summary>
+        /// Which workers on a vein are really working (STEP 064, developer decision: only miners that reached their work spot and
+        /// are mining produce). Set by the worker system; null = every worker on the vein counts (used before workers exist).
+        /// </summary>
+        public Func<GameId, bool> IsWorkerWorking { get; set; }
+
+        /// <summary>Workers on the vein that produce now (see <see cref="IsWorkerWorking"/>).</summary>
+        public int CountWorking(OreVeinState vein)
+        {
+            if (vein == null)
+            {
+                return 0;
+            }
+            Func<GameId, bool> working = IsWorkerWorking;
+            if (working == null)
+            {
+                return vein.WorkerCount;
+            }
+            int count = 0;
+            foreach (GameId id in vein.WorkerIds)
+            {
+                if (working(id))
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        /// <summary>
         /// Produces game minute <paramref name="totalMinutes"/>. Ignored (returns 0) when that minute is not newer than
         /// <see cref="LastMinute"/>. Returns the ore put into storage this minute, kg.
         /// </summary>
@@ -110,11 +139,16 @@ namespace GoldMineFrontier.Mining
 
         private long MineVein(GameId veinId)
         {
-            if (!_veins.TryGet(veinId, out OreVeinState vein) || !vein.CanMine || vein.WorkerCount <= 0)
+            if (!_veins.TryGet(veinId, out OreVeinState vein) || !vein.CanMine)
             {
                 return 0;
             }
-            long work = LeftoverWork(veinId) + MiningCalculator.WorkUnitsPerMinute(_rates, vein.RockHardness, vein.WorkerCount);
+            int working = CountWorking(vein);
+            if (working <= 0)
+            {
+                return 0;
+            }
+            long work = LeftoverWork(veinId) + MiningCalculator.WorkUnitsPerMinute(_rates, vein.RockHardness, working);
             long kilograms = work / MiningCalculator.WorkUnitsPerKilogram;
             _leftoverWork[veinId] = work % MiningCalculator.WorkUnitsPerKilogram;
             if (kilograms <= 0)

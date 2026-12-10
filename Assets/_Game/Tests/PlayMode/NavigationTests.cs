@@ -36,6 +36,10 @@ namespace GoldMineFrontier.Tests.PlayMode
             yield return null;
             _map = NavMap.Current;
             Assert.IsNotNull(_map, "walkable map in the scene");
+            // STEP 064: the work controller walks idle miners home; switched off so these tests alone steer the walker.
+            var work = Object.FindAnyObjectByType<MinerWorkController>();
+            Assert.IsNotNull(work, "miner work controller in the scene");
+            work.enabled = false;
             // STEP 062: the walker is a real hired miner (the scene's test capsule was replaced by the miner prefab).
             ResetGame();
             Assert.AreEqual(HireResult.Success, WorkerSystem.Current.Hiring.TryHire(WorkerSystem.Current.Market.Candidates[0].Id, out GameId worker));
