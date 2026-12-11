@@ -26,6 +26,7 @@ namespace GoldMineFrontier.UI
         [SerializeField] private TMP_Text _miningText;
         [SerializeField] private TMP_Text _salaryText;
         [SerializeField] private TMP_Text _experienceText;
+        [SerializeField] private TMP_Text _minedText;
         [SerializeField] private TMP_Text _fatigueText;
         [SerializeField] private TMP_Text _jobText;
 
@@ -48,6 +49,7 @@ namespace GoldMineFrontier.UI
         public TMP_Text MiningText => _miningText;
         public TMP_Text SalaryText => _salaryText;
         public TMP_Text ExperienceText => _experienceText;
+        public TMP_Text MinedText => _minedText;
         public TMP_Text FatigueText => _fatigueText;
         public TMP_Text JobText => _jobText;
         public TMP_Text StatusText => _statusText;
@@ -93,6 +95,7 @@ namespace GoldMineFrontier.UI
             SetText(_miningText, HireFormat.MiningText(miningPermille));
             SetText(_salaryText, HireFormat.SalaryText(worker.DailySalary));
             SetText(_experienceText, CrewFormat.ExperienceText(worker.Experience));
+            SetText(_minedText, CrewFormat.MinedText(worker.MinedKilograms));
             SetText(_fatigueText, CrewFormat.FatigueText(worker.Fatigue));
             SetText(_jobText, CrewFormat.JobText(job));
             SetText(_statusText, CrewFormat.StatusText(activity));

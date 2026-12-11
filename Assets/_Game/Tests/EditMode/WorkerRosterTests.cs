@@ -219,8 +219,8 @@ namespace GoldMineFrontier.Tests.EditMode
             int loadEvents = 0;
             bus.Subscribe<WorkerChangedEvent>(e => loadEvents++);
             WorkerRoster loaded = NewRoster(bus);
-            Assert.IsTrue(loaded.TryValidateJson(json, 1, out string error), error);
-            loaded.RestoreJson(json, 1);
+            Assert.IsTrue(loaded.TryValidateJson(json, _roster.SaveDataVersion, out string error), error);
+            loaded.RestoreJson(json, _roster.SaveDataVersion);
 
             Assert.AreEqual(0, loadEvents, "loading sends no change events");
             CollectionAssert.AreEqual(new[] { a, b }, loaded.WorkerIds, "same ids, same order");
@@ -265,7 +265,8 @@ namespace GoldMineFrontier.Tests.EditMode
         {
             string json = _roster.CaptureJson();
             Assert.IsTrue(_roster.TryValidateJson(json, 1, out _));
-            Assert.IsFalse(_roster.TryValidateJson(json, 2, out string error));
+            Assert.IsTrue(_roster.TryValidateJson(json, 2, out _), "STEP 067: version 2 is the current one");
+            Assert.IsFalse(_roster.TryValidateJson(json, 3, out string error));
             StringAssert.Contains("version", error);
         }
     }

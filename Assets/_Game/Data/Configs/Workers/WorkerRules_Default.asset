@@ -31,3 +31,9 @@ MonoBehaviour:
   _restMinutes: 60
   _slowdownFromFatigue: 50
   _slowdownAtFullFatigue: 30
+  _experiencePerTon: 100
+  _experiencePerSkillPoint: 1000
+  _maxSkillGrowth: 20
+  _mentorSkill: 70
+  _apprenticeBelowSkill: 50
+  _apprenticeExperiencePercent: 200

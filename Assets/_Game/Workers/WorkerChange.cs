@@ -12,5 +12,8 @@ namespace GoldMineFrontier.Workers
         ExperienceGained = 2,
 
         FatigueChanged = 3,
+
+        /// <summary>Skill went up through experience (STEP 067).</summary>
+        SkillGrown = 4,
     }
 }

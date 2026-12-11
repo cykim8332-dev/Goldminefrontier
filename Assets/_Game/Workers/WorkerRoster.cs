@@ -23,6 +23,9 @@ namespace GoldMineFrontier.Workers
         /// <summary>Experience never grows past this (keeps sums far from overflow).</summary>
         public const long MaxExperience = 1_000_000_000;
 
+        /// <summary>A worker's mined record never grows past this, kg (STEP 067).</summary>
+        public const long MaxMinedKilograms = 1_000_000_000_000;
+
         private const string LogCategory = "Workers";
 
         private readonly EventBus _events;
@@ -43,7 +46,7 @@ namespace GoldMineFrontier.Workers
 
         public string SaveKey => "workers.roster";
 
-        public int SaveDataVersion => 1;
+        public int SaveDataVersion => 2; // 2 (STEP 067): skill when hired and ore mined. Version 1 is still read.
 
         // ---------- Queries ----------
 
@@ -155,6 +158,46 @@ namespace GoldMineFrontier.Workers
             return WorkerResult.Success;
         }
 
+        /// <summary>Adds to the worker's mined record (STEP 067), kg (1 or more). Stops at <see cref="MaxMinedKilograms"/>. No event (it changes every game minute; screens read it).</summary>
+        public WorkerResult TryAddMined(GameId workerId, long kilograms)
+        {
+            if (!_workers.TryGet(workerId, out WorkerState worker))
+            {
+                return WorkerResult.UnknownWorker;
+            }
+            if (kilograms <= 0)
+            {
+                return WorkerResult.InvalidAmount;
+            }
+            worker.SetMined(kilograms >= MaxMinedKilograms - worker.MinedKilograms ? MaxMinedKilograms : worker.MinedKilograms + kilograms);
+            return WorkerResult.Success;
+        }
+
+        /// <summary>
+        /// Raises skill by <paramref name="points"/> (1 or more) through experience (STEP 067), never above <see cref="WorkerStats.Max"/>.
+        /// The salary stays as hired (developer decision). Already at the top succeeds without change or event.
+        /// </summary>
+        public WorkerResult TryGrowSkill(GameId workerId, int points)
+        {
+            if (!_workers.TryGet(workerId, out WorkerState worker))
+            {
+                return WorkerResult.UnknownWorker;
+            }
+            if (points <= 0)
+            {
+                return WorkerResult.InvalidAmount;
+            }
+            WorkerStats s = worker.Stats;
+            int skill = (int)Math.Min(WorkerStats.Max, (long)s.Skill + points);
+            if (skill == s.Skill)
+            {
+                return WorkerResult.Success;
+            }
+            worker.SetStats(new WorkerStats(s.Strength, s.Endurance, skill, s.Technique));
+            Publish(worker, WorkerChange.SkillGrown);
+            return WorkerResult.Success;
+        }
+
         /// <summary>
         /// Raises (positive) or lowers (negative) fatigue, kept within <see cref="MinFatigue"/>..<see cref="MaxFatigue"/>.
         /// A change that hits the limit stops there. No event when nothing changes. 0 is refused.
@@ -231,6 +274,8 @@ namespace GoldMineFrontier.Workers
                     dailySalary = w.DailySalary,
                     experience = w.Experience,
                     fatigue = w.Fatigue,
+                    startSkill = w.StartSkill,
+                    minedKilograms = w.MinedKilograms,
                 });
             }
             return JsonUtility.ToJson(data);
@@ -252,7 +297,7 @@ namespace GoldMineFrontier.Workers
             {
                 var worker = new WorkerState(new GameId(EntityKind.Worker, saved.id), saved.name, _findType(saved.typeId),
                     new WorkerStats(saved.strength, saved.endurance, saved.skill, saved.technique), saved.dailySalary,
-                    saved.experience, saved.fatigue);
+                    saved.experience, saved.fatigue, version >= 2 ? saved.startSkill : saved.skill, version >= 2 ? saved.minedKilograms : 0);
                 _workers.TryAdd(worker, out _);
                 _ids.Add(worker.Id);
             }
@@ -273,7 +318,7 @@ namespace GoldMineFrontier.Workers
         private bool TryParse(string json, int version, out WorkerRosterSaveData data, out string error)
         {
             data = null;
-            if (version != SaveDataVersion)
+            if (version != SaveDataVersion && version != 1)
             {
                 error = "Unsupported worker data version " + version + " (this game reads " + SaveDataVersion + ").";
                 return false;
@@ -335,6 +380,11 @@ namespace GoldMineFrontier.Workers
                 if (!IsValidExperience(w.experience) || !IsValidFatigue(w.fatigue))
                 {
                     error = "Worker " + w.id + " experience " + w.experience + " or fatigue " + w.fatigue + " is out of range.";
+                    return false;
+                }
+                if (version >= 2 && (w.startSkill < WorkerStats.Min || w.startSkill > w.skill || w.minedKilograms < 0 || w.minedKilograms > MaxMinedKilograms))
+                {
+                    error = "Worker " + w.id + " skill when hired " + w.startSkill + " or mined " + w.minedKilograms + " kg is out of range.";
                     return false;
                 }
             }

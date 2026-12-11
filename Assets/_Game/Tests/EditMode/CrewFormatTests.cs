@@ -13,6 +13,8 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual("Payroll $170 / day", CrewFormat.PayrollText(170));
             Assert.AreEqual("Payroll $0 / day", CrewFormat.PayrollText(0));
             Assert.AreEqual("XP 1,250", CrewFormat.ExperienceText(1250));
+            Assert.AreEqual("Mined 12.34 t", CrewFormat.MinedText(12_345), "STEP 067: rounded down");
+            Assert.AreEqual("Mined 0.00 t", CrewFormat.MinedText(0));
             Assert.AreEqual("Fatigue 35%", CrewFormat.FatigueText(35));
             Assert.AreEqual("Job: None", CrewFormat.JobText(null));
             Assert.AreEqual("Job: Mining Test Vein A", CrewFormat.JobText("Mining Test Vein A"));

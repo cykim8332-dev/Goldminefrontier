@@ -156,15 +156,21 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(HireFormat.SalaryText(worker.DailySalary), d.SalaryText.text);
             Assert.AreEqual("XP 0", d.ExperienceText.text);
             Assert.AreEqual("Fatigue 0%", d.FatigueText.text);
+            Assert.AreEqual("Mined 0.00 t", d.MinedText.text, "STEP 067: personal record");
             MiningSystem.Current.Veins.TryGet(vein, out OreVeinState veinState);
             Assert.AreEqual("Job: Mining " + veinState.DisplayName, d.JobText.text);
             Assert.IsTrue(d.FireButton.interactable);
 
             _workers.Roster.TryChangeFatigue(b, 35);
             _workers.Roster.TryAddExperience(b, 1250);
+            _workers.Roster.TryAddMined(b, 12_345);
             _crew.Refresh();
             Assert.AreEqual("Fatigue 35%", d.FatigueText.text, "details follow the worker while open");
             Assert.AreEqual("XP 1,250", d.ExperienceText.text);
+            Assert.AreEqual("Mined 12.34 t", d.MinedText.text, "shown rounded down");
+            RectTransform minedBox = (RectTransform)d.MinedText.transform;
+            RectTransform fireBox = (RectTransform)d.FireButton.transform;
+            Assert.IsFalse(WorldRect(minedBox).Overlaps(WorldRect(fireBox)), "the mined line stays clear of the Fire button");
             _crew.Rows[2].Button.onClick.Invoke();
             Assert.AreEqual(c, _crew.SelectedWorker);
             Assert.AreEqual("Job: None", d.JobText.text);
@@ -325,6 +331,14 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsFalse(_crew.IsConfirmOpen, "the window never fires someone already gone");
             _crew.ConfirmYes.onClick.Invoke();
             Assert.AreEqual(1, _workers.Roster.Count, "a late tap fires nobody else");
+        }
+
+        // A UI box in world space (corners), to check two boxes do not overlap.
+        private static Rect WorldRect(RectTransform box)
+        {
+            var corners = new Vector3[4];
+            box.GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
         }
     }
 }

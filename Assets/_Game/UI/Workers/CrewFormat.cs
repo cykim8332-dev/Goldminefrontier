@@ -57,6 +57,9 @@ namespace GoldMineFrontier.UI
         /// <summary>"XP 1,250".</summary>
         public static string ExperienceText(long experience) => "XP " + experience.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
 
+        /// <summary>A miner's personal mined record (STEP 067): "Mined 12.34 t".</summary>
+        public static string MinedText(long kilograms) => "Mined " + ResourceUnits.Format(ResourceType.RawOre, kilograms < 0 ? 0 : kilograms);
+
         /// <summary>"Fatigue 35%".</summary>
         public static string FatigueText(int fatigue) => "Fatigue " + fatigue + "%";
 

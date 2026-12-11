@@ -13,6 +13,8 @@ namespace GoldMineFrontier.Data
     /// - Hiring (STEP 057): at most 8 hired workers.
     /// - Fatigue (STEP 066): rest at 80%, back to work at 20%; an endurance-50 worker mines about 4 game hours between them and
     ///   rests 1 hour; mining slows from 50% fatigue down to -30% at 100%.
+    /// - Growth (STEP 067): 100 XP per tonne mined, +1 skill per 1,000 XP up to +20 above the hiring skill (salary stays);
+    ///   next to a mentor (skill 70+) on the same vein, workers below skill 50 earn twice the XP.
     /// Stats are whole numbers 0-100 (<see cref="WorkerTypeDefinition.StatMin"/>..<see cref="WorkerTypeDefinition.StatMax"/>).
     /// (광부 능력치 규칙: 채굴 효율 범위·상한, 능력치별 가중치, 급여 기준)
     /// </summary>
@@ -86,6 +88,25 @@ namespace GoldMineFrontier.Data
         [Tooltip("How much slower a worker at 100% fatigue mines, percent (straight line from the point above).")]
         [Range(0, 90)] [SerializeField] private int _slowdownAtFullFatigue = 30;
 
+        [Header("Experience and growth (STEP 067)")]
+        [Tooltip("Experience a worker earns per tonne it mines.")]
+        [Range(1, 100_000)] [SerializeField] private int _experiencePerTon = 100;
+
+        [Tooltip("Experience needed for each skill point.")]
+        [Range(1, 1_000_000)] [SerializeField] private int _experiencePerSkillPoint = 1000;
+
+        [Tooltip("The most skill points a worker can grow above its skill when hired (skill never passes 100).")]
+        [Range(0, 100)] [SerializeField] private int _maxSkillGrowth = 20;
+
+        [Tooltip("A worker with at least this skill teaches the others on its vein.")]
+        [Range(0, 100)] [SerializeField] private int _mentorSkill = 70;
+
+        [Tooltip("Workers below this skill learn faster next to a mentor.")]
+        [Range(0, 100)] [SerializeField] private int _apprenticeBelowSkill = 50;
+
+        [Tooltip("Experience multiplier for an apprentice next to a mentor, percent (200 = twice).")]
+        [Range(100, 1000)] [SerializeField] private int _apprenticeExperiencePercent = 200;
+
         public int LowestEfficiencyPercent => _lowestEfficiencyPercent;
         public int HighestEfficiencyPercent => _highestEfficiencyPercent;
         public int StrengthWeight => _strengthWeight;
@@ -103,6 +124,12 @@ namespace GoldMineFrontier.Data
         public int RestMinutes => _restMinutes;
         public int SlowdownFromFatigue => _slowdownFromFatigue;
         public int SlowdownAtFullFatigue => _slowdownAtFullFatigue;
+        public int ExperiencePerTon => _experiencePerTon;
+        public int ExperiencePerSkillPoint => _experiencePerSkillPoint;
+        public int MaxSkillGrowth => _maxSkillGrowth;
+        public int MentorSkill => _mentorSkill;
+        public int ApprenticeBelowSkill => _apprenticeBelowSkill;
+        public int ApprenticeExperiencePercent => _apprenticeExperiencePercent;
 
         protected override void ValidateValues(List<string> errors)
         {
@@ -133,6 +160,12 @@ namespace GoldMineFrontier.Data
             DefinitionChecks.InRange(errors, "Rest minutes", _restMinutes, 1, MaxFatigueMinutes);
             DefinitionChecks.InRange(errors, "Slowdown from fatigue (%)", _slowdownFromFatigue, 0, 99);
             DefinitionChecks.InRange(errors, "Slowdown at full fatigue (%)", _slowdownAtFullFatigue, 0, 90);
+            DefinitionChecks.InRange(errors, "Experience per tonne", _experiencePerTon, 1, 100_000);
+            DefinitionChecks.InRange(errors, "Experience per skill point", _experiencePerSkillPoint, 1, 1_000_000);
+            DefinitionChecks.InRange(errors, "Max skill growth", _maxSkillGrowth, 0, 100);
+            DefinitionChecks.InRange(errors, "Mentor skill", _mentorSkill, 0, 100);
+            DefinitionChecks.InRange(errors, "Apprentice below skill", _apprenticeBelowSkill, 0, 100);
+            DefinitionChecks.InRange(errors, "Apprentice experience (%)", _apprenticeExperiencePercent, 100, 1000);
         }
     }
 }

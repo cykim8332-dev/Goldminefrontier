@@ -74,6 +74,9 @@ namespace GoldMineFrontier.Workers
         /// <summary>Fatigue and automatic rest (STEP 066; after loading call its ResetToRoster).</summary>
         public MinerFatigue Fatigue { get; private set; }
 
+        /// <summary>Personal records, experience and growth (STEP 067; after loading call its ResetToRoster).</summary>
+        public MinerGrowth Growth { get; private set; }
+
         public string SystemName => "Workers";
 
         public int InitOrder => SystemInitOrder.DependentDomains;
@@ -159,6 +162,10 @@ namespace GoldMineFrontier.Workers
             Jobs = new MinerJobs(MiningSystem.Current.Veins, Roster, Activities, Payroll.IsUnpaid, bootstrap.Events);
             FatigueRules.TryFrom(_rules, out FatigueRules fatigueRules); // the card was checked above with the other worker rules
             Fatigue = new MinerFatigue(Roster, Activities, Jobs, fatigueRules, bootstrap.Events);
+            GrowthRules.TryFrom(_rules, out GrowthRules growthRules);
+            MiningRates miningRates = MiningSystem.Current.Rates;
+            Growth = new MinerGrowth(Roster, MiningSystem.Current.Veins, Activities,
+                (vein, id) => MiningCalculator.MinerPermille(miningRates, vein.RockHardness, PowerOf(id)), growthRules, bootstrap.Events);
             if (MiningSystem.Current.Production != null)
             {
                 // Developer decision (STEP 064): only miners at their spot and mining produce ore.
@@ -177,6 +184,8 @@ namespace GoldMineFrontier.Workers
         {
             _events?.Unsubscribe<GameDayStartedEvent>(OnDayStarted);
             _events = null;
+            Growth?.Dispose();
+            Growth = null;
             Fatigue?.Dispose();
             Fatigue = null;
             Jobs?.Dispose();

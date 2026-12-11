@@ -20,5 +20,11 @@ namespace GoldMineFrontier.Workers
         public long dailySalary;
         public long experience;
         public int fatigue;
+
+        /// <summary>Skill when hired (version 2, STEP 067).</summary>
+        public int startSkill;
+
+        /// <summary>Ore mined since hired, kg (version 2, STEP 067).</summary>
+        public long minedKilograms;
     }
 }
