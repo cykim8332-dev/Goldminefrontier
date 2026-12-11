@@ -835,3 +835,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 493/493 통과 / PlayMode 159/159 통과(트럭 2대 장면 테스트: 앞차 대기 발생, 달리는 두 트럭 최소 중심 거리 2.64 m) / 실기기(Galaxy A52s, step081_dev.apk, 트럭 2대·운전원 2명·광부 2명, 광석 20 t·요청 2개에서 둘 다 Auto haul On): 두 트럭이 동시에 출발 → 로그 "Equipment#1 waits for Equipment#2 ahead" → 트럭 1 창 노란 "Waiting: vehicle ahead"(트럭 2가 앞에서 달림) → "To Loading spot" → 적재 자리 줄 대기(1st) → 차례로 적재·하역·배달 2건 → "Unloading 2.00 / 10.00 t" → 둘 다 주차장에서 "Waiting for work". 두 번 실행 모두 정체·복구 로그 없음, 게임 오류 로그 0. 억지 정체(움직이지 못하는 트럭)의 단계적 복구는 자동 테스트로만 확인(실기기 미실행). 개발자 확인 대기
 - 커밋: STEP 081 구현 커밋(`git log --grep "STEP 081"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 082 물류 통합 및 무결성 테스트
+
+## STEP 081 — 차량 충돌 및 정체 처리 (COMPLETED)
+- 날짜: 2026-12-12
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(트럭 2대 동시 출발, 트럭 1 노란 "Waiting: vehicle ahead", "To Loading spot", "Unloading 2.00 / 10.00 t", 둘 다 귀가 후 "Waiting for work")을 보고 확인. 합류 때 몸체가 잠깐 겹치는 것(KI-025)과 Auto haul 전 운전원 배정 시 하차(KI-026)는 미해결로 남김.
+테스트: EditMode 493/493 / PlayMode 159/159(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 억지 정체의 단계적 복구는 자동 테스트로만 확인(실기기 미실행).
+- Git: 완료 기록 커밋(`git log --grep "STEP 081"`), GitHub push
+- 다음 작업: STEP 082 물류 통합 및 무결성 테스트
