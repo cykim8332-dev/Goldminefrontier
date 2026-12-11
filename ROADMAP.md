@@ -4,9 +4,9 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 ## 현재 위치
-- 마지막 완료: STEP 071 (2026-12-11)
-- 진행 중: STEP 072 (TEST_PENDING — 개발자 확인 대기)
-- 다음 예정: STEP 073 (트럭 운반 — STEP 072 확인완료 후)
+- 마지막 완료: STEP 072 (2026-12-11)
+- 진행 중: 없음 (STEP 073 승인 대기)
+- 다음 예정: STEP 073 (덤프트럭 기본 Prefab)
 
 ## 승인된 계획 변경 기록
 
@@ -150,7 +150,7 @@
 | 069 | 장비 런타임 상태 | COMPLETED | 2026-12-11 |
 | 070 | 장비 구매 및 등록 | COMPLETED | 2026-12-11 |
 | 071 | 굴착기 기본 기능 | COMPLETED | 2026-12-11 |
-| 072 | 장비 운전원 배정 | TEST_PENDING | 2026-12-11 |
+| 072 | 장비 운전원 배정 | COMPLETED | 2026-12-11 |
 | 073 | 덤프트럭 기본 Prefab | NOT_STARTED |  |
 | 074 | 차량 경로 이동 | NOT_STARTED |  |
 | 075 | 연료·내구도·수리 | NOT_STARTED |  |

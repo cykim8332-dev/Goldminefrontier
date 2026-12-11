@@ -633,3 +633,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 436/436(신규 EquipmentOperatorsTests 6 — 운전원 없음·걸어가는 중 생산 0, **기술 0·40·100 → 50%·100%·120% — 기술력이 생산량을 바꿈(완료 기준)**, 교체·거절·두 자리 불가, 피로 → 안에서 휴식(생산 0) → 다시 운전, 굴착기 광석 = 운전원 기록·1t당 50 XP, X·해고·급여일 미지급 하차, 저장·불러오기 후 자리 유지·맞지 않는 자리 해제; ExcavatorFormatTests에 운전원 글자 1; MinerActivitiesTests 규칙표 갱신) / PlayMode 142/142(EquipmentWorkTests 갱신 — Needs operator → Pick → 운전원 모드 창 → 걸어가서 탐 → 함께 이동·채굴·운전원 기록 → Recall → 주차 칸에서 내림; 신규 1 — 가는 중 X → 그 자리에 멈추고 내림; VeinInfoPanelTests 한 줄 표시로) / 개발용 APK 빌드 성공(Builds/Android/step072_dev.apk) / 실기기(제가 화면을 찍어 확인, Galaxy A52s): 광부 2명 고용·굴착기 구매 → 광맥 B 창에 Operator 줄·Hard · Diff 한 줄(창 안에 모두 들어감) → Send → "Needs operator" → Pick → "Operator for Basic Excavator" 창(Eli Mason TEC 34 · 92%, Ruby Hale TEC 23 · 78%) → Eli 선택 → "Operator walking"·"Eli Mason · Walking" → 3x에서 걸어가 타고 광맥으로 → "Digging 1.23 t/h"(1.33 × 92.5%)·"Eli Mason · Driving" → Crew 상세 "Job: Driving Basic Excavator"·Mined 2.57 t(= 광석 2.57 t)·XP 128 → Recall → 주차장에서 내림(로그 "got out"), 오류 로그 없음. EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 072"`), GitHub push
 - 다음 작업: 개발자 확인 → "확인완료" 후 STEP 072 COMPLETED → STEP 073
+
+## STEP 072 — COMPLETED (2026-12-11)
+
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(운전원 고르기 창 TEC·효율, 운전원이 걸어가는 중, 타고 채굴 "Digging 1.23 t/h", Crew 상세 "Job: Driving Basic Excavator"·Mined 2.57 t·XP 128)을 보고 확인. 코드 변경 없음(구현 커밋 05510ae).
+테스트: EditMode 436/436 / PlayMode 142/142(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
+- Git: 완료 기록 커밋(`git log --grep "STEP 072"`), GitHub push
+- 다음 작업: STEP 073 덤프트럭 기본 Prefab
