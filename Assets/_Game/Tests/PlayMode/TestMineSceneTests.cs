@@ -20,7 +20,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         private const float MineHalfSize = 30f; // mine area is 60 m x 60 m
 
         private static readonly string[] VeinNames = { "Vein_TestA", "Vein_TestB" };
-        private static readonly string[] BuildingNames = { "OreStorage", "Crusher", "GoldProcessing", "GoldVault", "GuardPost" };
+        private static readonly string[] BuildingNames = { "OreStorage", "Crusher", "GoldProcessing", "GoldVault", "GuardPost", "FuelTank" }; // FuelTank: STEP 075
 
         [UnitySetUp]
         public IEnumerator LoadScene()
@@ -96,7 +96,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         }
 
         [Test]
-        public void FiveTemporaryBuildings_ExistInsideMine_WithColliders()
+        public void TemporaryBuildings_ExistInsideMine_WithColliders()
         {
             Transform buildings = Find("TestMine/Buildings");
             CollectionAssert.AreEquivalent(BuildingNames, buildings.Cast<Transform>().Select(t => t.name).ToArray());

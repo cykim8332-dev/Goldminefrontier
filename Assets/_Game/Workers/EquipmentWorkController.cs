@@ -120,13 +120,18 @@ namespace GoldMineFrontier.Workers
             // STEP 072 (developer decision): a machine moves and works only with its operator aboard and Driving.
             EquipmentOperators operators = WorkerSystem.Current != null ? WorkerSystem.Current.Operators : null;
             bool driven = operators == null || operators.IsDriven(id);
+            TruckDrives drives = WorkerSystem.Current != null ? WorkerSystem.Current.TruckDrives : null;
+            if (machine.WorkState == EquipmentWorkState.OutOfFuel || machine.WorkState == EquipmentWorkState.Broken)
+            {
+                StopForService(view, machine, fleet, operators, drives); // STEP 075: it stops where it is until refuelled / repaired
+                return;
+            }
             if (!driven && machine.WorkState == EquipmentWorkState.Moving)
             {
                 Halt(view, fleet); // the operator got out or fell asleep on the way: it stops where it is
                 return;
             }
 
-            TruckDrives drives = WorkerSystem.Current != null ? WorkerSystem.Current.TruckDrives : null;
             if (drives != null && drives.TryGetProgress(id, out RouteProgress route))
             {
                 StepRoute(view, machine, route, driven, goal, fleet, drives);
@@ -367,6 +372,27 @@ namespace GoldMineFrontier.Workers
             _goals.Remove(view.EquipmentId);
             Record(fleet, view.EquipmentId, view.transform.position, view.transform.eulerAngles.y);
             fleet.TryChangeState(view.EquipmentId, EquipmentWorkState.Parked);
+        }
+
+        // STEP 075 (developer decision): out of fuel or broken — it stops where it is, a test drive ends and the operator gets out
+        // (the vein job is dropped by EquipmentJobs). Refuelling / repair makes it Parked there; it drives again when given work.
+        private void StopForService(EquipmentView view, EquipmentState machine, EquipmentFleet fleet, EquipmentOperators operators, TruckDrives drives)
+        {
+            GameId id = view.EquipmentId;
+            if (_goals.ContainsKey(id) || view.Mover.State == MoveState.Moving)
+            {
+                view.Mover.Stop();
+                EndRoute(id);
+                Record(fleet, id, view.transform.position, view.transform.eulerAngles.y);
+            }
+            if (drives != null && drives.IsDriving(id))
+            {
+                drives.Fail(id, machine.WorkState == EquipmentWorkState.Broken ? "the truck broke down" : "the truck ran out of fuel");
+            }
+            if (operators != null && machine.OperatorId.IsValid)
+            {
+                operators.TryRelease(id);
+            }
         }
 
         // The vein job cannot be done from here: drop it; the machine parks where it is.

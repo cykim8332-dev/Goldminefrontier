@@ -13,7 +13,8 @@ namespace GoldMineFrontier.UI
     /// Equipment info window (STEP 073, developer decision: tap a dump truck or an excavator to see a small window in the same
     /// place as the vein window). Opens when a machine is selected and shows its kind, work state, operator, fuel, load (truck)
     /// or work (excavator: the vein it is sent to) and durability; follows the selection and closes when it is cleared, so only
-    /// one of the vein and equipment windows is open. Information only: it changes nothing.
+    /// one of the vein and equipment windows is open. STEP 074: a truck's operator and Test Drive. STEP 075: Refuel and Repair
+    /// (through <see cref="EquipmentService"/>), durability shown red with "Worn" below the breakdown line.
     /// (장비 정보 창: 트럭·굴착기를 누르면 열림 — 종류·상태·운전원·연료·짐/작업·내구도, 선택을 따라감)
     /// </summary>
     [DisallowMultipleComponent]
@@ -48,9 +49,15 @@ namespace GoldMineFrontier.UI
         [SerializeField] private Button _driveButton;
         [SerializeField] private TMP_Text _driveText;
         [SerializeField] private MinerPickerPanel _picker;
-        [Tooltip("Window height with the truck's Test Drive line / without it.")]
-        [SerializeField] private float _truckHeight = 610f;
-        [SerializeField] private float _machineHeight = 500f;
+        [Tooltip("Window height with the truck's Test Drive line / without it (STEP 075: both with the Refuel / Repair line).")]
+        [SerializeField] private float _truckHeight = 704f;
+        [SerializeField] private float _machineHeight = 602f;
+
+        [Header("Fuel and repair (STEP 075)")]
+        [SerializeField] private Button _refuelButton;
+        [SerializeField] private TMP_Text _refuelText;
+        [SerializeField] private Button _repairButton;
+        [SerializeField] private TMP_Text _repairText;
 
         [Header("Colors")]
         [SerializeField] private Color _workingColor = new Color(0.45f, 0.90f, 0.45f, 1f);
@@ -79,6 +86,10 @@ namespace GoldMineFrontier.UI
         public GameObject DriveRow => _driveRow;
         public Button DriveButton => _driveButton;
         public TMP_Text DriveText => _driveText;
+        public Button RefuelButton => _refuelButton;
+        public TMP_Text RefuelText => _refuelText;
+        public Button RepairButton => _repairButton;
+        public TMP_Text RepairText => _repairText;
 
         /// <summary>Result of the last Test Drive press, or null (for tests and the log).</summary>
         public string LastMessage { get; private set; }
@@ -101,6 +112,14 @@ namespace GoldMineFrontier.UI
             {
                 _driveButton.onClick.AddListener(OnDriveClicked);
             }
+            if (_refuelButton != null)
+            {
+                _refuelButton.onClick.AddListener(OnRefuelClicked);
+            }
+            if (_repairButton != null)
+            {
+                _repairButton.onClick.AddListener(OnRepairClicked);
+            }
             SetOpen(false);
         }
 
@@ -121,6 +140,14 @@ namespace GoldMineFrontier.UI
             if (_driveButton != null)
             {
                 _driveButton.onClick.RemoveListener(OnDriveClicked);
+            }
+            if (_refuelButton != null)
+            {
+                _refuelButton.onClick.RemoveListener(OnRefuelClicked);
+            }
+            if (_repairButton != null)
+            {
+                _repairButton.onClick.RemoveListener(OnRepairClicked);
             }
         }
 
@@ -179,7 +206,57 @@ namespace GoldMineFrontier.UI
                 ? EquipmentInfoFormat.LoadText(fleet.LoadKilograms(machine.Id), fleet.LoadCapacityKilograms(machine.Id))
                 : EquipmentInfoFormat.WorkText(VeinName(machine.Id)));
             SetText(_durabilityText, EquipmentInfoFormat.DurabilityText(machine.Durability, model.MaxDurability));
+            RefreshService(machine);
             RefreshTruck(machine, truck);
+        }
+
+        // STEP 075: Refuel and Repair buttons, and a red durability below the breakdown line.
+        private void RefreshService(EquipmentState machine)
+        {
+            EquipmentService service = VehicleSystem.Current != null ? VehicleSystem.Current.Service : null;
+            bool worn = service != null && service.IsWorn(machine.Id);
+            if (_durabilityText != null)
+            {
+                _durabilityText.color = worn ? _problemColor : _idleColor;
+            }
+            if (worn && machine.Model != null)
+            {
+                SetText(_durabilityText, EquipmentInfoFormat.WornText(machine.Durability, machine.Model.MaxDurability));
+            }
+            ServiceResult refuel = service != null ? service.CheckRefuel(machine.Id) : ServiceResult.UnknownEquipment;
+            SetText(_refuelText, EquipmentInfoFormat.RefuelText(refuel));
+            if (_refuelButton != null)
+            {
+                _refuelButton.interactable = refuel == ServiceResult.Success;
+            }
+            ServiceResult repair = service != null ? service.CheckRepair(machine.Id) : ServiceResult.UnknownEquipment;
+            SetText(_repairText, EquipmentInfoFormat.RepairText(service != null ? service.RepairCost(machine.Id) : 0));
+            if (_repairButton != null)
+            {
+                _repairButton.interactable = repair == ServiceResult.Success;
+            }
+        }
+
+        /// <summary>Fills the shown machine's tank from the fuel tank building (the Refuel button calls this).</summary>
+        public void OnRefuelClicked()
+        {
+            EquipmentService service = VehicleSystem.Current != null ? VehicleSystem.Current.Service : null;
+            if (service != null && _shownId.IsValid)
+            {
+                LastMessage = EquipmentInfoFormat.ServiceProblemText(service.TryRefuel(_shownId));
+            }
+            Refresh();
+        }
+
+        /// <summary>Pays for and does the repair of the shown machine (the Repair button calls this).</summary>
+        public void OnRepairClicked()
+        {
+            EquipmentService service = VehicleSystem.Current != null ? VehicleSystem.Current.Service : null;
+            if (service != null && _shownId.IsValid)
+            {
+                LastMessage = EquipmentInfoFormat.ServiceProblemText(service.TryRepair(_shownId));
+            }
+            Refresh();
         }
 
         // STEP 074: operator buttons, Test Drive / Stop and the drive progress — trucks only.
@@ -230,7 +307,8 @@ namespace GoldMineFrontier.UI
                     _statusText.color = op.IsValid && aboard ? _workingColor : _problemColor;
                 }
             }
-            else if (drives != null && drives.LastProblem(machine.Id) != null && machine.WorkState != EquipmentWorkState.Moving)
+            else if (drives != null && drives.LastProblem(machine.Id) != null && machine.WorkState != EquipmentWorkState.Moving
+                && machine.WorkState != EquipmentWorkState.OutOfFuel && machine.WorkState != EquipmentWorkState.Broken)
             {
                 SetText(_statusText, "Test drive failed");
                 if (_statusText != null)

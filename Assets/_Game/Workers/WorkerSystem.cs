@@ -195,6 +195,10 @@ namespace GoldMineFrontier.Workers
                 Growth.OperatorOf = Operators.OperatorOf;
                 EquipmentJobs.OperatorPermille = OperatorPermilleOf;
                 TruckDrives = new TruckDrives(vehicles.Fleet); // STEP 074: test drives along the scene's fixed route
+                if (vehicles.Service != null)
+                {
+                    vehicles.Service.IsRunning = Operators.IsDriven; // STEP 075: fuel and wear only with the operator at the wheel
+                }
                 if (MiningSystem.Current.Production != null)
                 {
                     // Developer decision (STEP 071): an excavator digs beside the miners while it is Working at its vein.
@@ -220,6 +224,11 @@ namespace GoldMineFrontier.Workers
             }
             EquipmentJobs?.Dispose();
             EquipmentJobs = null;
+            if (Operators != null && VehicleSystem.Current != null && VehicleSystem.Current.Service != null
+                && VehicleSystem.Current.Service.IsRunning == (Func<GameId, bool>)Operators.IsDriven)
+            {
+                VehicleSystem.Current.Service.IsRunning = null;
+            }
             Operators?.Dispose();
             Operators = null;
             Fatigue?.Dispose();

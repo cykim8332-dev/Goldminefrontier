@@ -676,3 +676,21 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 443/443 / PlayMode 146/146(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 갈 수 없는 지점 포기는 자동 테스트로만 확인(실기기 미실행).
 - Git: 완료 기록 커밋(`git log --grep "STEP 074"`), GitHub push
 - 다음 작업: STEP 075 연료·내구도·수리
+
+## STEP 075 — 연료·내구도·수리 (TEST_PENDING)
+- 날짜: 2026-12-11
+- 개발자 결정: 주차장에서 자동 보충(그 밖은 Refuel 버튼) / 연료 탱크를 눌러 구매(100 L $150) / 닳은 만큼 비용으로 바로 수리(다 고치면 장비 값의 20%) / 내구도가 낮을수록 가끔 무작위 고장
+- 변경 내용:
+  - Vehicles: EquipmentService(연료·마모·수리의 유일한 곳 — 게임 1분마다 가동 중인 장비가 연료를 쓰고 닳음, 연료 0 → OutOfFuel, 내구도 0 → Broken, 30 미만이면 (30 − 내구도) × 0.5%/가동 시간 무작위 고장, 주차 칸에서 분당 4 L 자동 보충, Refuel·Repair·연료 구매, 돈은 지갑·연료는 재고로만, 지불 후 실패는 환불), ServiceRules·ServiceResult, VehicleSystem.Service와 Inspector 수치
+  - Workers: WorkerSystem이 "운전원이 운전 중"일 때만 가동으로 지정, EquipmentWorkController는 연료 없음·고장이면 그 자리에 멈추고 시험 주행을 실패 처리하고 운전원을 내림(광맥 작업은 기존대로 EquipmentJobs가 취소)
+  - UI: 장비 창에 Refuel·Repair 줄("Repair $450", Tank full, Fuel tank empty), 내구도 30 미만이면 빨간 "Worn", FuelTankPanel·FuelTankFormat(연료 탱크 창: 저장량·$1.50 / L·Buy 100 L ($150))
+  - 장면: TestMine/Buildings/FuelTank(-10, 10, 원기둥 지름 4 m, 2×2셀 격자에 맞춤, M_Temp_FuelTank), HUD에 FuelTankPanel 창, EquipmentPanel에 ServiceRow
+  - 테스트: EditMode EquipmentServiceTests 9, PlayMode EquipmentServiceSceneTests 2, TestMineSceneTests 건물 목록에 FuelTank 추가
+  - KI-024 원인 설명 바로잡음(크기 비교 모형이 원래 선택 대상으로 만들어져 있음)
+- 문제·해결: (1) 장면 테스트에서 트럭이 주차 칸 바로 옆에서 연료가 떨어져 자동 보충 규칙이 바로 채움 → 게임 규칙은 맞고, 테스트가 연료를 15분어치 남겨 주차장을 벗어난 뒤 떨어지게 고침 (2) 연료 탱크를 처음 (-9, 9)에 놓아 건설 격자(2 m)에 안 맞음 → (-10, 10)으로 옮김, 건물 5개만 기대하던 장면 테스트에 FuelTank 추가
+- 하루 유지비(굴착기 $40·트럭 $30)는 이번에 넣지 않음(돈 관리 단계에서)
+- 문제·해결(추가): (3) 장면 테스트가 혼자서는 통과했지만 전체로 돌리면 실패 — 에디터가 뒤에 있을 때 화면은 느리고 게임 시계는 그대로라, 트럭이 주차 칸을 거의 못 벗어나서 연료가 떨어져 자동 보충됨 → 시간 대신 "주차 칸에서 4 m 이상 벗어난 뒤" 연료를 비우도록 고침 (4) 실기기에서 연료 탱크 창의 Buy 버튼이 창 아래로 삐져나옴(높이 308) → 레이아웃이 원하는 높이로 맞춤(연료 탱크 창 410, 장비 창 트럭 704·굴착기 602)
+- 테스트 결과: 컴파일 오류 0 / EditMode 452/452 통과 / PlayMode 148/148 통과 / 실기기(Galaxy A52s, step075_dev.apk): 연료 탱크를 눌러 창(500.0 / 2,000.0 L·$1.50 / L) → Buy 100 L로 600 L·$5,400 → $5,250, 광맥 B에서 굴착기가 3배속으로 채굴하며 연료 153 L·내구도 92·Repair $58 표시(작업 중 Refuel 회색) → 연료가 다 떨어져 "Out of fuel"(빨강)·작업 취소·운전원 하차 → Refuel로 240 L("Tank full")·Repair $160으로 내구도 100·Parked. 무작위 고장·Broken 화면과 Worn 표시는 자동 테스트로만 확인(실기기에서는 100시간 가동이 필요해 미실행). 개발자 확인 대기
+- 창 높이 수정 뒤 관련 PlayMode 17개(장비 선택·연료·수리 장면·트럭 경로·장면 구성) 다시 통과, 다시 만든 APK에서 연료 탱크 창·트럭 창이 창 안에 맞게 보임
+- 커밋: STEP 075 구현 커밋(`git log --grep "STEP 075"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 076 물류 작업 및 운송 요청

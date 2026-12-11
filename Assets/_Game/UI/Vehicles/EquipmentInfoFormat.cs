@@ -68,6 +68,43 @@ namespace GoldMineFrontier.UI
             }
         }
 
+        public const string Refuel = "Refuel";
+        public const string TankFull = "Tank full";
+        public const string FuelTankEmpty = "Fuel tank empty";
+        public const string Repair = "Repair";
+
+        /// <summary>STEP 075: the Refuel button — "Refuel", "Tank full" or "Fuel tank empty".</summary>
+        public static string RefuelText(ServiceResult check)
+        {
+            switch (check)
+            {
+                case ServiceResult.TankFull: return TankFull;
+                case ServiceResult.NoFuelInStock: return FuelTankEmpty;
+                default: return Refuel;
+            }
+        }
+
+        /// <summary>STEP 075: the Repair button — "Repair $300", or "Repair" when nothing is worn.</summary>
+        public static string RepairText(long cost) => cost > 0 ? Repair + " $" + cost.ToString("N0", Invariant) : Repair;
+
+        /// <summary>STEP 075: durability below the breakdown line — "25 / 100 Worn".</summary>
+        public static string WornText(int durability, int max) => DurabilityText(durability, max) + " Worn";
+
+        /// <summary>STEP 075: why a refuel, repair or fuel purchase did not happen (null on success).</summary>
+        public static string ServiceProblemText(ServiceResult result)
+        {
+            switch (result)
+            {
+                case ServiceResult.Success: return null;
+                case ServiceResult.NotStopped: return "Stop the machine first.";
+                case ServiceResult.TankFull: return "The tank is full.";
+                case ServiceResult.NoFuelInStock: return "The fuel tank is empty. Buy fuel at the fuel tank.";
+                case ServiceResult.NotDamaged: return "Nothing to repair.";
+                case ServiceResult.InsufficientFunds: return "Not enough money.";
+                default: return "Could not do it (" + result + ").";
+            }
+        }
+
         /// <summary>"100 / 100".</summary>
         public static string DurabilityText(int durability, int max) =>
             (durability < 0 ? 0 : durability).ToString(Invariant) + " / " + (max < 0 ? 0 : max).ToString(Invariant);
