@@ -101,14 +101,14 @@ namespace GoldMineFrontier.UI
         {
             WorkerSystem workers = WorkerSystem.Current;
             OreVeins veins = MiningSystem.Current != null ? MiningSystem.Current.Veins : null;
+            if (IsOperatorMode && workers != null && workers.Jobs != null && veins != null)
+            {
+                RefreshOperators(workers, veins); // STEP 074: also for a truck (no vein)
+                return;
+            }
             if (workers == null || workers.Jobs == null || veins == null || !veins.TryGet(VeinId, out OreVeinState vein))
             {
                 Close();
-                return;
-            }
-            if (IsOperatorMode)
-            {
-                RefreshOperators(workers, veins, vein);
                 return;
             }
             SetText(_titleText, JobFormat.PickerTitle(vein.DisplayName));
@@ -138,12 +138,14 @@ namespace GoldMineFrontier.UI
             }
         }
 
-        private void RefreshOperators(WorkerSystem workers, OreVeins veins, OreVeinState vein)
+        private void RefreshOperators(WorkerSystem workers, OreVeins veins)
         {
             VehicleSystem vehicles = VehicleSystem.Current;
             EquipmentState machine = null;
             EquipmentStats stats = default;
-            if (workers.Operators == null || vehicles == null || vein.EquipmentId != EquipmentId || !vehicles.Fleet.TryGet(EquipmentId, out machine)
+            OreVeinState vein = null;
+            bool veinGone = VeinId.IsValid && (!veins.TryGet(VeinId, out vein) || vein.EquipmentId != EquipmentId); // opened from a vein: it must still have the machine
+            if (workers.Operators == null || vehicles == null || veinGone || !vehicles.Fleet.TryGet(EquipmentId, out machine)
                 || !vehicles.Models.TryGetStats(machine.DefinitionId, out stats))
             {
                 Close(); // the machine left the vein (recalled) or is gone

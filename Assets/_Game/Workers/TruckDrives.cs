@@ -1,0 +1,114 @@
+using System;
+using System.Collections.Generic;
+using GoldMineFrontier.Core;
+using GoldMineFrontier.Data;
+using GoldMineFrontier.Vehicles;
+
+namespace GoldMineFrontier.Workers
+{
+    /// <summary>
+    /// Truck test drives (STEP 074, developer decisions: a Test Drive button in the truck window, the truck drives the fixed test
+    /// route with its operator aboard — the same rule as excavators — and parks again at the end). The only place a drive starts
+    /// or stops; it keeps each truck's <see cref="RouteProgress"/>, the scene (<see cref="EquipmentWorkController"/>) drives the
+    /// truck along the route and reports the end or a failure. Not saved: after loading every truck is parked (STEP 069).
+    /// (트럭 시험 주행: 시작·중지의 유일한 곳, 트럭마다 경로 진행을 들고 있음, 실제 주행은 장면 쪽)
+    /// </summary>
+    public sealed class TruckDrives
+    {
+        private const string LogCategory = "Vehicles";
+
+        private readonly EquipmentFleet _fleet;
+        private readonly Dictionary<GameId, RouteProgress> _drives = new Dictionary<GameId, RouteProgress>();
+        private readonly Dictionary<GameId, string> _problems = new Dictionary<GameId, string>();
+
+        public TruckDrives(EquipmentFleet fleet)
+        {
+            _fleet = fleet ?? throw new ArgumentNullException(nameof(fleet));
+        }
+
+        /// <summary>Number of points of the scene's test route (set by the scene; null or below 1 = no route).</summary>
+        public Func<int> RoutePointCount { get; set; }
+
+        public bool IsDriving(GameId equipmentId) => _drives.ContainsKey(equipmentId) && _fleet.Contains(equipmentId);
+
+        public bool TryGetProgress(GameId equipmentId, out RouteProgress progress) =>
+            _drives.TryGetValue(equipmentId, out progress) && _fleet.Contains(equipmentId);
+
+        /// <summary>Why the last drive of this truck stopped early, or null.</summary>
+        public string LastProblem(GameId equipmentId) => _problems.TryGetValue(equipmentId, out string p) ? p : null;
+
+        /// <summary>What <see cref="TryStart"/> would answer now, without changing anything (for the button).</summary>
+        public TestDriveResult Check(GameId equipmentId)
+        {
+            if (!_fleet.TryGet(equipmentId, out EquipmentState truck) || truck.Model == null)
+            {
+                return TestDriveResult.UnknownEquipment;
+            }
+            if (truck.Model.Category != EquipmentCategory.DumpTruck)
+            {
+                return TestDriveResult.NotTruck;
+            }
+            if (_drives.ContainsKey(equipmentId))
+            {
+                return TestDriveResult.AlreadyDriving;
+            }
+            if (truck.WorkState == EquipmentWorkState.Broken || truck.WorkState == EquipmentWorkState.OutOfFuel)
+            {
+                return TestDriveResult.Unavailable;
+            }
+            int points = RoutePointCount != null ? RoutePointCount() : 0;
+            return points < 1 ? TestDriveResult.NoRoute : TestDriveResult.Success;
+        }
+
+        /// <summary>Starts a test drive at the route's first point (it leaves once its operator is at the wheel).</summary>
+        public TestDriveResult TryStart(GameId equipmentId)
+        {
+            TestDriveResult check = Check(equipmentId);
+            if (check != TestDriveResult.Success)
+            {
+                return check;
+            }
+            _drives[equipmentId] = new RouteProgress(RoutePointCount());
+            _problems.Remove(equipmentId);
+            GameLog.Info(LogCategory, equipmentId + " starts a test drive.");
+            return TestDriveResult.Success;
+        }
+
+        /// <summary>Stops the drive; the truck drives back to the parking area.</summary>
+        public TestDriveResult TryStop(GameId equipmentId)
+        {
+            if (!_drives.Remove(equipmentId))
+            {
+                return TestDriveResult.NotDriving;
+            }
+            GameLog.Info(LogCategory, equipmentId + " stopped its test drive.");
+            return TestDriveResult.Success;
+        }
+
+        /// <summary>The route is done (scene side): the truck drives back to the parking area.</summary>
+        public void Complete(GameId equipmentId)
+        {
+            if (_drives.Remove(equipmentId))
+            {
+                GameLog.Info(LogCategory, equipmentId + " finished its test drive.");
+            }
+        }
+
+        /// <summary>The truck could not go on (scene side): the drive ends with a reason; the truck drives back to the parking area.</summary>
+        public void Fail(GameId equipmentId, string reason)
+        {
+            if (_drives.Remove(equipmentId))
+            {
+                _problems[equipmentId] = reason;
+                GameLog.Warning(LogCategory, equipmentId + " gave up its test drive: " + reason + ".");
+            }
+        }
+
+        /// <summary>No drives (new game, after loading).</summary>
+        public void Reset()
+        {
+            _drives.Clear();
+            _problems.Clear();
+        }
+    }
+}

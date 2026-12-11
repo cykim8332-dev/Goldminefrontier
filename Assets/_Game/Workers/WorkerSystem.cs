@@ -84,6 +84,9 @@ namespace GoldMineFrontier.Workers
         /// <summary>Machine operators (STEP 072; null when the scene has no VehicleSystem). After loading call its ResetToRoster.</summary>
         public EquipmentOperators Operators { get; private set; }
 
+        /// <summary>STEP 074: truck test drives along the fixed route (null without vehicles).</summary>
+        public TruckDrives TruckDrives { get; private set; }
+
         public string SystemName => "Workers";
 
         public int InitOrder => SystemInitOrder.DependentDomains;
@@ -191,6 +194,7 @@ namespace GoldMineFrontier.Workers
                 Fatigue.IsOperator = Operators.IsOperator;
                 Growth.OperatorOf = Operators.OperatorOf;
                 EquipmentJobs.OperatorPermille = OperatorPermilleOf;
+                TruckDrives = new TruckDrives(vehicles.Fleet); // STEP 074: test drives along the scene's fixed route
                 if (MiningSystem.Current.Production != null)
                 {
                     // Developer decision (STEP 071): an excavator digs beside the miners while it is Working at its vein.

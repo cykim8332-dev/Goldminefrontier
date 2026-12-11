@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GoldMineFrontier.AI;
 using GoldMineFrontier.Core;
+using GoldMineFrontier.Data;
 using GoldMineFrontier.Mining;
 using GoldMineFrontier.Vehicles;
 using UnityEngine;
@@ -15,6 +16,9 @@ namespace GoldMineFrontier.Workers
     /// moment a machine heads for it and a save made on the way puts the machine at its destination (developer decision STEP 069:
     /// moving → parked; a machine loaded beside its vein starts digging again at once). A drive that fails gives up the job.
     /// States change only through <see cref="EquipmentFleet"/>, jobs only through <see cref="EquipmentJobs"/>.
+    /// STEP 074 (developer decisions): a truck on a test drive (<see cref="TruckDrives"/>) follows the scene's fixed route —
+    /// path finding to each point in turn, back to its point when more than 6 m off the leg, two retries at a point that cannot be
+    /// reached, then the drive gives up — and parks again at the end, where its operator gets out.
     /// (장비를 작업에 맞게 움직임: 배정되면 광맥 굴착기 자리로 가서 작업, 배정이 없으면 빈 주차 칸으로 돌아가 주차)
     /// </summary>
     [DisallowMultipleComponent]
@@ -25,14 +29,25 @@ namespace GoldMineFrontier.Workers
         [Tooltip("The machines to drive (same object's EquipmentSpawner when empty).")]
         [SerializeField] private EquipmentSpawner _spawner;
 
+        [Tooltip("The fixed truck route for test drives (STEP 074; the scene's TruckRoute when empty).")]
+        [SerializeField] private TruckRoute _testRoute;
+
         private readonly Dictionary<GameId, Goal> _goals = new Dictionary<GameId, Goal>();
         private readonly Dictionary<GameId, OreVeinView> _veinViews = new Dictionary<GameId, OreVeinView>();
         private readonly List<EquipmentView> _views = new List<EquipmentView>();
+        private readonly Dictionary<GameId, Vector3> _legStarts = new Dictionary<GameId, Vector3>();
+        private readonly Dictionary<GameId, float> _repathAt = new Dictionary<GameId, float>();
 
         // Stranded = could not drive back; stays parked where it is until it gets a job (no retry every frame).
-        private enum Goal { None, ToVein, ToParking, Stranded }
+        private enum Goal { None, ToVein, ToParking, Stranded, OnRoute }
+
+        // Developer decision (STEP 074): back to the point when off the leg, at most once per this many seconds.
+        private const float RepathSeconds = 2f;
 
         public EquipmentSpawner Spawner => _spawner;
+
+        /// <summary>The test route (STEP 074), or null when the scene has none.</summary>
+        public TruckRoute TestRoute => _testRoute != null ? _testRoute : (_testRoute = FindAnyObjectByType<TruckRoute>());
 
         private void Awake()
         {
@@ -55,6 +70,10 @@ namespace GoldMineFrontier.Workers
             if (_spawner == null || workers == null || workers.EquipmentJobs == null || vehicles == null || vehicles.Fleet == null)
             {
                 return;
+            }
+            if (workers.TruckDrives != null && workers.TruckDrives.RoutePointCount == null)
+            {
+                workers.TruckDrives.RoutePointCount = () => TestRoute != null ? TestRoute.Count : 0;
             }
             _views.Clear();
             _views.AddRange(_spawner.Views);
@@ -107,6 +126,13 @@ namespace GoldMineFrontier.Workers
                 return;
             }
 
+            TruckDrives drives = WorkerSystem.Current != null ? WorkerSystem.Current.TruckDrives : null;
+            if (drives != null && drives.TryGetProgress(id, out RouteProgress route))
+            {
+                StepRoute(view, machine, route, driven, goal, fleet, drives);
+                return;
+            }
+
             if (veinId.IsValid)
             {
                 switch (machine.WorkState)
@@ -148,7 +174,8 @@ namespace GoldMineFrontier.Workers
                     {
                         EquipmentPurchase purchase = vehicles.Purchase;
                         bool atSpot = purchase == null || SpotAt(purchase, machine.X, machine.Z) >= 0;
-                        if (atSpot || goal == Goal.Stranded)
+                        bool excavator = machine.Model != null && machine.Model.Category == EquipmentCategory.Excavator;
+                        if ((atSpot && excavator) || goal == Goal.Stranded) // a truck keeps its operator at home (it may test drive)
                         {
                             operators.TryRelease(id); // back home (or cannot get there): the operator gets out and walks off
                         }
@@ -178,6 +205,10 @@ namespace GoldMineFrontier.Workers
                         _goals.Remove(id);
                         FaceAndRecord(view, fleet, new Vector3(machine.X, view.transform.position.y, machine.Z), machine.Heading);
                         fleet.TryChangeState(id, EquipmentWorkState.Parked);
+                        if (operators != null && machine.OperatorId.IsValid)
+                        {
+                            operators.TryRelease(id); // home again: the operator gets out (STEP 074 developer decision for trucks)
+                        }
                     }
                     else if (mover.State == MoveState.Failed)
                     {
@@ -185,6 +216,106 @@ namespace GoldMineFrontier.Workers
                     }
                     break;
             }
+        }
+
+        // ---------- STEP 074: test drives along the fixed route ----------
+
+        private void StepRoute(EquipmentView view, EquipmentState machine, RouteProgress route, bool driven, Goal goal, EquipmentFleet fleet, TruckDrives drives)
+        {
+            GameId id = view.EquipmentId;
+            TruckRoute path = TestRoute;
+            if (path == null || path.Count != route.PointCount)
+            {
+                drives.Fail(id, "the test route is missing or changed");
+                return;
+            }
+            CharacterMover mover = view.Mover;
+            switch (machine.WorkState)
+            {
+                case EquipmentWorkState.Parked:
+                case EquipmentWorkState.Working:
+                    if (driven && fleet.TryChangeState(id, EquipmentWorkState.Moving) == EquipmentResult.Success)
+                    {
+                        _legStarts[id] = view.transform.position;
+                        DriveToPoint(view, path, route, fleet, drives);
+                    }
+                    break;
+                case EquipmentWorkState.Moving:
+                    if (goal != Goal.OnRoute || mover.State == MoveState.Idle)
+                    {
+                        if (!_legStarts.ContainsKey(id))
+                        {
+                            _legStarts[id] = view.transform.position;
+                        }
+                        DriveToPoint(view, path, route, fleet, drives); // was driving elsewhere or was stopped
+                    }
+                    else if (mover.State == MoveState.Arrived)
+                    {
+                        _legStarts[id] = path.PointAt(route.Index);
+                        route.Advance();
+                        if (route.IsFinished)
+                        {
+                            EndRoute(id);
+                            drives.Complete(id); // drives back to a parking spot (no job any more)
+                        }
+                        else
+                        {
+                            DriveToPoint(view, path, route, fleet, drives);
+                        }
+                    }
+                    else if (mover.State == MoveState.Failed)
+                    {
+                        if (route.TryRetry())
+                        {
+                            GameLog.Info(LogCategory, view.name + " retries route point " + (route.Index + 1) + " (" + mover.Failure + ").", view);
+                            DriveToPoint(view, path, route, fleet, drives);
+                        }
+                        else
+                        {
+                            EndRoute(id);
+                            drives.Fail(id, "cannot reach route point " + (route.Index + 1) + " (" + mover.Failure + ")");
+                        }
+                    }
+                    else if (_legStarts.TryGetValue(id, out Vector3 legStart)
+                        && RouteMath.IsOffRoute(legStart, path.PointAt(route.Index), view.transform.position)
+                        && (!_repathAt.TryGetValue(id, out float next) || Time.time >= next))
+                    {
+                        _repathAt[id] = Time.time + RepathSeconds;
+                        DriveToPoint(view, path, route, fleet, drives); // pushed off the route: head for the point again
+                    }
+                    break;
+            }
+        }
+
+        private void DriveToPoint(EquipmentView view, TruckRoute path, RouteProgress route, EquipmentFleet fleet, TruckDrives drives)
+        {
+            GameId id = view.EquipmentId;
+            Vector3 target = path.PointAt(route.Index);
+            NavMap map = NavMap.Current;
+            if (map != null && map.TrySnap(target, out Vector3 walkable))
+            {
+                target = walkable;
+            }
+            MoveFailure failure = view.Mover.MoveTo(target);
+            if (failure != MoveFailure.None)
+            {
+                if (route.TryRetry())
+                {
+                    return; // tried again next frame (Idle)
+                }
+                EndRoute(id);
+                drives.Fail(id, "cannot drive to route point " + (route.Index + 1) + " (" + failure + ")");
+                return;
+            }
+            Record(fleet, id, target, view.transform.eulerAngles.y);
+            _goals[id] = Goal.OnRoute;
+        }
+
+        private void EndRoute(GameId id)
+        {
+            _goals.Remove(id);
+            _legStarts.Remove(id);
+            _repathAt.Remove(id);
         }
 
         private void DriveToVein(EquipmentView view, GameId veinId, EquipmentFleet fleet, EquipmentJobs jobs)

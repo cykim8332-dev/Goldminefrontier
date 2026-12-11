@@ -655,3 +655,17 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 439/439 / PlayMode 144/144(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
 - Git: 완료 기록 커밋(`git log --grep "STEP 073"`), GitHub push
 - 다음 작업: STEP 074 차량 경로 이동
+
+## STEP 074 — 차량 경로 이동 (TEST_PENDING)
+- 날짜: 2026-12-11
+- 개발자 결정: 정해진 경로 지점 + 지점 사이는 길찾기 / 트럭 창에 시험 주행(Test Drive) 버튼 / 운전원 필요(굴착기와 같은 규칙) / 땅에 얇은 도로 표시
+- 변경 내용:
+  - Vehicles: RouteProgress(지금 지점·끝·지점마다 다시 시도 2번), RouteMath(구간에서 벗어난 거리, 6 m 넘으면 이탈), TruckRoute(장면 경로 — 자식 Point 순서, 실행 시 폭 4 m 회색 도로, 충돌체 없음·걷는 지도에 영향 없음)
+  - Workers: TruckDrives·TestDriveResult(시험 주행의 유일한 곳, 저장하지 않음), WorkerSystem이 만듦. EquipmentWorkController가 지점마다 길찾기·도착하면 다음 지점·이탈하면 다시 길찾기(2초에 한 번까지)·갈 수 없으면 2번 다시 시도 후 포기·끝나면 빈 주차 칸 → 운전원 하차
+  - UI: 트럭 창에 Operator 줄(X·Pick/Change — 광부 고르기 창 운전원 모드를 광맥 없이), Test Drive/Stop 버튼, 상태 "Test drive 2 / 4"·Needs operator·Operator walking·Test drive failed, 창 높이 트럭 610
+  - 장면: TestMine/TruckRoute_Test(Point1_ParkingExit → Point2_LoadAtVeinB → Point3_UnloadAtOreStorage → Point4_BackToParking), M_Temp_Road 재질, EquipmentPanel에 버튼 추가
+  - 테스트: EditMode TruckRouteTests 4, PlayMode TruckRouteDriveTests 2(지점 4개 완주 후 주차·하차 / Stop 귀환·갈 수 없는 지점 포기)
+  - KI-024 추가(크기 비교용 트럭 모형을 누르면 테두리만 생김)
+- 테스트 결과: 컴파일 오류 0 / EditMode 443/443 통과 / PlayMode 146/146 통과 / 실기기(Galaxy A52s, step074_dev.apk): 회색 도로 표시, 트럭 구매 → 트럭 창 Test Drive(운전원 없으면 Needs operator) → Pick으로 Ruby Hayes 지정 → Operator walking → Test drive 2 / 4(광맥 B 옆) → 완주 후 주차·운전원 하차("finished its test drive"·"got out"), 두 번째 주행 중 Stop → 귀환·하차 확인. 개발자 확인 대기
+- 커밋: STEP 074 구현 커밋(`git log --grep "STEP 074"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 075 연료·내구도·수리

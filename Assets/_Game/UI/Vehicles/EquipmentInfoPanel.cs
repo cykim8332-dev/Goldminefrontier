@@ -39,6 +39,19 @@ namespace GoldMineFrontier.UI
 
         [SerializeField] private Button _closeButton;
 
+        [Header("Truck (STEP 074)")]
+        [Tooltip("Operator buttons on the Operator line (trucks only; an excavator gets its operator in the vein window).")]
+        [SerializeField] private Button _releaseButton;
+        [SerializeField] private Button _pickButton;
+        [SerializeField] private TMP_Text _pickText;
+        [SerializeField] private GameObject _driveRow;
+        [SerializeField] private Button _driveButton;
+        [SerializeField] private TMP_Text _driveText;
+        [SerializeField] private MinerPickerPanel _picker;
+        [Tooltip("Window height with the truck's Test Drive line / without it.")]
+        [SerializeField] private float _truckHeight = 610f;
+        [SerializeField] private float _machineHeight = 500f;
+
         [Header("Colors")]
         [SerializeField] private Color _workingColor = new Color(0.45f, 0.90f, 0.45f, 1f);
         [SerializeField] private Color _idleColor = new Color(0.78f, 0.80f, 0.84f, 1f);
@@ -60,12 +73,33 @@ namespace GoldMineFrontier.UI
         public TMP_Text LoadText => _loadText;
         public TMP_Text DurabilityText => _durabilityText;
         public Button CloseButton => _closeButton;
+        public Button ReleaseButton => _releaseButton;
+        public Button PickButton => _pickButton;
+        public TMP_Text PickText => _pickText;
+        public GameObject DriveRow => _driveRow;
+        public Button DriveButton => _driveButton;
+        public TMP_Text DriveText => _driveText;
+
+        /// <summary>Result of the last Test Drive press, or null (for tests and the log).</summary>
+        public string LastMessage { get; private set; }
 
         private void Awake()
         {
             if (_closeButton != null)
             {
                 _closeButton.onClick.AddListener(OnCloseClicked);
+            }
+            if (_releaseButton != null)
+            {
+                _releaseButton.onClick.AddListener(OnReleaseClicked);
+            }
+            if (_pickButton != null)
+            {
+                _pickButton.onClick.AddListener(OnPickClicked);
+            }
+            if (_driveButton != null)
+            {
+                _driveButton.onClick.AddListener(OnDriveClicked);
             }
             SetOpen(false);
         }
@@ -75,6 +109,18 @@ namespace GoldMineFrontier.UI
             if (_closeButton != null)
             {
                 _closeButton.onClick.RemoveListener(OnCloseClicked);
+            }
+            if (_releaseButton != null)
+            {
+                _releaseButton.onClick.RemoveListener(OnReleaseClicked);
+            }
+            if (_pickButton != null)
+            {
+                _pickButton.onClick.RemoveListener(OnPickClicked);
+            }
+            if (_driveButton != null)
+            {
+                _driveButton.onClick.RemoveListener(OnDriveClicked);
             }
         }
 
@@ -101,6 +147,7 @@ namespace GoldMineFrontier.UI
             {
                 if (_shownId.IsValid || IsOpen)
                 {
+                    ClosePicker();
                     _shownId = GameId.None;
                     SetOpen(false);
                 }
@@ -108,6 +155,8 @@ namespace GoldMineFrontier.UI
             }
             if (machine.Id != _shownId)
             {
+                ClosePicker();
+                LastMessage = null;
                 _shownId = machine.Id;
                 SetOpen(true);
             }
@@ -130,6 +179,129 @@ namespace GoldMineFrontier.UI
                 ? EquipmentInfoFormat.LoadText(fleet.LoadKilograms(machine.Id), fleet.LoadCapacityKilograms(machine.Id))
                 : EquipmentInfoFormat.WorkText(VeinName(machine.Id)));
             SetText(_durabilityText, EquipmentInfoFormat.DurabilityText(machine.Durability, model.MaxDurability));
+            RefreshTruck(machine, truck);
+        }
+
+        // STEP 074: operator buttons, Test Drive / Stop and the drive progress — trucks only.
+        private void RefreshTruck(EquipmentState machine, bool truck)
+        {
+            SetActive(_driveRow, truck);
+            SetActive(_releaseButton != null ? _releaseButton.gameObject : null, truck);
+            SetActive(_pickButton != null ? _pickButton.gameObject : null, truck);
+            if (_panel != null && _panel.transform is RectTransform rect)
+            {
+                float height = truck ? _truckHeight : _machineHeight;
+                if (!Mathf.Approximately(rect.sizeDelta.y, height))
+                {
+                    rect.sizeDelta = new Vector2(rect.sizeDelta.x, height);
+                }
+            }
+            if (!truck)
+            {
+                return;
+            }
+            WorkerSystem workers = WorkerSystem.Current;
+            EquipmentOperators operators = workers != null ? workers.Operators : null;
+            TruckDrives drives = workers != null ? workers.TruckDrives : null;
+            GameId op = operators != null ? operators.OperatorOf(machine.Id) : GameId.None;
+            SetText(_pickText, op.IsValid ? OperatorFormat.Change : OperatorFormat.Pick);
+            if (_pickButton != null)
+            {
+                _pickButton.interactable = operators != null;
+            }
+            if (_releaseButton != null)
+            {
+                _releaseButton.interactable = op.IsValid;
+            }
+            bool driving = drives != null && drives.TryGetProgress(machine.Id, out RouteProgress route);
+            SetText(_driveText, driving ? EquipmentInfoFormat.StopDrive : EquipmentInfoFormat.TestDrive);
+            if (_driveButton != null)
+            {
+                _driveButton.interactable = drives != null && (driving || drives.Check(machine.Id) == TestDriveResult.Success);
+            }
+            if (driving && drives.TryGetProgress(machine.Id, out route))
+            {
+                bool aboard = op.IsValid && operators.IsAboard(op);
+                SetText(_statusText, !op.IsValid ? EquipmentInfoFormat.NeedsOperator
+                    : !aboard ? ExcavatorFormat.OperatorWalking
+                    : EquipmentInfoFormat.DriveStatus(true, route.Index, route.PointCount));
+                if (_statusText != null)
+                {
+                    _statusText.color = op.IsValid && aboard ? _workingColor : _problemColor;
+                }
+            }
+            else if (drives != null && drives.LastProblem(machine.Id) != null && machine.WorkState != EquipmentWorkState.Moving)
+            {
+                SetText(_statusText, "Test drive failed");
+                if (_statusText != null)
+                {
+                    _statusText.color = _problemColor;
+                }
+            }
+        }
+
+        private void ClosePicker()
+        {
+            if (_picker != null && _picker.IsOpen && _picker.IsOperatorMode && !_picker.VeinId.IsValid)
+            {
+                _picker.Close();
+            }
+        }
+
+        private static void SetActive(GameObject go, bool active)
+        {
+            if (go != null && go.activeSelf != active)
+            {
+                go.SetActive(active);
+            }
+        }
+
+        /// <summary>Opens the operator picker for the shown truck; a second tap closes it (the Pick button calls this).</summary>
+        public void OnPickClicked()
+        {
+            if (_picker == null || !_shownId.IsValid)
+            {
+                return;
+            }
+            if (_picker.IsOpen && _picker.IsOperatorMode && _picker.EquipmentId == _shownId)
+            {
+                _picker.Close();
+            }
+            else
+            {
+                _picker.OpenOperator(GameId.None, _shownId);
+            }
+        }
+
+        /// <summary>The truck's operator gets out (the X button calls this).</summary>
+        public void OnReleaseClicked()
+        {
+            EquipmentOperators operators = WorkerSystem.Current != null ? WorkerSystem.Current.Operators : null;
+            if (operators != null && _shownId.IsValid)
+            {
+                operators.TryRelease(_shownId);
+            }
+            Refresh();
+        }
+
+        /// <summary>Test Drive, or Stop while driving (the button calls this).</summary>
+        public void OnDriveClicked()
+        {
+            TruckDrives drives = WorkerSystem.Current != null ? WorkerSystem.Current.TruckDrives : null;
+            if (drives == null || !_shownId.IsValid)
+            {
+                return;
+            }
+            if (drives.IsDriving(_shownId))
+            {
+                drives.TryStop(_shownId);
+                LastMessage = null;
+            }
+            else
+            {
+                LastMessage = EquipmentInfoFormat.DriveProblemText(drives.TryStart(_shownId));
+            }
+            Refresh();
         }
 
         private static string OperatorLine(GameId equipmentId)

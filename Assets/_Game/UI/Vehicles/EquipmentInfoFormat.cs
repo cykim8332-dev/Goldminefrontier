@@ -1,7 +1,9 @@
+using System;
 using System.Globalization;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Data;
 using GoldMineFrontier.Vehicles;
+using GoldMineFrontier.Workers;
 
 namespace GoldMineFrontier.UI
 {
@@ -43,6 +45,28 @@ namespace GoldMineFrontier.UI
 
         /// <summary>An excavator's work: the vein it is sent to, or "None".</summary>
         public static string WorkText(string veinName) => string.IsNullOrEmpty(veinName) ? None : veinName;
+
+        public const string TestDrive = "Test Drive";
+        public const string StopDrive = "Stop";
+        public const string NeedsOperator = "Needs operator";
+
+        /// <summary>STEP 074: status while test driving — "Test drive 2 / 4" (the point it heads for), or "Needs operator".</summary>
+        public static string DriveStatus(bool hasDriver, int pointIndex, int pointCount) =>
+            !hasDriver ? NeedsOperator
+                : "Test drive " + Math.Min(pointIndex + 1, pointCount).ToString(Invariant) + " / " + pointCount.ToString(Invariant);
+
+        /// <summary>STEP 074: why a test drive cannot start or stopped early (null when there is nothing to say).</summary>
+        public static string DriveProblemText(TestDriveResult result)
+        {
+            switch (result)
+            {
+                case TestDriveResult.Success: return null;
+                case TestDriveResult.NoRoute: return "There is no test route in this mine.";
+                case TestDriveResult.Unavailable: return "The truck cannot drive now (broken or out of fuel).";
+                case TestDriveResult.AlreadyDriving: return "Already on a test drive.";
+                default: return "Cannot test drive (" + result + ").";
+            }
+        }
 
         /// <summary>"100 / 100".</summary>
         public static string DurabilityText(int durability, int max) =>
