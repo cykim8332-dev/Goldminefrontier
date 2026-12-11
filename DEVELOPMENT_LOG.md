@@ -603,3 +603,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 421/421(신규 EquipmentPurchaseTests 5 — 구매·주차·알림, 거절 시 돈·장비 그대로, 등록 실패 환불, 반복·처리 중 재요청, **무작위 300번 후 쓴 돈 = 보유 장비 가격 합**) / PlayMode 140/140(신규 ShopPanelTests 1) / 개발용 APK 빌드 성공(Builds/Android/step070_dev.apk) / 실기기(제가 화면을 찍어 확인, Galaxy A52s): Shop → 카드 2장(굴착기 Dig 2.00 t/h·연료 12 L/h·통 240 L·$40/일·TEC 40·Owned 0/2, 트럭 Load 10 t·8 L/h·160 L·$30/일·TEC 30·Owned 0/4) → 굴착기 Buy($10,000 → $6,000) → 트럭 Buy(→ $3,000) → Owned 1/2·1/4, 굴착기 버튼 "Need $4,000", 결과 문구 "Bought Basic Dump Truck! It is waiting in the parking area.", 로그에 주차 칸 (4, 9)·(8.5, 9), 오류 로그 없음. EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 070"`), GitHub push
 - 다음 작업: 개발자 확인 → "확인완료" 후 STEP 070 COMPLETED → STEP 071
+
+## STEP 070 — COMPLETED (2026-12-11)
+
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(상점 카드 2장, 굴착기·트럭 구매 후 $3,000·Owned 1/2·1/4·Need $4,000·구매 문구)을 보고 확인. 코드 변경 없음(구현 커밋 fe72c55).
+테스트: EditMode 421/421 / PlayMode 140/140(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
+- Git: 완료 기록 커밋(`git log --grep "STEP 070"`), GitHub push
+- 다음 작업: STEP 071 굴착기 기본 기능
