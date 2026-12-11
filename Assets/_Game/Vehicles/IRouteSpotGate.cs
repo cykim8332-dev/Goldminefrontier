@@ -26,7 +26,14 @@ namespace GoldMineFrontier.Vehicles
         /// <summary>Frees every spot and empties every line (new game).</summary>
         void Clear();
 
-        /// <summary>Game minutes a truck stays at a spot on a test drive (real loading comes in STEP 078–079).</summary>
-        long DwellMinutes { get; }
+        /// <summary>True when route point <paramref name="pointIndex"/> is a loading spot (STEP 078: the window shows the load going in).</summary>
+        bool IsLoadingSpot(int pointIndex);
+
+        /// <summary>
+        /// One game minute of work for a truck standing at its reserved spot (STEP 078): a loading spot moves ore from the ore storage into
+        /// the truck, an unloading spot only waits for now (STEP 079 unloads). Returns true when the work there is finished and the truck
+        /// may drive on (full, the storage is empty, or the wait is over).
+        /// </summary>
+        bool WorkMinute(GameId truckId, int pointIndex);
     }
 }

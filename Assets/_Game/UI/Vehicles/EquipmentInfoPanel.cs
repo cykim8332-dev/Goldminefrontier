@@ -301,6 +301,9 @@ namespace GoldMineFrontier.UI
                 bool aboard = op.IsValid && operators.IsAboard(op);
                 SetText(_statusText, !op.IsValid ? EquipmentInfoFormat.NeedsOperator
                     : !aboard ? ExcavatorFormat.OperatorWalking
+                    : drives.IsLoadingAtSpot(machine.Id) && VehicleSystem.Current != null && VehicleSystem.Current.Fleet != null
+                        ? EquipmentInfoFormat.LoadingStatus(VehicleSystem.Current.Fleet.LoadKilograms(machine.Id),
+                            VehicleSystem.Current.Fleet.LoadCapacityKilograms(machine.Id)) // STEP 078
                     : drives.TryGetSpotStatus(machine.Id, out string spot, out int place, out bool atSpot)
                         ? EquipmentInfoFormat.SpotStatus(spot, place, atSpot) // STEP 077
                         : EquipmentInfoFormat.DriveStatus(true, route.Index, route.PointCount));

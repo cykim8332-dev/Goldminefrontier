@@ -21,6 +21,7 @@ namespace GoldMineFrontier.Workers
     /// reached, then the drive gives up — and parks again at the end, where its operator gets out.
     /// STEP 077: a route point with a work spot (<see cref="TruckDrives.SpotGate"/>) is entered only with a reservation — otherwise the
     /// truck waits at its place in line and moves up — and the truck stays there for the gate's minutes before it frees the spot.
+    /// STEP 078: at the spot it works one game minute at a time through the gate (loading until full or the ore storage is empty).
     /// (장비를 작업에 맞게 움직임: 배정되면 광맥 굴착기 자리로 가서 작업, 배정이 없으면 빈 주차 칸으로 돌아가 주차)
     /// </summary>
     [DisallowMultipleComponent]
@@ -40,13 +41,14 @@ namespace GoldMineFrontier.Workers
         private readonly Dictionary<GameId, Vector3> _legStarts = new Dictionary<GameId, Vector3>();
         private readonly Dictionary<GameId, float> _repathAt = new Dictionary<GameId, float>();
         private readonly Dictionary<GameId, int> _waitPlaces = new Dictionary<GameId, int>();    // STEP 077: waiting in line (place)
-        private readonly Dictionary<GameId, long> _dwellUntil = new Dictionary<GameId, long>(); // STEP 077: standing at a spot until this game minute
+        private readonly Dictionary<GameId, long> _nextWorkMinute = new Dictionary<GameId, long>(); // STEP 077–078: at a spot, next game minute of work
 
         // Stranded = could not drive back; stays parked where it is until it gets a job (no retry every frame).
         private enum Goal { None, ToVein, ToParking, Stranded, OnRoute }
 
         // Developer decision (STEP 074): back to the point when off the leg, at most once per this many seconds.
         private const float RepathSeconds = 2f;
+        private const int MaxWorkMinutesPerFrame = 60; // STEP 078: catches up after a slow frame, but never loops for long
 
         public EquipmentSpawner Spawner => _spawner;
 
@@ -141,7 +143,7 @@ namespace GoldMineFrontier.Workers
                 return;
             }
 
-            if ((drives == null || !drives.IsDriving(id)) && (_waitPlaces.Remove(id) | _dwellUntil.Remove(id)))
+            if ((drives == null || !drives.IsDriving(id)) && (_waitPlaces.Remove(id) | _nextWorkMinute.Remove(id)))
             {
                 _goals.Remove(id); // STEP 077: the drive was stopped while waiting or standing at a spot
             }
@@ -248,14 +250,31 @@ namespace GoldMineFrontier.Workers
                 return;
             }
             CharacterMover mover = view.Mover;
-            if (_dwellUntil.TryGetValue(id, out long until))
+            if (_nextWorkMinute.TryGetValue(id, out long nextMinute))
             {
-                // STEP 077: standing at a work spot; when the time is up it frees the spot and drives on.
-                if (CurrentMinute() < until)
+                // STEP 077–078: standing at a work spot, one game minute of work at a time (loading at the loading spot); when the
+                // work there is finished it frees the spot and drives on. Nothing happens without the operator at the wheel.
+                long now = CurrentMinute();
+                if (!driven)
                 {
+                    _nextWorkMinute[id] = System.Math.Max(nextMinute, now + 1);
                     return;
                 }
-                _dwellUntil.Remove(id);
+                IRouteSpotGate gate = drives.SpotGate;
+                bool finished = gate == null;
+                int steps = 0;
+                while (!finished && now >= nextMinute && steps < MaxWorkMinutesPerFrame)
+                {
+                    finished = gate.WorkMinute(id, route.Index);
+                    nextMinute++;
+                    steps++;
+                }
+                if (!finished)
+                {
+                    _nextWorkMinute[id] = nextMinute;
+                    return;
+                }
+                _nextWorkMinute.Remove(id);
                 drives.LeaveSpots(id);
                 _legStarts[id] = path.PointAt(route.Index);
                 route.Advance();
@@ -295,9 +314,9 @@ namespace GoldMineFrontier.Workers
                     }
                     else if (mover.State == MoveState.Arrived && drives.SpotGate != null && drives.SpotGate.SpotName(route.Index) != null)
                     {
-                        // STEP 077: at its reserved work spot — it stays a while (loading / unloading comes in STEP 078–079).
-                        _dwellUntil[id] = CurrentMinute() + System.Math.Max(0, drives.SpotGate.DwellMinutes);
-                        drives.SetAtSpot(id, drives.SpotGate.SpotName(route.Index));
+                        // STEP 077–078: at its reserved work spot — it works there a minute at a time (loading; unloading in STEP 079).
+                        _nextWorkMinute[id] = CurrentMinute() + 1;
+                        drives.SetAtSpot(id, drives.SpotGate.SpotName(route.Index), drives.SpotGate.IsLoadingSpot(route.Index));
                         Record(fleet, id, view.transform.position, view.transform.eulerAngles.y);
                         fleet.TryChangeState(id, EquipmentWorkState.Working);
                     }
@@ -384,7 +403,7 @@ namespace GoldMineFrontier.Workers
             _legStarts.Remove(id);
             _repathAt.Remove(id);
             _waitPlaces.Remove(id);
-            _dwellUntil.Remove(id);
+            _nextWorkMinute.Remove(id);
         }
 
         // STEP 077: waiting in line — asks again every frame; moves up when its place changes, drives in when it gets the spot.

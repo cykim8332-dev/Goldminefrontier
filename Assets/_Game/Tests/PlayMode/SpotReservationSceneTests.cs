@@ -65,6 +65,7 @@ namespace GoldMineFrontier.Tests.PlayMode
 
         private static void ResetGame()
         {
+            InventorySystem.Current?.Inventory?.ResetToNewGame(); // STEP 078: ore put in for loading goes away
             MiningSystem.Current?.Veins.ResetToNewGame();
             WorkerSystem.Current?.Jobs?.ResetToVeins();
             WorkerSystem.Current?.Roster.ResetToNewGame();
@@ -74,6 +75,17 @@ namespace GoldMineFrontier.Tests.PlayMode
             WorkerSystem.Current?.EquipmentJobs?.ResetToVeins();
             WorkerSystem.Current?.TruckDrives?.Reset();
             EconomySystem.Current?.Wallet?.ResetToNewGame();
+        }
+
+        // STEP 078: puts ore of 5 g/t into the ore storage trucks load from.
+        private static void FillOreStorage(long kilograms)
+        {
+            InventorySystem inventory = InventorySystem.Current;
+            GameId source = LogisticsSystem.Current.SourceStorageId;
+            Assert.IsTrue(source.IsValid, "an ore storage to load from");
+            Assert.IsTrue(OreBatch.TryCreate(inventory.NewBatchId(), kilograms, kilograms * 5, GameId.None, out OreBatch batch));
+            Assert.AreEqual(InventoryResult.Success,
+                inventory.Inventory.TryAddOre(inventory.NewTransactionId(), source, ResourceType.RawOre, batch, "test ore"));
         }
 
         private static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
@@ -115,6 +127,14 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsNotNull(loading.Mark, "a mark on the ground");
             Assert.IsNull(loading.Mark.GetComponent<Collider>(), "the mark is not tappable");
 
+            FillOreStorage(30_000);
+            Inventory stock = InventorySystem.Current.Inventory;
+            GameId source = LogisticsSystem.Current.SourceStorageId;
+            long sourceBefore = stock.GetAmount(source, ResourceType.RawOre);
+            long totalKg = stock.TotalAmount(ResourceType.RawOre);
+            long totalGold = stock.TotalOreGold(ResourceType.RawOre);
+            bool sawLoadingText = false;
+
             WorkerSystem workers = WorkerSystem.Current;
             Assert.AreEqual(TestDriveResult.Success, workers.TruckDrives.TryStart(a));
             Assert.AreEqual(TestDriveResult.Success, workers.TruckDrives.TryStart(b));
@@ -151,6 +171,14 @@ namespace GoldMineFrontier.Tests.PlayMode
                         }
                     }
                 }
+                if (!sawLoadingText && workers.TruckDrives.IsLoadingAtSpot(a) && _fleet.LoadKilograms(a) > 0)
+                {
+                    _selection.SetSelection(viewA.Selectable);
+                    _panel.Refresh();
+                    sawLoadingText = _panel.StatusText.text.StartsWith("Loading ") && _panel.StatusText.text.EndsWith(" / 10.00 t");
+                }
+                Assert.AreEqual(totalKg, stock.TotalAmount(ResourceType.RawOre), "ore is never made or lost while loading");
+                Assert.AreEqual(totalGold, stock.TotalOreGold(ResourceType.RawOre), "gold is never made or lost while loading");
                 yield return null;
             }
             Assert.IsFalse(workers.TruckDrives.IsDriving(a), "truck A finished");
@@ -159,6 +187,12 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsNull(workers.TruckDrives.LastProblem(b));
             Assert.IsTrue(sawWaiting, "one truck waited in line while the other used the spot");
             Assert.IsTrue(sawWindowText, "the truck window showed the place in line");
+            Assert.IsTrue(sawLoadingText, "the truck window showed the load going in");
+            Assert.AreEqual(10_000, _fleet.LoadKilograms(a), "STEP 078: truck A came back full (unloading is STEP 079)");
+            Assert.AreEqual(10_000, _fleet.LoadKilograms(b), "truck B came back full");
+            Assert.AreEqual(sourceBefore - 20_000, stock.GetAmount(source, ResourceType.RawOre), "the ore storage gave 20 t");
+            Assert.AreEqual(totalKg, stock.TotalAmount(ResourceType.RawOre));
+            Assert.AreEqual(totalGold, stock.TotalOreGold(ResourceType.RawOre));
             Assert.AreEqual(GameId.None, _spots.HolderOf(Load), "spots are free after the drives");
             Assert.AreEqual(GameId.None, _spots.HolderOf(Unload));
 
@@ -201,6 +235,39 @@ namespace GoldMineFrontier.Tests.PlayMode
             }
             Assert.AreEqual(EquipmentWorkState.Parked, Machine(a).WorkState, "both drive home");
             Assert.AreEqual(EquipmentWorkState.Parked, Machine(b).WorkState);
+        }
+
+        [UnityTest]
+        public IEnumerator StopWhileLoading_KeepsWhatIsLoaded_AndNothingIsLost()
+        {
+            GameId a = default, b = default;
+            yield return TwoTrucks((x, y) => { a = x; b = y; });
+            FillOreStorage(30_000);
+            Inventory stock = InventorySystem.Current.Inventory;
+            long totalKg = stock.TotalAmount(ResourceType.RawOre);
+            long totalGold = stock.TotalOreGold(ResourceType.RawOre);
+            WorkerSystem workers = WorkerSystem.Current;
+            Assert.AreEqual(TestDriveResult.Success, workers.TruckDrives.TryStart(a));
+            float deadline = Time.realtimeSinceStartup + 90f;
+            while (!(workers.TruckDrives.IsLoadingAtSpot(a) && _fleet.LoadKilograms(a) >= 3_000) && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+            Assert.IsTrue(workers.TruckDrives.IsLoadingAtSpot(a), "the truck is being loaded");
+            Assert.AreEqual(TestDriveResult.Success, workers.TruckDrives.TryStop(a));
+            long kept = _fleet.LoadKilograms(a);
+            Assert.That(kept, Is.InRange(3_000, 9_000), "part of a load");
+            Assert.AreEqual(GameId.None, _spots.HolderOf(Load), "Stop frees the loading spot");
+
+            float parkDeadline = Time.realtimeSinceStartup + 40f;
+            while (Machine(a).WorkState != EquipmentWorkState.Parked && Time.realtimeSinceStartup < parkDeadline)
+            {
+                yield return null;
+            }
+            Assert.AreEqual(EquipmentWorkState.Parked, Machine(a).WorkState, "it drives home");
+            Assert.AreEqual(kept, _fleet.LoadKilograms(a), "what was loaded stays in the truck (developer decision)");
+            Assert.AreEqual(totalKg, stock.TotalAmount(ResourceType.RawOre), "no ore made or lost");
+            Assert.AreEqual(totalGold, stock.TotalOreGold(ResourceType.RawOre), "no gold made or lost");
         }
     }
 }

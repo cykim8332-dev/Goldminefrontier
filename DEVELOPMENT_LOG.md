@@ -748,3 +748,20 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 466/466 / PlayMode 152/152(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 하역 자리 줄 서기는 로그로 확인, Stop·연료 없음·고장 때 예약 반납은 자동 테스트로만 확인(실기기 미실행).
 - Git: 완료 기록 커밋(`git log --grep "STEP 077"`), GitHub push
 - 다음 작업: STEP 078 광석 적재
+
+## STEP 078 — 광석 적재 (TEST_PENDING)
+- 날짜: 2026-12-11
+- 개발자 결정: 게임 1분마다 조금씩 계속 싣기 / 저장소가 부족하면 있는 만큼 싣고 출발 / 적재 중 멈추면 실은 만큼 트럭에 그대로 / 하역(STEP 079) 전까지 시험 주행은 광석을 싣고 돌아와 주차
+- 변경 내용:
+  - Logistics(새 코드): TruckLoading(트럭 적재의 유일한 곳 — 1분마다 적재 속도·저장소 재고·짐칸 빈 공간 중 가장 작은 양을 새 거래 번호로 Inventory.TryTransfer, 원광석이 금 함유량 비율대로 함께 이동해 품위·총량 그대로, 가득 차거나 저장소가 비면 끝)
+  - Logistics: RouteSpotGate가 적재 자리에서는 TruckLoading으로 1분씩 적재, 하역 자리에서는 머무는 시간(20분)만 기다림(079 전까지), 예약이 없는 트럭은 적재하지 않음. LogisticsSystem에 Inspector 적재 속도(1,000 kg/분)와 Loading. TransportSpot.Configure(코드·테스트에서 자리 종류 지정)
+  - Vehicles: IRouteSpotGate의 DwellMinutes를 IsLoadingSpot·WorkMinute(자리에서 게임 1분 일하기, 끝나면 true)로 바꿈 — Logistics와 Workers는 계속 서로 참조하지 않음
+  - Workers: EquipmentWorkController가 자리에서 정해진 시간을 기다리는 대신 게임 1분마다 WorkMinute를 묻고 끝나면 자리를 비우고 출발(느린 프레임은 한 번에 최대 60분까지 따라잡음, 운전원이 타고 있지 않으면 일하지 않음). TruckDrives가 "적재 중"을 기억(IsLoadingAtSpot)
+  - UI: 트럭 창 상태 줄 "Loading 4.00 / 10.00 t"(EquipmentInfoFormat.LoadingStatus), Load 줄도 함께 늘어남
+  - 테스트: EditMode TruckLoadingTests 6, SpotReservationsTests 생성자 수정, PlayMode SpotReservationSceneTests에 광석을 넣고 총량·금·Loading 글자·10 t 적재 확인 추가 + 새 테스트 1(적재 중 Stop하면 실은 만큼 남음)
+  - 문서: PROJECT_STRUCTURE(TruckLoading·IRouteSpotGate·LogisticsSystem·테스트), GAME_DESIGN, DEVELOPMENT_RULES(트럭 적재는 TruckLoading으로만)
+- 문제·해결: (1) 새 테스트 파일에 Vehicles 참조(using)가 빠져 컴파일 오류(SpotAccess를 찾지 못함) → using 추가 (2) 장면 테스트는 이제 광석을 넣으므로 정리 때 중앙 재고도 새 게임 상태로 되돌림
+- 실기기 메모: 굴착기는 TEC 40, 트럭은 TEC 30이 필요해서 TEC 22–23 신입 2명은 광맥 B에서 손으로 채굴, TEC 52 베테랑이 트럭 운전
+- 테스트 결과: 컴파일 오류 0 / EditMode 472/472 통과 / PlayMode 153/153 통과 / 실기기(Galaxy A52s, step078_dev.apk): 광부 2명이 광맥 B에서 채굴해 광석 저장소 12.02 t → 트럭 시험 주행 → 적재 자리에서 트럭 창 "Loading 2.00 / 10.00 t", 상단 바 광석이 실은 만큼 줄어듦(트럭 짐은 상단 바 합계에서 빠짐) → 10.00 / 10.00 t로 가득 차자 출발 → 하역 자리를 거쳐 짐을 실은 채 주차(Load 10.00 / 10.00 t). 게임 오류 로그 없음. 저장소가 부족할 때 있는 만큼 싣기와 적재 중 Stop은 자동 테스트로만 확인(실기기 미실행). 개발자 확인 대기
+- 커밋: STEP 078 구현 커밋(`git log --grep "STEP 078"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 079 광석 하역

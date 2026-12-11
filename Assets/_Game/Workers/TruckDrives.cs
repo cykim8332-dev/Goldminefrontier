@@ -128,10 +128,15 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>The truck waits in line for <paramref name="spotName"/> at <paramref name="place"/> (scene side, for the window).</summary>
         public void SetWaiting(GameId equipmentId, string spotName, int place) =>
-            _spots[equipmentId] = new SpotStatus(spotName, place, false);
+            _spots[equipmentId] = new SpotStatus(spotName, place, false, false);
 
-        /// <summary>The truck stands at <paramref name="spotName"/> (scene side, for the window).</summary>
-        public void SetAtSpot(GameId equipmentId, string spotName) => _spots[equipmentId] = new SpotStatus(spotName, 0, true);
+        /// <summary>The truck stands at <paramref name="spotName"/> (scene side, for the window); <paramref name="loading"/> = being loaded (STEP 078).</summary>
+        public void SetAtSpot(GameId equipmentId, string spotName, bool loading) =>
+            _spots[equipmentId] = new SpotStatus(spotName, 0, true, loading);
+
+        /// <summary>True while the truck stands at a loading spot being loaded (STEP 078, only while driving).</summary>
+        public bool IsLoadingAtSpot(GameId equipmentId) =>
+            _spots.TryGetValue(equipmentId, out SpotStatus s) && s.AtSpot && s.Loading && IsDriving(equipmentId);
 
         /// <summary>The truck is between spots again.</summary>
         public void ClearSpotStatus(GameId equipmentId) => _spots.Remove(equipmentId);
@@ -155,8 +160,9 @@ namespace GoldMineFrontier.Workers
 
         private readonly struct SpotStatus
         {
-            public SpotStatus(string name, int place, bool atSpot)
+            public SpotStatus(string name, int place, bool atSpot, bool loading)
             {
+                Loading = loading;
                 Name = name;
                 Place = place;
                 AtSpot = atSpot;
@@ -165,6 +171,7 @@ namespace GoldMineFrontier.Workers
             public string Name { get; }
             public int Place { get; }
             public bool AtSpot { get; }
+            public bool Loading { get; }
         }
     }
 }

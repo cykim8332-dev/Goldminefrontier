@@ -43,6 +43,18 @@ namespace GoldMineFrontier.Logistics
         /// <summary>The ground mark laid at play time (for tests), or null.</summary>
         public Transform Mark => _mark;
 
+        /// <summary>Sets what the spot is (spots made in code and tests; scene spots are set in the Inspector).</summary>
+        public void Configure(SpotKind kind, string spotKey, string displayName)
+        {
+            if (string.IsNullOrEmpty(spotKey) || string.IsNullOrEmpty(displayName))
+            {
+                throw new System.ArgumentException("A work spot needs a key and a name.");
+            }
+            _kind = kind;
+            _spotKey = spotKey;
+            _displayName = displayName;
+        }
+
         /// <summary>Where the truck at <paramref name="place"/> in line waits (1 = next): back from the spot along its forward.</summary>
         public Vector3 WaitPosition(int place)
         {

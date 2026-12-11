@@ -132,7 +132,7 @@ namespace GoldMineFrontier.Tests.EditMode
                 spotObject.transform.SetPositionAndRotation(new Vector3(6.5f, 0f, 1f), Quaternion.Euler(0f, 270f, 0f));
                 TransportSpot spot = spotObject.AddComponent<TransportSpot>(); // defaults: Loading spot, 9 m apart
                 var reservations = new SpotReservations();
-                var gate = new RouteSpotGate(reservations, i => i == 1 ? spot : null, 20);
+                var gate = new RouteSpotGate(reservations, i => i == 1 ? spot : null, 20, null);
                 Assert.AreEqual(20, gate.DwellMinutes);
                 Assert.IsNull(gate.SpotName(0));
                 Assert.AreEqual("Loading spot", gate.SpotName(1));

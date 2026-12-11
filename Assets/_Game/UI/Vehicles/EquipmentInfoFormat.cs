@@ -59,6 +59,9 @@ namespace GoldMineFrontier.UI
         public static string SpotStatus(string spotName, int place, bool atSpot) =>
             atSpot ? "At " + spotName : "Waiting for " + spotName + " (" + Ordinal(place) + ")";
 
+        /// <summary>STEP 078: "Loading 4.00 / 10.00 t" while a truck is loaded at the loading spot.</summary>
+        public static string LoadingStatus(long kilograms, long capacityKilograms) => "Loading " + LoadText(kilograms, capacityKilograms);
+
         /// <summary>"1st", "2nd", "3rd", "4th", "11th", "21st".</summary>
         public static string Ordinal(int n)
         {
