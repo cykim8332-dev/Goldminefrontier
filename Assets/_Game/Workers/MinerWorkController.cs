@@ -133,6 +133,11 @@ namespace GoldMineFrontier.Workers
                     _goals.Remove(id);
                     activities.TryChange(id, MinerActivity.Finishing); // developer decision: wrap up, then walk back
                     break;
+                case MinerActivity.Resting:
+                    // STEP 066: it was resting at a work spot whose job is gone (cancelled, vein dry, unpaid) — stop resting, walk back.
+                    _goals.Remove(id);
+                    activities.TryChange(id, MinerActivity.Idle);
+                    break;
                 case MinerActivity.Idle:
                     if (goal != Goal.Stranded && _spawner.TryGetHome(id, out Vector3 home) && !IsNear(miner.transform.position, home)
                         && activities.TryChange(id, MinerActivity.Moving) == MinerActivityResult.Success)

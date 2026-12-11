@@ -25,3 +25,9 @@ MonoBehaviour:
   _candidateCount: 4
   _marketRefreshDays: 1
   _maxWorkers: 8
+  _restAtFatigue: 80
+  _resumeAtFatigue: 20
+  _workMinutesAtAverageEndurance: 240
+  _restMinutes: 60
+  _slowdownFromFatigue: 50
+  _slowdownAtFullFatigue: 30

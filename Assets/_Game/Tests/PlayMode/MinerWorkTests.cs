@@ -371,6 +371,48 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(AssignResult.VeinDepleted, _workers.Jobs.TryAssign(id, _veinA));
         }
 
+        [UnityTest]
+        public IEnumerator TiredMiner_RestsAtItsSpot_SlowerWhenTired_ThenMinesAgain()
+        {
+            // STEP 066 developer decisions: rest at 80% right at the work spot (keeping the job), mine again at 20%, slower when tired.
+            GameId id = HireOne();
+            yield return null;
+            Assert.IsNotNull(_workers.Fatigue, "fatigue runs in the worker system");
+            Assert.AreEqual(WorkerResult.Success, _workers.Roster.TryChangeFatigue(id, 78));
+            Assert.AreEqual(AssignResult.Success, _workers.Jobs.TryAssign(id, _veinA));
+            yield return WaitFor(() => _workers.Activities.Get(id) == MinerActivity.Mining, 30f);
+            Assert.AreEqual(MinerActivity.Mining, _workers.Activities.Get(id));
+
+            Assert.IsTrue(_workers.Roster.TryGet(id, out WorkerState worker));
+            MiningProduction production = MiningSystem.Current.Production;
+            int fresh = WorkerAbility.MiningEfficiency(_workers.Rules, worker.Stats);
+            Assert.AreEqual(fresh * _workers.Fatigue.Rules.SpeedPermille(worker.Fatigue) / 1000, production.PowerOf(id).EfficiencyPermille,
+                "a tired miner mines slower");
+            Assert.Less(production.PowerOf(id).EfficiencyPermille, fresh);
+
+            yield return WaitFor(() => _workers.Activities.Get(id) == MinerActivity.Resting, 30f);
+            Assert.AreEqual(MinerActivity.Resting, _workers.Activities.Get(id), "rests by itself when tired");
+            Assert.GreaterOrEqual(worker.Fatigue, 80);
+            Assert.AreEqual(_veinA, _workers.Jobs.VeinOf(id), "keeps its job");
+            Assert.IsTrue(_spawner.TryGetMiner(id, out MinerView miner));
+            Vector3 restPlace = miner.transform.position;
+            Assert.IsTrue(_veins.TryGet(_veinA, out OreVeinState vein));
+            Assert.AreEqual(0, production.CountWorking(vein), "resting mines nothing");
+            for (int i = 0; i < 10; i++)
+            {
+                yield return null;
+            }
+            Assert.Less(Flat(miner.transform.position, restPlace), 0.05f, "rests right at the spot (does not walk away)");
+            Assert.AreEqual(MinerActivity.Resting, _workers.Activities.Get(id));
+
+            Assert.AreEqual(WorkerResult.Success, _workers.Roster.TryChangeFatigue(id, 21 - worker.Fatigue)); // skip most of the hour
+            yield return WaitFor(() => _workers.Activities.Get(id) == MinerActivity.Mining, 30f);
+            Assert.AreEqual(MinerActivity.Mining, _workers.Activities.Get(id), "rested: mines again by itself");
+            Assert.LessOrEqual(worker.Fatigue, 20);
+            Assert.Less(Flat(miner.transform.position, restPlace), 0.05f, "from the same spot");
+            Assert.AreEqual(1, production.CountWorking(vein));
+        }
+
         private static int CountVisible(VeinCrewRowView[] rows)
         {
             int count = 0;

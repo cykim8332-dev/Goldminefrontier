@@ -101,7 +101,7 @@ namespace GoldMineFrontier.Tests.EditMode
             _activities.TryChange(id, MinerActivity.Moving);
             _activities.TryChange(id, MinerActivity.Mining);
             Assert.AreEqual(MinerActivityResult.NotAllowed, _activities.TryChange(id, MinerActivity.Driving), "never mining and driving at once");
-            Assert.AreEqual(MinerActivityResult.NotAllowed, _activities.TryChange(id, MinerActivity.Resting), "finish first");
+            Assert.AreEqual(MinerActivityResult.NotAllowed, _activities.TryChange(id, MinerActivity.Idle), "finish first");
             Assert.AreEqual(MinerActivityResult.NotAllowed, _activities.TryChange(id, MinerActivity.Moving));
             Assert.AreEqual(MinerActivity.Mining, _activities.Get(id));
             Assert.AreEqual(MinerActivityResult.UnknownWorker, _activities.TryChange(new GameId(EntityKind.Worker, 999), MinerActivity.Moving));
@@ -129,6 +129,11 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.IsFalse(MinerActivities.IsAllowed(MinerActivity.Mining, MinerActivity.Driving));
             Assert.IsFalse(MinerActivities.IsAllowed(MinerActivity.Driving, MinerActivity.Mining));
             Assert.IsFalse(MinerActivities.IsAllowed(MinerActivity.Idle, MinerActivity.Mining));
+            // STEP 066 developer decision: a tired miner rests at its spot and mines again from there.
+            Assert.IsTrue(MinerActivities.IsAllowed(MinerActivity.Mining, MinerActivity.Resting));
+            Assert.IsTrue(MinerActivities.IsAllowed(MinerActivity.Resting, MinerActivity.Mining));
+            Assert.IsFalse(MinerActivities.IsAllowed(MinerActivity.Driving, MinerActivity.Resting), "no rest at the wheel");
+            Assert.IsFalse(MinerActivities.IsAllowed(MinerActivity.Resting, MinerActivity.Driving));
 
             // Random requests for many miners: each miner's announced changes form one unbroken chain (never two at once).
             var random = new System.Random(63);

@@ -8,8 +8,9 @@ namespace GoldMineFrontier.Workers
     /// <summary>
     /// What every hired miner is doing (STEP 063) — one <see cref="StateMachine{TState}"/> per worker, so a miner is always in
     /// exactly one <see cref="MinerActivity"/>. The only place miner activities change. Allowed changes:
-    /// Idle → Moving / Resting; Moving → Idle / Mining / Driving / Resting; Mining / Driving → Finishing;
-    /// Finishing → Idle (by itself after <see cref="FinishingMinutes"/> game minutes); Resting → Idle.
+    /// Idle → Moving / Resting; Moving → Idle / Mining / Driving / Resting; Mining → Finishing / Resting; Driving → Finishing;
+    /// Finishing → Idle (by itself after <see cref="FinishingMinutes"/> game minutes); Resting → Idle / Mining.
+    /// STEP 066 (developer decision): a tired miner rests right at its work spot and mines again from there (Mining ⇄ Resting).
     /// Developer decisions: a miner owed wages cannot start Mining or Driving, and stops (forced to Idle) at the payday that
     /// leaves it unpaid; activities are not saved — after loading every miner starts Idle (<see cref="ResetToRoster"/>).
     /// New workers start Idle; fired workers are forgotten.
@@ -209,10 +210,10 @@ namespace GoldMineFrontier.Workers
             return new StateMachine<MinerActivity>(MinerActivity.Idle)
                 .Allow(MinerActivity.Idle, MinerActivity.Moving, MinerActivity.Resting)
                 .Allow(MinerActivity.Moving, MinerActivity.Idle, MinerActivity.Mining, MinerActivity.Driving, MinerActivity.Resting)
-                .Allow(MinerActivity.Mining, MinerActivity.Finishing)
+                .Allow(MinerActivity.Mining, MinerActivity.Finishing, MinerActivity.Resting)
                 .Allow(MinerActivity.Driving, MinerActivity.Finishing)
                 .Allow(MinerActivity.Finishing, MinerActivity.Idle)
-                .Allow(MinerActivity.Resting, MinerActivity.Idle);
+                .Allow(MinerActivity.Resting, MinerActivity.Idle, MinerActivity.Mining);
         }
 
         private sealed class Entry

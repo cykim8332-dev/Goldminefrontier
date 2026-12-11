@@ -71,6 +71,9 @@ namespace GoldMineFrontier.Workers
         /// <summary>Which miner works which vein spot (STEP 064, valid after start).</summary>
         public MinerJobs Jobs { get; private set; }
 
+        /// <summary>Fatigue and automatic rest (STEP 066; after loading call its ResetToRoster).</summary>
+        public MinerFatigue Fatigue { get; private set; }
+
         public string SystemName => "Workers";
 
         public int InitOrder => SystemInitOrder.DependentDomains;
@@ -154,6 +157,8 @@ namespace GoldMineFrontier.Workers
             Payroll = new Payroll(Roster, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, CurrentDay, bootstrap.Events);
             Activities = new MinerActivities(Roster, Payroll.IsUnpaid, bootstrap.Events);
             Jobs = new MinerJobs(MiningSystem.Current.Veins, Roster, Activities, Payroll.IsUnpaid, bootstrap.Events);
+            FatigueRules.TryFrom(_rules, out FatigueRules fatigueRules); // the card was checked above with the other worker rules
+            Fatigue = new MinerFatigue(Roster, Activities, Jobs, fatigueRules, bootstrap.Events);
             if (MiningSystem.Current.Production != null)
             {
                 // Developer decision (STEP 064): only miners at their spot and mining produce ore.
@@ -172,6 +177,8 @@ namespace GoldMineFrontier.Workers
         {
             _events?.Unsubscribe<GameDayStartedEvent>(OnDayStarted);
             _events = null;
+            Fatigue?.Dispose();
+            Fatigue = null;
             Jobs?.Dispose();
             Jobs = null;
             if (MiningSystem.Current != null && MiningSystem.Current.Production != null && MiningSystem.Current.Production.IsWorkerWorking == (Func<GameId, bool>)IsMining)
@@ -207,7 +214,9 @@ namespace GoldMineFrontier.Workers
             {
                 return default;
             }
-            return new MinerPower(WorkerAbility.MiningEfficiency(Rules, worker.Stats), worker.Stats.Strength);
+            // STEP 066: a tired miner is slower (developer decision: from 50% fatigue down to -30% at 100%).
+            int speed = Fatigue != null ? Fatigue.Rules.SpeedPermille(worker.Fatigue) : 1000;
+            return new MinerPower(WorkerAbility.MiningEfficiency(Rules, worker.Stats) * speed / 1000, worker.Stats.Strength);
         }
 
         /// <summary>A new, never-used hiring candidate id (STEP 055).</summary>
