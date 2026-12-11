@@ -24,10 +24,10 @@ Assets/
 │  ├─ Core/          게임 시작(부트스트랩), 시간, 이벤트, 공용 기능
 │  ├─ Data/          ScriptableObject 고정 데이터(광맥, 광부, 건물, 가격)
 │  │  ├─ Definitions/  설정 카드 C# 클래스(GameDefinition 등)
-│  │  └─ Configs/      설정 카드 에셋: OreVeins(Vein_TestA·TestB) · Mining(Mining_Default) · Workers(WorkerType_Rookie·Strong·Enduring·Veteran·Technician · WorkerRules_Default · WorkerNames_English) · Equipment(Equipment_DumpTruckBasic) · Buildings(Building_GoldVaultBasic · Building_OreStorageBasic · Building_FuelTankBasic) · Economy(Economy_Default) — MVP 임시값
+│  │  └─ Configs/      설정 카드 에셋: OreVeins(Vein_TestA·TestB) · Mining(Mining_Default) · Workers(WorkerType_Rookie·Strong·Enduring·Veteran·Technician · WorkerRules_Default · WorkerNames_English) · Equipment(Equipment_ExcavatorBasic · Equipment_DumpTruckBasic) · Buildings(Building_GoldVaultBasic · Building_OreStorageBasic · Building_FuelTankBasic) · Economy(Economy_Default) — MVP 임시값
 │  ├─ Mining/        광맥, 매장량, 품위, 경도, 채굴
 │  ├─ Workers/       광부 채용, 능력치, 급여, 경험치, 피로도
-│  ├─ Vehicles/      덤프트럭, 채굴 장비
+│  ├─ Vehicles/      덤프트럭, 채굴 장비 (068: VehicleSystem · EquipmentModels · EquipmentStats)
 │  ├─ Logistics/     운송 경로, 상차·하차
 │  ├─ Processing/    쇄석기, 금 가공
 │  ├─ Economy/       중앙 자금·재고, 판매, 급여(중복 지출 방지)
@@ -88,6 +88,9 @@ Assets/
 | VeinChangedEvent / VeinChange / VeinResult | Assets/_Game/Mining | 광맥 변경 알림(광맥 ID·변화 종류·이번에 캔 양·남은 양·캔 양·인원·광부 ID) / 변화 종류(Created·OreTaken·Depleted·Stopped·Resumed·WorkerAdded·WorkerRemoved) / 요청 결과(Success·UnknownVein·InvalidAmount·Depleted·Stopped·WorkersFull·InvalidWorker·WorkerAlreadyAssigned·WorkerNotAssigned·InvalidBatch(050)) | STEP 046 |
 | OreVeinsSaveData / VeinSaveData | Assets/_Game/Mining | 광맥 저장 데이터(광맥 목록 / ID·definitionId·initialReserve·remaining·produced·stopped·workers) | STEP 046 |
 | MiningSystem | Assets/_Game/Mining | IGameSystem(GameBootstrap 자식 Mining, InitOrder 2000 = Domains): 채굴 규칙 카드(Rules, 049 — Mining_Default → Rates), Inspector 시작 광맥 자리(VeinSite, TestMine: test_a·test_b — 047) 검사(자리 이름 중복·카드 키 충돌) → OreVeins 생성, 광맥 ID는 게임 ID 발급기(OreVein), 저장 불러오기 때 카드 키로 카드 찾기, Current . STEP 051: Production(MiningProduction) — 게임 시계의 GameMinutePassedEvent마다 ProduceMinute, GameTimeChangedEvent(불러오기·일시 정지·배속)마다 JumpTo, 광석 저장소는 InventorySystem.FindStorageFor(RawOre), 재고 시스템이 없거나 원광석 저장소가 없으면 시작 오류 | STEP 046·049·051 |
+| VehicleSystem | Assets/_Game/Vehicles | IGameSystem(GameBootstrap 자식 Vehicles, InitOrder Domains + 10 = 광산 다음·광부 전, STEP 068): Inspector의 장비 카드 목록을 시작 때 검사(문제가 있으면 시작 오류) → Models, `Current`. 보유 장비는 069, 구매는 070 | STEP 068 |
+| EquipmentModels | Assets/_Game/Vehicles | 구매할 수 있는 장비 모델 목록(STEP 068): TryCreate(카드 목록, 오류 목록) — 빈 칸·잘못된 카드·같은 키의 다른 카드·카드 없음 거부, 같은 카드 두 번은 한 번으로. Cards(목록 순서)·FindCard(키)·TryGetStats(키) | STEP 068 |
+| EquipmentStats | Assets/_Game/Vehicles | 장비 수치(기본 단위 정수, STEP 068): 가격·유지비·작업 kg/h·적재 kg·연료 mL/h·내구도·닳는 시간·필요 기술력. OperatorPermille(운전원 기술력, 개발자 결정 — 부족해도 운전은 됨): 기술력 0 = 최저 %·필요 기술력 = 1000·100 = 최고 %, 사이는 직선(내림), 기술력이 높으면 절대 느려지지 않음. WorkKilogramsPerHourFor(기술력), TryFrom(카드) | STEP 068 |
 | MiningRates | Assets/_Game/Mining | 채굴 계산용 정수 값(STEP 049): 시간당 기본 kg·무른/단단한 암석 효율(천분율, 1000 = 100%). TryFrom(MiningDefinition) — 카드가 없거나 잘못되면 false, 기본값은 "값 없음"(채굴 0). STEP 065: StrengthReliefPercent(근력 100이 경도 감소에서 덜어내는 비율, 기본 0 = 예전 계산) | STEP 049·065 |
 | MinerPower | Assets/_Game/Mining | 광부 한 명의 채굴 능력(STEP 065): 능력치 효율(천분율)·근력. Mining은 광부 능력치를 모르고 Workers가 이것으로 바꿔 줌(WorkerSystem.PowerOf — WorkerAbility.MiningEfficiency, 근력). Standard = 100%·근력 0(예전 계산), 범위 밖은 0 | STEP 065 |
 | MiningCalculator | Assets/_Game/Mining | 기본 채굴 계산(STEP 049, 정적·정수만 → 같은 조건 = 같은 양): EfficiencyPermille(경도 1~10 직선, 100% → 40%: 경도 3 = 867‰·6 = 667‰), Kilograms(기본 kg/h × 인원 × 효율 × 분 ÷ 60, 내림, 최대 1억 분), KilogramsInMinute(누적 총량의 차이 → 분 단위 합 = 전체, 자투리 손실 없음), LimitToRemaining, KilogramsFromVein(광맥 경도·인원 한도·멈춤/고갈·남은 양 반영, 광맥은 바꾸지 않음). 잘못된 값은 0. 게임 분 기준이라 배속과 무관. 광부 능력치는 STEP 065 . STEP 051: WorkUnitsPerMinute(1분 작업량 = 기본 kg/h × 인원 × 효율‰)·WorkUnitsPerKilogram(60,000) — 분마다 작업량을 더해 1 kg씩 꺼내면 인원이 바뀌어도 전체 계산과 정확히 같음. STEP 065: HardnessPermille(근력이 경도 감소의 일부를 덜어 줌 — 감소 × 근력/100 × 50%), MinerPermille(능력치 효율 × 경도 효율, 상한 MaxMinerPermille 150%, Standard = 예전 값), MinerKilogramsPerHour(광맥 창 표시), WorkUnitsPerMinuteForTeam | STEP 049·051·065 |
@@ -173,7 +176,7 @@ Assets/
 | DefinitionChecks / IntRange | Assets/_Game/Data/Definitions | 값 검사 도구(양수·0 이상·범위·최소≤최대·금액(039)·자원량(041)) / 최소~최대 정수 범위 | STEP 025 |
 | OreVeinDefinition | Assets/_Game/Data/Definitions | 매장량 1~100,000 t·금 품위 0.001~1,000 g/t·경도 1~10·난이도 1~10·최대 작업 인원 1~20, 범위 밖이면 Validate가 이유 보고, TotalReserveKilograms·GoldGrade·TotalGoldMilligrams(전체 금, 내림) | STEP 025·045 |
 | WorkerTypeDefinition | Assets/_Game/Data/Definitions | 광부 유형(STEP 054, 개발자 결정 — 추천안 표): 근력·지구력·숙련도·기술력 생성 범위(0~100), 채용 비용($), 장단점 한 줄(Summary, 80자 이내, 채용 화면용). **하루 급여 범위는 없앰** — 급여는 능력치로 계산(WorkerRulesDefinition). 카드 5종: Rookie(worker.rookie, 싸다)·Strong(worker.strong, 채굴·급여 대비 효율)·Enduring(worker.enduring, 지구력)·Veteran(worker.veteran, 최고 효율·최고 비용)·Technician(worker.technician, 장비) . STEP 055: 후보 등장 가중치(CandidateWeight 0~100 — 신입 35·근력 20·지구력 20·장비 15·베테랑 10, 개발자 결정) | STEP 025·054·055 |
-| EquipmentDefinition + EquipmentCategory | Assets/_Game/Data/Definitions | 종류(굴착기·덤프트럭), 가격·속도·적재량·연료·내구도·유지비·필요 기술력 | STEP 025 (상세 068) |
+| EquipmentDefinition + EquipmentCategory | Assets/_Game/Data/Definitions | 장비 설정 카드(STEP 068 상세, 개발자 결정): 종류(굴착기·덤프트럭, 모르는 값 거부), 구매 가격($, 0 불가), 하루 유지비($ — 하루 한 번), 작업 속도(t/h — 굴착기 0 초과, 트럭 0), 적재량(t — 트럭 0 초과), 이동 속도(m/s, 0~30), 가동 시간당 연료(L — 가동할 때만), 최대 내구도(1~10,000)·다 닳는 가동 시간(1~10,000시간), 필요 기술력(0~100)과 기술력 0일 때 효율(10~100%)·100일 때 효율(100~200%). kg·mL 값(WorkKilogramsPerHour·CapacityKilograms·FuelPerHourMilliliters). 카드 2장: Equipment_ExcavatorBasic(equipment.excavator_basic — $4,000·2 t/h·12 L/h·$40/일·TEC 40·이동 1.5 m/s), Equipment_DumpTruckBasic(equipment.dump_truck_basic — $3,000·10 t·8 L/h·$30/일·TEC 30·이동 5 m/s), 둘 다 내구도 100·100시간·효율 50~120% (MVP 임시값) | STEP 025·068 |
 | BuildingDefinition + BuildingCategory | Assets/_Game/Data/Definitions | 종류(금 창고·광석 저장소·쇄석기·금 가공·경비 초소·연료 탱크(042)), 건설비·점유 칸·운영비·저장 용량·최대 업그레이드. STEP 042: StoredResources(금 창고 = 금, 광석 저장소 = 원광석·가공 광석 각각, 연료 탱크 = 연료 — 용량은 자원마다 따로) | STEP 025 (상세 090) |
 | EconomyDefinition | Assets/_Game/Data/Definitions | 시작 자금·최대 자금·금 g당 가격·금 회수율(0~1) | STEP 025 (상세 039·086) |
 | MiningDefinition | Assets/_Game/Data/Definitions | 기본 채굴 설정(STEP 049, 개발자 결정): 광부 1명·경도 1 기준 시간당 채굴량(t, 0.5 t → 500 kg), 가장 무른 암석 효율 %(100)·가장 단단한 암석 효율 %(40), 단단한 쪽 ≤ 무른 쪽 검사. 카드 Configs/Mining/Mining_Default(mining.default). STEP 065: 근력 경감 % (_strengthReliefPercent 50, 0~100 검사) | STEP 049·065 |
@@ -184,7 +187,8 @@ Assets/
 | PlayModeSmokeTests (테스트) | Assets/_Game/Tests/PlayMode | 프레임 진행, 메인 장면 로드·카메라·조명 존재 확인 | STEP 019 |
 | ArchitectureTests (테스트) | Assets/_Game/Tests/EditMode | 모듈 asmdef 존재·이름, 참조 표(4.2) 준수, UI 전용 어셈블리 사용 금지, 네임스페이스 규칙, UnityEngine 타입과 이름 충돌 금지 | STEP 022·024 |
 | SystemInitializerTests / GameBootstrapTests / IdSystemTests (테스트) | Tests/EditMode, Tests/PlayMode | 초기화 순서·실패·중복, 장면 시작·유지, ID 발급·저장·복원·중복 | STEP 023·024 |
-| DefinitionTests (테스트) | Tests/EditMode | 설정 카드 기본값 유효, 잘못된 값·키 보고, 키 중복 검출, 프로젝트 전체 카드 유효 | STEP 025 |
+| DefinitionTests (테스트) | Tests/EditMode | 설정 카드 기본값 유효, 잘못된 값·키 보고, 키 중복 검출, 프로젝트 전체 카드 유효, STEP 068: 장비 이동 속도·굴착기 작업 속도 검사, 굴착기는 작업 속도가 있어야 유효 | STEP 025·068 |
+| EquipmentModelTests / VehicleSystemTests (테스트, STEP 068) | Tests/EditMode, Tests/PlayMode | 카드 값(굴착기 $4,000·2,000 kg/h·적재 0·12,000 mL/h·$40·TEC 40, 트럭 $3,000·작업 0·10,000 kg·8,000 mL/h·$30·TEC 30), **기술력 효율**(굴착기 0/20/40/70/100 = 50/75/100/110/120%, 필요 기술력에서 정확히 100%, 기술력이 늘면 절대 느려지지 않음 — 필요 0·1·99·100 포함, 범위 밖 0), 잘못된 카드 값 거부(무료·음수 유지비·닳는 시간 0·효율 범위·이동 속도·모르는 종류), 모델 목록 검사(빈 칸·같은 키·잘못된 카드·카드 없음, 같은 카드 두 번은 한 번) / 장면: GameBootstrap 자식·시작 순서·모델 2종 | STEP 068 |
 | RuntimeDataTests (테스트) | Tests/EditMode | 상태 변경이 원본 카드(값·수정 표시)에 영향 없음, 카드 클래스 읽기 전용, 상태 독립성, Registry 규칙·알림·순서, Catalog 조회·거부 | STEP 026 |
 | EventSystemTests (테스트) | Tests/EditMode | 이벤트 전달·순서·종류 분리, 해제, 중복 등록 거부, 전달 중 등록·해제, 실패 처리기 격리, 무한 반복 중단, 해제 누락 보고, 이벤트 값, readonly struct, 로그 양식. (PlayMode GameBootstrapTests: 게임 전체 EventBus가 장면 전환 후에도 유지) | STEP 028 |
 | GameClockTests / GameTimeTests (테스트) | Tests/EditMode, Tests/PlayMode | 시작 날짜·시각·표시 형식, 현실 1초 = 2분·분마다 이벤트 1개, 24·30·60FPS 모두 같은 게임 시간, 하루 = 현실 12분(분 이벤트 1440개·날 이벤트 1개), 자정 날 바뀜 1번만, 긴 프레임 제한, 잘못된 시간 무시, SetTime 건너뛰기(분 이벤트 없음), 멈춤·속도 변경·잘못된 값 거부, 시간당 값 합계 / 장면: GameBootstrap 자식·가장 먼저 시작·1초 2분, 현실 시간으로 진행·게임 이벤트 버스에 분 알림, 장면 재로드에도 같은 시계 | STEP 037 |
@@ -383,6 +387,7 @@ GameBootstrap            ← 항상 맨 위. 시스템은 이 오브젝트의 �
 ├─ Economy               ← 중앙 경제(STEP 040, InitOrder 1000). 설정 카드 Economy_Default, 지갑 시작 $10,000
 ├─ Inventory             ← 중앙 재고(STEP 042, InitOrder 1010). 시작 저장소: 금 창고(금 5,000 g)·광석 저장소(원광석·가공 광석 각 200 t)·연료 탱크(2,000 L, 처음 500 L). 장면의 건물 물체와 연결은 건설 단계(090+), 연료 탱크 건물 모형은 아직 없음
 ├─ Mining                ← 채굴(STEP 046, InitOrder 2000). 시작 광맥 자리: test_a(Vein_TestA)·test_b(Vein_TestB) → 광맥 상태와 OreVein ID. 장면의 광맥 물체(TestMine/OreVeins)가 같은 자리 이름으로 ID를 받음(047)
+├─ Vehicles              ← 장비(STEP 068, InitOrder 2010). 장비 카드 2종(Equipment_ExcavatorBasic·Equipment_DumpTruckBasic) 시작 때 검사
 └─ Workers               ← 광부(STEP 052, InitOrder 3000). 고용 광부 명부(새 게임은 비어 있음), 광부 유형 카드 5종(054)·규칙 카드(053)
 Main Camera              ← QuarterViewCamera(STEP 031): 원근, 내려다보는 각 50°, 대각선 45°, 시야 35°, 시작 시 광산 전체(60×8×60 m)가 화면에 들어오도록 거리 자동 계산(20:9 기준 약 135 m), 화면 비율이 바뀌면 다시 계산. QuarterViewCameraController(STEP 033·034·035): 끌어서 이동·미끄러짐·경계 제한, 확대·축소 15 m~전체 보기, 회전(자유 각도). SelectionController(STEP 036): 탭 선택
 EventSystem              ← EventSystem + InputSystemUIInputModule(새 입력 방식용 UI 모듈) + UiPointerFilter(화면 버튼 위 판정을 GameInput에 등록)

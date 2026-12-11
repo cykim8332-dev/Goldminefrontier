@@ -100,8 +100,9 @@ namespace GoldMineFrontier.Tests.EditMode
         public void Equipment_BadValues_AreReported()
         {
             AssertHasError(Make<EquipmentDefinition>(edit: s => s.FindProperty("_capacityTons").floatValue = 0), "Dump truck capacity");
-            AssertHasError(Make<EquipmentDefinition>(edit: s => s.FindProperty("_workSpeed").floatValue = 0), "Work speed");
-            AssertHasError(Make<EquipmentDefinition>(edit: s => s.FindProperty("_maxDurability").floatValue = 0), "Max durability");
+            AssertHasError(Make<EquipmentDefinition>(edit: s => s.FindProperty("_moveSpeed").floatValue = 0), "Move speed");
+            AssertHasError(Make<EquipmentDefinition>(edit: s => s.FindProperty("_category").enumValueIndex = (int)EquipmentCategory.Excavator), "Excavator work");
+            AssertHasError(Make<EquipmentDefinition>(edit: s => s.FindProperty("_maxDurability").intValue = 0), "Max durability");
             AssertHasError(Make<EquipmentDefinition>(edit: s => s.FindProperty("_purchasePrice").longValue = -1), "Purchase price");
         }
 
@@ -112,6 +113,7 @@ namespace GoldMineFrontier.Tests.EditMode
             {
                 s.FindProperty("_category").enumValueIndex = (int)EquipmentCategory.Excavator;
                 s.FindProperty("_capacityTons").floatValue = 0;
+                s.FindProperty("_workTonsPerHour").floatValue = 2;
             });
             Assert.IsEmpty(excavator.Validate());
         }

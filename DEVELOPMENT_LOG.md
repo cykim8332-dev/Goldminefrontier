@@ -579,3 +579,11 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 395/395 / PlayMode 138/138(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
 - Git: 완료 기록 커밋(`git log --grep "STEP 067"`), GitHub push
 - 다음 작업: STEP 068 산업 장비 설정 데이터(PHASE 09 시작)
+
+## STEP 068 — COMPLETED (2026-12-11)
+
+산업 장비 설정 데이터(PHASE 09 시작). 개발자 결정: **굴착기 1종 + 덤프트럭 1종**, **굴착기 $4,000·시간당 2 t**(보통 광부 4명분), **연료는 가동할 때만·유지비는 하루 한 번**, **필요 기술력이 부족해도 운전은 되지만 느려짐**. Data: EquipmentDefinition을 다시 정리(STEP 025 임시 형식 → 구매 가격·하루 유지비·작업 t/h·적재 t·이동 m/s·연료 L/h·최대 내구도·다 닳는 가동 시간·필요 기술력·기술력 0/100일 때 효율 %, 종류별 검사: 굴착기는 작업 속도·트럭은 적재량 필수, 가격 0 불가). 카드: Equipment_ExcavatorBasic(새로 — $4,000·2 t/h·12 L/h·$40/일·TEC 40·1.5 m/s), Equipment_DumpTruckBasic(값 갱신 — $3,000·10 t·8 L/h·$30/일·TEC 30·5 m/s), 둘 다 내구도 100·100시간·효율 50~120%(MVP 임시값). Vehicles(첫 코드): EquipmentStats(기본 단위 정수, OperatorPermille — 기술력 0 = 50%·필요 기술력 = 100%·100 = 120%, 사이는 직선), EquipmentModels(카드 목록 검사·키로 찾기), VehicleSystem(GameBootstrap 자식 Vehicles, InitOrder 2010, 시작 때 카드 검사). 장면: GameBootstrap 아래 Vehicles 추가. 화면 변화 없음(구매 070·작동 071·운전원 072·연료/수리 075).
+문서: PROJECT_STRUCTURE(클래스·테스트 표, 카드 목록, 장면 구성), GAME_DESIGN(장비 설정 줄), DEVELOPMENT_RULES(33 — 장비 숫자는 카드에만, 효율은 OperatorPermille로만).
+테스트: 컴파일 오류 0 / EditMode 399/399(신규 EquipmentModelTests 4 — 카드 값이 결정대로, **기술력 효율 0/20/40/70/100 = 50/75/100/110/120%·필요 기술력에서 정확히 100%·기술력이 늘면 절대 느려지지 않음**(필요 0·1·99·100 포함), 잘못된 카드 값 거부, 모델 목록 검사(빈 칸·같은 키·잘못된 카드·카드 없음); DefinitionTests를 새 필드에 맞춤) / PlayMode 139/139(신규 VehicleSystemTests 1 — 장면에서 GameBootstrap 자식·시작 순서·모델 2종) / 실기기: 화면 변화가 없는 단계라 생략(계획 때 안내). EditorSettings(KI-016) 변경은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 068"`), GitHub push
+- 다음 작업: STEP 069 장비 런타임 상태

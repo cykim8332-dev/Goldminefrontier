@@ -15,10 +15,14 @@ MonoBehaviour:
   _definitionId: equipment.dump_truck_basic
   _displayName: Basic Dump Truck
   _category: 1
-  _purchasePrice: 5000
-  _workSpeed: 1
+  _purchasePrice: 3000
+  _maintenancePerDay: 30
+  _workTonsPerHour: 0
   _capacityTons: 10
-  _fuelPerHour: 5
+  _moveSpeed: 5
+  _fuelPerHour: 8
   _maxDurability: 100
-  _maintenancePerDay: 20
-  _requiredTechnique: 20
+  _wearOutHours: 100
+  _requiredTechnique: 30
+  _efficiencyAtZeroTechniquePercent: 50
+  _efficiencyAtFullTechniquePercent: 120
