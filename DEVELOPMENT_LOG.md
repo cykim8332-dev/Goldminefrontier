@@ -648,3 +648,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 439/439(신규 EquipmentInfoTests 3 — 장비 창 글자, 트럭 짐 = 장비 저장소·**위쪽 바 합계에서 짐칸·연료통 제외(210 → 200 t)**, 두 Prefab 표준 크기·선택·길찾기 제외·트럭이 더 빨리 돎) / PlayMode 144/144(신규 EquipmentSelectionTests 2 — 트럭 2대 구매 → 화면에서 누르면 **누른 그 트럭이 선택(완료 기준)** → 장비 창 Dump truck·Parked·None·160.0 / 160.0 L·0.00 / 10.00 t·100 / 100 → 다른 트럭으로 바뀜 → 광맥 창과 서로 바뀜 → X로 닫힘; 굴착기 선택·보낸 광맥 표시; 기존 굴착기·운전원 이동 테스트도 커진 크기로 통과) / 개발용 APK 빌드 성공(Builds/Android/step073_dev.apk) / 실기기(제가 화면을 찍어 확인, Galaxy A52s): 굴착기 1대·트럭 2대 구매($0) → 위쪽 바 Ore 0.00 / 200 t 그대로 → 주차장에 커진 주황 트럭 2대·노란 굴착기 → 트럭을 누르니 하늘색 선택 표시·"Basic Dump Truck" 창(Parked·Dump truck·None·160.0 / 160.0 L·0.00 / 10.00 t·100 / 100) → 굴착기를 누르니 "Basic Excavator" 창(Excavator·240.0 / 240.0 L·Work None), 로그 "Selected Equipment ... (Equipment#3)", 오류 로그 없음. 빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 073"`), GitHub push
 - 다음 작업: 개발자 확인 → "확인완료" 후 STEP 073 COMPLETED → STEP 074
+
+## STEP 073 — COMPLETED (2026-12-11)
+
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(트럭 2대·굴착기 구매 후에도 Ore / 200 t, 트럭을 눌러 "Basic Dump Truck" 창 0.00 / 10.00 t, 굴착기를 눌러 "Basic Excavator" 창)을 보고 확인. 코드 변경 없음(구현 커밋 da7a0b2).
+테스트: EditMode 439/439 / PlayMode 144/144(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
+- Git: 완료 기록 커밋(`git log --grep "STEP 073"`), GitHub push
+- 다음 작업: STEP 074 차량 경로 이동
