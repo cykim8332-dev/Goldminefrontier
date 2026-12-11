@@ -29,6 +29,8 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsNotNull(system, "Vehicles started");
             Assert.AreSame(GameBootstrap.Instance.transform, system.transform.parent, "child of GameBootstrap");
             Assert.AreEqual(SystemInitOrder.Domains + 10, system.InitOrder, "starts right after mining, before workers");
+            Assert.IsNotNull(system.Fleet, "STEP 069: owned equipment");
+            Assert.AreEqual("vehicles.fleet", system.Fleet.SaveKey);
             Assert.AreEqual(2, system.Models.Count);
             Assert.AreEqual(EquipmentCategory.Excavator, system.Models.FindCard("equipment.excavator_basic").Category);
             Assert.AreEqual(EquipmentCategory.DumpTruck, system.Models.FindCard("equipment.dump_truck_basic").Category);

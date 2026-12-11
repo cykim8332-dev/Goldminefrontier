@@ -21,6 +21,7 @@ MonoBehaviour:
   _capacityTons: 10
   _moveSpeed: 5
   _fuelPerHour: 8
+  _fuelTankLiters: 160
   _maxDurability: 100
   _wearOutHours: 100
   _requiredTechnique: 30

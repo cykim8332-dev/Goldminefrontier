@@ -45,6 +45,9 @@ namespace GoldMineFrontier.Data
         [Tooltip("Fuel used per game hour while working, in litres (nothing while parked).")]
         [Min(0)] [SerializeField] private float _fuelPerHour = 8f;
 
+        [Tooltip("Fuel tank size in litres (STEP 069). New equipment comes with a full tank.")]
+        [Min(0)] [SerializeField] private float _fuelTankLiters = 160f;
+
         [Tooltip("Durability points when new. Goes down while working; 0 = broken.")]
         [Min(1)] [SerializeField] private int _maxDurability = 100;
 
@@ -68,6 +71,7 @@ namespace GoldMineFrontier.Data
         public float CapacityTons => _capacityTons;
         public float MoveSpeed => _moveSpeed;
         public float FuelPerHour => _fuelPerHour;
+        public float FuelTankLiters => _fuelTankLiters;
         public int MaxDurability => _maxDurability;
         public int WearOutHours => _wearOutHours;
         public int RequiredTechnique => _requiredTechnique;
@@ -82,6 +86,9 @@ namespace GoldMineFrontier.Data
 
         /// <summary>Fuel per game hour in milliliters (STEP 041 base unit), nearest mL. 0 if invalid.</summary>
         public long FuelPerHourMilliliters => ResourceUnits.TryFromDisplayNearest(_fuelPerHour, out long ml) ? ml : 0;
+
+        /// <summary>Fuel tank size in milliliters (STEP 069), nearest mL. 0 if invalid.</summary>
+        public long FuelTankMilliliters => ResourceUnits.TryFromDisplayNearest(_fuelTankLiters, out long ml) ? ml : 0;
 
         protected override void ValidateValues(List<string> errors)
         {
@@ -105,6 +112,8 @@ namespace GoldMineFrontier.Data
             DefinitionChecks.InRange(errors, "Move speed", _moveSpeed, 0, MaxMoveSpeed);
             DefinitionChecks.NonNegative(errors, "Fuel per hour", _fuelPerHour);
             DefinitionChecks.ResourceAmount(errors, "Fuel per hour (L)", _fuelPerHour);
+            DefinitionChecks.Positive(errors, "Fuel tank (L)", _fuelTankLiters);
+            DefinitionChecks.ResourceAmount(errors, "Fuel tank (L)", _fuelTankLiters);
             DefinitionChecks.InRange(errors, "Max durability", _maxDurability, 1, MaxDurabilityLimit);
             DefinitionChecks.InRange(errors, "Wear-out hours", _wearOutHours, 1, MaxWearOutHours);
             DefinitionChecks.InRange(errors, "Required technique", _requiredTechnique, 0, 100);

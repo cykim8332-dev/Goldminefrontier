@@ -76,6 +76,7 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(100, ex.MaxDurability);
             Assert.AreEqual(100, ex.WearOutHours);
             Assert.AreEqual(1.5f, _excavator.MoveSpeed);
+            Assert.AreEqual(240_000, _excavator.FuelTankMilliliters, "STEP 069: 240 L tank (about 20 working hours)");
 
             EquipmentStats truck = Stats(_truck);
             Assert.AreEqual("equipment.dump_truck_basic", truck.ModelId);
@@ -87,6 +88,7 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(30, truck.MaintenancePerDay);
             Assert.AreEqual(30, truck.RequiredTechnique);
             Assert.AreEqual(5f, _truck.MoveSpeed);
+            Assert.AreEqual(160_000, _truck.FuelTankMilliliters, "STEP 069: 160 L tank (about 20 working hours)");
         }
 
         [Test]

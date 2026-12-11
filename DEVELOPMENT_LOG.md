@@ -587,3 +587,11 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 399/399(신규 EquipmentModelTests 4 — 카드 값이 결정대로, **기술력 효율 0/20/40/70/100 = 50/75/100/110/120%·필요 기술력에서 정확히 100%·기술력이 늘면 절대 느려지지 않음**(필요 0·1·99·100 포함), 잘못된 카드 값 거부, 모델 목록 검사(빈 칸·같은 키·잘못된 카드·카드 없음); DefinitionTests를 새 필드에 맞춤) / PlayMode 139/139(신규 VehicleSystemTests 1 — 장면에서 GameBootstrap 자식·시작 순서·모델 2종) / 실기기: 화면 변화가 없는 단계라 생략(계획 때 안내). EditorSettings(KI-016) 변경은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 068"`), GitHub push
 - 다음 작업: STEP 069 장비 런타임 상태
+
+## STEP 069 — COMPLETED (2026-12-11)
+
+장비 런타임 상태. 개발자 결정: **새 장비는 연료통 가득**(굴착기 240 L·트럭 160 L, 약 20시간 가동), **작업 상태 주차·이동·작업·연료 없음·고장**, **불러오면 저장한 자리 그대로·하던 작업은 주차로**(연료 없음·고장은 그대로). Data: EquipmentDefinition에 연료통(L) 추가, 카드 2장에 값 넣음. Vehicles: EquipmentState(장비마다 ID·모델·연료통 저장소 ID·내구도(1/10,000점)·운전원·작업 상태·위치·업그레이드), EquipmentWorkState·EquipmentChange·EquipmentChangedEvent·EquipmentResult·저장 형식, EquipmentFleet(유일한 변경 장소 — TryAdd는 중앙 재고에 장비 전용 저장소를 만들어 연료를 가득 채움(트럭은 광석 10 t 칸도), 실패하면 아무것도 안 남김; 상태 허용 목록·위치·내구도·운전원·업그레이드(0~3) 변경, ISaveable `vehicles.fleet`), VehicleSystem.Fleet. 연료를 장비 안 숫자가 아니라 재고 저장소에 둔 이유: 자원은 중앙 재고에서만 바뀐다는 규칙(33)을 지켜 복제·손실을 막기 위해. 화면 변화 없음(구매 070).
+문서: PROJECT_STRUCTURE(클래스·테스트 표), GAME_DESIGN(장비 상태 줄), DEVELOPMENT_RULES(33 — 장비 상태는 Fleet로만, 연료·적재는 장비 저장소에만).
+테스트: 컴파일 오류 0 / EditMode 416/416(신규 EquipmentFleetTests 17 — 새 장비 연료 가득·재고 저장소·주차, **같은 굴착기 두 대가 연료·내구도·상태·위치·운전원·업그레이드를 따로 가짐**(완료 기준), 상태 허용 목록과 거절 시 변화·알림 없음, 잘못된 요청 거부·연료통 안 남김, 저장 왕복·불러온 뒤 주차·연료 없음/고장 유지, 손상 데이터 12종 거부; EquipmentModelTests에 연료통 값) / PlayMode 139/139(VehicleSystemTests에 Fleet 확인) / 실기기: 화면 변화가 없는 단계라 생략(계획 때 안내). EditorSettings(KI-016) 변경은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 069"`), GitHub push
+- 다음 작업: STEP 070 장비 구매 및 등록
