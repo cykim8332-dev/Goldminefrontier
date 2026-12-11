@@ -29,11 +29,14 @@ namespace GoldMineFrontier.Vehicles
         /// <summary>True when route point <paramref name="pointIndex"/> is a loading spot (STEP 078: the window shows the load going in).</summary>
         bool IsLoadingSpot(int pointIndex);
 
+        /// <summary>True when route point <paramref name="pointIndex"/> is an unloading spot (STEP 079: the window shows the load going out).</summary>
+        bool IsUnloadingSpot(int pointIndex);
+
         /// <summary>
-        /// One game minute of work for a truck standing at its reserved spot (STEP 078): a loading spot moves ore from the ore storage into
-        /// the truck, an unloading spot only waits for now (STEP 079 unloads). Returns true when the work there is finished and the truck
-        /// may drive on (full, the storage is empty, or the wait is over).
+        /// One game minute of work for a truck standing at its reserved spot: a loading spot moves ore from the ore storage into the truck
+        /// (STEP 078), an unloading spot moves it from the truck into the crusher hopper (STEP 079). Finished = the truck may drive on;
+        /// Blocked = it cannot go on now (the hopper is full) and waits at the spot, asking again the next minute.
         /// </summary>
-        bool WorkMinute(GameId truckId, int pointIndex);
+        SpotWork WorkMinute(GameId truckId, int pointIndex);
     }
 }

@@ -301,6 +301,10 @@ namespace GoldMineFrontier.UI
                 bool aboard = op.IsValid && operators.IsAboard(op);
                 SetText(_statusText, !op.IsValid ? EquipmentInfoFormat.NeedsOperator
                     : !aboard ? ExcavatorFormat.OperatorWalking
+                    : drives.IsBlockedAtSpot(machine.Id) ? EquipmentInfoFormat.HopperFull // STEP 079
+                    : drives.IsUnloadingAtSpot(machine.Id) && VehicleSystem.Current != null && VehicleSystem.Current.Fleet != null
+                        ? EquipmentInfoFormat.UnloadingStatus(VehicleSystem.Current.Fleet.LoadKilograms(machine.Id),
+                            VehicleSystem.Current.Fleet.LoadCapacityKilograms(machine.Id)) // STEP 079
                     : drives.IsLoadingAtSpot(machine.Id) && VehicleSystem.Current != null && VehicleSystem.Current.Fleet != null
                         ? EquipmentInfoFormat.LoadingStatus(VehicleSystem.Current.Fleet.LoadKilograms(machine.Id),
                             VehicleSystem.Current.Fleet.LoadCapacityKilograms(machine.Id)) // STEP 078
@@ -309,7 +313,7 @@ namespace GoldMineFrontier.UI
                         : EquipmentInfoFormat.DriveStatus(true, route.Index, route.PointCount));
                 if (_statusText != null)
                 {
-                    _statusText.color = op.IsValid && aboard ? _workingColor : _problemColor;
+                    _statusText.color = op.IsValid && aboard && !drives.IsBlockedAtSpot(machine.Id) ? _workingColor : _problemColor;
                 }
             }
             else if (drives != null && drives.LastProblem(machine.Id) != null && machine.WorkState != EquipmentWorkState.Moving

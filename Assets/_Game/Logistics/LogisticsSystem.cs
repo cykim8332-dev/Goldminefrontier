@@ -14,7 +14,7 @@ namespace GoldMineFrontier.Logistics
     /// Holds the transport request list (<see cref="Requests"/>, the only place requests change) and the planner that makes requests by
     /// itself from the ore storage to the crusher hopper, one dump-truck load each (developer decisions). Nothing moves yet: trucks
     /// carry requests from STEP 078–080. STEP 077: work spot reservations (<see cref="Reservations"/>) and the gate that makes test-drive
-    /// trucks reserve the loading / unloading spot on the route or line up behind it (plugged into VehicleSystem.RouteSpots, where the workers' test drives find it). STEP 078: <see cref="Loading"/> loads trucks at the loading spot.
+    /// trucks reserve the loading / unloading spot on the route or line up behind it (plugged into VehicleSystem.RouteSpots, where the workers' test drives find it). STEP 078: <see cref="Loading"/> loads trucks at the loading spot. STEP 079: <see cref="Unloading"/> unloads them into the crusher hopper at the unloading spot.
     /// (물류 시스템: 운송 요청 목록과 자동 요청 — 광석 저장소 → 쇄석기, 트럭 한 대 분량)
     /// </summary>
     [DisallowMultipleComponent]
@@ -28,11 +28,11 @@ namespace GoldMineFrontier.Logistics
         [Tooltip("Most automatic requests waiting at once on the ore storage → crusher route.")]
         [Range(1, 10)] [SerializeField] private int _maxAutoRequests = 3;
 
-        [Tooltip("Game minutes a test-drive truck waits at the unloading spot (STEP 077; real unloading comes in STEP 079).")]
-        [Range(0, 600)] [SerializeField] private int _testDwellMinutes = 20;
-
         [Tooltip("Raw ore loaded into a truck per game minute at the loading spot, kg (STEP 078: 1,000 kg = a 10 t truck in 10 minutes).")]
         [Range(100, 10000)] [SerializeField] private int _loadKilogramsPerMinute = 1000;
+
+        [Tooltip("Raw ore unloaded from a truck into the crusher hopper per game minute at the unloading spot, kg (STEP 079: 2,000 kg = 10 t in 5 minutes).")]
+        [Range(100, 10000)] [SerializeField] private int _unloadKilogramsPerMinute = 2000;
 
         private TruckRoute _route;
 
@@ -55,6 +55,9 @@ namespace GoldMineFrontier.Logistics
 
         /// <summary>Truck loading at the loading spot (STEP 078, valid after start; the only place trucks are loaded).</summary>
         public TruckLoading Loading { get; private set; }
+
+        /// <summary>Truck unloading into the crusher hopper at the unloading spot (STEP 079, valid after start; the only place trucks are unloaded).</summary>
+        public TruckUnloading Unloading { get; private set; }
 
         public string SystemName => "Logistics";
 
@@ -128,7 +131,8 @@ namespace GoldMineFrontier.Logistics
                 _maxAutoRequests, bootstrap.Events);
             Reservations = new SpotReservations();
             Loading = new TruckLoading(inventory.Inventory, () => SourceStorageId, TruckStorage, inventory.NewTransactionId, _loadKilogramsPerMinute);
-            SpotGate = new RouteSpotGate(Reservations, SpotAtRoutePoint, _testDwellMinutes, Loading);
+            Unloading = new TruckUnloading(inventory.Inventory, () => HopperStorageId, TruckStorage, inventory.NewTransactionId, _unloadKilogramsPerMinute);
+            SpotGate = new RouteSpotGate(Reservations, SpotAtRoutePoint, Loading, Unloading);
             VehicleSystem.Current.RouteSpots = SpotGate; // the workers' test drives read it from there
             Current = this;
             GameLog.Info(LogCategory, "Logistics ready: ore storage → crusher, " + ResourceUnits.Format(ResourceType.RawOre, TruckLoad())
@@ -151,6 +155,7 @@ namespace GoldMineFrontier.Logistics
             SpotGate = null;
             Reservations = null;
             Loading = null;
+            Unloading = null;
         }
 
         /// <summary>Adds the empty crusher hopper when the inventory has none (save from before STEP 076).</summary>

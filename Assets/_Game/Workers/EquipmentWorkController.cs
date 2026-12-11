@@ -22,6 +22,7 @@ namespace GoldMineFrontier.Workers
     /// STEP 077: a route point with a work spot (<see cref="TruckDrives.SpotGate"/>) is entered only with a reservation — otherwise the
     /// truck waits at its place in line and moves up — and the truck stays there for the gate's minutes before it frees the spot.
     /// STEP 078: at the spot it works one game minute at a time through the gate (loading until full or the ore storage is empty).
+    /// STEP 079: unloading until empty; while the crusher hopper is full it waits at the spot (Blocked) and tries again every minute.
     /// (장비를 작업에 맞게 움직임: 배정되면 광맥 굴착기 자리로 가서 작업, 배정이 없으면 빈 주차 칸으로 돌아가 주차)
     /// </summary>
     [DisallowMultipleComponent]
@@ -265,7 +266,9 @@ namespace GoldMineFrontier.Workers
                 int steps = 0;
                 while (!finished && now >= nextMinute && steps < MaxWorkMinutesPerFrame)
                 {
-                    finished = gate.WorkMinute(id, route.Index);
+                    SpotWork work = gate.WorkMinute(id, route.Index);
+                    finished = work == SpotWork.Finished;
+                    drives.SetBlocked(id, work == SpotWork.Blocked); // STEP 079: hopper full — it waits here and tries again each minute
                     nextMinute++;
                     steps++;
                 }
@@ -314,9 +317,10 @@ namespace GoldMineFrontier.Workers
                     }
                     else if (mover.State == MoveState.Arrived && drives.SpotGate != null && drives.SpotGate.SpotName(route.Index) != null)
                     {
-                        // STEP 077–078: at its reserved work spot — it works there a minute at a time (loading; unloading in STEP 079).
+                        // STEP 077–079: at its reserved work spot — it works there a minute at a time (loading or unloading).
                         _nextWorkMinute[id] = CurrentMinute() + 1;
-                        drives.SetAtSpot(id, drives.SpotGate.SpotName(route.Index), drives.SpotGate.IsLoadingSpot(route.Index));
+                        drives.SetAtSpot(id, drives.SpotGate.SpotName(route.Index), drives.SpotGate.IsLoadingSpot(route.Index),
+                            drives.SpotGate.IsUnloadingSpot(route.Index));
                         Record(fleet, id, view.transform.position, view.transform.eulerAngles.y);
                         fleet.TryChangeState(id, EquipmentWorkState.Working);
                     }

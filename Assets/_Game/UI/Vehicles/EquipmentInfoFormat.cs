@@ -62,6 +62,12 @@ namespace GoldMineFrontier.UI
         /// <summary>STEP 078: "Loading 4.00 / 10.00 t" while a truck is loaded at the loading spot.</summary>
         public static string LoadingStatus(long kilograms, long capacityKilograms) => "Loading " + LoadText(kilograms, capacityKilograms);
 
+        /// <summary>STEP 079: "Unloading 6.00 / 10.00 t" while a truck is unloaded into the crusher hopper (what is still aboard).</summary>
+        public static string UnloadingStatus(long kilograms, long capacityKilograms) => "Unloading " + LoadText(kilograms, capacityKilograms);
+
+        /// <summary>STEP 079: the truck waits at the unloading spot because the crusher hopper is full.</summary>
+        public const string HopperFull = "Waiting: Crusher hopper full";
+
         /// <summary>"1st", "2nd", "3rd", "4th", "11th", "21st".</summary>
         public static string Ordinal(int n)
         {

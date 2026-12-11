@@ -772,3 +772,20 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 472/472 / PlayMode 153/153(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 저장소가 부족할 때 있는 만큼 싣기와 적재 중 Stop은 자동 테스트로만 확인(실기기 미실행).
 - Git: 완료 기록 커밋(`git log --grep "STEP 078"`), GitHub push
 - 다음 작업: STEP 079 광석 하역
+
+## STEP 079 — 광석 하역 (TEST_PENDING)
+- 날짜: 2026-12-11
+- 개발자 결정: 게임 1분에 2 t씩 내리기 / 쇄석기 투입구가 가득 차면 내릴 수 있는 만큼 내리고 자리에서 대기("Waiting: Crusher hopper full"), Stop하면 남은 짐을 실은 채 주차장으로 / 실기기 확인은 트럭 1대로 세 바퀴(1·2바퀴로 투입구 20 t를 채우고 3바퀴에서 대기 확인 후 Stop) / 운송 요청은 이번 단계에서 건드리지 않음(STEP 080)
+- 변경 내용:
+  - Vehicles(새 코드): SpotWork(자리에서 1분 일한 결과 Working·Finished·Blocked). IRouteSpotGate에 IsUnloadingSpot, WorkMinute가 bool 대신 SpotWork를 돌려줌
+  - Logistics(새 코드): TruckUnloading(트럭 하역의 유일한 곳 — 1분마다 하역 속도·짐·투입구 빈 공간 중 가장 작은 양을 새 거래 번호로 Inventory.TryTransfer, 금 함유량 함께 이동, 짐이 비면 Finished, 투입구가 가득 차면 Blocked)
+  - Logistics: RouteSpotGate가 하역 자리에서 TruckUnloading으로 하역(시험용 머무는 시간 삭제). LogisticsSystem에 Inspector 하역 속도(2,000 kg/분)와 Unloading
+  - Workers: EquipmentWorkController가 SpotWork에 따라 계속·출발·대기. Blocked면 자리를 잡은 채 매분 다시 시도. TruckDrives가 "하역 중"·"막힘"을 기억(IsUnloadingAtSpot·IsBlockedAtSpot)
+  - UI: 트럭 창 상태 줄 "Unloading 8.00 / 10.00 t"(EquipmentInfoFormat.UnloadingStatus), 막히면 빨간 "Waiting: Crusher hopper full"(HopperFull)
+  - 테스트: EditMode TruckUnloadingTests 6(새), TruckLoadingTests·SpotReservationsTests 생성자·SpotWork로 수정, PlayMode SpotReservationSceneTests — 트럭 2대가 싣고 내려 0 t·투입구 20 t(매 프레임 총량·금 그대로) + 새 테스트 1(투입구 15 t에서 5 t만 내리고 대기, Stop하면 5 t를 실은 채 주차)
+  - 문서: PROJECT_STRUCTURE(TruckUnloading·SpotWork·IRouteSpotGate·RouteSpotGate·LogisticsSystem·테스트), GAME_DESIGN, DEVELOPMENT_RULES(트럭 하역은 TruckUnloading으로만, 넘치는 광석을 버리지 않음)
+- 문제·해결: 장면 테스트가 광석 저장소를 채우므로 정리 때 중앙 재고를 먼저 새 게임 상태로 되돌림(투입구 사전 채우기용 FillOre 도우미 추가)
+- 실기기 메모: 이번 후보에 베테랑이 2명(Ada Boone TEC 48, Cora Dalton TEC 59)이라 Ada Boone이 굴착기로 광맥 B를 함께 채굴(광석이 빨리 쌓임), 신입 2명은 손 채굴, Cora Dalton이 트럭 운전. 하역 자리에서 대기하는 동안에도 연료가 조금씩 줄어듦(154.2 → 148.0 L, 기존 STEP 075 규칙대로 운전 중인 장비는 연료를 씀). 쇄석기가 투입구 광석을 아직 처리하지 않으므로 투입구는 20 t에서 그대로(이후 가공 단계)
+- 테스트 결과: 컴파일 오류 0 / EditMode 478/478 통과 / PlayMode 154/154 통과 / 실기기(Galaxy A52s, step079_dev.apk): 1바퀴(3배속) 후 쇄석기 창 "Hopper 10.00 / 20.00 t" → 2바퀴(1배속) 하역 자리에서 트럭 창 "Unloading 8.00 / 10.00 t", 끝나고 Load 0.00 t, 쇄석기 창 "Hopper 20.00 / 20.00 t" → 3바퀴: 9.64 t를 싣고 하역 자리에서 빨간 "Waiting: Crusher hopper full"로 계속 대기(10초 뒤에도 같음) → Stop: 자리를 풀고(로그 "freed spot.unloading") 9.64 / 10.00 t를 실은 채 주차·운전원 하차. 게임 오류 로그 없음. 부분 하역(투입구가 거의 찼을 때 일부만 내림)은 자동 테스트로만 확인(실기기 미실행). 개발자 확인 대기
+- 커밋: STEP 079 구현 커밋(`git log --grep "STEP 079"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 080 차량 자동 운송 상태 머신

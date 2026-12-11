@@ -155,7 +155,7 @@ namespace GoldMineFrontier.Tests.EditMode
         }
 
         [Test]
-        public void RouteGate_LoadsAtTheLoadingSpot_AndWaitsAtTheUnloadingSpot()
+        public void RouteGate_LoadsAtTheLoadingSpot()
         {
             var loadObject = new GameObject("Point2_LoadingSpot");
             var unloadObject = new GameObject("Point3_UnloadingSpot");
@@ -166,16 +166,16 @@ namespace GoldMineFrontier.Tests.EditMode
                 unload.Configure(SpotKind.Unloading, "spot.unloading", "Unloading spot");
                 AddOre(30 * Ton, 0);
                 var reservations = new SpotReservations();
-                var gate = new RouteSpotGate(reservations, i => i == 1 ? load : i == 2 ? unload : null, 3, NewLoading());
+                var gate = new RouteSpotGate(reservations, i => i == 1 ? load : i == 2 ? unload : null, NewLoading(), null);
                 Assert.IsTrue(gate.IsLoadingSpot(1));
                 Assert.IsFalse(gate.IsLoadingSpot(2));
                 Assert.IsFalse(gate.IsLoadingSpot(0));
 
-                Assert.IsTrue(gate.WorkMinute(TruckIdA, 1), "no reservation: nothing loads");
+                Assert.AreEqual(SpotWork.Finished, gate.WorkMinute(TruckIdA, 1), "no reservation: nothing loads");
                 Assert.AreEqual(0, _inventory.GetAmount(_truckA, ResourceType.RawOre));
                 Assert.AreEqual(SpotAccess.Granted, gate.TryEnter(TruckIdA, 1, out _, out _));
                 int minutes = 0;
-                while (!gate.WorkMinute(TruckIdA, 1))
+                while (gate.WorkMinute(TruckIdA, 1) != SpotWork.Finished)
                 {
                     minutes++;
                     Assert.Less(minutes, 100);
@@ -185,9 +185,8 @@ namespace GoldMineFrontier.Tests.EditMode
 
                 gate.Leave(TruckIdA);
                 Assert.AreEqual(SpotAccess.Granted, gate.TryEnter(TruckIdA, 2, out _, out _));
-                Assert.IsFalse(gate.WorkMinute(TruckIdA, 2));
-                Assert.IsFalse(gate.WorkMinute(TruckIdA, 2));
-                Assert.IsTrue(gate.WorkMinute(TruckIdA, 2), "waits the 3 dwell minutes (unloading comes in STEP 079)");
+                Assert.IsFalse(gate.IsUnloadingSpot(2), "no unloading given to this gate");
+                Assert.AreEqual(SpotWork.Finished, gate.WorkMinute(TruckIdA, 2), "nothing to do at the unloading spot without unloading");
                 Assert.AreEqual(10 * Ton, _inventory.GetAmount(_truckA, ResourceType.RawOre), "the load stays in the truck");
             }
             finally

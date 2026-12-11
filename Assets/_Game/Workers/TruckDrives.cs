@@ -128,11 +128,31 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>The truck waits in line for <paramref name="spotName"/> at <paramref name="place"/> (scene side, for the window).</summary>
         public void SetWaiting(GameId equipmentId, string spotName, int place) =>
-            _spots[equipmentId] = new SpotStatus(spotName, place, false, false);
+            _spots[equipmentId] = new SpotStatus(spotName, place, false, false, false, false);
 
-        /// <summary>The truck stands at <paramref name="spotName"/> (scene side, for the window); <paramref name="loading"/> = being loaded (STEP 078).</summary>
-        public void SetAtSpot(GameId equipmentId, string spotName, bool loading) =>
-            _spots[equipmentId] = new SpotStatus(spotName, 0, true, loading);
+        /// <summary>
+        /// The truck stands at <paramref name="spotName"/> (scene side, for the window); <paramref name="loading"/> = being loaded (STEP 078),
+        /// <paramref name="unloading"/> = being unloaded (STEP 079).
+        /// </summary>
+        public void SetAtSpot(GameId equipmentId, string spotName, bool loading, bool unloading) =>
+            _spots[equipmentId] = new SpotStatus(spotName, 0, true, loading, unloading, false);
+
+        /// <summary>STEP 079: the truck at its spot cannot go on now (the crusher hopper is full) — or can again.</summary>
+        public void SetBlocked(GameId equipmentId, bool blocked)
+        {
+            if (_spots.TryGetValue(equipmentId, out SpotStatus s) && s.AtSpot && s.Blocked != blocked)
+            {
+                _spots[equipmentId] = new SpotStatus(s.Name, 0, true, s.Loading, s.Unloading, blocked);
+            }
+        }
+
+        /// <summary>True while the truck stands at an unloading spot being unloaded (STEP 079, only while driving).</summary>
+        public bool IsUnloadingAtSpot(GameId equipmentId) =>
+            _spots.TryGetValue(equipmentId, out SpotStatus s) && s.AtSpot && s.Unloading && IsDriving(equipmentId);
+
+        /// <summary>True while the truck waits at its spot because it cannot go on (STEP 079: the crusher hopper is full).</summary>
+        public bool IsBlockedAtSpot(GameId equipmentId) =>
+            _spots.TryGetValue(equipmentId, out SpotStatus s) && s.AtSpot && s.Blocked && IsDriving(equipmentId);
 
         /// <summary>True while the truck stands at a loading spot being loaded (STEP 078, only while driving).</summary>
         public bool IsLoadingAtSpot(GameId equipmentId) =>
@@ -160,9 +180,11 @@ namespace GoldMineFrontier.Workers
 
         private readonly struct SpotStatus
         {
-            public SpotStatus(string name, int place, bool atSpot, bool loading)
+            public SpotStatus(string name, int place, bool atSpot, bool loading, bool unloading, bool blocked)
             {
                 Loading = loading;
+                Unloading = unloading;
+                Blocked = blocked;
                 Name = name;
                 Place = place;
                 AtSpot = atSpot;
@@ -172,6 +194,8 @@ namespace GoldMineFrontier.Workers
             public int Place { get; }
             public bool AtSpot { get; }
             public bool Loading { get; }
+            public bool Unloading { get; }
+            public bool Blocked { get; }
         }
     }
 }
