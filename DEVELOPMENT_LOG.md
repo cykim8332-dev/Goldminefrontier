@@ -741,3 +741,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 466/466 통과 / PlayMode 152/152 통과 / 실기기(Galaxy A52s, step077_dev.apk): 초록 적재 자리·주황 하역 자리 바닥 표시, 일꾼 2명·트럭 2대로 일시정지 중 두 대 모두 Test Drive → 1배속: 한 대가 적재 자리를 예약하고 다른 한 대는 뒤에서 "Waiting for Loading spot (1st)"로 기다림 → 앞 트럭이 20분 뒤 떠나자 바로 들어가 "At Loading spot" → 하역 자리에서도 같은 줄 서기(로그 "waits for spot.unloading (place 1)") → 두 대 모두 완주 후 주차·운전원 하차. 게임 오류 로그 없음. Stop·연료 없음·고장 때 예약 반납은 자동 테스트로만 확인(실기기 미실행). 개발자 확인 대기
 - 커밋: STEP 077 구현 커밋(`git log --grep "STEP 077"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 078 광석 적재
+
+## STEP 077 — 적재 및 하역 위치 예약 (COMPLETED)
+- 날짜: 2026-12-11
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(한 대는 초록 적재 자리, 다른 한 대는 뒤에서 "Waiting for Loading spot (1st)", 자리에 들어간 트럭 "At Loading spot", 두 대 모두 완주 후 주차)을 보고 확인.
+테스트: EditMode 466/466 / PlayMode 152/152(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 하역 자리 줄 서기는 로그로 확인, Stop·연료 없음·고장 때 예약 반납은 자동 테스트로만 확인(실기기 미실행).
+- Git: 완료 기록 커밋(`git log --grep "STEP 077"`), GitHub push
+- 다음 작업: STEP 078 광석 적재
