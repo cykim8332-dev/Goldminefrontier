@@ -86,7 +86,8 @@ namespace GoldMineFrontier.UI
                 GameId worker = workers.Jobs.WorkerAt(veinId, spot);
                 if (worker.IsValid && workers.Roster.TryGet(worker, out WorkerState state))
                 {
-                    _rows[spot].ShowMiner(worker, state.Name, workers.Activities.Get(worker), _cancel);
+                    long rate = MiningSystem.Current.Production != null ? MiningSystem.Current.Production.MinerKilogramsPerHour(vein, worker) : 0;
+                    _rows[spot].ShowMiner(worker, state.Name, workers.Activities.Get(worker), rate, _cancel);
                 }
                 else
                 {

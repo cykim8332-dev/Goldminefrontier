@@ -11,17 +11,18 @@ namespace GoldMineFrontier.Mining
     /// </summary>
     public readonly struct MiningRates
     {
-        public MiningRates(long baseKilogramsPerWorkerHour, int softestPermille, int hardestPermille)
+        public MiningRates(long baseKilogramsPerWorkerHour, int softestPermille, int hardestPermille, int strengthReliefPercent = 0)
         {
             if (baseKilogramsPerWorkerHour <= 0 || softestPermille <= 0 || softestPermille > 1000
-                || hardestPermille <= 0 || hardestPermille > softestPermille)
+                || hardestPermille <= 0 || hardestPermille > softestPermille || strengthReliefPercent < 0 || strengthReliefPercent > 100)
             {
                 throw new ArgumentException("Mining rates are invalid: base " + baseKilogramsPerWorkerHour + " kg/h, efficiency "
-                    + softestPermille + "‰ to " + hardestPermille + "‰.");
+                    + softestPermille + "‰ to " + hardestPermille + "‰, strength relief " + strengthReliefPercent + "%.");
             }
             BaseKilogramsPerWorkerHour = baseKilogramsPerWorkerHour;
             SoftestPermille = softestPermille;
             HardestPermille = hardestPermille;
+            StrengthReliefPercent = strengthReliefPercent;
         }
 
         public long BaseKilogramsPerWorkerHour { get; }
@@ -31,6 +32,9 @@ namespace GoldMineFrontier.Mining
 
         /// <summary>Efficiency at the highest hardness, permille.</summary>
         public int HardestPermille { get; }
+
+        /// <summary>Part of the hardness loss a miner with strength 100 is spared, percent (STEP 065). 0 = strength does not matter.</summary>
+        public int StrengthReliefPercent { get; }
 
         /// <summary>False for the default value (no rates set).</summary>
         public bool IsValid => BaseKilogramsPerWorkerHour > 0;
@@ -44,7 +48,7 @@ namespace GoldMineFrontier.Mining
                 return false;
             }
             rates = new MiningRates(definition.BaseKilogramsPerWorkerHour, definition.SoftestEfficiencyPercent * 10,
-                definition.HardestEfficiencyPercent * 10);
+                definition.HardestEfficiencyPercent * 10, definition.StrengthReliefPercent);
             return true;
         }
     }

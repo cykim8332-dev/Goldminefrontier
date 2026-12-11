@@ -77,6 +77,59 @@ namespace GoldMineFrontier.Mining
             return rates.BaseKilogramsPerWorkerHour * workers * efficiency;
         }
 
+        /// <summary>Highest efficiency one miner can reach after every bonus, permille (STEP 065 production cap = the worker cap, 150%).</summary>
+        public const int MaxMinerPermille = 1500;
+
+        /// <summary>
+        /// Hardness efficiency for a miner with this strength (STEP 065, developer decision: strength softens the hardness loss),
+        /// permille: the plain <see cref="EfficiencyPermille"/> plus the part of the loss strength spares
+        /// (loss × strength/100 × relief%, rounded down). Strength 0 or relief 0 = the plain value. 0 for invalid inputs.
+        /// </summary>
+        public static int HardnessPermille(MiningRates rates, int hardness, int strength)
+        {
+            int plain = EfficiencyPermille(rates, hardness);
+            if (plain <= 0 || strength < 0 || strength > MinerPower.MaxStrength)
+            {
+                return 0;
+            }
+            int loss = rates.SoftestPermille - plain;
+            return plain + loss * strength * rates.StrengthReliefPercent / (MinerPower.MaxStrength * 100);
+        }
+
+        /// <summary>
+        /// One miner's working rate on rock of this hardness, permille of the base rate (STEP 065): its stat efficiency × its
+        /// hardness efficiency ÷ 1000, rounded down, at most <see cref="MaxMinerPermille"/>. <see cref="MinerPower.Standard"/>
+        /// gives exactly <see cref="EfficiencyPermille"/>. 0 for invalid inputs.
+        /// </summary>
+        public static int MinerPermille(MiningRates rates, int hardness, MinerPower miner)
+        {
+            if (!miner.IsValid)
+            {
+                return 0;
+            }
+            long permille = (long)miner.EfficiencyPermille * HardnessPermille(rates, hardness, miner.Strength) / FullPermille;
+            return (int)Math.Min(permille, MaxMinerPermille);
+        }
+
+        /// <summary>Ore one miner mines in one game hour on rock of this hardness, kg (rounded down) — shown in the vein window.</summary>
+        public static long MinerKilogramsPerHour(MiningRates rates, int hardness, MinerPower miner)
+        {
+            return rates.IsValid ? rates.BaseKilogramsPerWorkerHour * MinerPermille(rates, hardness, miner) / FullPermille : 0;
+        }
+
+        /// <summary>
+        /// Work done in one game minute by miners whose <see cref="MinerPermille"/> add up to <paramref name="teamPermille"/>
+        /// (STEP 065), in the same units as <see cref="WorkUnitsPerMinute"/>: base kg/h × team permille. 0 for invalid inputs.
+        /// </summary>
+        public static long WorkUnitsPerMinuteForTeam(MiningRates rates, long teamPermille)
+        {
+            if (!rates.IsValid || teamPermille <= 0 || teamPermille > (long)OreVeinDefinition.MaxWorkersLimit * MaxMinerPermille)
+            {
+                return 0;
+            }
+            return rates.BaseKilogramsPerWorkerHour * teamPermille;
+        }
+
         /// <summary>Limits an amount to the ore left (never negative).</summary>
         public static long LimitToRemaining(long kilograms, long remainingKilograms)
         {

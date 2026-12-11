@@ -534,3 +534,11 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 377/377 / PlayMode 135/135(구현 커밋 때 실행) / 실기기 확인: 통과(개발자 확인완료).
 - Git: 완료 기록 커밋(`git log --grep "STEP 064"`), GitHub push
 - 다음 작업: STEP 065 능력치 기반 자동 채굴
+
+## STEP 065 — TEST_PENDING (2026-12-11)
+
+능력치 기반 자동 채굴. 개발자 결정: **근력이 경도 감소를 줄여 줌**, **고갈되면 일을 마치고 대기 장소로 걸어서 복귀**, **광맥 창 광부 줄에 그 광맥에서의 채굴 속도(t/h) 표시**. 채굴량 = 채굴 중인 광부마다 기본 0.5 t/h × 능력치 효율(STEP 053, 상한 150%) × 경도 효율의 합. 근력 100은 단단함 때문에 줄어드는 양의 절반을 덜어 냄(근력 50 = 1/4, 규칙 카드 `_strengthReliefPercent` 50 — MVP 임시값). 예: 경도 10에서 근력 0/50/100 = 40/55/70%. Mining: MinerPower(능력치 효율·근력), MiningCalculator.HardnessPermille·MinerPermille·MinerKilogramsPerHour·WorkUnitsPerMinuteForTeam·MaxMinerPermille, MiningRates.StrengthReliefPercent, MiningProduction.WorkerPower·PowerOf·TeamPermille·MinerKilogramsPerHour(매분 광부마다 자기 비율로 캠, 비어 있으면 예전과 같은 보통 광부). Data: MiningDefinition 근력 경감 %. Workers: WorkerSystem.PowerOf(능력치 → MinerPower)를 생산에 연결, MinerJobs가 고갈 알림을 받으면 그 광맥의 일자리를 모두 해제(작업 위치 도착 확인은 STEP 064의 "채굴 중인 광부만"이 그대로 맡음). UI: 광맥 창 줄에 RateText("0.45 t/h"), JobFormat.RateText.
+문서: PROJECT_STRUCTURE(클래스·테스트 표, 장면 구성), GAME_DESIGN(능력치 기반 채굴 줄), DEVELOPMENT_RULES(33 — 광부 채굴량은 WorkerPower → MinerPermille로만).
+테스트: 컴파일 오류 0 / EditMode 383/383(신규 MinerPowerTests 5 — 근력 경감 값, 근력이 늘면 절대 줄지 않음·단단한 암석에서 차이가 훨씬 큼, 보통 광부는 예전 값과 같음, 상한 150%·잘못된 광부 0, 광부마다 비율 합으로 1시간 916 kg·중간에 빠져도 자투리 없이 정확, **능력치가 좋은 광부가 더 많이 캠**(완료 기준); MinerJobsTests 1 추가 — 고갈되면 그 광맥 광부만 해제) / PlayMode 137/137(MinerWorkTests 2 추가 — 실제 장면 생산량이 두 광부 각자 비율의 합과 정확히 같음, 광맥 창 줄마다 t/h·칸이 창 안에 들어감, 고갈되면 마무리 후 걸어서 복귀. 옛 생산 장면 테스트의 가짜 광부는 능력치가 없어 그 테스트에서만 능력 연결을 끔) / 개발용 APK 빌드 성공(Builds/Android/step065_dev.apk) / 실기기(제가 화면을 찍어 확인, Galaxy A52s): 83% 광부 0.37 t/h · 119% 광부 0.54 t/h(계산과 같음). 처음 빌드에서 속도 칸을 복사할 때 최소 너비 140이 따라와 이름이 "Lottie Yo..."로 잘리고 X가 창 밖으로 밀림 → 칸 너비(이름 최소 80·속도 96·상태 112)를 고치고 칸이 창 안에 들어가는지 검사하는 테스트를 추가, 다시 빌드해 이름·속도·상태·X가 모두 창 안에 보이는 것 확인. 오류 로그 없음. 고갈(800 t)은 기기에서 기다리기 어려워 테스트로만 확인. EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 065"`), GitHub push
+- 다음 작업: 개발자 실기기 확인 → "확인완료" 후 STEP 065 COMPLETED → STEP 066 피로도 및 자동 휴식

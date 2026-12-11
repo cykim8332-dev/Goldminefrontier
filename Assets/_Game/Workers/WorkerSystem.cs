@@ -158,6 +158,8 @@ namespace GoldMineFrontier.Workers
             {
                 // Developer decision (STEP 064): only miners at their spot and mining produce ore.
                 MiningSystem.Current.Production.IsWorkerWorking = IsMining;
+                // Developer decision (STEP 065): each miner mines by its stats (efficiency, strength against hard rock).
+                MiningSystem.Current.Production.WorkerPower = PowerOf;
             }
             _events = bootstrap.Events;
             _events.Subscribe<GameDayStartedEvent>(OnDayStarted);
@@ -176,6 +178,10 @@ namespace GoldMineFrontier.Workers
             {
                 MiningSystem.Current.Production.IsWorkerWorking = null;
             }
+            if (MiningSystem.Current != null && MiningSystem.Current.Production != null && MiningSystem.Current.Production.WorkerPower == (Func<GameId, MinerPower>)PowerOf)
+            {
+                MiningSystem.Current.Production.WorkerPower = null;
+            }
             Activities?.Dispose();
             Activities = null;
             if (Current == this)
@@ -193,6 +199,16 @@ namespace GoldMineFrontier.Workers
 
         // A worker on a vein counts for production only while Mining (STEP 064).
         private bool IsMining(GameId workerId) => Activities != null && Activities.Get(workerId) == MinerActivity.Mining;
+
+        // What a hired worker brings to a vein (STEP 065): stat efficiency (capped at 150%) and strength. Unknown or broken = nothing.
+        private MinerPower PowerOf(GameId workerId)
+        {
+            if (Roster == null || !Roster.TryGet(workerId, out WorkerState worker) || !worker.Stats.IsValid)
+            {
+                return default;
+            }
+            return new MinerPower(WorkerAbility.MiningEfficiency(Rules, worker.Stats), worker.Stats.Strength);
+        }
 
         /// <summary>A new, never-used hiring candidate id (STEP 055).</summary>
         public GameId NewCandidateId()

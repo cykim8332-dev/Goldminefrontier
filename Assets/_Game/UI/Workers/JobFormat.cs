@@ -1,3 +1,4 @@
+using GoldMineFrontier.Core;
 using GoldMineFrontier.Workers;
 
 namespace GoldMineFrontier.UI
@@ -14,6 +15,9 @@ namespace GoldMineFrontier.UI
 
         /// <summary>Picker title: "Assign to Test Vein A".</summary>
         public static string PickerTitle(string veinName) => "Assign to " + (string.IsNullOrEmpty(veinName) ? "vein" : veinName);
+
+        /// <summary>A miner's rate at a vein (STEP 065): "0.45 t/h" (rounded down like other ore amounts).</summary>
+        public static string RateText(long kilogramsPerHour) => ResourceUnits.Format(ResourceType.RawOre, kilogramsPerHour < 0 ? 0 : kilogramsPerHour) + "/h";
 
         /// <summary>
         /// Second line of a miner in the picker: its status when it can be picked, otherwise why not

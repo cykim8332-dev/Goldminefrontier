@@ -170,6 +170,30 @@ namespace GoldMineFrontier.Tests.EditMode
         }
 
         [Test]
+        public void DepletedVein_LetsItsMinersGo_OthersKeepTheirJobs()
+        {
+            // STEP 065 developer decision: when a vein runs dry its miners lose the job (they wrap up and walk back in the scene).
+            GameId x = Hire(0);
+            GameId y = Hire(1);
+            GameId z = Hire(2);
+            Assert.AreEqual(AssignResult.Success, _jobs.TryAssign(x, _a));
+            Assert.AreEqual(AssignResult.Success, _jobs.TryAssign(y, _a));
+            Assert.AreEqual(AssignResult.Success, _jobs.TryAssign(z, _b));
+            _changes.Clear();
+            Assert.IsTrue(_veins.TryGet(_a, out OreVeinState vein));
+            Assert.AreEqual(VeinResult.Success, _veins.TryMineOre(_a, vein.RemainingKilograms, new GameId(EntityKind.OreBatch, ++_next), out _));
+            Assert.IsTrue(vein.IsDepleted);
+            Assert.AreEqual(GameId.None, _jobs.VeinOf(x), "dry vein: job gone");
+            Assert.AreEqual(GameId.None, _jobs.VeinOf(y));
+            Assert.AreEqual(0, vein.WorkerCount, "the vein lists nobody");
+            Assert.AreEqual(2, _changes.Count(c => !c.Assigned && c.VeinId == _a), "one job-ended notice per miner");
+            Assert.AreEqual(_b, _jobs.VeinOf(z), "a miner on another vein keeps working");
+            Assert.AreEqual(1, _jobs.Count);
+            Assert.AreEqual(AssignResult.VeinDepleted, _jobs.TryAssign(x, _a), "a dry vein takes nobody");
+            Assert.AreEqual(AssignResult.Success, _jobs.TryAssign(x, _b), "the freed miner can work elsewhere");
+        }
+
+        [Test]
         public void SpotsAreRebuiltFromTheVeins_AfterLoading()
         {
             GameId x = Hire(0);

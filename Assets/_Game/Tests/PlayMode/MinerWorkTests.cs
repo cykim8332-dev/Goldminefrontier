@@ -259,6 +259,118 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreNotEqual(a, b);
         }
 
+        [UnityTest]
+        public IEnumerator Stats_DecideTheAmount_AndTheVeinWindowShowsEachRate()
+        {
+            // STEP 065: production in the real scene adds each mining miner's own rate (stats, strength vs hardness).
+            GameId a = HireOne();
+            GameId b = HireOne();
+            yield return null;
+            Assert.AreEqual(AssignResult.Success, _workers.Jobs.TryAssign(a, _veinA));
+            Assert.AreEqual(AssignResult.Success, _workers.Jobs.TryAssign(b, _veinA));
+            yield return WaitFor(() => _workers.Activities.Get(a) == MinerActivity.Mining && _workers.Activities.Get(b) == MinerActivity.Mining, 40f);
+            Assert.AreEqual(MinerActivity.Mining, _workers.Activities.Get(a));
+            Assert.AreEqual(MinerActivity.Mining, _workers.Activities.Get(b));
+
+            MiningProduction production = MiningSystem.Current.Production;
+            Assert.IsTrue(_veins.TryGet(_veinA, out OreVeinState vein));
+            long expectedTeam = 0;
+            foreach (GameId id in new[] { a, b })
+            {
+                Assert.IsTrue(_workers.Roster.TryGet(id, out WorkerState worker));
+                MinerPower power = production.PowerOf(id);
+                Assert.AreEqual(WorkerAbility.MiningEfficiency(_workers.Rules, worker.Stats), power.EfficiencyPermille, "efficiency from the stats");
+                Assert.AreEqual(worker.Stats.Strength, power.Strength);
+                expectedTeam += MiningCalculator.MinerPermille(MiningSystem.Current.Rates, vein.RockHardness, power);
+            }
+            Assert.AreEqual(expectedTeam, production.TeamPermille(vein));
+
+            long firstMinute = production.LastMinute;
+            long workBefore = vein.ProducedKilograms * MiningCalculator.WorkUnitsPerKilogram + production.LeftoverWork(_veinA);
+            yield return WaitFor(() => production.LastMinute >= firstMinute + 10, 30f);
+            long minutes = production.LastMinute - firstMinute;
+            Assert.GreaterOrEqual(minutes, 10);
+            long workAfter = vein.ProducedKilograms * MiningCalculator.WorkUnitsPerKilogram + production.LeftoverWork(_veinA);
+            Assert.AreEqual(MiningSystem.Current.Rates.BaseKilogramsPerWorkerHour * expectedTeam * minutes, workAfter - workBefore,
+                "the scene mined exactly the two miners' own rates");
+
+            var selection = Object.FindAnyObjectByType<SelectionController>();
+            var crew = Object.FindAnyObjectByType<VeinCrewView>();
+            OreVeinView view = null;
+            foreach (OreVeinView v in Object.FindObjectsByType<OreVeinView>(FindObjectsSortMode.None))
+            {
+                if (_veins.FindBySite(v.SiteKey) == _veinA)
+                {
+                    view = v;
+                }
+            }
+            Assert.IsNotNull(view);
+            view.Link();
+            selection.SetSelection(view.GetComponent<SelectableObject>());
+            Object.FindAnyObjectByType<VeinInfoPanel>().Refresh();
+            crew.Refresh();
+            int shown = 0;
+            foreach (VeinCrewRowView row in crew.Rows)
+            {
+                if (row.gameObject.activeSelf && row.WorkerId.IsValid)
+                {
+                    Assert.IsNotNull(row.RateText, "rate column in the scene");
+                    Assert.AreEqual(JobFormat.RateText(production.MinerKilogramsPerHour(vein, row.WorkerId)), row.RateText.text);
+                    StringAssert.EndsWith(" t/h", row.RateText.text);
+                    shown++;
+                }
+                else if (row.gameObject.activeSelf)
+                {
+                    Assert.AreEqual("", row.RateText.text, "no rate on a free spot");
+                }
+            }
+            Assert.AreEqual(2, shown, "developer decision: each miner's rate at this vein");
+
+            Canvas.ForceUpdateCanvases();
+            foreach (VeinCrewRowView row in crew.Rows)
+            {
+                var rowRect = (RectTransform)row.transform;
+                var layout = row.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+                float least = layout.spacing * (rowRect.childCount - 1);
+                foreach (Transform child in rowRect)
+                {
+                    least += child.GetComponent<UnityEngine.UI.LayoutElement>().minWidth;
+                }
+                Assert.LessOrEqual(least, rowRect.rect.width + 0.5f, "name, rate, status and X fit in the window");
+                if (row.gameObject.activeInHierarchy)
+                {
+                    Assert.GreaterOrEqual(((RectTransform)row.NameText.transform).rect.width, 120f, "room for the name");
+                    var x = (RectTransform)row.RemoveButton.transform;
+                    Assert.LessOrEqual(x.anchoredPosition.x + x.rect.width * (1f - x.pivot.x), rowRect.rect.width + 0.5f, "X stays inside");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator DepletedVein_MinerWrapsUp_AndWalksBack()
+        {
+            // STEP 065 developer decision: a dry vein lets its miners go; they finish up and walk back to their place.
+            GameId id = HireOne();
+            yield return null;
+            Assert.IsTrue(_spawner.TryGetHome(id, out Vector3 home));
+            Assert.AreEqual(AssignResult.Success, _workers.Jobs.TryAssign(id, _veinA));
+            yield return WaitFor(() => _workers.Activities.Get(id) == MinerActivity.Mining, 30f);
+            Assert.AreEqual(MinerActivity.Mining, _workers.Activities.Get(id));
+
+            Assert.IsTrue(_veins.TryGet(_veinA, out OreVeinState vein));
+            Assert.AreEqual(VeinResult.Success, _veins.TryMineOre(_veinA, vein.RemainingKilograms, new GameId(EntityKind.OreBatch, 9_000_001), out _));
+            Assert.IsTrue(vein.IsDepleted);
+            Assert.AreEqual(GameId.None, _workers.Jobs.VeinOf(id), "the job ends with the vein");
+            yield return null;
+            Assert.AreEqual(MinerActivity.Finishing, _workers.Activities.Get(id), "wraps up first");
+            yield return WaitFor(() => _workers.Activities.Get(id) == MinerActivity.Idle
+                && _spawner.TryGetMiner(id, out MinerView m) && Flat(m.transform.position, home) <= MinerWorkController.HomeRadius, 40f);
+            Assert.AreEqual(MinerActivity.Idle, _workers.Activities.Get(id));
+            Assert.IsTrue(_spawner.TryGetMiner(id, out MinerView miner));
+            Assert.LessOrEqual(Flat(miner.transform.position, home), MinerWorkController.HomeRadius, "back at its place");
+            Assert.AreEqual(AssignResult.VeinDepleted, _workers.Jobs.TryAssign(id, _veinA));
+        }
+
         private static int CountVisible(VeinCrewRowView[] rows)
         {
             int count = 0;

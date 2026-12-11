@@ -21,6 +21,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         private long _nextWorker = 900_000;
 
         private System.Func<GameId, bool> _savedFilter;
+        private System.Func<GameId, MinerPower> _savedPower;
 
         [UnitySetUp]
         public IEnumerator LoadScene()
@@ -38,6 +39,8 @@ namespace GoldMineFrontier.Tests.PlayMode
             // straight on the vein, so the filter is switched off here and put back after.
             _savedFilter = _mining.Production.IsWorkerWorking;
             _mining.Production.IsWorkerWorking = null;
+            _savedPower = _mining.Production.WorkerPower; // STEP 065: fake workers have no stats, so they mine as plain miners
+            _mining.Production.WorkerPower = null;
         }
 
         [TearDown]
@@ -46,6 +49,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             if (MiningSystem.Current != null)
             {
                 MiningSystem.Current.Production.IsWorkerWorking = _savedFilter;
+                MiningSystem.Current.Production.WorkerPower = _savedPower;
             }
             if (GameTimeSystem.Current != null)
             {

@@ -14,6 +14,8 @@ namespace GoldMineFrontier.Mining
     ///   continues from the new time without producing the skipped minutes.
     /// - Never more than the ore left (veins stop at 0) or the free space in the storage: when the storage is full, mining waits
     ///   (nothing is taken from the vein, so no ore is lost — DEVELOPMENT_RULES 33).
+    /// - STEP 065: each working miner adds its own rate (<see cref="MiningCalculator.MinerPermille"/> from its
+    ///   <see cref="WorkerPower"/>: stat efficiency, strength against hard rock), so better miners mine more.
     /// Leftover work below one kilogram is not saved (less than 1 kg per vein).
     /// (채굴 생산: 게임 1분마다 광부가 있는 광맥에서 캐서 광석 저장소에 넣음, 1 kg 미만 자투리 유지, 같은 분 한 번만, 가득 차면 멈춤)
     /// </summary>
@@ -97,6 +99,47 @@ namespace GoldMineFrontier.Mining
         }
 
         /// <summary>
+        /// Each worker's mining power (STEP 065, developer decision: amounts follow the miner's stats). Set by the worker system;
+        /// null = every worker is <see cref="MinerPower.Standard"/> (used before workers exist and by older tests).
+        /// </summary>
+        public Func<GameId, MinerPower> WorkerPower { get; set; }
+
+        /// <summary>One worker's power (see <see cref="WorkerPower"/>).</summary>
+        public MinerPower PowerOf(GameId workerId)
+        {
+            Func<GameId, MinerPower> power = WorkerPower;
+            return power == null ? MinerPower.Standard : power(workerId);
+        }
+
+        /// <summary>
+        /// Sum of <see cref="MiningCalculator.MinerPermille"/> of the workers on the vein that produce now (STEP 065). 0 when the vein
+        /// cannot be mined.
+        /// </summary>
+        public long TeamPermille(OreVeinState vein)
+        {
+            if (vein == null || !vein.CanMine)
+            {
+                return 0;
+            }
+            Func<GameId, bool> working = IsWorkerWorking;
+            long total = 0;
+            foreach (GameId id in vein.WorkerIds)
+            {
+                if (working == null || working(id))
+                {
+                    total += MiningCalculator.MinerPermille(_rates, vein.RockHardness, PowerOf(id));
+                }
+            }
+            return total;
+        }
+
+        /// <summary>Ore this worker mines per game hour at this vein while mining, kg (shown in the vein window, STEP 065).</summary>
+        public long MinerKilogramsPerHour(OreVeinState vein, GameId workerId)
+        {
+            return vein == null ? 0 : MiningCalculator.MinerKilogramsPerHour(_rates, vein.RockHardness, PowerOf(workerId));
+        }
+
+        /// <summary>
         /// Produces game minute <paramref name="totalMinutes"/>. Ignored (returns 0) when that minute is not newer than
         /// <see cref="LastMinute"/>. Returns the ore put into storage this minute, kg.
         /// </summary>
@@ -143,12 +186,12 @@ namespace GoldMineFrontier.Mining
             {
                 return 0;
             }
-            int working = CountWorking(vein);
-            if (working <= 0)
+            long team = TeamPermille(vein);
+            if (team <= 0)
             {
                 return 0;
             }
-            long work = LeftoverWork(veinId) + MiningCalculator.WorkUnitsPerMinute(_rates, vein.RockHardness, working);
+            long work = LeftoverWork(veinId) + MiningCalculator.WorkUnitsPerMinuteForTeam(_rates, team);
             long kilograms = work / MiningCalculator.WorkUnitsPerKilogram;
             _leftoverWork[veinId] = work % MiningCalculator.WorkUnitsPerKilogram;
             if (kilograms <= 0)

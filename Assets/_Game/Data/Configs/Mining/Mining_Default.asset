@@ -17,3 +17,4 @@ MonoBehaviour:
   _baseTonsPerWorkerHour: 0.5
   _softestEfficiencyPercent: 100
   _hardestEfficiencyPercent: 40
+  _strengthReliefPercent: 50

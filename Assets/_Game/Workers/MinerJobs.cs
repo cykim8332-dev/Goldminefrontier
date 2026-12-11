@@ -235,12 +235,33 @@ namespace GoldMineFrontier.Workers
                 _jobs[e.WorkerId] = new Job(e.VeinId, spot);
                 _events?.Publish(new MinerJobChangedEvent(e.WorkerId, e.VeinId, spot, true));
             }
+            else if (e.Change == VeinChange.Depleted)
+            {
+                // Developer decision (STEP 065): a dry vein lets its miners go; they wrap up and walk back (scene side).
+                ReleaseAll(e.VeinId);
+            }
             else if (e.Change == VeinChange.WorkerRemoved)
             {
                 if (_jobs.TryGetValue(e.WorkerId, out Job job) && job.Vein == e.VeinId)
                 {
                     _jobs.Remove(e.WorkerId);
                     _events?.Publish(new MinerJobChangedEvent(e.WorkerId, job.Vein, job.Spot, false));
+                }
+            }
+        }
+
+        private void ReleaseAll(GameId veinId)
+        {
+            if (!_veins.TryGet(veinId, out OreVeinState vein))
+            {
+                return;
+            }
+            var leaving = new List<GameId>(vein.WorkerIds);
+            foreach (GameId id in leaving)
+            {
+                if (TryCancel(id))
+                {
+                    GameLog.Info(LogCategory, "Miner " + id + " left " + veinId + ": the vein is depleted.");
                 }
             }
         }
