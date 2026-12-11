@@ -24,12 +24,12 @@
 | KI-019 | 첫 장면을 다시 불러오면 장면 안의 GameBootstrap 사본이 "Duplicate GameBootstrap removed" 경고를 남김(의도된 중복 제거, 동작 정상) | Assets/_Game/Core/GameBootstrap.cs | 낮음 | 장면이 여러 개가 되면 전용 Boot 장면(한 번만 로드) 도입 검토 | 정보 |
 | KI-020 | PlayMode 테스트 실행 중 MCP 연결이 잠시 끊겨 "No Unity Editor instances found"가 나올 수 있음 → 잠시 후 get_test_job 재시도하면 결과 정상 수신 | Unity MCP | 낮음 | 반복되면 unity-mcp-recovery 스킬 사용 | 정보 |
 | KI-021 | adb `input tap`처럼 누르고 떼는 사이가 매우 짧은 탭으로 광부 고르기 창의 카드를 누르면, 창이 닫힌 뒤 같은 탭이 뒤의 빈 땅으로 처리되어 광맥 선택이 풀리고 광맥 창도 닫힘(배정 자체는 정상). 손가락이나 0.2초 누르기에서는 재현되지 않음 | Input/GestureRecognizer(손가락이 처음 보일 때 UI 위인지 확인) | 낮음 | STEP 064 실기기 확인에서 손가락으로 재확인. 재현되면 누를 때 UI 위였는지를 기억하도록 입력 보완 | 미해결 |
-| KI-022 | 덤프트럭을 사면 위쪽 바의 광석 최대치가 트럭 적재 칸만큼 늘어남(200 → 210 t). 위쪽 바는 '광석을 담을 수 있는 모든 저장소의 합'을 보여 주는데(STEP 044 결정) 트럭 짐칸도 저장소이기 때문. 광석이 사라지거나 늘지는 않음 | UI/Hud/HudController(TotalCapacity RawOre)·장비 저장소 | 낮음 | STEP 073(트럭 운반) 때 위쪽 바에 트럭 짐칸을 넣을지 개발자와 결정 | 정보 |
 | KI-023 | 운전원이 걸어가는 중이거나 장비 안에서 쉬는 중에 Recall하면, 장비는 그 자리에서 운전원을 기다렸다가 운전원이 타면 주차장으로 돌아감. 다만 운전원을 내리게(X) 하면 장비는 그 자리(광맥 옆 등)에 주차된 채 남음 — 광맥 창에서는 더 이상 이 장비가 보이지 않으므로, 다시 Send하면 이 장비가 가장 먼저 다시 쓰임. 광석·돈 손실은 없음 | Workers/EquipmentWorkController·EquipmentOperators | 낮음 | 장비 목록 창(차후 단계)에서 개별 장비의 운전원·귀환을 다룰 때 결정 | 정보 |
 
 ## 해결됨
 | ID | 내용 | 해결 단계 |
 |---|---|---|
+| KR-022 | 덤프트럭을 사면 위쪽 바 광석 최대치가 트럭 짐칸만큼 늘어남(200 → 210 t) → 위쪽 바는 광석 저장소만 합산(장비 연료통·짐칸 제외, 개발자 결정) | STEP 073 |
 | KR-001 | Active Input Handling = Both로 Android 빌드 경고 → Input System 전용으로 전환 | STEP 004 추가 정리 (2026-12-01), STEP 013 빌드에서 경고 미표시 확인 |
 | KR-002 | MCP for Unity 패키지가 git #main 추종 → 10.3.0 커밋으로 고정 | STEP 015 |
 | KR-003 | 장면 이동 후 EditorBuildSettings.asset에 옛 경로 잔존 → 새 경로로 저장 | STEP 014 |

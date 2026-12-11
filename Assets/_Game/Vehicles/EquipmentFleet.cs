@@ -90,6 +90,34 @@ namespace GoldMineFrontier.Vehicles
         public long FuelCapacityMilliliters(GameId equipmentId) =>
             TryGet(equipmentId, out EquipmentState e) ? _inventory.GetCapacity(e.TankStorageId, ResourceType.Fuel) : 0;
 
+        /// <summary>A truck's load (raw ore, kg; 0 for unknown equipment or a machine without a load space) — STEP 073.</summary>
+        public long LoadKilograms(GameId equipmentId) =>
+            TryGet(equipmentId, out EquipmentState e) ? _inventory.GetAmount(e.TankStorageId, ResourceType.RawOre) : 0;
+
+        /// <summary>Load space, kg (0 for a machine that carries nothing) — STEP 073.</summary>
+        public long LoadCapacityKilograms(GameId equipmentId) =>
+            TryGet(equipmentId, out EquipmentState e) ? _inventory.GetCapacity(e.TankStorageId, ResourceType.RawOre) : 0;
+
+        /// <summary>
+        /// True when the storage is a machine's own storage (fuel tank and truck bed) — STEP 073: the top bar leaves these out
+        /// of its ore total (developer decision).
+        /// </summary>
+        public bool IsMachineStorage(GameId storageId)
+        {
+            if (!storageId.IsValid)
+            {
+                return false;
+            }
+            foreach (GameId id in _ids)
+            {
+                if (_equipment.TryGet(id, out EquipmentState e) && e.TankStorageId == storageId)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Full durability of a model, fine units.</summary>
         public static long FullDurabilityFine(EquipmentDefinition model) => model.MaxDurability * DurabilityScale;
 

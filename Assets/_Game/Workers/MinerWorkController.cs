@@ -35,7 +35,7 @@ namespace GoldMineFrontier.Workers
         private enum Goal { None, ToSpot, ToHome, Stranded, ToMachine }
 
         /// <summary>Meters beside a machine where its operator gets in and out (STEP 072).</summary>
-        public const float DoorOffset = 1.8f;
+        public const float DoorOffset = 2.3f; // STEP 073: beside the machine body at its standard size (excavator 3.0 m wide)
 
         private EquipmentSpawner _machines;
 

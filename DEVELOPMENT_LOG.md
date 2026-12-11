@@ -640,3 +640,11 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 436/436 / PlayMode 142/142(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
 - Git: 완료 기록 커밋(`git log --grep "STEP 072"`), GitHub push
 - 다음 작업: STEP 073 덤프트럭 기본 Prefab
+
+## STEP 073 — TEST_PENDING (2026-12-11)
+
+덤프트럭 기본 Prefab. 개발자 결정: **누르면 작은 정보 창**, **트럭·굴착기 모두 선택 가능**, **트럭 속도는 카드 값 5 m/s 그대로**, **위쪽 바 광석 최대치에서 트럭 짐칸 제외**(KI-022 해결). Prefab: DumpTruck·Excavator에 SelectableObject·BoxCollider(Selectable 레이어)·NavMeshModifier(길찾기 지도에서 제외), 모습을 자식 Model로 묶어 WorldScale 표준 크기(트럭 2.6 × 3.0 × 7.0 m, 굴착기 3.0 × 3.2 × 5.0 m), 길찾기 반경 1.3·1.5, 회전 속도 트럭 200°/s·굴착기 120°/s. Vehicles: EquipmentView가 선택 정보(종류 Equipment·장비 ID)를 설정, EquipmentFleet.LoadKilograms·LoadCapacityKilograms·IsMachineStorage. Economy: Inventory.TotalAmount·TotalCapacity(종류, 뺄 저장소). UI: EquipmentInfoPanel·EquipmentInfoFormat(장비 정보 창 — 이름·상태·종류·운전원·연료·짐(트럭)/작업(굴착기)·내구도, 광맥 창과 같은 자리라 하나만 열림), HudController가 광석 합·최대치에서 장비 저장소 제외. Workers: 운전원 타는 문 위치 2.3 m(커진 장비 옆). 장면: SafeArea에 EquipmentPanel(480 × 500), HUD 루트에 EquipmentInfoPanel.
+문서: PROJECT_STRUCTURE(클래스·테스트 표, UI 폴더, HUD 구성), GAME_DESIGN(장비 선택 줄), DEVELOPMENT_RULES(33 — 광산 광석 저장량 표시는 장비 저장소 제외), KNOWN_ISSUES(KI-022 → 해결됨 KR-022).
+테스트: 컴파일 오류 0 / EditMode 439/439(신규 EquipmentInfoTests 3 — 장비 창 글자, 트럭 짐 = 장비 저장소·**위쪽 바 합계에서 짐칸·연료통 제외(210 → 200 t)**, 두 Prefab 표준 크기·선택·길찾기 제외·트럭이 더 빨리 돎) / PlayMode 144/144(신규 EquipmentSelectionTests 2 — 트럭 2대 구매 → 화면에서 누르면 **누른 그 트럭이 선택(완료 기준)** → 장비 창 Dump truck·Parked·None·160.0 / 160.0 L·0.00 / 10.00 t·100 / 100 → 다른 트럭으로 바뀜 → 광맥 창과 서로 바뀜 → X로 닫힘; 굴착기 선택·보낸 광맥 표시; 기존 굴착기·운전원 이동 테스트도 커진 크기로 통과) / 개발용 APK 빌드 성공(Builds/Android/step073_dev.apk) / 실기기(제가 화면을 찍어 확인, Galaxy A52s): 굴착기 1대·트럭 2대 구매($0) → 위쪽 바 Ore 0.00 / 200 t 그대로 → 주차장에 커진 주황 트럭 2대·노란 굴착기 → 트럭을 누르니 하늘색 선택 표시·"Basic Dump Truck" 창(Parked·Dump truck·None·160.0 / 160.0 L·0.00 / 10.00 t·100 / 100) → 굴착기를 누르니 "Basic Excavator" 창(Excavator·240.0 / 240.0 L·Work None), 로그 "Selected Equipment ... (Equipment#3)", 오류 로그 없음. 빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 073"`), GitHub push
+- 다음 작업: 개발자 확인 → "확인완료" 후 STEP 073 COMPLETED → STEP 074

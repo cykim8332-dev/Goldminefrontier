@@ -1,6 +1,7 @@
 using System;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Economy;
+using GoldMineFrontier.Vehicles;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -42,6 +43,7 @@ namespace GoldMineFrontier.UI
         private long? _gold;
         private long? _ore;
         private long? _oreCapacity;
+        private Func<GameId, bool> _skipMachines;
         private bool? _paused;
         private float _speed = -1f;
 
@@ -92,8 +94,11 @@ namespace GoldMineFrontier.UI
             Inventory inventory = InventorySystem.Current != null ? InventorySystem.Current.Inventory : null;
             SetIfChanged(ref _gold, inventory != null ? inventory.TotalAmount(ResourceType.Gold) : (long?)null, _goldText,
                 v => HudFormat.GoldText(v));
-            long? ore = inventory != null ? inventory.TotalAmount(ResourceType.RawOre) : (long?)null;
-            long? oreCapacity = inventory != null ? inventory.TotalCapacity(ResourceType.RawOre) : (long?)null;
+            // STEP 073 (developer decision, KI-022): ore storages only — truck beds and machine tanks are left out.
+            EquipmentFleet fleet = VehicleSystem.Current != null ? VehicleSystem.Current.Fleet : null;
+            Func<GameId, bool> skip = fleet != null ? _skipMachines ?? (_skipMachines = id => VehicleSystem.Current != null && VehicleSystem.Current.Fleet != null && VehicleSystem.Current.Fleet.IsMachineStorage(id)) : null;
+            long? ore = inventory != null ? inventory.TotalAmount(ResourceType.RawOre, skip) : (long?)null;
+            long? oreCapacity = inventory != null ? inventory.TotalCapacity(ResourceType.RawOre, skip) : (long?)null;
             if (ore != _ore || oreCapacity != _oreCapacity)
             {
                 _ore = ore;

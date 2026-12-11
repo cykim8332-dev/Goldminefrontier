@@ -160,6 +160,37 @@ namespace GoldMineFrontier.Economy
             return total;
         }
 
+        /// <summary>
+        /// STEP 073: total of one resource, leaving out the storages <paramref name="skip"/> names (the top bar leaves out machine
+        /// tanks and truck beds — developer decision).
+        /// </summary>
+        public long TotalAmount(ResourceType type, Func<GameId, bool> skip)
+        {
+            long total = 0;
+            foreach (Storage s in _storages)
+            {
+                if ((skip == null || !skip(s.Id)) && s.Amount.TryGetValue(type, out long a))
+                {
+                    total += a;
+                }
+            }
+            return total;
+        }
+
+        /// <summary>STEP 073: total capacity of one resource, leaving out the storages <paramref name="skip"/> names.</summary>
+        public long TotalCapacity(ResourceType type, Func<GameId, bool> skip)
+        {
+            long total = 0;
+            foreach (Storage s in _storages)
+            {
+                if ((skip == null || !skip(s.Id)) && s.Capacity.TryGetValue(type, out long c))
+                {
+                    total += c;
+                }
+            }
+            return total;
+        }
+
         /// <summary>True if this transaction was already applied (or is too old to accept).</summary>
         public bool IsProcessed(GameId transactionId) => _transactions.Contains(transactionId.Value);
 
