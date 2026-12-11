@@ -115,7 +115,7 @@ namespace GoldMineFrontier.UI
             {
                 return;
             }
-            if (_picker.IsOpen && _picker.VeinId == _shownVein)
+            if (_picker.IsOpen && _picker.VeinId == _shownVein && !_picker.IsOperatorMode)
             {
                 _picker.Close(); // second tap closes
             }

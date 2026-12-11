@@ -53,6 +53,24 @@ namespace GoldMineFrontier.Workers
 
         public GrowthRules Rules => _rules;
 
+        /// <summary>
+        /// STEP 072: the operator of a machine (set by the worker system; null = machines have no operators). Ore an excavator digs
+        /// goes to its operator's record, with <see cref="GrowthRules.OperatorExperiencePercent"/>% of a miner's experience.
+        /// </summary>
+        public Func<GameId, GameId> OperatorOf { get; set; }
+
+        /// <summary>Credits ore dug by a machine to its operator while Driving (public for tests). Returns the kilograms credited.</summary>
+        public long CreditOperator(GameId equipmentId, long kilograms)
+        {
+            GameId op = OperatorOf != null ? OperatorOf(equipmentId) : GameId.None;
+            if (kilograms <= 0 || !op.IsValid || _activities.Get(op) != MinerActivity.Driving || !_roster.Contains(op))
+            {
+                return 0;
+            }
+            Reward(op, kilograms, _rules.OperatorExperiencePercent);
+            return kilograms;
+        }
+
         public void Dispose()
         {
             _events?.Unsubscribe<VeinChangedEvent>(OnVeinChanged);
@@ -126,13 +144,14 @@ namespace GoldMineFrontier.Workers
             {
                 if (_shares[i] > 0)
                 {
-                    Reward(_team[i], _shares[i], mentor);
+                    bool apprentice = mentor && _roster.TryGet(_team[i], out WorkerState w) && _rules.IsApprentice(w.Stats.Skill);
+                    Reward(_team[i], _shares[i], apprentice ? _rules.ApprenticeExperiencePercent : Percent);
                 }
             }
             return kilograms;
         }
 
-        private void Reward(GameId id, long kilograms, bool mentorOnVein)
+        private void Reward(GameId id, long kilograms, long percent)
         {
             if (!_roster.TryGet(id, out WorkerState worker))
             {
@@ -140,7 +159,6 @@ namespace GoldMineFrontier.Workers
             }
             _roster.TryAddMined(id, kilograms);
 
-            long percent = mentorOnVein && _rules.IsApprentice(worker.Stats.Skill) ? _rules.ApprenticeExperiencePercent : Percent;
             _fineExperience.TryGetValue(id, out long fine);
             fine += kilograms * _rules.ExperiencePerTon * percent;
             long points = fine / (KilogramsPerTon * Percent);
@@ -164,7 +182,15 @@ namespace GoldMineFrontier.Workers
         private void OnVeinChanged(VeinChangedEvent e)
         {
             // STEP 071: ore dug by an excavator is not the miners' work (developer decision: miners get only their own share).
-            if (e.Change == VeinChange.OreTaken && !e.EquipmentId.IsValid)
+            if (e.Change != VeinChange.OreTaken)
+            {
+                return;
+            }
+            if (e.EquipmentId.IsValid)
+            {
+                CreditOperator(e.EquipmentId, e.AmountKilograms); // STEP 072: the excavator's ore goes to its operator
+            }
+            else
             {
                 Credit(e.VeinId, e.AmountKilograms);
             }

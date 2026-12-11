@@ -38,6 +38,37 @@ namespace GoldMineFrontier.UI
             }
         }
 
+        public const string NeedsOperator = "Needs operator";
+        public const string OperatorWalking = "Operator walking";
+        public const string OperatorResting = "Operator resting";
+
+        /// <summary>
+        /// STEP 072: the status with its operator (developer decision: a machine works only with its operator aboard and Driving) —
+        /// "Needs operator" with no operator, "Operator walking" until it gets in, "Operator resting" while it rests inside; broken or
+        /// out of fuel wins; otherwise as <see cref="StatusText(bool, EquipmentWorkState, long)"/>.
+        /// </summary>
+        public static string StatusText(bool hasExcavator, EquipmentWorkState state, long kilogramsPerHour, bool hasOperator, bool operatorAboard,
+            MinerActivity operatorActivity)
+        {
+            if (!hasExcavator || state == EquipmentWorkState.Broken || state == EquipmentWorkState.OutOfFuel)
+            {
+                return StatusText(hasExcavator, state, kilogramsPerHour);
+            }
+            if (!hasOperator)
+            {
+                return NeedsOperator;
+            }
+            if (!operatorAboard)
+            {
+                return OperatorWalking;
+            }
+            if (operatorActivity == MinerActivity.Resting)
+            {
+                return OperatorResting;
+            }
+            return StatusText(true, state, kilogramsPerHour);
+        }
+
         /// <summary>Why "Send" is not possible, for the vein window's result line (null when it is).</summary>
         public static string RefusalText(EquipmentJobResult result)
         {

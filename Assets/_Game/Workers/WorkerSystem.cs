@@ -81,6 +81,9 @@ namespace GoldMineFrontier.Workers
         /// <summary>Excavator vein jobs (STEP 071; null when the scene has no VehicleSystem). After loading call its ResetToVeins.</summary>
         public EquipmentJobs EquipmentJobs { get; private set; }
 
+        /// <summary>Machine operators (STEP 072; null when the scene has no VehicleSystem). After loading call its ResetToRoster.</summary>
+        public EquipmentOperators Operators { get; private set; }
+
         public string SystemName => "Workers";
 
         public int InitOrder => SystemInitOrder.DependentDomains;
@@ -181,6 +184,13 @@ namespace GoldMineFrontier.Workers
             if (vehicles != null && vehicles.Fleet != null && vehicles.Models != null)
             {
                 EquipmentJobs = new EquipmentJobs(MiningSystem.Current.Veins, vehicles.Fleet, vehicles.Models, bootstrap.Events);
+                // STEP 072 (developer decisions): a machine works only with its operator aboard, at the operator's technique.
+                Operators = new EquipmentOperators(vehicles.Fleet, Roster, Activities, Jobs, Payroll.IsUnpaid, bootstrap.Events);
+                Dismissal.AddLinks(new EquipmentOperatorLinks(Operators, vehicles.Fleet));
+                Jobs.IsOperator = Operators.IsOperator;
+                Fatigue.IsOperator = Operators.IsOperator;
+                Growth.OperatorOf = Operators.OperatorOf;
+                EquipmentJobs.OperatorPermille = OperatorPermilleOf;
                 if (MiningSystem.Current.Production != null)
                 {
                     // Developer decision (STEP 071): an excavator digs beside the miners while it is Working at its vein.
@@ -206,6 +216,8 @@ namespace GoldMineFrontier.Workers
             }
             EquipmentJobs?.Dispose();
             EquipmentJobs = null;
+            Operators?.Dispose();
+            Operators = null;
             Fatigue?.Dispose();
             Fatigue = null;
             Jobs?.Dispose();
@@ -246,6 +258,24 @@ namespace GoldMineFrontier.Workers
             // STEP 066: a tired miner is slower (developer decision: from 50% fatigue down to -30% at 100%).
             int speed = Fatigue != null ? Fatigue.Rules.SpeedPermille(worker.Fatigue) : 1000;
             return new MinerPower(WorkerAbility.MiningEfficiency(Rules, worker.Stats) * speed / 1000, worker.Stats.Strength);
+        }
+
+        // How well a machine's operator drives it now (STEP 072): 0 unless aboard and Driving; card technique efficiency × fatigue speed.
+        private int OperatorPermilleOf(GameId equipmentId)
+        {
+            VehicleSystem vehicles = VehicleSystem.Current;
+            if (Operators == null || vehicles == null || vehicles.Fleet == null || !vehicles.Fleet.TryGet(equipmentId, out EquipmentState machine)
+                || !vehicles.Models.TryGetStats(machine.DefinitionId, out EquipmentStats stats))
+            {
+                return 0;
+            }
+            GameId op = Operators.OperatorOf(equipmentId);
+            if (!op.IsValid || Activities.Get(op) != MinerActivity.Driving || !Roster.TryGet(op, out WorkerState worker) || !worker.Stats.IsValid)
+            {
+                return 0;
+            }
+            int speed = Fatigue != null ? Fatigue.Rules.SpeedPermille(worker.Fatigue) : 1000;
+            return stats.OperatorPermille(worker.Stats.Technique) * speed / 1000;
         }
 
         /// <summary>A new, never-used hiring candidate id (STEP 055).</summary>

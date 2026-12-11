@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using GoldMineFrontier.AI;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Mining;
+using GoldMineFrontier.Vehicles;
 using UnityEngine;
 
 namespace GoldMineFrontier.Workers
@@ -31,7 +32,12 @@ namespace GoldMineFrontier.Workers
         private readonly List<MinerView> _miners = new List<MinerView>();
 
         // Stranded = could not walk home; waits where it is until it gets a job (no retry every frame).
-        private enum Goal { None, ToSpot, ToHome, Stranded }
+        private enum Goal { None, ToSpot, ToHome, Stranded, ToMachine }
+
+        /// <summary>Meters beside a machine where its operator gets in and out (STEP 072).</summary>
+        public const float DoorOffset = 1.8f;
+
+        private EquipmentSpawner _machines;
 
         public MinerSpawner Spawner => _spawner;
 
@@ -60,7 +66,7 @@ namespace GoldMineFrontier.Workers
             _miners.AddRange(_spawner.Miners);
             foreach (MinerView miner in _miners)
             {
-                if (miner != null && miner.isActiveAndEnabled && miner.Mover.IsReady)
+                if (miner != null && miner.isActiveAndEnabled && (miner.IsRiding || miner.Mover.IsReady))
                 {
                     StepMiner(miner, workers.Activities, workers.Jobs);
                 }
@@ -91,6 +97,29 @@ namespace GoldMineFrontier.Workers
             CharacterMover mover = miner.Mover;
             MinerActivity activity = activities.Get(id);
             _goals.TryGetValue(id, out Goal goal);
+
+            // STEP 072: operators walk to their machine, ride inside it, and get out beside it when they lose the seat.
+            EquipmentOperators operators = WorkerSystem.Current != null ? WorkerSystem.Current.Operators : null;
+            GameId machine = operators != null ? operators.FindMachineOf(id) : GameId.None;
+            if (miner.IsRiding)
+            {
+                if (machine.IsValid && operators.IsAboard(id) && TryGetMachine(machine, out EquipmentView seat))
+                {
+                    miner.transform.position = seat.transform.position; // rides along
+                    return;
+                }
+                GetOut(miner, machine);
+                activity = activities.Get(id);
+                if (!miner.Mover.IsReady)
+                {
+                    return;
+                }
+            }
+            if (machine.IsValid)
+            {
+                StepOperator(miner, machine, activity, goal, activities, operators);
+                return;
+            }
 
             if (jobs.TryGetJob(id, out GameId veinId, out int spot))
             {
@@ -206,6 +235,124 @@ namespace GoldMineFrontier.Workers
             jobs.TryCancel(miner.WorkerId);
             GameLog.Warning(LogCategory, miner.name + " " + reason + "; the job was cancelled.", miner);
         }
+
+        // ---------- STEP 072: operators ----------
+
+        private readonly Dictionary<GameId, GameId> _seats = new Dictionary<GameId, GameId>();
+
+        private void StepOperator(MinerView miner, GameId machine, MinerActivity activity, Goal goal, MinerActivities activities,
+            EquipmentOperators operators)
+        {
+            GameId id = miner.WorkerId;
+            CharacterMover mover = miner.Mover;
+            switch (activity)
+            {
+                case MinerActivity.Idle:
+                    if (activities.TryChange(id, MinerActivity.Moving) == MinerActivityResult.Success)
+                    {
+                        WalkToMachine(miner, machine, operators);
+                    }
+                    break;
+                case MinerActivity.Moving:
+                    if (goal != Goal.ToMachine || mover.State == MoveState.Idle || MachineMovedAway(miner, machine))
+                    {
+                        WalkToMachine(miner, machine, operators);
+                    }
+                    else if (mover.State == MoveState.Arrived)
+                    {
+                        _goals.Remove(id);
+                        if (activities.TryChange(id, MinerActivity.Driving) == MinerActivityResult.Success)
+                        {
+                            GetIn(miner, machine);
+                        }
+                        else
+                        {
+                            operators.TryRelease(machine); // unpaid on arrival: no seat for it
+                        }
+                    }
+                    else if (mover.State == MoveState.Failed)
+                    {
+                        _goals.Remove(id);
+                        mover.Stop();
+                        activities.Stop(id);
+                        operators.TryRelease(machine);
+                        GameLog.Warning(LogCategory, miner.name + " cannot reach its machine (" + mover.Failure + "); it was taken off the seat.", miner);
+                    }
+                    break;
+                case MinerActivity.Driving:
+                case MinerActivity.Resting:
+                    GetIn(miner, machine); // loaded aboard (or got in before this controller saw it)
+                    break;
+            }
+        }
+
+        private void WalkToMachine(MinerView miner, GameId machine, EquipmentOperators operators)
+        {
+            if (!TryGetMachine(machine, out EquipmentView seat))
+            {
+                return; // the machine is not in the scene yet; try again next frame
+            }
+            MoveFailure failure = miner.Mover.MoveTo(DoorPosition(seat));
+            if (failure != MoveFailure.None)
+            {
+                _goals.Remove(miner.WorkerId);
+                miner.Mover.Stop();
+                WorkerSystem.Current?.Activities?.Stop(miner.WorkerId);
+                operators.TryRelease(machine);
+                GameLog.Warning(LogCategory, miner.name + " cannot walk to its machine (" + failure + "); it was taken off the seat.", miner);
+                return;
+            }
+            _goals[miner.WorkerId] = Goal.ToMachine;
+        }
+
+        private bool MachineMovedAway(MinerView miner, GameId machine)
+        {
+            return TryGetMachine(machine, out EquipmentView seat) && Flat(miner.Mover.Destination, DoorPosition(seat)) > 1f;
+        }
+
+        private void GetIn(MinerView miner, GameId machine)
+        {
+            if (miner.IsRiding || !TryGetMachine(machine, out EquipmentView seat))
+            {
+                return;
+            }
+            miner.SetRiding(true, seat.transform.position);
+            _seats[miner.WorkerId] = machine;
+            _goals.Remove(miner.WorkerId);
+        }
+
+        private void GetOut(MinerView miner, GameId machine)
+        {
+            GameId last = machine.IsValid ? machine : (_seats.TryGetValue(miner.WorkerId, out GameId seatId) ? seatId : GameId.None);
+            Vector3 door = TryGetMachine(last, out EquipmentView seat) ? DoorPosition(seat) : miner.transform.position;
+            miner.SetRiding(false, door);
+            _seats.Remove(miner.WorkerId);
+            _goals.Remove(miner.WorkerId);
+        }
+
+        private bool TryGetMachine(GameId machine, out EquipmentView view)
+        {
+            view = null;
+            if (!machine.IsValid)
+            {
+                return false;
+            }
+            if (_machines == null)
+            {
+                _machines = FindAnyObjectByType<EquipmentSpawner>();
+            }
+            return _machines != null && _machines.TryGetView(machine, out view);
+        }
+
+        /// <summary>Where an operator gets in and out: beside the machine (its right side), snapped to the walkable map.</summary>
+        public static Vector3 DoorPosition(EquipmentView machine)
+        {
+            Vector3 door = machine.transform.position + machine.transform.right * DoorOffset;
+            NavMap map = NavMap.Current;
+            return map != null && map.TrySnap(door, out Vector3 walkable) ? walkable : door;
+        }
+
+        private static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
         private static bool IsNear(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).sqrMagnitude <= HomeRadius * HomeRadius;
 

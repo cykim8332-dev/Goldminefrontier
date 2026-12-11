@@ -43,6 +43,12 @@ namespace GoldMineFrontier.Workers
 
         public FatigueRules Rules => _rules;
 
+        /// <summary>
+        /// STEP 072: true for a miner with a driver seat (set by the worker system). A tired operator rests inside its machine and
+        /// drives again when rested.
+        /// </summary>
+        public Func<GameId, bool> IsOperator { get; set; }
+
         public void Dispose()
         {
             _events?.Unsubscribe<GameMinutePassedEvent>(OnMinutePassed);
@@ -108,7 +114,7 @@ namespace GoldMineFrontier.Workers
                 }
             }
 
-            if (activity == MinerActivity.Mining && next >= _rules.RestAt * FatigueRules.Scale)
+            if ((activity == MinerActivity.Mining || activity == MinerActivity.Driving) && next >= _rules.RestAt * FatigueRules.Scale)
             {
                 if (_activities.TryChange(id, MinerActivity.Resting) == MinerActivityResult.Success)
                 {
@@ -118,8 +124,9 @@ namespace GoldMineFrontier.Workers
             else if (activity == MinerActivity.Resting && next <= _rules.ResumeAt * FatigueRules.Scale)
             {
                 // Back to work right where it rested; with no job left it is simply Idle (and walks back, scene side).
-                MinerActivity back = _jobs.TryGetJob(id, out _, out _) ? MinerActivity.Mining : MinerActivity.Idle;
-                if (_activities.TryChange(id, back) == MinerActivityResult.Success && back == MinerActivity.Mining)
+                bool operating = IsOperator != null && IsOperator(id);
+                MinerActivity back = operating ? MinerActivity.Driving : _jobs.TryGetJob(id, out _, out _) ? MinerActivity.Mining : MinerActivity.Idle;
+                if (_activities.TryChange(id, back) == MinerActivityResult.Success && back != MinerActivity.Idle)
                 {
                     GameLog.Info(LogCategory, "Miner " + id + " rested (fatigue " + worker.Fatigue + "%) and mines again.");
                 }

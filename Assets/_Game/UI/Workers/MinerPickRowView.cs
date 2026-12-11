@@ -57,13 +57,22 @@ namespace GoldMineFrontier.UI
 
         public void Show(WorkerState worker, int miningPermille, MinerActivity activity, AssignResult check, string currentVeinName, Action<GameId> onPick)
         {
+            Show(worker, HireFormat.MiningText(miningPermille), activity, check == AssignResult.Success, JobFormat.PickNote(check, activity, currentVeinName), onPick);
+        }
+
+        /// <summary>
+        /// Shows a miner with any value text (mining efficiency for a vein; STEP 072: "TEC 45 · 104%" for a machine seat) and its
+        /// note (status when available, otherwise the reason).
+        /// </summary>
+        public void Show(WorkerState worker, string valueText, MinerActivity activity, bool available, string note, Action<GameId> onPick)
+        {
             if (!gameObject.activeSelf)
             {
                 gameObject.SetActive(true);
             }
             WorkerId = worker.Id;
             _onPick = onPick;
-            IsAvailable = check == AssignResult.Success;
+            IsAvailable = available;
             Color type = HireFormat.TypeColor(worker.DefinitionId);
             if (_portrait != null)
             {
@@ -71,8 +80,8 @@ namespace GoldMineFrontier.UI
             }
             SetText(_initialsText, HireFormat.Initials(worker.Name));
             SetText(_nameText, worker.Name);
-            SetText(_miningText, HireFormat.MiningText(miningPermille));
-            SetText(_noteText, JobFormat.PickNote(check, activity, currentVeinName));
+            SetText(_miningText, valueText);
+            SetText(_noteText, note);
             if (_noteText != null)
             {
                 _noteText.color = IsAvailable ? CrewFormat.ActivityColor(activity) : NoteColor;

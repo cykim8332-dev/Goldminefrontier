@@ -142,7 +142,8 @@ namespace GoldMineFrontier.UI
         {
             SetText(_titleText, vein.DisplayName);
             SetText(_gradeText, VeinInfoFormat.GradeText(vein.Grade));
-            SetText(_hardnessText, VeinInfoFormat.LevelText(vein.RockHardness, Data.OreVeinDefinition.MaxHardness));
+            SetText(_hardnessText, VeinInfoFormat.LevelsText(vein.RockHardness, Data.OreVeinDefinition.MaxHardness,
+                vein.MiningDifficulty, Data.OreVeinDefinition.MaxDifficulty)); // STEP 072: one line "Hard · Diff"
             SetText(_difficultyText, VeinInfoFormat.LevelText(vein.MiningDifficulty, Data.OreVeinDefinition.MaxDifficulty));
         }
 

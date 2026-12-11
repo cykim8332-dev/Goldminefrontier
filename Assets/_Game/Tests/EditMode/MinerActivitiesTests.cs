@@ -132,8 +132,9 @@ namespace GoldMineFrontier.Tests.EditMode
             // STEP 066 developer decision: a tired miner rests at its spot and mines again from there.
             Assert.IsTrue(MinerActivities.IsAllowed(MinerActivity.Mining, MinerActivity.Resting));
             Assert.IsTrue(MinerActivities.IsAllowed(MinerActivity.Resting, MinerActivity.Mining));
-            Assert.IsFalse(MinerActivities.IsAllowed(MinerActivity.Driving, MinerActivity.Resting), "no rest at the wheel");
-            Assert.IsFalse(MinerActivities.IsAllowed(MinerActivity.Resting, MinerActivity.Driving));
+            // STEP 072 developer decision: a tired operator rests inside its machine and drives again from there.
+            Assert.IsTrue(MinerActivities.IsAllowed(MinerActivity.Driving, MinerActivity.Resting), "rests inside the machine");
+            Assert.IsTrue(MinerActivities.IsAllowed(MinerActivity.Resting, MinerActivity.Driving));
 
             // Random requests for many miners: each miner's announced changes form one unbroken chain (never two at once).
             var random = new System.Random(63);

@@ -37,3 +37,4 @@ MonoBehaviour:
   _mentorSkill: 70
   _apprenticeBelowSkill: 50
   _apprenticeExperiencePercent: 200
+  _operatorExperiencePercent: 50

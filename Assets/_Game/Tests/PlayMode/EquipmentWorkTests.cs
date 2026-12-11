@@ -18,6 +18,9 @@ namespace GoldMineFrontier.Tests.PlayMode
     /// at its parking spot; the vein window's Excavator line sends it (developer decision), it drives along the map at its card
     /// speed, digs only once it arrived (Working), the shown rate matches, ore reaches the storage; Recall drives it back to a
     /// parking spot (Parked). The Send button is grey while there is no free excavator.
+    /// STEP 072: it waits for its operator ("Needs operator"); "Pick" on the Operator line opens the picker in operator mode, the
+    /// miner walks over, gets in and rides along, the machine drives and digs, the ore goes on the operator's record, and back at
+    /// the parking spot the operator gets out.
     /// (굴착기 장면 통합: 구매 → 주차장에 나타남, 광맥 창 Send → 길 따라 이동 → 도착 후 채굴 → Recall → 주차)
     /// </summary>
     public class EquipmentWorkTests
@@ -25,6 +28,8 @@ namespace GoldMineFrontier.Tests.PlayMode
         private EquipmentSpawner _spawner;
         private EquipmentWorkController _controller;
         private VeinExcavatorView _line;
+        private VeinOperatorView _seatLine;
+        private MinerPickerPanel _picker;
         private SelectionController _selection;
         private EquipmentFleet _fleet;
         private GameId _veinB;
@@ -38,10 +43,14 @@ namespace GoldMineFrontier.Tests.PlayMode
             _spawner = Object.FindAnyObjectByType<EquipmentSpawner>();
             _controller = Object.FindAnyObjectByType<EquipmentWorkController>();
             _line = Object.FindAnyObjectByType<VeinExcavatorView>();
+            _seatLine = Object.FindAnyObjectByType<VeinOperatorView>();
+            _picker = Object.FindAnyObjectByType<MinerPickerPanel>(FindObjectsInactive.Include);
             _selection = Object.FindAnyObjectByType<SelectionController>();
             Assert.IsNotNull(_spawner, "equipment spawner in the scene");
             Assert.IsNotNull(_controller, "equipment controller in the scene");
             Assert.IsNotNull(_line, "excavator line in the vein window");
+            Assert.IsNotNull(_seatLine, "operator line in the vein window");
+            Assert.IsNotNull(_picker, "miner picker");
             _fleet = VehicleSystem.Current.Fleet;
             _veinB = MiningSystem.Current.Veins.FindBySite("test_b");
             GameTimeSystem.Current.SetSpeed(3f);
@@ -117,7 +126,44 @@ namespace GoldMineFrontier.Tests.PlayMode
             _line.ActionButton.onClick.Invoke();
             Assert.AreEqual(_veinB, MiningSystem.Current.Veins.FindVeinOfEquipment(ex), "sent to vein B");
             yield return null;
-            Assert.AreEqual(EquipmentWorkState.Moving, Machine(ex).WorkState, "drives to the vein");
+            // STEP 072: no operator yet: it waits at the parking spot.
+            Assert.AreEqual(EquipmentWorkState.Parked, Machine(ex).WorkState, "no operator: stays parked");
+            Assert.AreEqual("Needs operator", _line.StatusText.text);
+            Assert.AreEqual("None", _seatLine.SeatText.text);
+            Assert.AreEqual("Pick", _seatLine.PickText.text);
+            Assert.IsFalse(_seatLine.ReleaseButton.interactable);
+            var seatButton = (RectTransform)_seatLine.PickButton.transform;
+            Assert.LessOrEqual(seatButton.rect.height, ((RectTransform)seatButton.parent).rect.height + 0.5f, "the Pick button stays inside its line");
+
+            WorkerSystem workers = WorkerSystem.Current;
+            Assert.AreEqual(HireResult.Success, workers.Hiring.TryHire(workers.Market.Candidates[0].Id, out GameId op));
+            _seatLine.PickButton.onClick.Invoke();
+            Assert.IsTrue(_picker.IsOpen && _picker.IsOperatorMode, "Pick opens the picker for the operator");
+            Assert.AreEqual(ex, _picker.EquipmentId);
+            yield return null;
+            StringAssert.StartsWith("Operator for ", _picker.TitleText.text);
+            Assert.IsTrue(_picker.Rows[0].IsAvailable);
+            StringAssert.StartsWith("TEC ", _picker.Rows[0].MiningText.text);
+            Assert.AreEqual(OperatorResult.Success, _picker.PickOperator(op));
+            Assert.IsFalse(_picker.IsOpen, "closes after picking");
+            Assert.AreEqual(op, workers.Operators.OperatorOf(ex));
+            Assert.AreEqual(AssignResult.Busy, workers.Jobs.Check(op, _veinB), "an operator takes no vein job");
+            yield return null;
+            yield return null;
+            StringAssert.EndsWith("Walking", _seatLine.SeatText.text);
+            Assert.AreEqual("Operator walking", _line.StatusText.text);
+            Assert.AreEqual(EquipmentWorkState.Parked, Machine(ex).WorkState, "waits for its operator");
+
+            yield return WaitFor(() => workers.Activities.Get(op) == MinerActivity.Driving, 30f);
+            Assert.AreEqual(MinerActivity.Driving, workers.Activities.Get(op), "walked over and got in");
+            MinerView minerView = System.Array.Find(Object.FindObjectsByType<MinerView>(FindObjectsSortMode.None), m => m.WorkerId == op);
+            Assert.IsNotNull(minerView);
+            yield return null;
+            Assert.IsTrue(minerView.IsRiding, "rides inside the machine");
+            Assert.AreEqual("Change", _seatLine.PickText.text);
+            Assert.IsTrue(_seatLine.ReleaseButton.interactable);
+            yield return WaitFor(() => Machine(ex).WorkState == EquipmentWorkState.Moving, 5f);
+            Assert.AreEqual(EquipmentWorkState.Moving, Machine(ex).WorkState, "drives to the vein with its operator");
             Assert.AreEqual(MoveState.Moving, view.Mover.State);
             Assert.AreEqual("On the way", _line.StatusText.text);
             Assert.AreEqual("Recall", _line.ActionText.text);
@@ -133,10 +179,14 @@ namespace GoldMineFrontier.Tests.PlayMode
             yield return null;
             StringAssert.StartsWith("Digging ", _line.StatusText.text);
             Assert.Greater(MiningSystem.Current.Production.EquipmentRate(VeinB), 0);
+            Assert.Less(Flat(minerView.transform.position, view.transform.position), 0.5f, "the operator rode along");
 
             yield return WaitFor(() => MiningSystem.Current.Production.MinedKilograms > oreBefore + 50, 20f);
             Assert.Greater(MiningSystem.Current.Production.MinedKilograms, oreBefore + 50, "done criterion: the excavator produces ore");
             Assert.AreEqual(VeinB.ProducedKilograms, MiningSystem.Current.Production.MinedKilograms - oreBefore, "all of it from vein B");
+            Assert.IsTrue(workers.Roster.TryGet(op, out WorkerState driver));
+            Assert.AreEqual(VeinB.ProducedKilograms, driver.MinedKilograms, "the excavator's ore is on its operator's record");
+            Assert.Greater(driver.Experience, 0, "and gives it experience");
 
             _line.ActionButton.onClick.Invoke(); // Recall
             Assert.IsFalse(VeinB.HasEquipment);
@@ -148,6 +198,45 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.Less(Flat(view.transform.position, new Vector3(Machine(ex).X, 0f, Machine(ex).Z)), 0.5f, "at its parking spot");
             Assert.AreEqual(9f, Machine(ex).Z, 0.01f, "a parking spot (row z = 9)");
             Assert.AreEqual(dug, VeinB.ProducedKilograms, "no digging after the recall");
+            yield return WaitFor(() => !workers.Operators.OperatorOf(ex).IsValid, 5f);
+            Assert.IsFalse(workers.Operators.OperatorOf(ex).IsValid, "back home, the operator gets out");
+            yield return null;
+            Assert.IsFalse(minerView.IsRiding, "walks again");
+            Assert.AreNotEqual(MinerActivity.Driving, workers.Activities.Get(op));
+        }
+
+        [UnityTest]
+        public IEnumerator ReleasingTheOperator_OnTheWay_StopsTheMachine_AndTheMinerGetsOut()
+        {
+            OreVeinView veinView = GameObject.Find("TestMine/OreVeins/Vein_TestB").GetComponent<OreVeinView>();
+            veinView.Link();
+            _selection.SetSelection(veinView.GetComponent<SelectableObject>());
+            Assert.AreEqual(BuyResult.Success, VehicleSystem.Current.Purchase.TryBuy("equipment.excavator_basic", out GameId ex));
+            WorkerSystem workers = WorkerSystem.Current;
+            Assert.AreEqual(HireResult.Success, workers.Hiring.TryHire(workers.Market.Candidates[0].Id, out GameId op));
+            yield return null;
+            yield return null;
+            Assert.AreEqual(EquipmentJobResult.Success, workers.EquipmentJobs.TrySend(_veinB, ex));
+            Assert.AreEqual(OperatorResult.Success, workers.Operators.TryAssign(ex, op));
+            yield return WaitFor(() => Machine(ex).WorkState == EquipmentWorkState.Moving, 40f);
+            Assert.AreEqual(EquipmentWorkState.Moving, Machine(ex).WorkState, "got in and drives");
+            Assert.IsTrue(_spawner.TryGetView(ex, out EquipmentView view));
+            yield return WaitFor(() => Flat(view.transform.position, new Vector3(4f, 0f, 9f)) > 1.5f, 10f);
+
+            yield return null;
+            _seatLine.ReleaseButton.onClick.Invoke(); // X
+            Assert.IsFalse(workers.Operators.OperatorOf(ex).IsValid);
+            Assert.AreEqual(MinerActivity.Idle, workers.Activities.Get(op), "out of the seat");
+            yield return null;
+            yield return null;
+            Assert.AreEqual(EquipmentWorkState.Parked, Machine(ex).WorkState, "no driver: stops where it is");
+            Vector3 stopped = view.transform.position;
+            MinerView minerView = System.Array.Find(Object.FindObjectsByType<MinerView>(FindObjectsSortMode.None), m => m.WorkerId == op);
+            Assert.IsFalse(minerView.IsRiding, "got out");
+            Assert.AreEqual("Needs operator", _line.StatusText.text);
+            yield return new WaitForSeconds(1f);
+            Assert.Less(Flat(view.transform.position, stopped), 0.05f, "stays put without a driver");
+            Assert.AreEqual(_veinB, MiningSystem.Current.Veins.FindVeinOfEquipment(ex), "keeps its job; a new operator drives on");
         }
 
         private OreVeinState VeinB

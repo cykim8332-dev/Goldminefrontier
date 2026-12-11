@@ -91,7 +91,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual("Mining", _panel.StatusText.text);
             Assert.AreEqual("800.00 / 800.00 t", _panel.RemainingText.text);
             Assert.AreEqual("4 g/t", _panel.GradeText.text);
-            Assert.AreEqual("3 / 10", _panel.HardnessText.text);
+            Assert.AreEqual("3 / 10 · 3 / 10", _panel.HardnessText.text);
             Assert.AreEqual("3 / 10", _panel.DifficultyText.text);
             Assert.AreEqual("0 / 3", _panel.WorkersText.text);
             Assert.AreEqual("0.00 t", _panel.ProducedText.text);
@@ -102,7 +102,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual("Test Vein B", _panel.TitleText.text);
             Assert.AreEqual("500.00 / 500.00 t", _panel.RemainingText.text);
             Assert.AreEqual("9 g/t", _panel.GradeText.text);
-            Assert.AreEqual("6 / 10", _panel.HardnessText.text);
+            Assert.AreEqual("6 / 10 · 5 / 10", _panel.HardnessText.text);
             Assert.AreEqual("5 / 10", _panel.DifficultyText.text);
             Assert.AreEqual("0 / 2", _panel.WorkersText.text);
 

@@ -82,7 +82,12 @@ namespace GoldMineFrontier.UI
                 state = machine.WorkState;
             }
             long rate = MiningSystem.Current.Production != null ? MiningSystem.Current.Production.EquipmentRate(vein) : 0;
-            SetStatus(ExcavatorFormat.StatusText(hasExcavator, state, rate), state == EquipmentWorkState.Working ? _workingColor : _idleColor);
+            EquipmentOperators operators = WorkerSystem.Current.Operators;
+            GameId op = hasExcavator && operators != null ? operators.OperatorOf(vein.EquipmentId) : GameId.None;
+            string status = operators == null
+                ? ExcavatorFormat.StatusText(hasExcavator, state, rate)
+                : ExcavatorFormat.StatusText(hasExcavator, state, rate, op.IsValid, op.IsValid && operators.IsAboard(op), WorkerSystem.Current.Activities.Get(op));
+            SetStatus(status, state == EquipmentWorkState.Working && status.StartsWith("Digging", System.StringComparison.Ordinal) ? _workingColor : _idleColor);
             if (hasExcavator)
             {
                 SetButton(ExcavatorFormat.Recall, _recallColor, true);

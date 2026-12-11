@@ -14,11 +14,12 @@ namespace GoldMineFrontier.Workers
     public readonly struct GrowthRules
     {
         public GrowthRules(int experiencePerTon, int experiencePerSkillPoint, int maxSkillGrowth, int mentorSkill, int apprenticeBelowSkill,
-            int apprenticeExperiencePercent)
+            int apprenticeExperiencePercent, int operatorExperiencePercent = 50)
         {
             if (experiencePerTon < 1 || experiencePerSkillPoint < 1 || maxSkillGrowth < 0 || maxSkillGrowth > WorkerStats.Max
                 || mentorSkill < WorkerStats.Min || mentorSkill > WorkerStats.Max || apprenticeBelowSkill < WorkerStats.Min
-                || apprenticeBelowSkill > WorkerStats.Max || apprenticeExperiencePercent < 100 || apprenticeExperiencePercent > 1000)
+                || apprenticeBelowSkill > WorkerStats.Max || apprenticeExperiencePercent < 100 || apprenticeExperiencePercent > 1000
+                || operatorExperiencePercent < 1 || operatorExperiencePercent > 100)
             {
                 throw new ArgumentException("Growth rules are invalid.");
             }
@@ -28,6 +29,7 @@ namespace GoldMineFrontier.Workers
             MentorSkill = mentorSkill;
             ApprenticeBelowSkill = apprenticeBelowSkill;
             ApprenticeExperiencePercent = apprenticeExperiencePercent;
+            OperatorExperiencePercent = operatorExperiencePercent;
         }
 
         public int ExperiencePerTon { get; }
@@ -36,6 +38,9 @@ namespace GoldMineFrontier.Workers
         public int MentorSkill { get; }
         public int ApprenticeBelowSkill { get; }
         public int ApprenticeExperiencePercent { get; }
+
+        /// <summary>STEP 072: an operator's experience for its machine's ore, percent of a miner's (developer decision: 50).</summary>
+        public int OperatorExperiencePercent { get; }
 
         public bool IsValid => ExperiencePerTon > 0;
 
@@ -68,7 +73,7 @@ namespace GoldMineFrontier.Workers
                 return false;
             }
             rules = new GrowthRules(definition.ExperiencePerTon, definition.ExperiencePerSkillPoint, definition.MaxSkillGrowth,
-                definition.MentorSkill, definition.ApprenticeBelowSkill, definition.ApprenticeExperiencePercent);
+                definition.MentorSkill, definition.ApprenticeBelowSkill, definition.ApprenticeExperiencePercent, definition.OperatorExperiencePercent);
             return true;
         }
     }

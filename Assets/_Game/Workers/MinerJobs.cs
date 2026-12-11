@@ -117,6 +117,9 @@ namespace GoldMineFrontier.Workers
         }
 
         /// <summary>What <see cref="TryAssign"/> would answer now (nothing changes).</summary>
+        /// <summary>STEP 072: true for a miner with a driver seat (set by the worker system) — an operator gets no vein job.</summary>
+        public Func<GameId, bool> IsOperator { get; set; }
+
         public AssignResult Check(GameId workerId, GameId veinId)
         {
             if (!_roster.Contains(workerId))
@@ -142,6 +145,10 @@ namespace GoldMineFrontier.Workers
             if (_isUnpaid(workerId))
             {
                 return AssignResult.Unpaid;
+            }
+            if (IsOperator != null && IsOperator(workerId))
+            {
+                return AssignResult.Busy; // drives a machine (STEP 072)
             }
             MinerActivity activity = _activities != null ? _activities.Get(workerId) : MinerActivity.Idle;
             if (activity != MinerActivity.Idle && activity != MinerActivity.Moving)

@@ -158,8 +158,15 @@ namespace GoldMineFrontier.Workers
         }
 
         /// <summary>
+        /// STEP 072: how well a machine's operator drives it now, permille of the card rate (developer decisions: 0 without an
+        /// operator aboard and Driving; otherwise the card's technique efficiency × the operator's fatigue speed). Set by the
+        /// worker system; null = every machine works at its card rate (used before operators existed and by older tests).
+        /// </summary>
+        public Func<GameId, int> OperatorPermille { get; set; }
+
+        /// <summary>
         /// How fast an excavator digs now, kg per game hour before the vein's hardness — the production hook (STEP 071). Only an
-        /// excavator that is Working at its vein digs; until operators come (STEP 072) it uses its card rate.
+        /// excavator that is Working at its vein digs; STEP 072: × its operator's efficiency (<see cref="OperatorPermille"/>).
         /// </summary>
         public long KilogramsPerHour(GameId equipmentId)
         {
@@ -168,7 +175,12 @@ namespace GoldMineFrontier.Workers
             {
                 return 0;
             }
-            return _models.TryGetStats(e.DefinitionId, out EquipmentStats stats) ? stats.WorkKilogramsPerHour : 0;
+            if (!_models.TryGetStats(e.DefinitionId, out EquipmentStats stats))
+            {
+                return 0;
+            }
+            int permille = OperatorPermille != null ? OperatorPermille(equipmentId) : EquipmentStats.FullPermille;
+            return permille <= 0 ? 0 : stats.WorkKilogramsPerHour * permille / EquipmentStats.FullPermille;
         }
 
         /// <summary>

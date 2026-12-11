@@ -98,13 +98,21 @@ namespace GoldMineFrontier.Workers
             CharacterMover mover = view.Mover;
             _goals.TryGetValue(id, out Goal goal);
             GameId veinId = jobs.FindVeinOf(id);
+            // STEP 072 (developer decision): a machine moves and works only with its operator aboard and Driving.
+            EquipmentOperators operators = WorkerSystem.Current != null ? WorkerSystem.Current.Operators : null;
+            bool driven = operators == null || operators.IsDriven(id);
+            if (!driven && machine.WorkState == EquipmentWorkState.Moving)
+            {
+                Halt(view, fleet); // the operator got out or fell asleep on the way: it stops where it is
+                return;
+            }
 
             if (veinId.IsValid)
             {
                 switch (machine.WorkState)
                 {
                     case EquipmentWorkState.Parked:
-                        if (fleet.TryChangeState(id, EquipmentWorkState.Moving) == EquipmentResult.Success)
+                        if (driven && fleet.TryChangeState(id, EquipmentWorkState.Moving) == EquipmentResult.Success)
                         {
                             DriveToVein(view, veinId, fleet, jobs);
                         }
@@ -135,10 +143,29 @@ namespace GoldMineFrontier.Workers
             // No job.
             switch (machine.WorkState)
             {
+                case EquipmentWorkState.Parked:
+                    if (operators != null && machine.OperatorId.IsValid)
+                    {
+                        EquipmentPurchase purchase = vehicles.Purchase;
+                        bool atSpot = purchase == null || SpotAt(purchase, machine.X, machine.Z) >= 0;
+                        if (atSpot || goal == Goal.Stranded)
+                        {
+                            operators.TryRelease(id); // back home (or cannot get there): the operator gets out and walks off
+                        }
+                        else if (driven && fleet.TryChangeState(id, EquipmentWorkState.Moving) == EquipmentResult.Success)
+                        {
+                            DriveToParking(view, machine, vehicles); // recalled while the operator rested or walked: drive home now
+                        }
+                    }
+                    break;
                 case EquipmentWorkState.Working:
-                    if (fleet.TryChangeState(id, EquipmentWorkState.Moving) == EquipmentResult.Success)
+                    if (driven && fleet.TryChangeState(id, EquipmentWorkState.Moving) == EquipmentResult.Success)
                     {
                         DriveToParking(view, machine, vehicles);
+                    }
+                    else if (!driven)
+                    {
+                        fleet.TryChangeState(id, EquipmentWorkState.Parked); // recalled with nobody at the wheel: it waits here
                     }
                     break;
                 case EquipmentWorkState.Moving:
@@ -200,6 +227,15 @@ namespace GoldMineFrontier.Workers
             }
             vehicles.Fleet.TryMove(view.EquipmentId, parking.X, parking.Z, parking.Heading);
             _goals[view.EquipmentId] = Goal.ToParking;
+        }
+
+        // No driver: stop where it is and count as parked there (it drives on when its operator is back at the wheel).
+        private void Halt(EquipmentView view, EquipmentFleet fleet)
+        {
+            view.Mover.Stop();
+            _goals.Remove(view.EquipmentId);
+            Record(fleet, view.EquipmentId, view.transform.position, view.transform.eulerAngles.y);
+            fleet.TryChangeState(view.EquipmentId, EquipmentWorkState.Parked);
         }
 
         // The vein job cannot be done from here: drop it; the machine parks where it is.

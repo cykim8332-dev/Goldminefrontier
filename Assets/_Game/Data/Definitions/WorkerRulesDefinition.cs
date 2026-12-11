@@ -107,6 +107,9 @@ namespace GoldMineFrontier.Data
         [Tooltip("Experience multiplier for an apprentice next to a mentor, percent (200 = twice).")]
         [Range(100, 1000)] [SerializeField] private int _apprenticeExperiencePercent = 200;
 
+        [Tooltip("STEP 072: experience an operator earns for its machine's ore, percent of a miner's (50 = half).")]
+        [Range(1, 100)] [SerializeField] private int _operatorExperiencePercent = 50;
+
         public int LowestEfficiencyPercent => _lowestEfficiencyPercent;
         public int HighestEfficiencyPercent => _highestEfficiencyPercent;
         public int StrengthWeight => _strengthWeight;
@@ -130,6 +133,7 @@ namespace GoldMineFrontier.Data
         public int MentorSkill => _mentorSkill;
         public int ApprenticeBelowSkill => _apprenticeBelowSkill;
         public int ApprenticeExperiencePercent => _apprenticeExperiencePercent;
+        public int OperatorExperiencePercent => _operatorExperiencePercent;
 
         protected override void ValidateValues(List<string> errors)
         {
@@ -166,6 +170,7 @@ namespace GoldMineFrontier.Data
             DefinitionChecks.InRange(errors, "Mentor skill", _mentorSkill, 0, 100);
             DefinitionChecks.InRange(errors, "Apprentice below skill", _apprenticeBelowSkill, 0, 100);
             DefinitionChecks.InRange(errors, "Apprentice experience (%)", _apprenticeExperiencePercent, 100, 1000);
+            DefinitionChecks.InRange(errors, "Operator experience (%)", _operatorExperiencePercent, 1, 100);
         }
     }
 }

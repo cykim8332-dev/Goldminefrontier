@@ -38,6 +38,24 @@ namespace GoldMineFrontier.Workers
 
         public CharacterMover Mover => _mover != null ? _mover : (_mover = GetComponent<CharacterMover>());
 
+        /// <summary>True while the miner sits inside a machine (STEP 072): hidden, not tappable, off the walkable map.</summary>
+        public bool IsRiding { get; private set; }
+
+        /// <summary>Gets in (hidden at <paramref name="position"/>) or out (shown and walkable at <paramref name="position"/>).</summary>
+        public void SetRiding(bool riding, Vector3 position)
+        {
+            IsRiding = riding;
+            if (_body != null)
+            {
+                _body.enabled = !riding;
+            }
+            foreach (Collider c in GetComponentsInChildren<Collider>(true))
+            {
+                c.enabled = !riding;
+            }
+            Mover.SetOnMap(!riding, position);
+        }
+
         /// <summary>Links this miner to a hired worker: id, name for selection, type color.</summary>
         public void Bind(WorkerState worker)
         {

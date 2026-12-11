@@ -122,12 +122,32 @@ namespace GoldMineFrontier.AI
             }
         }
 
+        /// <summary>
+        /// Takes the character off the walkable map (STEP 072: an operator inside its machine) or puts it back on at
+        /// <paramref name="position"/> (snapped to the map). Off the map it neither moves nor blocks others.
+        /// </summary>
+        public void SetOnMap(bool onMap, Vector3 position)
+        {
+            Stop();
+            NavMeshAgent agent = Agent;
+            if (!onMap)
+            {
+                agent.enabled = false;
+                transform.position = position;
+                return;
+            }
+            agent.enabled = false;
+            transform.position = position;
+            EnsureOnMap();
+        }
+
         /// <summary>Stops where it is (state Idle).</summary>
         public void Stop()
         {
             if (IsReady)
             {
                 Agent.ResetPath();
+                Agent.velocity = Vector3.zero; // STEP 072: stop on the spot (a machine without a driver must not coast on)
             }
             State = MoveState.Idle;
             Failure = MoveFailure.None;

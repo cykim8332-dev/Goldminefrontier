@@ -29,6 +29,10 @@ namespace GoldMineFrontier.UI
         /// <summary>"3 / 10" for hardness or difficulty.</summary>
         public static string LevelText(int level, int max) => level.ToString(Invariant) + " / " + max.ToString(Invariant);
 
+        /// <summary>STEP 072: hardness and difficulty on one line, "6 / 10 · 5 / 10" (keeps the vein window short).</summary>
+        public static string LevelsText(int hardness, int maxHardness, int difficulty, int maxDifficulty) =>
+            LevelText(hardness, maxHardness) + " · " + LevelText(difficulty, maxDifficulty);
+
         /// <summary>"1 / 3" workers now / allowed.</summary>
         public static string WorkersText(int count, int max) => count.ToString(Invariant) + " / " + max.ToString(Invariant);
 
