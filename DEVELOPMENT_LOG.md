@@ -855,3 +855,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / LogisticsIntegritySceneTests 6/6 통과(87초) / EditMode 493/493 통과 / PlayMode 165/165 통과(381초) / 실기기: 미실행(개발자 결정으로 자동 테스트로 대신). 개발자 확인 대기
 - 커밋: STEP 082 커밋(`git log --grep "STEP 082"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 083 쇄석기 기본 시스템
+
+## STEP 082 — 물류 통합 및 무결성 테스트 (COMPLETED)
+- 날짜: 2026-12-12
+개발자 확인 "확인완료": 자동 테스트 결과(LogisticsIntegritySceneTests 6/6, 광석·금 보존 문제 없음)를 보고 확인. 실기기 확인은 개발자 결정으로 자동 테스트로 대신.
+테스트: LogisticsIntegritySceneTests 6/6 / EditMode 493/493 / PlayMode 165/165(구현 커밋 때 실행) / 실기기: 미실행(자동 테스트로 대신).
+- Git: 완료 기록 커밋(`git log --grep "STEP 082"`), GitHub push
+- 다음 작업: STEP 083 쇄석기 기본 시스템

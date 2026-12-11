@@ -4,8 +4,8 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 ## 현재 위치
-- 마지막 완료: STEP 081 (2026-12-12)
-- 진행 중: STEP 082 (TEST_PENDING — 개발자 확인 대기)
+- 마지막 완료: STEP 082 (2026-12-12)
+- 진행 중: 없음 (STEP 083 질문·계획 단계)
 - 다음 예정: STEP 083 쇄석기 기본 시스템
 
 ## 승인된 계획 변경 기록
@@ -165,7 +165,7 @@
 | 079 | 광석 하역 | COMPLETED | 2026-12-11 |
 | 080 | 차량 자동 운송 상태 머신 | COMPLETED | 2026-12-11 |
 | 081 | 차량 충돌 및 정체 처리 | COMPLETED | 2026-12-12 |
-| 082 | 물류 통합 및 무결성 테스트 | TEST_PENDING |  |
+| 082 | 물류 통합 및 무결성 테스트 | COMPLETED | 2026-12-12 |
 
 ### PHASE 11. 광석 가공 및 금 생산 (STEP 083~089)
 
