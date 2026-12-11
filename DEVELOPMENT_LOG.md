@@ -789,3 +789,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 478/478 통과 / PlayMode 154/154 통과 / 실기기(Galaxy A52s, step079_dev.apk): 1바퀴(3배속) 후 쇄석기 창 "Hopper 10.00 / 20.00 t" → 2바퀴(1배속) 하역 자리에서 트럭 창 "Unloading 8.00 / 10.00 t", 끝나고 Load 0.00 t, 쇄석기 창 "Hopper 20.00 / 20.00 t" → 3바퀴: 9.64 t를 싣고 하역 자리에서 빨간 "Waiting: Crusher hopper full"로 계속 대기(10초 뒤에도 같음) → Stop: 자리를 풀고(로그 "freed spot.unloading") 9.64 / 10.00 t를 실은 채 주차·운전원 하차. 게임 오류 로그 없음. 부분 하역(투입구가 거의 찼을 때 일부만 내림)은 자동 테스트로만 확인(실기기 미실행). 개발자 확인 대기
 - 커밋: STEP 079 구현 커밋(`git log --grep "STEP 079"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 080 차량 자동 운송 상태 머신
+
+## STEP 079 — 광석 하역 (COMPLETED)
+- 날짜: 2026-12-11
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(1바퀴 후 Hopper 10.00 / 20.00 t, 2바퀴 하역 자리에서 "Unloading 8.00 / 10.00 t", 2바퀴 후 Hopper 20.00 / 20.00 t, 3바퀴 빨간 "Waiting: Crusher hopper full", Stop 후 9.64 / 10.00 t를 실은 채 주차)을 보고 확인.
+테스트: EditMode 478/478 / PlayMode 154/154(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 부분 하역은 자동 테스트로만 확인(실기기 미실행).
+- Git: 완료 기록 커밋(`git log --grep "STEP 079"`), GitHub push
+- 다음 작업: STEP 080 차량 자동 운송 상태 머신
