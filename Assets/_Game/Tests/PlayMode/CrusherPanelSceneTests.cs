@@ -2,6 +2,7 @@ using System.Collections;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Economy;
 using GoldMineFrontier.Logistics;
+using GoldMineFrontier.Processing;
 using GoldMineFrontier.Mining;
 using GoldMineFrontier.UI;
 using GoldMineFrontier.Vehicles;
@@ -59,6 +60,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             WorkerSystem.Current?.Jobs?.ResetToVeins();
             VehicleSystem.Current?.Fleet?.ResetToNewGame();
             InventorySystem.Current?.Inventory?.ResetToNewGame();
+            ProcessingSystem.Current?.Crusher?.SetOn(false); // STEP 083: these tests check the hopper without the crusher taking ore
             LogisticsSystem.Current?.Requests?.ResetToNewGame();
         }
 

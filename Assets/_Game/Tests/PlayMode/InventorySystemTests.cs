@@ -76,7 +76,8 @@ namespace GoldMineFrontier.Tests.PlayMode
             GameId crusher = inventory.StorageIds[3];
             Assert.AreEqual("쇄석기", inventory.GetName(crusher));
             Assert.AreEqual(20_000, inventory.GetCapacity(crusher, ResourceType.RawOre), "20 t hopper (STEP 076)");
-            Assert.IsFalse(inventory.Holds(crusher, ResourceType.CrushedOre));
+            Assert.AreEqual(20_000, inventory.GetCapacity(crusher, ResourceType.CrushedOre), "20 t crushed-ore output (STEP 083)");
+            Assert.AreEqual(0, inventory.GetAmount(crusher, ResourceType.CrushedOre));
         }
 
         [Test]

@@ -275,7 +275,7 @@ namespace GoldMineFrontier.Tests.EditMode
             CollectionAssert.AreEqual(new[] { ResourceType.Gold }, BuildingDefinition.StoredResourcesOf(BuildingCategory.GoldVault));
             CollectionAssert.AreEqual(new[] { ResourceType.RawOre, ResourceType.CrushedOre }, BuildingDefinition.StoredResourcesOf(BuildingCategory.OreStorage));
             CollectionAssert.AreEqual(new[] { ResourceType.Fuel }, BuildingDefinition.StoredResourcesOf(BuildingCategory.FuelTank));
-            CollectionAssert.AreEqual(new[] { ResourceType.RawOre }, BuildingDefinition.StoredResourcesOf(BuildingCategory.Crusher), "STEP 076: the crusher hopper");
+            CollectionAssert.AreEqual(new[] { ResourceType.RawOre, ResourceType.CrushedOre }, BuildingDefinition.StoredResourcesOf(BuildingCategory.Crusher), "STEP 076 hopper, STEP 083 output");
             Assert.IsEmpty(BuildingDefinition.StoredResourcesOf(BuildingCategory.GoldProcessing));
 
             var ore = Card("Building_OreStorageBasic");

@@ -3,6 +3,7 @@ using GoldMineFrontier.AI;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Economy;
 using GoldMineFrontier.Logistics;
+using GoldMineFrontier.Processing;
 using GoldMineFrontier.Mining;
 using GoldMineFrontier.UI;
 using GoldMineFrontier.Vehicles;
@@ -66,6 +67,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         private static void ResetGame()
         {
             InventorySystem.Current?.Inventory?.ResetToNewGame(); // STEP 078: ore put in for loading goes away
+            ProcessingSystem.Current?.Crusher?.SetOn(false); // STEP 083: these tests check the hopper without the crusher taking ore
             MiningSystem.Current?.Veins.ResetToNewGame();
             WorkerSystem.Current?.Jobs?.ResetToVeins();
             WorkerSystem.Current?.Roster.ResetToNewGame();

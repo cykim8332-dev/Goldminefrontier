@@ -397,6 +397,71 @@ namespace GoldMineFrontier.Economy
             return InventoryResult.Success;
         }
 
+        /// <summary>
+        /// Turns <paramref name="kilograms"/> of one ore type into another inside ONE storage as one transaction (STEP 083, e.g. the
+        /// crusher turning raw ore into crushed ore): the weight and its share of the gold leave the <paramref name="from"/> pile and join
+        /// the <paramref name="to"/> pile together, or nothing changes. Refused if either type is not ore (NotOre), the types are the same
+        /// (SameStorage), the storage lacks either pile, there is too little ore (NotEnoughStock) or too little room (NotEnoughSpace).
+        /// Two InventoryChangedEvents (from, then to) carry the same transaction id.
+        /// </summary>
+        public InventoryResult TryConvertOre(GameId transactionId, GameId storageId, ResourceType from, ResourceType to, long kilograms,
+            string reason)
+        {
+            InventoryResult check = !IsOre(from) || !IsOre(to) ? InventoryResult.NotOre
+                : Check(transactionId, storageId, from, kilograms, reason, out _);
+            if (check == InventoryResult.Success)
+            {
+                check = Check(transactionId, storageId, to, kilograms, reason, out _);
+            }
+            if (check == InventoryResult.Success && from == to)
+            {
+                check = InventoryResult.SameStorage;
+            }
+            if (check != InventoryResult.Success)
+            {
+                return Report(check, "convert " + ResourceUnits.Key(from) + " to " + ResourceUnits.Key(to) + " in", transactionId, storageId, from, kilograms, reason);
+            }
+            Storage storage = _byId[storageId];
+            long fromOld = storage.Amount[from];
+            long toOld = storage.Amount[to];
+            if (!ResourceUnits.TrySubtract(fromOld, kilograms, out long fromNew))
+            {
+                return InventoryResult.NotEnoughStock;
+            }
+            if (!ResourceUnits.TryAdd(toOld, kilograms, out long toNew) || toNew > storage.Capacity[to])
+            {
+                return InventoryResult.NotEnoughSpace;
+            }
+            long goldMoved = OreBatch.GoldShare(fromOld, GetGold(storage, from), kilograms);
+            _transactions.Remember(transactionId.Value);
+            storage.Amount[from] = fromNew;
+            storage.Amount[to] = toNew;
+            storage.Gold[from] -= goldMoved; // emptying the pile moves all of its gold (GoldShare)
+            storage.Gold[to] += goldMoved;
+            if (_events != null)
+            {
+                _events.Publish(new InventoryChangedEvent(storage.Id, ResourceUnits.Key(from), fromOld, fromNew, transactionId));
+                _events.Publish(new InventoryChangedEvent(storage.Id, ResourceUnits.Key(to), toOld, toNew, transactionId));
+            }
+            return InventoryResult.Success;
+        }
+
+        /// <summary>
+        /// Gives an existing storage an empty pile of <paramref name="type"/> with <paramref name="capacity"/> (STEP 083: the crusher
+        /// output of a save from before it existed). False (nothing changed) if the storage is unknown, already holds the type, or the
+        /// type or capacity is invalid.
+        /// </summary>
+        public bool TryAddEmptyResource(GameId storageId, ResourceType type, long capacity)
+        {
+            if (!_byId.TryGetValue(storageId, out Storage storage) || !IsKnownResource(type) || storage.Capacity.ContainsKey(type)
+                || capacity <= 0 || !ResourceUnits.IsValidAmount(capacity))
+            {
+                return false;
+            }
+            storage.Add(type, capacity, 0);
+            return true;
+        }
+
         private static long GetGold(Storage storage, ResourceType type) => storage.Gold.TryGetValue(type, out long g) ? g : 0;
 
         private InventoryResult ReportTransfer(InventoryResult result, GameId transactionId, GameId fromStorageId, GameId toStorageId,

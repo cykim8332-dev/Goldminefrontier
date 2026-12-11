@@ -1,5 +1,6 @@
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Logistics;
+using GoldMineFrontier.Processing;
 
 namespace GoldMineFrontier.UI
 {
@@ -16,10 +17,36 @@ namespace GoldMineFrontier.UI
         public const string OtherStorageName = "Storage";
         public const string Cancel = "Cancel";
 
+        // STEP 083: the crusher itself.
+        public const string Crushing = "Crushing";
+        public const string NoOre = "Waiting: no ore";
+        public const string OutputFull = "Stopped: output full";
+        public const string Off = "Off";
+
         /// <summary>"Hopper 0.00 / 20.00 t".</summary>
         public static string HopperText(long kilograms, long capacityKilograms) =>
             "Hopper " + ResourceUnits.Format(ResourceType.RawOre, kilograms < 0 ? 0 : kilograms).Replace(" t", "") + " / "
             + ResourceUnits.Format(ResourceType.RawOre, capacityKilograms < 0 ? 0 : capacityKilograms);
+
+        /// <summary>STEP 083: "Output 0.00 / 20.00 t" (crushed ore).</summary>
+        public static string OutputText(long kilograms, long capacityKilograms) =>
+            "Output " + ResourceUnits.Format(ResourceType.CrushedOre, kilograms < 0 ? 0 : kilograms).Replace(" t", "") + " / "
+            + ResourceUnits.Format(ResourceType.CrushedOre, capacityKilograms < 0 ? 0 : capacityKilograms);
+
+        /// <summary>STEP 083: the crusher status line — "Crushing 1.00 t/min", "Waiting: no ore", "Stopped: output full", "Off".</summary>
+        public static string StateText(CrusherState state, long kilogramsPerMinute)
+        {
+            switch (state)
+            {
+                case CrusherState.Crushing: return Crushing + " " + ResourceUnits.Format(ResourceType.RawOre, kilogramsPerMinute) + "/min";
+                case CrusherState.NoOre: return NoOre;
+                case CrusherState.OutputFull: return OutputFull;
+                default: return Off;
+            }
+        }
+
+        /// <summary>STEP 083: "Crusher: On" / "Crusher: Off".</summary>
+        public static string CrusherSwitchText(bool on) => "Crusher: " + (on ? "On" : "Off");
 
         /// <summary>"Auto requests: On" / "Auto requests: Off".</summary>
         public static string AutoText(bool enabled) => "Auto requests: " + (enabled ? "On" : "Off");

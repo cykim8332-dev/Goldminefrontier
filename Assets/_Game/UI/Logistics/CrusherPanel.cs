@@ -1,6 +1,7 @@
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Economy;
 using GoldMineFrontier.Logistics;
+using GoldMineFrontier.Processing;
 using GoldMineFrontier.Vehicles;
 using TMPro;
 using UnityEngine;
@@ -12,7 +13,8 @@ namespace GoldMineFrontier.UI
     /// Crusher window (STEP 076, developer decisions: requests are made automatically, three priorities and a small list). Opens while the
     /// scene's crusher is selected and shows the hopper, the Auto requests switch and up to <see cref="Rows"/> waiting transport requests,
     /// each with a priority button (Normal → High → Low) and Cancel. Commands go to <see cref="TransportRequests"/> only.
-    /// (쇄석기 창: 투입구 양, 자동 요청 켜기/끄기, 운송 요청 목록 — 우선순위 바꾸기·취소)
+    /// STEP 083: the crusher status line, the crushed-ore output and the crusher On/Off switch (commands go to CrusherWork only).
+    /// (쇄석기 창: 투입구 양, 자동 요청 켜기/끄기, 운송 요청 목록 — 우선순위 바꾸기·취소, 쇄석기 상태·출구·켜기/끄기)
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CrusherPanel : MonoBehaviour
@@ -32,6 +34,18 @@ namespace GoldMineFrontier.UI
         [SerializeField] private TMP_Text _titleText;
         [SerializeField] private TMP_Text _statusText;
         [SerializeField] private TMP_Text _hopperText;
+
+        [Tooltip("STEP 083: crushed ore in the output.")]
+        [SerializeField] private TMP_Text _outputText;
+
+        [Tooltip("STEP 083: the crusher On/Off switch.")]
+        [SerializeField] private Button _crusherButton;
+        [SerializeField] private TMP_Text _crusherText;
+
+        [SerializeField] private Color _runColor = new Color(0.45f, 0.9f, 0.45f);
+        [SerializeField] private Color _waitColor = new Color(1f, 0.85f, 0.3f);
+        [SerializeField] private Color _stopColor = new Color(1f, 0.45f, 0.4f);
+        [SerializeField] private Color _offColor = new Color(0.8f, 0.8f, 0.8f);
         [SerializeField] private Button _autoButton;
         [SerializeField] private TMP_Text _autoText;
         [SerializeField] private TMP_Text _requestsTitleText;
@@ -49,6 +63,10 @@ namespace GoldMineFrontier.UI
         public bool IsOpen => _panel != null && _panel.activeSelf;
         public SelectableObject Crusher => _crusher;
         public TMP_Text HopperText => _hopperText;
+        public TMP_Text StatusText => _statusText;
+        public TMP_Text OutputText => _outputText;
+        public TMP_Text CrusherText => _crusherText;
+        public Button CrusherButton => _crusherButton;
         public TMP_Text AutoText => _autoText;
         public Button AutoButton => _autoButton;
         public TMP_Text RequestsTitleText => _requestsTitleText;
@@ -67,6 +85,10 @@ namespace GoldMineFrontier.UI
             if (_autoButton != null)
             {
                 _autoButton.onClick.AddListener(OnAutoClicked);
+            }
+            if (_crusherButton != null)
+            {
+                _crusherButton.onClick.AddListener(OnCrusherClicked);
             }
             for (int i = 0; i < Rows; i++)
             {
@@ -92,6 +114,10 @@ namespace GoldMineFrontier.UI
             if (_autoButton != null)
             {
                 _autoButton.onClick.RemoveListener(OnAutoClicked);
+            }
+            if (_crusherButton != null)
+            {
+                _crusherButton.onClick.RemoveListener(OnCrusherClicked);
             }
             for (int i = 0; i < Rows; i++)
             {
@@ -130,7 +156,15 @@ namespace GoldMineFrontier.UI
             GameId hopper = logistics.HopperStorageId;
             GameId source = logistics.SourceStorageId;
             SetText(_titleText, CrusherFormat.Title);
-            SetText(_statusText, CrusherFormat.Status);
+            CrusherWork crusher = ProcessingSystem.Current != null ? ProcessingSystem.Current.Crusher : null;
+            CrusherState state = crusher != null ? crusher.State : CrusherState.Off;
+            SetText(_statusText, crusher != null ? CrusherFormat.StateText(state, crusher.KilogramsPerMinute) : CrusherFormat.Status);
+            if (_statusText != null)
+            {
+                _statusText.color = StateColor(state);
+            }
+            SetText(_outputText, CrusherFormat.OutputText(inventory.GetAmount(hopper, ResourceType.CrushedOre), inventory.GetCapacity(hopper, ResourceType.CrushedOre)));
+            SetText(_crusherText, CrusherFormat.CrusherSwitchText(crusher != null && crusher.IsOn));
             SetText(_hopperText, CrusherFormat.HopperText(inventory.GetAmount(hopper, ResourceType.RawOre), inventory.GetCapacity(hopper, ResourceType.RawOre)));
             SetText(_autoText, CrusherFormat.AutoText(requests.IsAutoEnabled));
             SetText(_requestsTitleText, CrusherFormat.RequestsTitle(requests.Count));
@@ -162,6 +196,28 @@ namespace GoldMineFrontier.UI
         private static string TruckName(GameId truckId) =>
             VehicleSystem.Current != null && VehicleSystem.Current.Fleet != null && VehicleSystem.Current.Fleet.TryGet(truckId, out EquipmentState t)
             && t.Model != null ? t.Model.DisplayName : truckId.ToString();
+
+        /// <summary>STEP 083: switches the crusher on or off (the Crusher button calls this).</summary>
+        public void OnCrusherClicked()
+        {
+            CrusherWork crusher = ProcessingSystem.Current != null ? ProcessingSystem.Current.Crusher : null;
+            if (crusher != null && IsOpen)
+            {
+                crusher.SetOn(!crusher.IsOn);
+            }
+            Refresh();
+        }
+
+        private Color StateColor(CrusherState state)
+        {
+            switch (state)
+            {
+                case CrusherState.Crushing: return _runColor;
+                case CrusherState.NoOre: return _waitColor;
+                case CrusherState.OutputFull: return _stopColor;
+                default: return _offColor;
+            }
+        }
 
         /// <summary>Switches automatic requests (the Auto button calls this).</summary>
         public void OnAutoClicked()

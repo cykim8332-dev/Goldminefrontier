@@ -862,3 +862,20 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: LogisticsIntegritySceneTests 6/6 / EditMode 493/493 / PlayMode 165/165(구현 커밋 때 실행) / 실기기: 미실행(자동 테스트로 대신).
 - Git: 완료 기록 커밋(`git log --grep "STEP 082"`), GitHub push
 - 다음 작업: STEP 083 쇄석기 기본 시스템
+
+## STEP 083 — 쇄석기 기본 시스템 (TEST_PENDING)
+- 날짜: 2026-12-12
+- 개발자 결정: 게임 1분에 1 t / 쇄석기 안 가공 광석 출구 20 t / 자동 + On/Off 버튼 / Prefab + 작동 표시(도는 롤러), 실기기 확인
+- 변경 내용:
+  - Economy: Inventory.TryConvertOre(한 저장소 안에서 원광석 → 가공 광석, 무게와 금 몫이 함께, 거래 번호 하나)·TryAddEmptyResource(예전 저장 파일에 빈 출구 칸)
+  - Data: 쇄석기 카테고리가 원광석(투입구)·가공 광석(출구)을 각각 20 t
+  - Processing(새 코드): ProcessingSystem(게임 1분마다), CrusherWork(1분에 최대 1 t, 투입구에 남은 양·출구 빈 공간만큼만, 상태 Off·NoOre·OutputFull·Crushing, 켜짐 저장 "processing.crusher"), CrusherState, CrusherWorkSaveData, CrusherStorage(찾기·출구 붙이기), CrusherView(작동 중에만 롤러 회전)
+  - 장면: GameBootstrap 자식 Processing, 쇄석기를 Prefab(Prefabs/Processing/Crusher)으로 — 위에 분쇄 롤러와 노란 이빨 4개(재질 M_CrusherRoller·M_CrusherTeeth), 쇄석기 창에 상태 줄(초록 Crushing 1.00 t/min·노랑 Waiting: no ore·빨강 Stopped: output full·회색 Off)·Output 줄·Crusher: On/Off 버튼
+  - 테스트: EditMode CrusherWorkTests 9(새), PlayMode CrusherSceneTests 5(새). 기존 물류 장면 테스트 5개(AutoHaul·CrusherPanel·LogisticsIntegrity·SpotReservation·TruckTraffic)는 투입구 양을 그대로 확인하므로 시작 때 쇄석기를 끔. InventoryTests·InventorySystemTests는 쇄석기 출구 20 t를 확인하도록 고침
+  - 문서: GAME_DESIGN, PROJECT_STRUCTURE, DEVELOPMENT_RULES(쇄석은 CrusherWork 한 곳, 광석 종류 바꾸기는 TryConvertOre 한 번)
+- 계획서 항목 대응: 쇄석기 Prefab = Prefabs/Processing/Crusher, 원광석 투입 = 투입구(트럭 하역), 처리 속도·처리 용량 = 1 t/분·출구 20 t, 작업 대기열 = 투입구 원광석(들어온 순서로 한 더미), 가공 광석 생성 = TryConvertOre, 가공 중 정지 처리 = Off·광석 없음·출구 가득(1분 단위라 잃는 양 없음)
+- 작업 중 고친 것: 처음에 가공 시스템 시작 순서 번호가 장비 시스템과 같아 게임이 시작되지 않음(장면 테스트에서 발견) → Domains + 20으로. 장면 테스트에서는 Prefab 연결 정보가 사라져 Prefab 파일 자체를 확인하도록 바꿈
+- 테스트 결과: 컴파일 오류 0 / EditMode 502/502 통과 / CrusherSceneTests 5/5 통과 / PlayMode 전체 169/170(실패 1개는 InventorySystemTests가 '쇄석기에 가공 광석 칸이 없다'를 확인하던 것 — 이번 결정대로 출구 20 t를 확인하도록 고친 뒤 InventorySystemTests·CrusherPanelSceneTests 6/6 통과. 전체 재실행은 안 함) / 실기기(Galaxy A52s, step083_dev.apk, 광부 2명·굴착기 1대·트럭 1대 Auto haul): 첫 배달 중 쇄석기 창 초록 "Crushing 1.00 t/min"·Hopper 1.00·Output 9.00 t, 롤러 이빨 위치가 프레임마다 바뀜(회전), 빈 투입구 "Waiting: no ore", 출구 20 t 뒤 트럭이 더 가져오면 빨강 "Stopped: output full"(Hopper 20.00·Output 20.00 t), Crusher 버튼으로 "Off". 운전원이 쉬러 내려 4 t만 실은 채 먼저 배달한 경우도 총량이 맞음(14 t + 10 t = 출구 20 t + 투입구 4 t). 게임 오류 로그 0. 개발자 확인 대기
+- 참고: 금 가공(STEP 084·085) 전이라 출구 20 t가 차면 쇄석기는 계속 멈춰 있음(정상 — 다음 단계에서 출구를 비움)
+- 커밋: STEP 083 커밋(`git log --grep "STEP 083"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 084 금 추출 및 회수 계산
