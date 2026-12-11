@@ -669,3 +669,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 443/443 통과 / PlayMode 146/146 통과 / 실기기(Galaxy A52s, step074_dev.apk): 회색 도로 표시, 트럭 구매 → 트럭 창 Test Drive(운전원 없으면 Needs operator) → Pick으로 Ruby Hayes 지정 → Operator walking → Test drive 2 / 4(광맥 B 옆) → 완주 후 주차·운전원 하차("finished its test drive"·"got out"), 두 번째 주행 중 Stop → 귀환·하차 확인. 개발자 확인 대기
 - 커밋: STEP 074 구현 커밋(`git log --grep "STEP 074"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 075 연료·내구도·수리
+
+## STEP 074 — 차량 경로 이동 (COMPLETED)
+- 날짜: 2026-12-11
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(회색 도로, 운전원 없이 Test Drive → Needs operator, Pick 후 Operator walking, Test drive 2 / 4, 완주 후 주차·운전원 하차, 두 번째 주행 Stop → 주차)을 보고 확인.
+테스트: EditMode 443/443 / PlayMode 146/146(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 갈 수 없는 지점 포기는 자동 테스트로만 확인(실기기 미실행).
+- Git: 완료 기록 커밋(`git log --grep "STEP 074"`), GitHub push
+- 다음 작업: STEP 075 연료·내구도·수리
