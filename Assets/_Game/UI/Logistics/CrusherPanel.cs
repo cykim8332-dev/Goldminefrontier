@@ -1,6 +1,7 @@
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Economy;
 using GoldMineFrontier.Logistics;
+using GoldMineFrontier.Vehicles;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -145,11 +146,22 @@ namespace GoldMineFrontier.UI
                 {
                     continue;
                 }
-                SetText(_requestTexts[i], CrusherFormat.RequestText(request, source, hopper));
+                bool taken = request.State == TransportRequestState.InProgress; // STEP 080: a truck carries it
+                SetText(_requestTexts[i], taken ? CrusherFormat.InProgressText(request, TruckName(request.TruckId))
+                    : CrusherFormat.RequestText(request, source, hopper));
+                if (_priorityButtons[i] != null)
+                {
+                    _priorityButtons[i].interactable = !taken;
+                }
                 SetText(_priorityTexts[i], CrusherFormat.PriorityText(request.Priority));
                 SetText(_cancelButtons[i] != null ? _cancelButtons[i].GetComponentInChildren<TMP_Text>() : null, CrusherFormat.Cancel);
             }
         }
+
+        // STEP 080: the name of the truck carrying a request.
+        private static string TruckName(GameId truckId) =>
+            VehicleSystem.Current != null && VehicleSystem.Current.Fleet != null && VehicleSystem.Current.Fleet.TryGet(truckId, out EquipmentState t)
+            && t.Model != null ? t.Model.DisplayName : truckId.ToString();
 
         /// <summary>Switches automatic requests (the Auto button calls this).</summary>
         public void OnAutoClicked()

@@ -67,6 +67,11 @@ namespace GoldMineFrontier.Vehicles
         /// </summary>
         public IRouteSpotGate RouteSpots { get; set; }
 
+        /// <summary>
+        /// STEP 080: haul jobs and the Auto haul switches — set by the logistics system, read by the workers' trucks (null = no auto haul).
+        /// </summary>
+        public IHaulDispatch Hauls { get; set; }
+
         public string SystemName => "Vehicles";
 
         public int InitOrder => SystemInitOrder.Domains + 10;
@@ -146,6 +151,7 @@ namespace GoldMineFrontier.Vehicles
             Service?.Dispose();
             Service = null;
             RouteSpots = null;
+            Hauls = null;
             Models = null;
             Fleet = null;
             Purchase = null;

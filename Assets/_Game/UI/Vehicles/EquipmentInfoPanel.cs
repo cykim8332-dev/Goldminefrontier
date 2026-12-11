@@ -290,12 +290,16 @@ namespace GoldMineFrontier.UI
             {
                 _releaseButton.interactable = op.IsValid;
             }
-            bool driving = drives != null && drives.TryGetProgress(machine.Id, out RouteProgress route);
-            SetText(_driveText, driving ? EquipmentInfoFormat.StopDrive : EquipmentInfoFormat.TestDrive);
+            // STEP 080: the drive button is the Auto haul switch.
+            TruckHauling hauling = workers != null ? workers.TruckHauling : null;
+            bool auto = hauling != null && hauling.IsAuto(machine.Id);
+            HaulState haul = hauling != null ? hauling.StateOf(machine.Id) : HaulState.Off;
+            SetText(_driveText, EquipmentInfoFormat.AutoHaulText(auto));
             if (_driveButton != null)
             {
-                _driveButton.interactable = drives != null && (driving || drives.Check(machine.Id) == TestDriveResult.Success);
+                _driveButton.interactable = hauling != null && hauling.Dispatch != null;
             }
+            bool driving = drives != null && drives.TryGetProgress(machine.Id, out RouteProgress route);
             if (driving && drives.TryGetProgress(machine.Id, out route))
             {
                 bool aboard = op.IsValid && operators.IsAboard(op);
@@ -310,10 +314,25 @@ namespace GoldMineFrontier.UI
                             VehicleSystem.Current.Fleet.LoadCapacityKilograms(machine.Id)) // STEP 078
                     : drives.TryGetSpotStatus(machine.Id, out string spot, out int place, out bool atSpot)
                         ? EquipmentInfoFormat.SpotStatus(spot, place, atSpot) // STEP 077
+                    : hauling != null && hauling.IsOnTrip(machine.Id) && EquipmentInfoFormat.HaulText(haul) != null
+                        ? EquipmentInfoFormat.HaulText(haul) // STEP 080
                         : EquipmentInfoFormat.DriveStatus(true, route.Index, route.PointCount));
                 if (_statusText != null)
                 {
                     _statusText.color = op.IsValid && aboard && !drives.IsBlockedAtSpot(machine.Id) ? _workingColor : _problemColor;
+                }
+            }
+            else if ((auto || haul == HaulState.Returning || haul == HaulState.Cancelled) && EquipmentInfoFormat.HaulText(haul) != null)
+            {
+                // STEP 080: waiting for work, or driving back after a trip.
+                bool aboard = op.IsValid && operators.IsAboard(op);
+                bool waiting = haul == HaulState.WaitingForWork;
+                SetText(_statusText, waiting && !op.IsValid ? EquipmentInfoFormat.NeedsOperator
+                    : waiting && !aboard ? ExcavatorFormat.OperatorWalking
+                    : EquipmentInfoFormat.HaulText(haul));
+                if (_statusText != null)
+                {
+                    _statusText.color = waiting && (!op.IsValid || !aboard) ? _problemColor : waiting ? _idleColor : _workingColor;
                 }
             }
             else if (drives != null && drives.LastProblem(machine.Id) != null && machine.WorkState != EquipmentWorkState.Moving
@@ -371,23 +390,17 @@ namespace GoldMineFrontier.UI
             Refresh();
         }
 
-        /// <summary>Test Drive, or Stop while driving (the button calls this).</summary>
+        /// <summary>
+        /// STEP 080: switches the shown truck's Auto haul on or off (the button calls this; off lets the current trip finish).
+        /// </summary>
         public void OnDriveClicked()
         {
-            TruckDrives drives = WorkerSystem.Current != null ? WorkerSystem.Current.TruckDrives : null;
-            if (drives == null || !_shownId.IsValid)
+            TruckHauling hauling = WorkerSystem.Current != null ? WorkerSystem.Current.TruckHauling : null;
+            if (hauling == null || !_shownId.IsValid)
             {
                 return;
             }
-            if (drives.IsDriving(_shownId))
-            {
-                drives.TryStop(_shownId);
-                LastMessage = null;
-            }
-            else
-            {
-                LastMessage = EquipmentInfoFormat.DriveProblemText(drives.TryStart(_shownId));
-            }
+            LastMessage = hauling.TrySetAuto(_shownId, !hauling.IsAuto(_shownId)) ? null : EquipmentInfoFormat.AutoHaulProblem;
             Refresh();
         }
 

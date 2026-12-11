@@ -69,16 +69,27 @@ namespace GoldMineFrontier.Workers
         }
 
         /// <summary>Starts a test drive at the route's first point (it leaves once its operator is at the wheel).</summary>
-        public TestDriveResult TryStart(GameId equipmentId)
+        public TestDriveResult TryStart(GameId equipmentId) => TryStart(equipmentId, 0);
+
+        /// <summary>
+        /// STEP 080: starts a drive at route point <paramref name="startIndex"/> (auto haul: a truck still carrying ore goes straight to the
+        /// unloading spot). Refused with NoRoute when the route has no such point.
+        /// </summary>
+        public TestDriveResult TryStart(GameId equipmentId, int startIndex)
         {
             TestDriveResult check = Check(equipmentId);
             if (check != TestDriveResult.Success)
             {
                 return check;
             }
-            _drives[equipmentId] = new RouteProgress(RoutePointCount());
+            int points = RoutePointCount();
+            if (startIndex < 0 || startIndex >= points)
+            {
+                return TestDriveResult.NoRoute;
+            }
+            _drives[equipmentId] = new RouteProgress(points, startIndex, RouteProgress.DefaultMaxRetries);
             _problems.Remove(equipmentId);
-            GameLog.Info(LogCategory, equipmentId + " starts a test drive.");
+            GameLog.Info(LogCategory, equipmentId + " starts a drive" + (startIndex > 0 ? " at route point " + (startIndex + 1) : "") + ".");
             return TestDriveResult.Success;
         }
 

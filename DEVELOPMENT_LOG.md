@@ -796,3 +796,19 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 478/478 / PlayMode 154/154(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 부분 하역은 자동 테스트로만 확인(실기기 미실행).
 - Git: 완료 기록 커밋(`git log --grep "STEP 079"`), GitHub push
 - 다음 작업: STEP 080 차량 자동 운송 상태 머신
+
+## STEP 080 — 차량 자동 운송 상태 머신 (TEST_PENDING)
+- 날짜: 2026-12-11
+- 개발자 결정: 트럭 창의 Auto haul 켜기/끄기(시험 주행 버튼 대체) / 할 일이 없으면 주차장 자기 자리에서 대기 / 싣기 전에 취소되면 돌아가고, 실었으면 끝까지 배달 / 고장·연료 없음·운전원 없음이면 요청을 목록으로 되돌리고 트럭은 광석을 실은 채, 다시 움직이면 그 광석부터 배달 / 끄면 지금 운송은 끝까지 / 켜짐 상태 저장 / 쇄석기 창에 "In progress · 트럭 이름"
+- 변경 내용:
+  - Logistics: TransportRequests에 맡기(TryTake)·되돌리기(TryRelease)·배달 완료(TryComplete)·TakenBy, 상태 InProgress·Completed, 변경 Taken·Released·Completed, 요청에 TruckId. 새 TruckHauls(요청 배정의 유일한 곳, Auto haul 켜짐 저장 "logistics.hauls" v1)·TruckHaulsSaveData. LogisticsSystem.Hauls
+  - Vehicles: 새 IHaulDispatch(Logistics와 Workers를 잇는 약속, VehicleSystem.Hauls). RouteProgress 시작 지점 생성자
+  - Workers: 새 HaulState·TruckHauling(자동 운송 상태 머신, AI StateMachine 사용). TruckDrives.TryStart(트럭, 시작 지점) — 실은 짐이 있으면 하역 지점부터. WorkerSystem.TruckHauling. EquipmentWorkController가 매 프레임 Step()을 부르고, Auto haul 트럭은 주차장에서 운전원을 내리지 않음
+  - UI: 트럭 창 "Auto haul: On / Off" 버튼과 상태 줄(Waiting for work · To Loading spot · Loading · To Unloading spot · Unloading · Returning · Job cancelled, returning). 쇄석기 창 진행 중 요청 "Raw ore 10.00 t · In progress · Basic Dump Truck"(우선순위 버튼 꺼짐)
+  - 테스트: EditMode TruckHaulingTests 9(새), PlayMode AutoHaulSceneTests 3(새), TruckRouteDriveTests를 버튼 대신 TruckDrives로 수정
+  - 문서: PROJECT_STRUCTURE, GAME_DESIGN, DEVELOPMENT_RULES(요청 배정은 TruckHauls로만, 운송 상태는 TruckHauling으로만)
+- 문제·해결: 무작위 테스트에서 투입구(20 t)가 차면 시험용 비우기가 실패 → 투입구가 차면 광석 저장소로 비우게 수정, 배달 횟수 기준을 현실적으로(5회 초과) 조정. 장면 고장 테스트에서 배달 완료가 트럭이 자리를 떠나는 한 프레임 뒤에 처리되므로 요청 수 0까지 기다리게 수정
+- 실기기 메모: 첫 후보 목록에 TEC 30 이상 운전원이 없어 2일째 새 목록에서 Ada Miller(TEC 31) 고용. 로그의 "finished its test drive" 문구는 STEP 074 시험 주행 때 문구 그대로(자동 운송 끝에도 같은 문구, 동작에는 영향 없음). 쇄석기 투입구가 아직 처리되지 않아 20 t가 차면 새 요청이 생기지 않으므로, 쇄석기 창의 "In progress · 트럭 이름"은 자동 테스트로만 확인(실기기 화면 미확인 — 운송이 게임 시간 몇 분이라 창을 열기 전에 끝남)
+- 테스트 결과: 컴파일 오류 0 / EditMode 487/487 통과 / PlayMode 157/157 통과 / 실기기(Galaxy A52s, step080_dev.apk, 트럭 1대): Auto haul On → 광석 9.88 t에서 "Waiting for work"(운전원 탑승 대기) → 10 t가 되자 요청을 맡아 자동 출발(로그 "taken by Equipment#1") → 1회 배달 후 귀가·대기 → 2번째 요청: "To Loading spot" → "Loading 8.00 / 10.00 t" → "To Unloading spot"(10.00 t) → "Returning" → 쇄석기 창 "Hopper 20.00 / 20.00 t"·"No transport requests" → 주차장에서 "Waiting for work"(운전원 탑승) → Auto haul Off → "Parked"·운전원 하차. 게임 오류 로그 없음. 취소·고장·연료 없음은 자동 테스트로만 확인(실기기 미실행). 개발자 확인 대기
+- 커밋: STEP 080 구현 커밋(`git log --grep "STEP 080"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 081 차량 충돌 및 정체 처리

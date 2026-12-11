@@ -27,6 +27,16 @@ namespace GoldMineFrontier.Vehicles
             MaxRetries = maxRetries;
         }
 
+        /// <summary>STEP 080: a drive that starts at point <paramref name="startIndex"/> (a loaded truck heads straight for the unloading spot).</summary>
+        public RouteProgress(int pointCount, int startIndex, int maxRetries) : this(pointCount, maxRetries)
+        {
+            if (startIndex < 0 || startIndex >= pointCount)
+            {
+                throw new ArgumentOutOfRangeException(nameof(startIndex));
+            }
+            Index = startIndex;
+        }
+
         public int PointCount { get; }
         public int MaxRetries { get; }
 

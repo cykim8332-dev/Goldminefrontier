@@ -39,6 +39,11 @@ namespace GoldMineFrontier.UI
         }
 
         /// <summary>"High" / "Normal" / "Low".</summary>
+        /// <summary>STEP 080: a request a truck carries — "Raw ore 10.00 t · In progress · Basic Dump Truck".</summary>
+        public static string InProgressText(TransportRequest request, string truckName) =>
+            request == null ? "" : ResourceName(request.Resource) + " " + ResourceUnits.Format(request.Resource, request.Amount)
+                + " · In progress" + (string.IsNullOrEmpty(truckName) ? "" : " · " + truckName);
+
         public static string PriorityText(TransportPriority priority)
         {
             switch (priority)

@@ -68,6 +68,29 @@ namespace GoldMineFrontier.UI
         /// <summary>STEP 079: the truck waits at the unloading spot because the crusher hopper is full.</summary>
         public const string HopperFull = "Waiting: Crusher hopper full";
 
+        /// <summary>STEP 080: the truck window's switch — "Auto haul: On" / "Auto haul: Off".</summary>
+        public static string AutoHaulText(bool on) => "Auto haul: " + (on ? "On" : "Off");
+
+        /// <summary>STEP 080: the Auto haul switch did not change (no logistics system, or not a truck).</summary>
+        public const string AutoHaulProblem = "This truck cannot haul here.";
+
+        /// <summary>
+        /// STEP 080: the status line of a truck on auto haul (null for Off and for the states the window already words: loading, unloading,
+        /// broken, out of fuel).
+        /// </summary>
+        public static string HaulText(HaulState state)
+        {
+            switch (state)
+            {
+                case HaulState.WaitingForWork: return "Waiting for work";
+                case HaulState.ToLoading: return "To Loading spot";
+                case HaulState.ToUnloading: return "To Unloading spot";
+                case HaulState.Returning: return "Returning";
+                case HaulState.Cancelled: return "Job cancelled, returning";
+                default: return null;
+            }
+        }
+
         /// <summary>"1st", "2nd", "3rd", "4th", "11th", "21st".</summary>
         public static string Ordinal(int n)
         {

@@ -23,6 +23,7 @@ namespace GoldMineFrontier.Workers
     /// truck waits at its place in line and moves up — and the truck stays there for the gate's minutes before it frees the spot.
     /// STEP 078: at the spot it works one game minute at a time through the gate (loading until full or the ore storage is empty).
     /// STEP 079: unloading until empty; while the crusher hopper is full it waits at the spot (Blocked) and tries again every minute.
+    /// STEP 080: <see cref="TruckHauling"/> steps first (auto haul trips are route drives); a truck on auto haul keeps its operator at home.
     /// (장비를 작업에 맞게 움직임: 배정되면 광맥 굴착기 자리로 가서 작업, 배정이 없으면 빈 주차 칸으로 돌아가 주차)
     /// </summary>
     [DisallowMultipleComponent]
@@ -82,6 +83,7 @@ namespace GoldMineFrontier.Workers
             {
                 workers.TruckDrives.RoutePointCount = () => TestRoute != null ? TestRoute.Count : 0;
             }
+            workers.TruckHauling?.Step(); // STEP 080: auto haul takes jobs and starts trips before the machines move
             _views.Clear();
             _views.AddRange(_spawner.Views);
             foreach (EquipmentView view in _views)
@@ -200,6 +202,10 @@ namespace GoldMineFrontier.Workers
                         {
                             operators.TryRelease(id); // back home (or cannot get there): the operator gets out and walks off
                         }
+                        else if (atSpot && IsAutoHaul(id))
+                        {
+                            // STEP 080: on auto haul it waits at home with its operator aboard for the next request.
+                        }
                         else if (driven && fleet.TryChangeState(id, EquipmentWorkState.Moving) == EquipmentResult.Success)
                         {
                             DriveToParking(view, machine, vehicles); // recalled while the operator rested or walked: drive home now
@@ -226,9 +232,9 @@ namespace GoldMineFrontier.Workers
                         _goals.Remove(id);
                         FaceAndRecord(view, fleet, new Vector3(machine.X, view.transform.position.y, machine.Z), machine.Heading);
                         fleet.TryChangeState(id, EquipmentWorkState.Parked);
-                        if (operators != null && machine.OperatorId.IsValid)
+                        if (operators != null && machine.OperatorId.IsValid && !IsAutoHaul(id))
                         {
-                            operators.TryRelease(id); // home again: the operator gets out (STEP 074 developer decision for trucks)
+                            operators.TryRelease(id); // home again: the operator gets out (STEP 074; STEP 080: not on auto haul)
                         }
                     }
                     else if (mover.State == MoveState.Failed)
@@ -447,6 +453,10 @@ namespace GoldMineFrontier.Workers
             Record(fleet, view.EquipmentId, waitAt, view.transform.eulerAngles.y);
             _goals[view.EquipmentId] = Goal.OnRoute;
         }
+
+        // STEP 080: the truck's Auto haul switch is on.
+        private static bool IsAutoHaul(GameId id) =>
+            WorkerSystem.Current != null && WorkerSystem.Current.TruckHauling != null && WorkerSystem.Current.TruckHauling.IsAuto(id);
 
         private static long CurrentMinute() =>
             GameTimeSystem.Current != null && GameTimeSystem.Current.Clock != null ? GameTimeSystem.Current.Clock.TotalMinutes : 0;

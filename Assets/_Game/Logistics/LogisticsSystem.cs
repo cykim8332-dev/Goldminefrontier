@@ -59,6 +59,9 @@ namespace GoldMineFrontier.Logistics
         /// <summary>Truck unloading into the crusher hopper at the unloading spot (STEP 079, valid after start; the only place trucks are unloaded).</summary>
         public TruckUnloading Unloading { get; private set; }
 
+        /// <summary>STEP 080: haul jobs and the Auto haul switches (the only place trucks take and deliver requests).</summary>
+        public TruckHauls Hauls { get; private set; }
+
         public string SystemName => "Logistics";
 
         public int InitOrder => SystemInitOrder.DependentDomains + 20;
@@ -134,6 +137,8 @@ namespace GoldMineFrontier.Logistics
             Unloading = new TruckUnloading(inventory.Inventory, () => HopperStorageId, TruckStorage, inventory.NewTransactionId, _unloadKilogramsPerMinute);
             SpotGate = new RouteSpotGate(Reservations, SpotAtRoutePoint, Loading, Unloading);
             VehicleSystem.Current.RouteSpots = SpotGate; // the workers' test drives read it from there
+            Hauls = new TruckHauls(Requests, IsTruck);
+            VehicleSystem.Current.Hauls = Hauls; // STEP 080: the workers' trucks read it from there
             Current = this;
             GameLog.Info(LogCategory, "Logistics ready: ore storage → crusher, " + ResourceUnits.Format(ResourceType.RawOre, TruckLoad())
                 + " per request, up to " + _maxAutoRequests + " waiting.", this);
@@ -152,6 +157,11 @@ namespace GoldMineFrontier.Logistics
             {
                 VehicleSystem.Current.RouteSpots = null;
             }
+            if (VehicleSystem.Current != null && VehicleSystem.Current.Hauls == Hauls)
+            {
+                VehicleSystem.Current.Hauls = null;
+            }
+            Hauls = null;
             SpotGate = null;
             Reservations = null;
             Loading = null;
@@ -182,6 +192,11 @@ namespace GoldMineFrontier.Logistics
         private static GameId TruckStorage(GameId truckId) =>
             VehicleSystem.Current != null && VehicleSystem.Current.Fleet != null && VehicleSystem.Current.Fleet.TryGet(truckId, out EquipmentState e)
                 ? e.TankStorageId : GameId.None;
+
+        // An owned dump truck (STEP 080: only those switch Auto haul on).
+        private static bool IsTruck(GameId id) =>
+            VehicleSystem.Current != null && VehicleSystem.Current.Fleet != null && VehicleSystem.Current.Fleet.TryGet(id, out EquipmentState e)
+            && e.Model != null && e.Model.Category == EquipmentCategory.DumpTruck;
 
         private static bool IsMachineStorage(GameId id) =>
             VehicleSystem.Current != null && VehicleSystem.Current.Fleet != null && VehicleSystem.Current.Fleet.IsMachineStorage(id);

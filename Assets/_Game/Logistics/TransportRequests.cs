@@ -54,8 +54,38 @@ namespace GoldMineFrontier.Logistics
             return request != null;
         }
 
-        /// <summary>The request a truck should take next, or null.</summary>
-        public TransportRequest Next => _requests.Count > 0 ? _requests[0] : null;
+        /// <summary>The waiting request a truck should take next (STEP 080: requests already taken are skipped), or null.</summary>
+        public TransportRequest Next
+        {
+            get
+            {
+                foreach (TransportRequest r in _requests)
+                {
+                    if (r.State == TransportRequestState.Waiting)
+                    {
+                        return r;
+                    }
+                }
+                return null;
+            }
+        }
+
+        /// <summary>STEP 080: the request this truck carries, or null.</summary>
+        public TransportRequest TakenBy(GameId truckId)
+        {
+            if (!truckId.IsValid)
+            {
+                return null;
+            }
+            foreach (TransportRequest r in _requests)
+            {
+                if (r.State == TransportRequestState.InProgress && r.TruckId == truckId)
+                {
+                    return r;
+                }
+            }
+            return null;
+        }
 
         /// <summary>Waiting amount of <paramref name="type"/> going into <paramref name="storageId"/>.</summary>
         public long WaitingAmountTo(GameId storageId, ResourceType type)
@@ -156,7 +186,7 @@ namespace GoldMineFrontier.Logistics
             return TransportResult.Success;
         }
 
-        /// <summary>Cancels a waiting request and takes it out of the list.</summary>
+        /// <summary>Cancels a request (waiting or taken — STEP 080: the truck notices) and takes it out of the list.</summary>
         public TransportResult TryCancel(GameId requestId)
         {
             TransportRequest request = Find(requestId);
@@ -168,6 +198,61 @@ namespace GoldMineFrontier.Logistics
             request.State = TransportRequestState.Cancelled;
             GameLog.Info(LogCategory, "Transport request " + requestId + " cancelled.");
             _events?.Publish(new TransportRequestChangedEvent(requestId, TransportChange.Cancelled));
+            return TransportResult.Success;
+        }
+
+        // ---------- STEP 080: trucks take, deliver and give back requests ----------
+
+        /// <summary>
+        /// A truck takes a waiting request (developer decision STEP 080: one truck per request, one request per truck). Refused when the
+        /// request is unknown or already taken, or the truck already carries one.
+        /// </summary>
+        public TransportResult TryTake(GameId requestId, GameId truckId)
+        {
+            TransportRequest request = Find(requestId);
+            if (request == null || request.State != TransportRequestState.Waiting)
+            {
+                return Refuse(TransportResult.UnknownRequest, "take " + requestId);
+            }
+            if (!truckId.IsValid || TakenBy(truckId) != null)
+            {
+                return Refuse(TransportResult.Failed, "give " + requestId + " to " + truckId);
+            }
+            request.State = TransportRequestState.InProgress;
+            request.TruckId = truckId;
+            GameLog.Info(LogCategory, "Transport request " + requestId + " taken by " + truckId + ".");
+            _events?.Publish(new TransportRequestChangedEvent(requestId, TransportChange.Taken));
+            return TransportResult.Success;
+        }
+
+        /// <summary>The truck gives the request back (broken, out of fuel, operator out): it waits in the list again.</summary>
+        public TransportResult TryRelease(GameId requestId)
+        {
+            TransportRequest request = Find(requestId);
+            if (request == null || request.State != TransportRequestState.InProgress)
+            {
+                return Refuse(TransportResult.UnknownRequest, "give back " + requestId);
+            }
+            GameId truck = request.TruckId;
+            request.State = TransportRequestState.Waiting;
+            request.TruckId = GameId.None;
+            GameLog.Info(LogCategory, "Transport request " + requestId + " given back by " + truck + ".");
+            _events?.Publish(new TransportRequestChangedEvent(requestId, TransportChange.Released));
+            return TransportResult.Success;
+        }
+
+        /// <summary>The truck delivered the request: it leaves the list.</summary>
+        public TransportResult TryComplete(GameId requestId)
+        {
+            TransportRequest request = Find(requestId);
+            if (request == null || request.State != TransportRequestState.InProgress)
+            {
+                return Refuse(TransportResult.UnknownRequest, "complete " + requestId);
+            }
+            _requests.Remove(request);
+            request.State = TransportRequestState.Completed;
+            GameLog.Info(LogCategory, "Transport request " + requestId + " delivered by " + request.TruckId + ".");
+            _events?.Publish(new TransportRequestChangedEvent(requestId, TransportChange.Completed));
             return TransportResult.Success;
         }
 

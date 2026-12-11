@@ -122,11 +122,10 @@ namespace GoldMineFrontier.Tests.PlayMode
             Vector3 parking = view.transform.position;
             WorkerSystem workers = WorkerSystem.Current;
 
-            _panel.DriveButton.onClick.Invoke();
-            Assert.IsNull(_panel.LastMessage);
+            Assert.AreEqual(TestDriveResult.Success, workers.TruckDrives.TryStart(truck)); // STEP 080: the button is now Auto haul
             Assert.IsTrue(workers.TruckDrives.IsDriving(truck));
             yield return null;
-            Assert.AreEqual("Stop", _panel.DriveText.text);
+            Assert.AreEqual("Auto haul: Off", _panel.DriveText.text);
             StringAssert.Contains("Operator walking", _panel.StatusText.text, "waits for its operator");
             Assert.AreEqual(EquipmentWorkState.Parked, Machine(truck).WorkState);
 
@@ -152,7 +151,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.Less(Flat(view.transform.position, new Vector3(Machine(truck).X, 0f, Machine(truck).Z)), 0.6f);
             yield return null;
             Assert.IsFalse(workers.Operators.OperatorOf(truck).IsValid, "home again: the operator gets out");
-            Assert.AreEqual("Test Drive", _panel.DriveText.text);
+            Assert.AreEqual("Auto haul: Off", _panel.DriveText.text);
         }
 
         [UnityTest]
@@ -162,10 +161,10 @@ namespace GoldMineFrontier.Tests.PlayMode
             EquipmentView view = null;
             yield return TruckWithOperator((t, o, v) => { truck = t; op = o; view = v; });
             WorkerSystem workers = WorkerSystem.Current;
-            _panel.DriveButton.onClick.Invoke();
+            Assert.AreEqual(TestDriveResult.Success, workers.TruckDrives.TryStart(truck));
             yield return WaitFor(() => workers.TruckDrives.TryGetProgress(truck, out RouteProgress p) && p.Index >= 1, 60f);
             Assert.IsTrue(workers.TruckDrives.TryGetProgress(truck, out RouteProgress progress) && progress.Index >= 1, "on its way");
-            _panel.DriveButton.onClick.Invoke(); // Stop
+            Assert.AreEqual(TestDriveResult.Success, workers.TruckDrives.TryStop(truck)); // Stop
             Assert.IsFalse(workers.TruckDrives.IsDriving(truck));
             yield return WaitFor(() => Machine(truck).WorkState == EquipmentWorkState.Parked, 40f);
             Assert.AreEqual(9f, Machine(truck).Z, 0.01f, "Stop: back to a parking spot");

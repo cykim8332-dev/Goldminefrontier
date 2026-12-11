@@ -39,6 +39,9 @@ namespace GoldMineFrontier.Logistics
 
         public TransportRequestState State { get; internal set; }
 
+        /// <summary>STEP 080: the truck carrying it while <see cref="TransportRequestState.InProgress"/>, otherwise None.</summary>
+        public GameId TruckId { get; internal set; }
+
         /// <summary>Game minute the request was made.</summary>
         public long CreatedMinute { get; }
 
@@ -46,6 +49,6 @@ namespace GoldMineFrontier.Logistics
         public long Order { get; }
 
         public override string ToString() =>
-            "Transport " + Id + " " + Resource + " " + Amount + " " + FromStorageId + " -> " + ToStorageId + " (" + Priority + ", " + State + ")";
+            "Transport " + Id + (TruckId.IsValid ? " by " + TruckId : "") + " " + Resource + " " + Amount + " " + FromStorageId + " -> " + ToStorageId + " (" + Priority + ", " + State + ")";
     }
 }
