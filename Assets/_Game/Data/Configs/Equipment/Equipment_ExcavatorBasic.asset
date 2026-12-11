@@ -17,6 +17,7 @@ MonoBehaviour:
   _category: 0
   _purchasePrice: 4000
   _maintenancePerDay: 40
+  _maxOwned: 2
   _workTonsPerHour: 2
   _capacityTons: 0
   _moveSpeed: 1.5

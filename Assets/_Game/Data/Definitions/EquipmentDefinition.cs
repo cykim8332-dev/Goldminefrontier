@@ -21,6 +21,7 @@ namespace GoldMineFrontier.Data
         public const float MaxMoveSpeed = 30f;
         public const int MinEfficiencyPercent = 10;
         public const int MaxEfficiencyPercent = 200;
+        public const int MaxOwnedLimit = 50;
 
         [SerializeField] private EquipmentCategory _category = EquipmentCategory.DumpTruck;
 
@@ -30,6 +31,9 @@ namespace GoldMineFrontier.Data
 
         [Tooltip("Upkeep paid once per game day ($), working or not.")]
         [Min(0)] [SerializeField] private long _maintenancePerDay = 30;
+
+        [Tooltip("Most machines of this model the player can own (STEP 070).")]
+        [Range(1, MaxOwnedLimit)] [SerializeField] private int _maxOwned = 4;
 
         [Header("Performance")]
         [Tooltip("Excavator: tonnes dug per game hour at 100% efficiency (must be above 0). Trucks: 0 (they carry, they do not dig).")]
@@ -67,6 +71,7 @@ namespace GoldMineFrontier.Data
         public EquipmentCategory Category => _category;
         public long PurchasePrice => _purchasePrice;
         public long MaintenancePerDay => _maintenancePerDay;
+        public int MaxOwned => _maxOwned;
         public float WorkTonsPerHour => _workTonsPerHour;
         public float CapacityTons => _capacityTons;
         public float MoveSpeed => _moveSpeed;
@@ -96,6 +101,7 @@ namespace GoldMineFrontier.Data
             DefinitionChecks.MoneyAmount(errors, "Purchase price", _purchasePrice);
             DefinitionChecks.Positive(errors, "Purchase price", _purchasePrice);
             DefinitionChecks.MoneyAmount(errors, "Maintenance per day", _maintenancePerDay);
+            DefinitionChecks.InRange(errors, "Max owned", _maxOwned, 1, MaxOwnedLimit);
             DefinitionChecks.NonNegative(errors, "Work (t/h)", _workTonsPerHour);
             DefinitionChecks.ResourceAmount(errors, "Work (t/h)", _workTonsPerHour);
             DefinitionChecks.NonNegative(errors, "Capacity (t)", _capacityTons);

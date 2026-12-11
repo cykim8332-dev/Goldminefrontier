@@ -24,6 +24,7 @@
 | KI-019 | 첫 장면을 다시 불러오면 장면 안의 GameBootstrap 사본이 "Duplicate GameBootstrap removed" 경고를 남김(의도된 중복 제거, 동작 정상) | Assets/_Game/Core/GameBootstrap.cs | 낮음 | 장면이 여러 개가 되면 전용 Boot 장면(한 번만 로드) 도입 검토 | 정보 |
 | KI-020 | PlayMode 테스트 실행 중 MCP 연결이 잠시 끊겨 "No Unity Editor instances found"가 나올 수 있음 → 잠시 후 get_test_job 재시도하면 결과 정상 수신 | Unity MCP | 낮음 | 반복되면 unity-mcp-recovery 스킬 사용 | 정보 |
 | KI-021 | adb `input tap`처럼 누르고 떼는 사이가 매우 짧은 탭으로 광부 고르기 창의 카드를 누르면, 창이 닫힌 뒤 같은 탭이 뒤의 빈 땅으로 처리되어 광맥 선택이 풀리고 광맥 창도 닫힘(배정 자체는 정상). 손가락이나 0.2초 누르기에서는 재현되지 않음 | Input/GestureRecognizer(손가락이 처음 보일 때 UI 위인지 확인) | 낮음 | STEP 064 실기기 확인에서 손가락으로 재확인. 재현되면 누를 때 UI 위였는지를 기억하도록 입력 보완 | 미해결 |
+| KI-022 | 덤프트럭을 사면 위쪽 바의 광석 최대치가 트럭 적재 칸만큼 늘어남(200 → 210 t). 위쪽 바는 '광석을 담을 수 있는 모든 저장소의 합'을 보여 주는데(STEP 044 결정) 트럭 짐칸도 저장소이기 때문. 광석이 사라지거나 늘지는 않음 | UI/Hud/HudController(TotalCapacity RawOre)·장비 저장소 | 낮음 | STEP 073(트럭 운반) 때 위쪽 바에 트럭 짐칸을 넣을지 개발자와 결정 | 정보 |
 
 ## 해결됨
 | ID | 내용 | 해결 단계 |

@@ -595,3 +595,11 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 416/416(신규 EquipmentFleetTests 17 — 새 장비 연료 가득·재고 저장소·주차, **같은 굴착기 두 대가 연료·내구도·상태·위치·운전원·업그레이드를 따로 가짐**(완료 기준), 상태 허용 목록과 거절 시 변화·알림 없음, 잘못된 요청 거부·연료통 안 남김, 저장 왕복·불러온 뒤 주차·연료 없음/고장 유지, 손상 데이터 12종 거부; EquipmentModelTests에 연료통 값) / PlayMode 139/139(VehicleSystemTests에 Fleet 확인) / 실기기: 화면 변화가 없는 단계라 생략(계획 때 안내). EditorSettings(KI-016) 변경은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 069"`), GitHub push
 - 다음 작업: STEP 070 장비 구매 및 등록
+
+## STEP 070 — TEST_PENDING (2026-12-11)
+
+장비 구매 및 등록. 개발자 결정: **Shop 버튼과 구매 창**, **산 장비는 정해진 주차장 칸에 차례로**, **보유 한도 굴착기 2대·트럭 4대**. Data: EquipmentDefinition에 최대 보유 대수(MaxOwned) 추가, 카드 2장에 2·4. Vehicles: ParkingSpot, BuyResult, EquipmentPurchasedEvent, EquipmentPurchase(유일한 구매 장소 — 모델·한도·빈 칸·돈 확인 → 지갑 지급 → 첫 빈 칸에 Fleet.TryAdd → 실패하면 환불, 한 번에 하나만), VehicleSystem에 주차 칸 6개(x 4~26.5, z 9)·Purchase. UI: UI/Vehicles 새 폴더 — ShopPanel·EquipmentCardView·ShopFormat. 장면: Crew 오른쪽에 Shop 버튼, Hire 창을 본뜬 Equipment Shop 창(카드 2장), 세 창이 서로의 버튼을 숨김. 장비는 아직 지도에 보이지 않음(071부터).
+문서: PROJECT_STRUCTURE(클래스·테스트 표, UI 폴더, HUD 구성), GAME_DESIGN(장비 구매 줄), DEVELOPMENT_RULES(33 — 구매는 Purchase.TryBuy로만), KNOWN_ISSUES(KI-022 트럭을 사면 위쪽 바 광석 최대치가 10 t 늘어남 — 정보).
+테스트: 컴파일 오류 0 / EditMode 421/421(신규 EquipmentPurchaseTests 5 — 구매·주차·알림, 거절 시 돈·장비 그대로, 등록 실패 환불, 반복·처리 중 재요청, **무작위 300번 후 쓴 돈 = 보유 장비 가격 합**) / PlayMode 140/140(신규 ShopPanelTests 1) / 개발용 APK 빌드 성공(Builds/Android/step070_dev.apk) / 실기기(제가 화면을 찍어 확인, Galaxy A52s): Shop → 카드 2장(굴착기 Dig 2.00 t/h·연료 12 L/h·통 240 L·$40/일·TEC 40·Owned 0/2, 트럭 Load 10 t·8 L/h·160 L·$30/일·TEC 30·Owned 0/4) → 굴착기 Buy($10,000 → $6,000) → 트럭 Buy(→ $3,000) → Owned 1/2·1/4, 굴착기 버튼 "Need $4,000", 결과 문구 "Bought Basic Dump Truck! It is waiting in the parking area.", 로그에 주차 칸 (4, 9)·(8.5, 9), 오류 로그 없음. EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 070"`), GitHub push
+- 다음 작업: 개발자 확인 → "확인완료" 후 STEP 070 COMPLETED → STEP 071
