@@ -572,3 +572,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 395/395(신규 MinerGrowthTests 5 — 카드 값·SkillFor 상한(+20·100), 비율대로 나누고 합이 정확(무작위 500번·광맥 알림으로도)·쉬는 광부 제외, 1t당 100 XP·**채굴 중인 베테랑 옆에서만 신입 2배**·1 XP 미만도 모아서 정확, 1,000 XP에 +1·최대 +20·**급여 그대로**, 저장 v2 왕복·v1 읽기·손상 거부; 신규 MinerIntegrationTests 1 — **실제 광맥·재고·생산·명부·일·피로·성장·급여·지갑·해고를 게임 1분씩 3일 넘게**: 작업 취소 후 다른 광맥으로, 그 광맥 고갈 → 일자리 해제, 해고, 돈 부족(600 → 400 → 밀린 400) → 급여 못 받은 광부 생산 0, **광맥에서 나간 광석 = 저장소 재고 = 광부 기록 합**, XP·숙련도 규칙대로·신입 성장 30 → 34, 모두 쉬고 다시 채굴(완료 기준); WorkerRosterTests 저장 버전 2 반영, CrewFormatTests MinedText. 첫 실행에서 통합 테스트 1개 실패 → 작업 취소 뒤 '마무리' 상태로 바꾸는 일은 장면의 작업 관리자 몫이라 테스트에서 그 동작을 흉내 내도록 고침(게임 코드 문제 아님)) / PlayMode 138/138(CrewPanelTests — 상세 Mined 0.00 t → 12.34 t, Fire 버튼과 겹치지 않음) / 개발용 APK 빌드 성공(Builds/Android/step067_dev.apk) / 실기기(제가 화면을 찍어 확인, Galaxy A52s): 2명 채용·광맥 A 배정·3x → Crew 상세 Amos Barlow "Mined 4.25 t"·XP 425, Amos Dalton "Mined 2.92 t"·XP 292(1t당 100 XP 그대로), 두 사람 합이 Ore 재고와 맞게 늘어남, Mined 줄이 Fire 버튼과 겹치지 않음, 오류 로그 없음. 숙련도 성장(1,000 XP)·베테랑 2배는 기기에서 기다리기 길어 테스트로 확인. EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 067"`), GitHub push
 - 다음 작업: 개발자 실기기 확인 → "확인완료" 후 STEP 067 COMPLETED(PHASE 08 완료) → STEP 068
+
+## STEP 067 — COMPLETED (2026-12-11)
+
+개발자 확인 "확인완료": 원격 작업 중이라 기기를 직접 만지지 못해, 제가 adb로 찍은 실기기(Galaxy A52s) 화면(Crew 상세 "Mined 4.25 t"·XP 425, "Mined 2.92 t"·XP 292, Fire 버튼과 겹치지 않음)을 보고 확인. 코드 변경 없음(구현 커밋 459e61a). **PHASE 08(광부 작업 AI 및 성장, STEP 061~067) 완료.**
+테스트: EditMode 395/395 / PlayMode 138/138(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
+- Git: 완료 기록 커밋(`git log --grep "STEP 067"`), GitHub push
+- 다음 작업: STEP 068 산업 장비 설정 데이터(PHASE 09 시작)
