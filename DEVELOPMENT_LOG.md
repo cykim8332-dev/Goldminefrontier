@@ -812,3 +812,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 487/487 통과 / PlayMode 157/157 통과 / 실기기(Galaxy A52s, step080_dev.apk, 트럭 1대): Auto haul On → 광석 9.88 t에서 "Waiting for work"(운전원 탑승 대기) → 10 t가 되자 요청을 맡아 자동 출발(로그 "taken by Equipment#1") → 1회 배달 후 귀가·대기 → 2번째 요청: "To Loading spot" → "Loading 8.00 / 10.00 t" → "To Unloading spot"(10.00 t) → "Returning" → 쇄석기 창 "Hopper 20.00 / 20.00 t"·"No transport requests" → 주차장에서 "Waiting for work"(운전원 탑승) → Auto haul Off → "Parked"·운전원 하차. 게임 오류 로그 없음. 취소·고장·연료 없음은 자동 테스트로만 확인(실기기 미실행). 개발자 확인 대기
 - 커밋: STEP 080 구현 커밋(`git log --grep "STEP 080"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 081 차량 충돌 및 정체 처리
+
+## STEP 080 — 차량 자동 운송 상태 머신 (COMPLETED)
+- 날짜: 2026-12-11
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(Auto haul On 후 "Waiting for work", "To Loading spot", "Loading 8.00 / 10.00 t", "To Unloading spot", "Returning", 쇄석기 창 Hopper 20.00 / 20.00 t·No transport requests, 주차장에서 운전원 탑승 대기, Auto haul Off 후 "Parked")을 보고 확인.
+테스트: EditMode 487/487 / PlayMode 157/157(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 쇄석기 창 "In progress · 트럭 이름"과 취소·고장·연료 없음은 자동 테스트로만 확인(실기기 미실행).
+- Git: 완료 기록 커밋(`git log --grep "STEP 080"`), GitHub push
+- 다음 작업: STEP 081 차량 충돌 및 정체 처리
