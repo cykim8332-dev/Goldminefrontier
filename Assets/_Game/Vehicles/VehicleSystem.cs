@@ -76,6 +76,19 @@ namespace GoldMineFrontier.Vehicles
                 }
                 _parkingSpots[i].Validate(errors, i);
             }
+            if (models != null)
+            {
+                // STEP 071: a machine driving back must always find a free spot, so every machine the player may own needs one.
+                int maxOwned = 0;
+                foreach (EquipmentDefinition card in models.Cards)
+                {
+                    maxOwned += card.MaxOwned;
+                }
+                if (maxOwned > _parkingSpots.Count)
+                {
+                    errors.Add("Only " + _parkingSpots.Count + " parking spots for up to " + maxOwned + " owned machines.");
+                }
+            }
             if (errors.Count > 0)
             {
                 throw new InvalidOperationException("Vehicle setup is invalid: " + string.Join(" ", errors));

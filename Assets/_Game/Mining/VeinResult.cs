@@ -18,5 +18,17 @@ namespace GoldMineFrontier.Mining
 
         /// <summary>STEP 050: the id for the mined ore batch is not a valid OreBatch id.</summary>
         InvalidBatch = 9,
+
+        /// <summary>STEP 071: the id is not a valid Equipment id.</summary>
+        InvalidEquipment = 10,
+
+        /// <summary>STEP 071: the vein already has its excavator.</summary>
+        EquipmentFull = 11,
+
+        /// <summary>STEP 071: that machine already works a vein.</summary>
+        EquipmentAlreadyAssigned = 12,
+
+        /// <summary>STEP 071: that machine is not on this vein.</summary>
+        EquipmentNotAssigned = 13,
     }
 }

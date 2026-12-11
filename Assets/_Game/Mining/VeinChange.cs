@@ -14,5 +14,11 @@ namespace GoldMineFrontier.Mining
         Resumed = 5,
         WorkerAdded = 6,
         WorkerRemoved = 7,
+
+        /// <summary>STEP 071: an excavator was put on the vein (EquipmentId says which).</summary>
+        EquipmentAdded = 8,
+
+        /// <summary>STEP 071: the excavator left the vein.</summary>
+        EquipmentRemoved = 9,
     }
 }

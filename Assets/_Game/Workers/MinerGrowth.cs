@@ -163,7 +163,8 @@ namespace GoldMineFrontier.Workers
 
         private void OnVeinChanged(VeinChangedEvent e)
         {
-            if (e.Change == VeinChange.OreTaken)
+            // STEP 071: ore dug by an excavator is not the miners' work (developer decision: miners get only their own share).
+            if (e.Change == VeinChange.OreTaken && !e.EquipmentId.IsValid)
             {
                 Credit(e.VeinId, e.AmountKilograms);
             }

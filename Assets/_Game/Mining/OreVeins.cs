@@ -41,7 +41,8 @@ namespace GoldMineFrontier.Mining
 
         public string SaveKey => "mining.veins";
 
-        public int SaveDataVersion => 1;
+        /// <summary>Version 2 (STEP 071) adds each vein's excavator; version 1 saves still load (no excavators).</summary>
+        public int SaveDataVersion => 2;
 
         // ---------- Queries ----------
 
@@ -73,6 +74,23 @@ namespace GoldMineFrontier.Mining
             foreach (OreVeinState vein in _veins.All)
             {
                 if (vein.HasWorker(workerId))
+                {
+                    return vein.Id;
+                }
+            }
+            return GameId.None;
+        }
+
+        /// <summary>The vein an excavator works (STEP 071), or None.</summary>
+        public GameId FindVeinOfEquipment(GameId equipmentId)
+        {
+            if (!equipmentId.IsValid)
+            {
+                return GameId.None;
+            }
+            foreach (OreVeinState vein in _veins.All)
+            {
+                if (vein.EquipmentId == equipmentId)
                 {
                     return vein.Id;
                 }
@@ -146,6 +164,12 @@ namespace GoldMineFrontier.Mining
         /// </summary>
         public VeinResult TryTakeOre(GameId veinId, long requestKilograms, out long takenKilograms)
         {
+            return Take(veinId, requestKilograms, GameId.None, out takenKilograms);
+        }
+
+        // Takes ore; equipmentId = the excavator that dug it (None = miners), carried on the OreTaken event (STEP 071).
+        private VeinResult Take(GameId veinId, long requestKilograms, GameId equipmentId, out long takenKilograms)
+        {
             takenKilograms = 0;
             if (!_veins.TryGet(veinId, out OreVeinState vein))
             {
@@ -166,7 +190,7 @@ namespace GoldMineFrontier.Mining
             long taken = Math.Min(requestKilograms, vein.RemainingKilograms);
             vein.Take(taken);
             takenKilograms = taken;
-            Publish(vein, VeinChange.OreTaken, taken, GameId.None);
+            Publish(vein, VeinChange.OreTaken, taken, GameId.None, equipmentId);
             if (vein.IsDepleted)
             {
                 GameLog.Info(LogCategory, vein.DisplayName + " (" + vein.Id + ") is depleted.");
@@ -183,13 +207,27 @@ namespace GoldMineFrontier.Mining
         /// </summary>
         public VeinResult TryMineOre(GameId veinId, long requestKilograms, GameId batchId, out OreBatch batch)
         {
+            return TryMineOre(veinId, requestKilograms, batchId, GameId.None, out batch);
+        }
+
+        /// <summary>
+        /// Mines a batch like <see cref="TryMineOre(GameId, long, GameId, out OreBatch)"/>, dug by <paramref name="equipmentId"/>
+        /// (STEP 071): it must be the vein's excavator (None = miners). The OreTaken event names the excavator, so the ore is not
+        /// credited to the miners.
+        /// </summary>
+        public VeinResult TryMineOre(GameId veinId, long requestKilograms, GameId batchId, GameId equipmentId, out OreBatch batch)
+        {
             batch = default;
             if (!batchId.IsValid || batchId.Kind != EntityKind.OreBatch)
             {
                 return Refuse(VeinResult.InvalidBatch, "mine a batch " + batchId + " from", veinId);
             }
             long goldBefore = _veins.TryGet(veinId, out OreVeinState vein) ? vein.ProducedGoldMilligrams : 0;
-            VeinResult result = TryTakeOre(veinId, requestKilograms, out long taken);
+            if (equipmentId.IsValid && (vein == null || vein.EquipmentId != equipmentId))
+            {
+                return Refuse(vein == null ? VeinResult.UnknownVein : VeinResult.EquipmentNotAssigned, "mine with " + equipmentId + " at", veinId);
+            }
+            VeinResult result = Take(veinId, requestKilograms, equipmentId, out long taken);
             if (result != VeinResult.Success)
             {
                 return result;
@@ -264,16 +302,63 @@ namespace GoldMineFrontier.Mining
             return VeinResult.Success;
         }
 
+        /// <summary>
+        /// Puts an excavator on a vein (STEP 071, developer decision: one per vein, beside the miners — it takes no miner spot).
+        /// Refused when the vein is depleted or already has one, or the machine already works a vein.
+        /// </summary>
+        public VeinResult TryAddEquipment(GameId veinId, GameId equipmentId)
+        {
+            if (!_veins.TryGet(veinId, out OreVeinState vein))
+            {
+                return Refuse(VeinResult.UnknownVein, "add equipment to", veinId);
+            }
+            if (!equipmentId.IsValid || equipmentId.Kind != EntityKind.Equipment)
+            {
+                return Refuse(VeinResult.InvalidEquipment, "add " + equipmentId + " to", veinId);
+            }
+            if (FindVeinOfEquipment(equipmentId).IsValid)
+            {
+                return VeinResult.EquipmentAlreadyAssigned;
+            }
+            if (vein.IsDepleted)
+            {
+                return VeinResult.Depleted;
+            }
+            if (vein.HasEquipment)
+            {
+                return VeinResult.EquipmentFull;
+            }
+            vein.SetEquipment(equipmentId);
+            Publish(vein, VeinChange.EquipmentAdded, 0, GameId.None, equipmentId);
+            return VeinResult.Success;
+        }
+
+        /// <summary>Takes the excavator off a vein (also allowed when the vein is stopped or depleted).</summary>
+        public VeinResult TryRemoveEquipment(GameId veinId, GameId equipmentId)
+        {
+            if (!_veins.TryGet(veinId, out OreVeinState vein))
+            {
+                return Refuse(VeinResult.UnknownVein, "remove equipment from", veinId);
+            }
+            if (!equipmentId.IsValid || vein.EquipmentId != equipmentId)
+            {
+                return VeinResult.EquipmentNotAssigned;
+            }
+            vein.SetEquipment(GameId.None);
+            Publish(vein, VeinChange.EquipmentRemoved, 0, GameId.None, equipmentId);
+            return VeinResult.Success;
+        }
+
         private VeinResult Refuse(VeinResult result, string action, GameId veinId)
         {
             GameLog.Warning(LogCategory, "Refused to " + action + " " + veinId + ": " + result + ".");
             return result;
         }
 
-        private void Publish(OreVeinState vein, VeinChange change, long amount, GameId workerId)
+        private void Publish(OreVeinState vein, VeinChange change, long amount, GameId workerId, GameId equipmentId = default)
         {
             _events?.Publish(new VeinChangedEvent(vein.Id, change, amount, vein.RemainingKilograms, vein.ProducedKilograms,
-                vein.WorkerCount, workerId));
+                vein.WorkerCount, workerId, equipmentId));
         }
 
         // ---------- Saving (ISaveable) ----------
@@ -293,6 +378,7 @@ namespace GoldMineFrontier.Mining
                     remaining = vein.RemainingKilograms,
                     produced = vein.ProducedKilograms,
                     stopped = vein.IsStopped,
+                    equipment = vein.EquipmentId.Value,
                 };
                 foreach (GameId worker in vein.WorkerIds)
                 {
@@ -323,6 +409,10 @@ namespace GoldMineFrontier.Mining
                 {
                     vein.AddWorker(new GameId(EntityKind.Worker, worker));
                 }
+                if (saved.equipment > 0)
+                {
+                    vein.SetEquipment(new GameId(EntityKind.Equipment, saved.equipment));
+                }
                 _veins.TryAdd(vein, out _);
                 _ids.Add(vein.Id);
             }
@@ -350,9 +440,9 @@ namespace GoldMineFrontier.Mining
         private bool TryParse(string json, int version, out OreVeinsSaveData data, out string error)
         {
             data = null;
-            if (version != SaveDataVersion)
+            if (version != 1 && version != SaveDataVersion)
             {
-                error = "Unsupported vein data version " + version + " (this game reads " + SaveDataVersion + ").";
+                error = "Unsupported vein data version " + version + " (this game reads 1 and " + SaveDataVersion + ").";
                 return false;
             }
             if (string.IsNullOrWhiteSpace(json))
@@ -377,6 +467,7 @@ namespace GoldMineFrontier.Mining
             data.veins = data.veins ?? new List<VeinSaveData>();
             var veinIds = new HashSet<long>();
             var workerIds = new HashSet<long>();
+            var equipmentIds = new HashSet<long>();
             var sites = new HashSet<string>(StringComparer.Ordinal);
             foreach (VeinSaveData v in data.veins)
             {
@@ -405,6 +496,15 @@ namespace GoldMineFrontier.Mining
                 {
                     error = "Vein " + v.id + " amounts do not add up (remaining " + v.remaining + " + produced " + v.produced
                         + " must equal " + v.initialReserve + ", none negative).";
+                    return false;
+                }
+                if (version == 1)
+                {
+                    v.equipment = 0; // version 1 had no excavators
+                }
+                if (v.equipment < 0 || (v.equipment > 0 && !equipmentIds.Add(v.equipment)))
+                {
+                    error = "Equipment id " + v.equipment + " on vein " + v.id + " is invalid or on two veins.";
                     return false;
                 }
                 v.workers = v.workers ?? new List<long>();

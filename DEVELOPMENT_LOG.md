@@ -610,3 +610,11 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 421/421 / PlayMode 140/140(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
 - Git: 완료 기록 커밋(`git log --grep "STEP 070"`), GitHub push
 - 다음 작업: STEP 071 굴착기 기본 기능
+
+## STEP 071 — TEST_PENDING (2026-12-11)
+
+굴착기 기본 기능. 개발자 결정: **광맥 창의 버튼으로 보냄**, **길을 따라 천천히 이동**(초당 1.5 m), **이번 단계는 운전원 없이 기본 속도**(072부터 운전원), **광맥마다 1대, 광부와 함께**(광부 자리를 차지하지 않음). Mining: 광맥에 굴착기 자리(EquipmentId, TryAddEquipment·TryRemoveEquipment, 저장 v2 — v1도 읽음), 광석 알림에 캔 굴착기 ID, MiningProduction이 광부 몫 다음에 굴착기 몫을 따로 캠(카드 2 t/h × 광맥 단단함 효율 — 굴착기 1대 = 표준 광부 4명, 작업 중일 때만), 광부 경험치는 광부 몫만(MinerGrowth). Workers: EquipmentJobs(배정·회수의 유일한 곳, 고갈·고장·연료 없음이면 자동 회수, 생산 속도 연결)·EquipmentWorkController(광맥 굴착기 자리 ↔ 빈 주차 칸으로 운전, 도착하면 작업/주차, Fleet 위치 = 가는 목적지). Vehicles: EquipmentSpawner·EquipmentView(보유 장비를 주차장에 보여 줌 — 임시 굴착기·트럭 모습), 시작 검사(주차 칸 ≥ 최대 보유 합). AI: CharacterMover.SetSpeed. UI: 광맥 창 Excavator 줄(상태 None/On the way/Digging 1.33 t/h, Send·Recall 버튼 — 남는 굴착기가 없으면 회색), 광맥 창 높이 940. Prefab: Vehicles/Excavator·DumpTruck, OreVein에 EquipmentSpot. 장면: Equipment 물체(스포너+컨트롤러). 연료 소모·고장은 075.
+문서: PROJECT_STRUCTURE(클래스·테스트 표, Prefab·UI 폴더, 장면·HUD 구성), GAME_DESIGN(굴착기 작업 줄), DEVELOPMENT_RULES(33 — 굴착기 배정은 EquipmentJobs로만, 굴착기 광석도 MiningProduction 한 곳에서, 움직임은 EquipmentWorkController만).
+테스트: 컴파일 오류 0 / EditMode 429/429(신규 ExcavatorMiningTests 6 — **카드 속도 × 단단함·작업 중일 때만·표준 광부 4명과 같음**, 광부 3명 + 굴착기 500분 각 몫 정확·**광맥에서 나간 광석 = 저장소 광석**, 거절은 그대로, 고갈·고장이면 해제, 저장소 가득 → 기다림, 저장 v2·v1·손상 거부; 신규 ExcavatorFormatTests 2; MinerGrowthTests에 굴착기 광석은 광부 기록 아님; OreVeinsTests 버전 검사 3으로) / PlayMode 141/141(신규 EquipmentWorkTests 1 — 구매 → 주차장에 나타남(1.5 m/s) → 광맥 창 Send → 이동 중 생산 없음 → 굴착기 자리 도착·작업 → Digging·광석 생산(완료 기준) → Recall → 주차 칸, 버튼이 줄 안에 들어감) / 개발용 APK 빌드 성공(Builds/Android/step071_dev.apk) / 실기기(제가 화면을 찍어 확인, Galaxy A52s): Shop에서 굴착기 구매 → 주차장에 노란 굴착기 → 광맥 B 창 Excavator "None"·Send → 3x에서 광맥 옆으로 이동 → "Digging 1.33 t/h"·Ore 1.37 t → Recall → 주차장으로 돌아가 생산 멈춤, 오류 로그 없음. 첫 기기 화면에서 Send 버튼이 줄보다 커서 아래 Assign 버튼에 붙어 있던 것을 고쳐 다시 빌드·확인(테스트에도 확인 추가). EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
+- Git: 이 단계 커밋(`git log --grep "STEP 071"`), GitHub push
+- 다음 작업: 개발자 확인 → "확인완료" 후 STEP 071 COMPLETED → STEP 072

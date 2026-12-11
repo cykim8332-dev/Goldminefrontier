@@ -22,5 +22,7 @@ namespace GoldMineFrontier.Mining
         public bool stopped;
         /// <summary>Worker id numbers on this vein, in the order they joined.</summary>
         public List<long> workers = new List<long>();
+        /// <summary>STEP 071 (version 2): Equipment id number of the excavator on this vein, 0 = none.</summary>
+        public long equipment;
     }
 }

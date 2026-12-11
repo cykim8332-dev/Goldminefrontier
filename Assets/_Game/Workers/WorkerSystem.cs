@@ -4,6 +4,7 @@ using GoldMineFrontier.Core;
 using GoldMineFrontier.Data;
 using GoldMineFrontier.Economy;
 using GoldMineFrontier.Mining;
+using GoldMineFrontier.Vehicles;
 using UnityEngine;
 
 namespace GoldMineFrontier.Workers
@@ -76,6 +77,9 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>Personal records, experience and growth (STEP 067; after loading call its ResetToRoster).</summary>
         public MinerGrowth Growth { get; private set; }
+
+        /// <summary>Excavator vein jobs (STEP 071; null when the scene has no VehicleSystem). After loading call its ResetToVeins.</summary>
+        public EquipmentJobs EquipmentJobs { get; private set; }
 
         public string SystemName => "Workers";
 
@@ -173,6 +177,16 @@ namespace GoldMineFrontier.Workers
                 // Developer decision (STEP 065): each miner mines by its stats (efficiency, strength against hard rock).
                 MiningSystem.Current.Production.WorkerPower = PowerOf;
             }
+            VehicleSystem vehicles = VehicleSystem.Current;
+            if (vehicles != null && vehicles.Fleet != null && vehicles.Models != null)
+            {
+                EquipmentJobs = new EquipmentJobs(MiningSystem.Current.Veins, vehicles.Fleet, vehicles.Models, bootstrap.Events);
+                if (MiningSystem.Current.Production != null)
+                {
+                    // Developer decision (STEP 071): an excavator digs beside the miners while it is Working at its vein.
+                    MiningSystem.Current.Production.EquipmentKilogramsPerHour = EquipmentJobs.KilogramsPerHour;
+                }
+            }
             _events = bootstrap.Events;
             _events.Subscribe<GameDayStartedEvent>(OnDayStarted);
             Current = this;
@@ -186,6 +200,12 @@ namespace GoldMineFrontier.Workers
             _events = null;
             Growth?.Dispose();
             Growth = null;
+            if (EquipmentJobs != null && MiningSystem.Current != null && MiningSystem.Current.Production != null)
+            {
+                MiningSystem.Current.Production.EquipmentKilogramsPerHour = null;
+            }
+            EquipmentJobs?.Dispose();
+            EquipmentJobs = null;
             Fatigue?.Dispose();
             Fatigue = null;
             Jobs?.Dispose();

@@ -84,6 +84,11 @@ namespace GoldMineFrontier.Mining
 
         public bool HasWorker(GameId workerId) => _workers.Contains(workerId);
 
+        /// <summary>The excavator working this vein (STEP 071, developer decision: one per vein, beside the miners), or None.</summary>
+        public GameId EquipmentId { get; private set; }
+
+        public bool HasEquipment => EquipmentId.IsValid;
+
         // ---------- Changes (only OreVeins calls these, after checking the request) ----------
 
         internal void Take(long kilograms)
@@ -97,5 +102,7 @@ namespace GoldMineFrontier.Mining
         internal void AddWorker(GameId workerId) => _workers.Add(workerId);
 
         internal bool RemoveWorker(GameId workerId) => _workers.Remove(workerId);
+
+        internal void SetEquipment(GameId equipmentId) => EquipmentId = equipmentId;
     }
 }

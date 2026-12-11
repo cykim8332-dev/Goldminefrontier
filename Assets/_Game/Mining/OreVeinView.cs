@@ -31,6 +31,9 @@ namespace GoldMineFrontier.Mining
         [Tooltip("Where mined ore is put down for pickup.")]
         [SerializeField] private Transform _oreDropPoint;
 
+        [Tooltip("Where the vein's excavator stands while it digs (STEP 071).")]
+        [SerializeField] private Transform _equipmentSpot;
+
         private readonly List<Transform> _workSpots = new List<Transform>();
         private readonly List<GameObject> _markers = new List<GameObject>();
         private SelectableObject _selectable;
@@ -54,6 +57,9 @@ namespace GoldMineFrontier.Mining
 
         /// <summary>Where mined ore is put down.</summary>
         public Transform OreDropPoint => _oreDropPoint;
+
+        /// <summary>Where the vein's excavator digs (STEP 071), or null when this vein has no spot for one.</summary>
+        public Transform EquipmentSpot => _equipmentSpot;
 
         /// <summary>True while the spot markers are showing.</summary>
         public bool MarkersVisible { get; private set; }

@@ -140,11 +140,15 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(VeinResult.Success, _veins.TryTakeOre(_a, 1234, out long taken));
             Assert.AreEqual(1234, taken);
             Assert.AreEqual(0, Worker(fast).MinedKilograms + Worker(slow).MinedKilograms - before, "the growth here is not subscribed (no bus)");
+            var excavator = new GameId(EntityKind.Equipment, 777);
+            Assert.AreEqual(VeinResult.Success, _veins.TryAddEquipment(_a, excavator));
             using (var listening = new MinerGrowth(_roster, _veins, _activities, (v, id) => 1000, _rules, _bus))
             {
                 Assert.AreEqual(VeinResult.Success, _veins.TryTakeOre(_a, 1234, out taken));
+                // STEP 071: ore dug by the vein's excavator is not the miners' work.
+                Assert.AreEqual(VeinResult.Success, _veins.TryMineOre(_a, 500, new GameId(EntityKind.OreBatch, 9001), excavator, out _));
             }
-            Assert.AreEqual(before + 1234, Worker(fast).MinedKilograms + Worker(slow).MinedKilograms, "vein ore taken = records gained");
+            Assert.AreEqual(before + 1234, Worker(fast).MinedKilograms + Worker(slow).MinedKilograms, "vein ore taken by miners = records gained");
             Assert.AreEqual(0, _growth.Credit(_a, 0));
             Assert.AreEqual(0, _growth.Credit(new GameId(EntityKind.OreVein, 999), 10));
         }

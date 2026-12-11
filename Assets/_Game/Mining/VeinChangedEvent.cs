@@ -10,7 +10,7 @@ namespace GoldMineFrontier.Mining
     public readonly struct VeinChangedEvent : IGameEvent
     {
         public VeinChangedEvent(GameId veinId, VeinChange change, long amountKilograms, long remainingKilograms,
-            long producedKilograms, int workerCount, GameId workerId)
+            long producedKilograms, int workerCount, GameId workerId, GameId equipmentId = default)
         {
             VeinId = veinId;
             Change = change;
@@ -19,6 +19,7 @@ namespace GoldMineFrontier.Mining
             ProducedKilograms = producedKilograms;
             WorkerCount = workerCount;
             WorkerId = workerId;
+            EquipmentId = equipmentId;
         }
 
         /// <summary>The vein that changed (EntityKind.OreVein).</summary>
@@ -34,6 +35,12 @@ namespace GoldMineFrontier.Mining
         public int WorkerCount { get; }
         /// <summary>The worker added or removed (WorkerAdded / WorkerRemoved only, otherwise None).</summary>
         public GameId WorkerId { get; }
+
+        /// <summary>
+        /// STEP 071: the excavator added or removed (EquipmentAdded / EquipmentRemoved), or the excavator that dug the ore
+        /// (OreTaken — None when miners dug it, so miners are credited only for their own ore). Otherwise None.
+        /// </summary>
+        public GameId EquipmentId { get; }
 
         public override string ToString() => VeinId + " " + Change + " amount " + AmountKilograms + " kg, left " + RemainingKilograms
             + " kg, produced " + ProducedKilograms + " kg, workers " + WorkerCount;

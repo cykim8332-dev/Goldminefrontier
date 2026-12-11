@@ -352,7 +352,7 @@ namespace GoldMineFrontier.Tests.EditMode
                 Assert.IsFalse(_veins.TryValidateJson(pair.Value, 1, out error), pair.Key + " should be refused");
                 Assert.IsFalse(string.IsNullOrEmpty(error), pair.Key + " needs a reason");
             }
-            Assert.IsFalse(_veins.TryValidateJson(ok, 2, out error), "newer version");
+            Assert.IsFalse(_veins.TryValidateJson(ok, 3, out error), "newer version (STEP 071 reads 1 and 2)");
             Assert.Throws<InvalidOperationException>(() => _veins.RestoreJson("{veins:[", 1));
             Assert.AreEqual(before, _veins.CaptureJson(), "nothing changed");
         }

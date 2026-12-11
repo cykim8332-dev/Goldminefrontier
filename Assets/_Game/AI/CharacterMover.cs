@@ -108,6 +108,20 @@ namespace GoldMineFrontier.AI
             return MoveFailure.None;
         }
 
+        /// <summary>Changes the speed (meters per real second at 1x), e.g. a machine's card speed (STEP 071). Ignored when not above 0.</summary>
+        public void SetSpeed(float metersPerSecond)
+        {
+            if (!(metersPerSecond > 0f))
+            {
+                return;
+            }
+            _speed = metersPerSecond;
+            if (Agent != null)
+            {
+                Agent.speed = metersPerSecond;
+            }
+        }
+
         /// <summary>Stops where it is (state Idle).</summary>
         public void Stop()
         {

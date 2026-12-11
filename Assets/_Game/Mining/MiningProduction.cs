@@ -16,6 +16,9 @@ namespace GoldMineFrontier.Mining
     ///   (nothing is taken from the vein, so no ore is lost — DEVELOPMENT_RULES 33).
     /// - STEP 065: each working miner adds its own rate (<see cref="MiningCalculator.MinerPermille"/> from its
     ///   <see cref="WorkerPower"/>: stat efficiency, strength against hard rock), so better miners mine more.
+    /// - STEP 071: a vein's excavator digs too, while <see cref="EquipmentKilogramsPerHour"/> says it is working: its rate × the
+    ///   vein's hardness efficiency (like a standard miner, so one excavator is always the same number of miners). Its ore is mined
+    ///   as a separate batch after the miners' ore and named on the OreTaken event, so miners are credited only for their own ore.
     /// Leftover work below one kilogram is not saved (less than 1 kg per vein).
     /// (채굴 생산: 게임 1분마다 광부가 있는 광맥에서 캐서 광석 저장소에 넣음, 1 kg 미만 자투리 유지, 같은 분 한 번만, 가득 차면 멈춤)
     /// </summary>
@@ -33,6 +36,7 @@ namespace GoldMineFrontier.Mining
         private readonly Func<GameId> _newBatchId;
         private readonly Func<GameId> _findOreStorage;
         private readonly Dictionary<GameId, long> _leftoverWork = new Dictionary<GameId, long>();
+        private readonly Dictionary<GameId, long> _leftoverEquipmentWork = new Dictionary<GameId, long>();
 
         public MiningProduction(OreVeins veins, Inventory inventory, Func<GameId> findOreStorage, MiningRates rates,
             Func<GameId> newTransactionId, Func<GameId> newBatchId, long startMinute)
@@ -140,6 +144,41 @@ namespace GoldMineFrontier.Mining
         }
 
         /// <summary>
+        /// The digging rate of an excavator now, kg per game hour before the vein's hardness (STEP 071): 0 when it is not working
+        /// (still driving, parked, broken). Set by the worker system, which knows the machines; null = excavators never dig.
+        /// </summary>
+        public Func<GameId, long> EquipmentKilogramsPerHour { get; set; }
+
+        /// <summary>Ore the vein's excavator digs per game hour now, kg (0 when none or not working) — shown in the vein window.</summary>
+        public long EquipmentRate(OreVeinState vein)
+        {
+            long units = EquipmentWorkUnitsPerMinute(vein);
+            return units / (MiningCalculator.WorkUnitsPerKilogram / 60);
+        }
+
+        /// <summary>Work below one kilogram waiting for a vein's excavator (STEP 071).</summary>
+        public long LeftoverEquipmentWork(GameId veinId) => _leftoverEquipmentWork.TryGetValue(veinId, out long work) ? work : 0;
+
+        // Excavator work in one minute, in the calculator's work units: kg/h × hardness efficiency (permille).
+        private long EquipmentWorkUnitsPerMinute(OreVeinState vein)
+        {
+            Func<GameId, long> rate = EquipmentKilogramsPerHour;
+            if (rate == null || vein == null || !vein.CanMine || !vein.HasEquipment)
+            {
+                return 0;
+            }
+            long kilogramsPerHour = rate(vein.EquipmentId);
+            if (kilogramsPerHour <= 0 || kilogramsPerHour > MaxEquipmentKilogramsPerHour)
+            {
+                return 0;
+            }
+            return kilogramsPerHour * MiningCalculator.EfficiencyPermille(_rates, vein.RockHardness);
+        }
+
+        /// <summary>Highest excavator rate accepted, kg/h (far above any card; keeps the math away from overflow).</summary>
+        public const long MaxEquipmentKilogramsPerHour = 1_000_000;
+
+        /// <summary>
         /// Produces game minute <paramref name="totalMinutes"/>. Ignored (returns 0) when that minute is not newer than
         /// <see cref="LastMinute"/>. Returns the ore put into storage this minute, kg.
         /// </summary>
@@ -175,6 +214,7 @@ namespace GoldMineFrontier.Mining
         public void Reset(long startMinute)
         {
             _leftoverWork.Clear();
+            _leftoverEquipmentWork.Clear();
             LastMinute = startMinute;
             MinedKilograms = 0;
             IsStorageFull = false;
@@ -186,14 +226,33 @@ namespace GoldMineFrontier.Mining
             {
                 return 0;
             }
+            long mined = 0;
             long team = TeamPermille(vein);
-            if (team <= 0)
+            if (team > 0)
             {
-                return 0;
+                long work = LeftoverWork(veinId) + MiningCalculator.WorkUnitsPerMinuteForTeam(_rates, team);
+                _leftoverWork[veinId] = work % MiningCalculator.WorkUnitsPerKilogram;
+                mined += Dig(vein, work / MiningCalculator.WorkUnitsPerKilogram, GameId.None);
             }
-            long work = LeftoverWork(veinId) + MiningCalculator.WorkUnitsPerMinuteForTeam(_rates, team);
-            long kilograms = work / MiningCalculator.WorkUnitsPerKilogram;
-            _leftoverWork[veinId] = work % MiningCalculator.WorkUnitsPerKilogram;
+            long machine = EquipmentWorkUnitsPerMinute(vein); // read again: the miners may have emptied the vein
+            if (machine > 0)
+            {
+                long work = LeftoverEquipmentWork(veinId) + machine;
+                _leftoverEquipmentWork[veinId] = work % MiningCalculator.WorkUnitsPerKilogram;
+                mined += Dig(vein, work / MiningCalculator.WorkUnitsPerKilogram, vein.EquipmentId);
+            }
+            if (vein.IsDepleted)
+            {
+                _leftoverWork.Remove(veinId);
+                _leftoverEquipmentWork.Remove(veinId);
+            }
+            return mined;
+        }
+
+        // Moves up to `kilograms` from the vein into the ore storage as one batch; dugBy = the excavator, or None for the miners.
+        private long Dig(OreVeinState vein, long kilograms, GameId dugBy)
+        {
+            GameId veinId = vein.Id;
             if (kilograms <= 0)
             {
                 return 0;
@@ -213,8 +272,8 @@ namespace GoldMineFrontier.Mining
             }
 
             // Take from the vein only after checking the storage has room, so the add below cannot fail.
-            VeinResult mined = _veins.TryMineOre(veinId, kilograms, _newBatchId(), out OreBatch batch);
-            if (mined != VeinResult.Success)
+            VeinResult result = _veins.TryMineOre(veinId, kilograms, _newBatchId(), dugBy, out OreBatch batch);
+            if (result != VeinResult.Success)
             {
                 return 0;
             }
@@ -223,10 +282,6 @@ namespace GoldMineFrontier.Mining
             {
                 GameLog.Error(LogCategory, "Mined " + batch.Kilograms + " kg from " + veinId + " but the storage refused it: " + added + ".");
                 return 0;
-            }
-            if (vein.IsDepleted)
-            {
-                _leftoverWork.Remove(veinId);
             }
             return batch.Kilograms;
         }
