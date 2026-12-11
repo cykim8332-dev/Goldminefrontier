@@ -63,6 +63,7 @@ namespace GoldMineFrontier.UI
         [SerializeField] private Color _workingColor = new Color(0.45f, 0.90f, 0.45f, 1f);
         [SerializeField] private Color _idleColor = new Color(0.78f, 0.80f, 0.84f, 1f);
         [SerializeField] private Color _problemColor = new Color(0.95f, 0.35f, 0.30f, 1f);
+        [SerializeField] private Color _waitColor = new Color(0.98f, 0.82f, 0.30f, 1f); // STEP 081: waiting for a machine ahead
 
         private GameId _shownId;
 
@@ -342,6 +343,20 @@ namespace GoldMineFrontier.UI
                 if (_statusText != null)
                 {
                     _statusText.color = _problemColor;
+                }
+            }
+            // STEP 081: on the way — standing still for a machine ahead, or giving up a jammed drive.
+            TruckTraffic traffic = workers != null ? workers.Traffic : null;
+            if (traffic != null && machine.WorkState == EquipmentWorkState.Moving)
+            {
+                bool recovering = traffic.IsRecovering(machine.Id);
+                if (recovering || traffic.IsHeld(machine.Id))
+                {
+                    SetText(_statusText, recovering ? EquipmentInfoFormat.StuckRecovering : EquipmentInfoFormat.VehicleAhead);
+                    if (_statusText != null)
+                    {
+                        _statusText.color = recovering ? _problemColor : _waitColor;
+                    }
                 }
             }
         }

@@ -5,6 +5,7 @@ using GoldMineFrontier.Data;
 using GoldMineFrontier.Mining;
 using GoldMineFrontier.Vehicles;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace GoldMineFrontier.Workers
 {
@@ -24,6 +25,9 @@ namespace GoldMineFrontier.Workers
     /// STEP 078: at the spot it works one game minute at a time through the gate (loading until full or the ore storage is empty).
     /// STEP 079: unloading until empty; while the crusher hopper is full it waits at the spot (Blocked) and tries again every minute.
     /// STEP 080: <see cref="TruckHauling"/> steps first (auto haul trips are route drives); a truck on auto haul keeps its operator at home.
+    /// STEP 081 (developer decisions): after the machines move, a truck with a machine close ahead stops until it has gone (head-on:
+    /// the smaller id goes); a truck that should drive but has not moved for 20 s finds its way again and squeezes past, and after
+    /// 20 s more gives up the drive (its spot is freed, the haul request waits again) and drives home (<see cref="TruckTraffic"/>).
     /// (장비를 작업에 맞게 움직임: 배정되면 광맥 굴착기 자리로 가서 작업, 배정이 없으면 빈 주차 칸으로 돌아가 주차)
     /// </summary>
     [DisallowMultipleComponent]
@@ -93,6 +97,7 @@ namespace GoldMineFrontier.Workers
                     StepMachine(view, vehicles, workers.EquipmentJobs);
                 }
             }
+            StepTraffic(vehicles.Fleet, workers); // STEP 081: gaps between trucks and long jams
         }
 
         /// <summary>World position of a vein's excavator spot, snapped to the walkable map. False when the vein or spot is missing.</summary>
@@ -239,7 +244,14 @@ namespace GoldMineFrontier.Workers
                     }
                     else if (mover.State == MoveState.Failed)
                     {
-                        Strand(view, fleet, "cannot drive back (" + mover.Failure + ")");
+                        if (mover.Failure == MoveFailure.Stuck && IsTruck(machine))
+                        {
+                            DriveToParking(view, machine, vehicles); // STEP 081: pushed about — again; a long jam is the jam watch's job
+                        }
+                        else
+                        {
+                            Strand(view, fleet, "cannot drive back (" + mover.Failure + ")");
+                        }
                     }
                     break;
             }
@@ -346,7 +358,11 @@ namespace GoldMineFrontier.Workers
                     }
                     else if (mover.State == MoveState.Failed)
                     {
-                        if (route.TryRetry())
+                        if (mover.Failure == MoveFailure.Stuck && IsTruck(machine))
+                        {
+                            DriveToPoint(view, path, route, fleet, drives); // STEP 081: pushed about — again; a long jam is the jam watch's job
+                        }
+                        else if (route.TryRetry())
                         {
                             GameLog.Info(LogCategory, view.name + " retries route point " + (route.Index + 1) + " (" + mover.Failure + ").", view);
                             DriveToPoint(view, path, route, fleet, drives);
@@ -453,6 +469,148 @@ namespace GoldMineFrontier.Workers
             Record(fleet, view.EquipmentId, waitAt, view.transform.eulerAngles.y);
             _goals[view.EquipmentId] = Goal.OnRoute;
         }
+
+        // ---------- STEP 081: gaps between trucks and long jams ----------
+
+        private readonly List<TrafficCar> _cars = new List<TrafficCar>();
+
+        private struct TrafficCar
+        {
+            public EquipmentView View;
+            public GameId Id;
+            public bool Truck;
+            public EquipmentWorkState WorkState;
+            public bool Candidate; // a truck driving on its own way (not in line, not squeezing past)
+            public Vector3 Position;
+            public Vector3 Forward;
+        }
+
+        private void StepTraffic(EquipmentFleet fleet, WorkerSystem workers)
+        {
+            TruckTraffic traffic = workers.Traffic;
+            if (traffic == null)
+            {
+                return;
+            }
+            float delta = Time.deltaTime; // game speed: quicker at 2x / 3x, nothing while paused
+            _cars.Clear();
+            foreach (EquipmentView view in _views)
+            {
+                if (view == null || !view.isActiveAndEnabled || !view.Mover.IsReady || !fleet.TryGet(view.EquipmentId, out EquipmentState machine))
+                {
+                    continue;
+                }
+                GameId id = view.EquipmentId;
+                bool truck = IsTruck(machine);
+                if (truck)
+                {
+                    traffic.Tick(id, delta);
+                }
+                bool candidate = truck && machine.WorkState == EquipmentWorkState.Moving && view.Mover.State == MoveState.Moving
+                    && !_waitPlaces.ContainsKey(id) && !traffic.IsSqueezing(id);
+                _cars.Add(new TrafficCar
+                {
+                    View = view,
+                    Id = id,
+                    Truck = truck,
+                    WorkState = machine.WorkState,
+                    Candidate = candidate,
+                    Position = view.transform.position,
+                    Forward = candidate ? WayAhead(view) : Vector3.zero,
+                });
+            }
+
+            // A truck stops while another machine (not parked) is close ahead; head-on, the smaller id goes.
+            for (int i = 0; i < _cars.Count; i++)
+            {
+                TrafficCar car = _cars[i];
+                GameId blocker = GameId.None;
+                for (int j = 0; car.Candidate && j < _cars.Count && !blocker.IsValid; j++)
+                {
+                    TrafficCar other = _cars[j];
+                    if (j == i || other.WorkState == EquipmentWorkState.Parked
+                        || !TrafficRules.IsAhead(car.Position.x, car.Position.z, car.Forward.x, car.Forward.z, other.Position.x, other.Position.z))
+                    {
+                        continue;
+                    }
+                    bool headOn = other.Candidate
+                        && TrafficRules.IsAhead(other.Position.x, other.Position.z, other.Forward.x, other.Forward.z, car.Position.x, car.Position.z);
+                    if (TrafficRules.MustWait(car.Id.Value, other.Id.Value, headOn))
+                    {
+                        blocker = other.Id;
+                    }
+                }
+                bool held = blocker.IsValid;
+                if (traffic.SetHeld(car.Id, held) && held)
+                {
+                    GameLog.Info(LogCategory, car.Id + " waits for " + blocker + " ahead.", car.View);
+                }
+                car.View.Mover.SetHeld(held);
+            }
+
+            // Long jams: 20 s without moving → find the way again and squeeze past; 20 s more → give up the drive and drive home.
+            EquipmentOperators operators = workers.Operators;
+            TruckDrives drives = workers.TruckDrives;
+            foreach (TrafficCar car in _cars)
+            {
+                if (!car.Truck)
+                {
+                    continue;
+                }
+                GameId id = car.Id;
+                bool driving = drives != null && drives.IsDriving(id);
+                if (traffic.IsRecovering(id) && (car.WorkState == EquipmentWorkState.Parked || driving))
+                {
+                    traffic.SetRecovering(id, false); // home again (or on a new drive)
+                }
+                bool driven = operators == null || operators.IsDriven(id);
+                bool standingInLine = _waitPlaces.ContainsKey(id) && car.View.Mover.State == MoveState.Arrived;
+                bool counting = car.WorkState == EquipmentWorkState.Moving && driven && !standingInLine && !_nextWorkMinute.ContainsKey(id);
+                JamStep step = traffic.Jams.Tick(id, car.Position.x, car.Position.z, delta, counting);
+                if (step == JamStep.Retry)
+                {
+                    GameLog.Warning(LogCategory, car.View.name + " has not moved for " + JamWatch.JamSeconds
+                        + " s; it finds its way again and squeezes past.", car.View);
+                    traffic.StartSqueeze(id);
+                    traffic.SetHeld(id, false);
+                    car.View.Mover.Stop(); // Idle: the next frame sends it on its way again
+                }
+                else if (step == JamStep.GiveUp)
+                {
+                    traffic.SetRecovering(id, true);
+                    traffic.StartSqueeze(id);
+                    traffic.SetHeld(id, false);
+                    car.View.Mover.Stop();
+                    if (driving)
+                    {
+                        EndRoute(id);
+                        drives.Fail(id, "stuck for " + (2f * JamWatch.JamSeconds) + " s"); // frees its spot; the haul request waits again
+                    }
+                    else
+                    {
+                        _goals.Remove(id); // already driving home: it starts again
+                    }
+                    GameLog.Warning(LogCategory, car.View.name + " is still stuck; it gives up and drives home (recovering).", car.View);
+                }
+            }
+        }
+
+        // Ground direction the machine drives along now: toward its next path corner, or where it faces.
+        private static Vector3 WayAhead(EquipmentView view)
+        {
+            NavMeshAgent agent = view.Mover.Agent;
+            Vector3 way = agent != null && agent.isOnNavMesh && agent.hasPath ? agent.steeringTarget - view.transform.position : Vector3.zero;
+            way.y = 0f;
+            if (way.sqrMagnitude < 0.01f)
+            {
+                way = view.transform.forward;
+                way.y = 0f;
+            }
+            return way;
+        }
+
+        private static bool IsTruck(EquipmentState machine) =>
+            machine != null && machine.Model != null && machine.Model.Category == EquipmentCategory.DumpTruck;
 
         // STEP 080: the truck's Auto haul switch is on.
         private static bool IsAutoHaul(GameId id) =>

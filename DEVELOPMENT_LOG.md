@@ -819,3 +819,19 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 487/487 / PlayMode 157/157(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 쇄석기 창 "In progress · 트럭 이름"과 취소·고장·연료 없음은 자동 테스트로만 확인(실기기 미실행).
 - Git: 완료 기록 커밋(`git log --grep "STEP 080"`), GitHub push
 - 다음 작업: STEP 081 차량 충돌 및 정체 처리
+
+## STEP 081 — 차량 충돌 및 정체 처리 (TEST_PENDING)
+- 날짜: 2026-12-11
+- 개발자 결정: 앞차 감지 후 정지(앞쪽 약 4 m 안에 다른 장비가 있으면 멈추고 떠나면 출발, "Waiting: vehicle ahead", 기존 밀어내기는 보조) / 정체 판단 1배속 20초 / 단계적 자동 복구(1단계 길 다시 찾기·비켜 가기 → 2단계 예약 해제·요청 되돌리기·귀가, "Stuck, recovering") / 실기기는 트럭 2대 자동 운송
+- 변경 내용:
+  - Vehicles(새 코드): TrafficRules(앞쪽 판정·마주 봄 우선순위 — 번호가 작은 트럭이 먼저), JamWatch·JamStep(0.5 m 안에서 20초 → Retry, 20초 더 → GiveUp)
+  - Workers(새 코드): TruckTraffic(앞차 대기·5초 비켜 가기·정체 복구 중, WorkerSystem.Traffic). EquipmentWorkController.StepTraffic — 기계가 움직인 뒤 트럭마다 앞쪽 장비(주차 중 제외, 작업 자리 줄 대기 중인 트럭은 판정 안 함)를 보고 멈춤/출발, 정체 시간 세기(적재·하역·줄 대기·운전원 없음은 안 셈), 2단계는 TruckDrives.Fail("stuck for 40 s")로 운송을 끝내 예약을 풀고 TruckHauling이 요청을 되돌림. 트럭이 밀려 3초 제자리(Stuck)면 재시도 횟수를 쓰지 않고 다시 출발(긴 정체는 JamWatch가 판단)
+  - AI: CharacterMover.SetHeld·IsHeld(멈춘 동안 3초 제자리 판정도 멈춤)
+  - UI: 트럭 창 노란 "Waiting: vehicle ahead", 빨간 "Stuck, recovering"
+  - 테스트: EditMode TruckTrafficTests 6(새), PlayMode TruckTrafficSceneTests 2(새)
+  - 문서: PROJECT_STRUCTURE, GAME_DESIGN, DEVELOPMENT_RULES(교통 상태는 TruckTraffic, 정체 포기는 TruckDrives.Fail로만), KNOWN_ISSUES(KI-025, KI-026)
+- 계획서 항목 대응: 안전 거리·앞 차량 감지·이동 대기 = 앞차 감지 후 정지, 경로 구간 점유 = 앞차 감지 + 기존 작업 자리 예약(STEP 077), 장시간 정체 감지·예약 해제·복구 가능한 정체 처리 = JamWatch와 단계적 복구
+- 실기기 메모: 첫 실행에서 운전원을 Auto haul을 켜기 전에 배정했더니 둘 다 바로 내림(기존 동작, KI-026) → Auto haul을 먼저 켜고 다시 배정. 투입구가 차면 새 요청이 없어 두 번째 만남을 보려고 게임을 다시 시작(저장 기능 전이라 새 게임). 이웃 주차 칸에서 동시에 출발해 합류할 때 몸체가 잠깐 겹쳐 보임(KI-025, 곧 한 대가 기다리며 풀림)
+- 테스트 결과: 컴파일 오류 0 / EditMode 493/493 통과 / PlayMode 159/159 통과(트럭 2대 장면 테스트: 앞차 대기 발생, 달리는 두 트럭 최소 중심 거리 2.64 m) / 실기기(Galaxy A52s, step081_dev.apk, 트럭 2대·운전원 2명·광부 2명, 광석 20 t·요청 2개에서 둘 다 Auto haul On): 두 트럭이 동시에 출발 → 로그 "Equipment#1 waits for Equipment#2 ahead" → 트럭 1 창 노란 "Waiting: vehicle ahead"(트럭 2가 앞에서 달림) → "To Loading spot" → 적재 자리 줄 대기(1st) → 차례로 적재·하역·배달 2건 → "Unloading 2.00 / 10.00 t" → 둘 다 주차장에서 "Waiting for work". 두 번 실행 모두 정체·복구 로그 없음, 게임 오류 로그 0. 억지 정체(움직이지 못하는 트럭)의 단계적 복구는 자동 테스트로만 확인(실기기 미실행). 개발자 확인 대기
+- 커밋: STEP 081 구현 커밋(`git log --grep "STEP 081"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 082 물류 통합 및 무결성 테스트

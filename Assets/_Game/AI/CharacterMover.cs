@@ -52,6 +52,9 @@ namespace GoldMineFrontier.AI
 
         public float Speed => _speed;
 
+        /// <summary>STEP 081: true while it stands still on the way (a machine ahead); the move goes on afterwards and the stuck timer waits.</summary>
+        public bool IsHeld { get; private set; }
+
         public NavMeshAgent Agent => _agent != null ? _agent : (_agent = GetComponent<NavMeshAgent>());
 
         /// <summary>True when the agent stands on the walkable map and can take orders.</summary>
@@ -100,7 +103,7 @@ namespace GoldMineFrontier.AI
                 Arrived?.Invoke(this);
                 return MoveFailure.None;
             }
-            Agent.isStopped = false;
+            Agent.isStopped = IsHeld;
             Agent.SetPath(_path);
             State = MoveState.Moving;
             _bestDistance = float.MaxValue;
@@ -141,16 +144,40 @@ namespace GoldMineFrontier.AI
             EnsureOnMap();
         }
 
+        /// <summary>
+        /// STEP 081: holds the character where it is on the way (true) or lets it go on (false). While held it does not move, the
+        /// stuck timer waits, and arriving still counts.
+        /// </summary>
+        public void SetHeld(bool held)
+        {
+            if (held == IsHeld)
+            {
+                return;
+            }
+            IsHeld = held;
+            if (IsReady)
+            {
+                Agent.isStopped = held;
+                if (held)
+                {
+                    Agent.velocity = Vector3.zero;
+                }
+            }
+            _stuckTimer = 0f;
+        }
+
         /// <summary>Stops where it is (state Idle).</summary>
         public void Stop()
         {
             if (IsReady)
             {
+                Agent.isStopped = false;
                 Agent.ResetPath();
                 Agent.velocity = Vector3.zero; // STEP 072: stop on the spot (a machine without a driver must not coast on)
             }
             State = MoveState.Idle;
             Failure = MoveFailure.None;
+            IsHeld = false;
         }
 
         private void Update()
@@ -169,6 +196,11 @@ namespace GoldMineFrontier.AI
             }
             if (Agent.pathPending)
             {
+                return;
+            }
+            if (IsHeld)
+            {
+                _stuckTimer = 0f; // STEP 081: waiting for a machine ahead is not being stuck
                 return;
             }
             if (!Agent.hasPath || Agent.pathStatus != NavMeshPathStatus.PathComplete)

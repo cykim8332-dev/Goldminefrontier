@@ -68,6 +68,12 @@ namespace GoldMineFrontier.UI
         /// <summary>STEP 079: the truck waits at the unloading spot because the crusher hopper is full.</summary>
         public const string HopperFull = "Waiting: Crusher hopper full";
 
+        /// <summary>STEP 081: the truck stands still for a machine close ahead (yellow).</summary>
+        public const string VehicleAhead = "Waiting: vehicle ahead";
+
+        /// <summary>STEP 081: the truck gave up a jammed drive and drives home (red).</summary>
+        public const string StuckRecovering = "Stuck, recovering";
+
         /// <summary>STEP 080: the truck window's switch — "Auto haul: On" / "Auto haul: Off".</summary>
         public static string AutoHaulText(bool on) => "Auto haul: " + (on ? "On" : "Off");
 

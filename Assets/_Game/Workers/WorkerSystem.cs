@@ -90,6 +90,9 @@ namespace GoldMineFrontier.Workers
         /// <summary>STEP 080: the trucks' auto haul state machine (the scene's EquipmentWorkController steps it every frame).</summary>
         public TruckHauling TruckHauling { get; private set; }
 
+        /// <summary>STEP 081: the trucks' traffic state — waiting for a machine ahead, jams and recovery (null without vehicles).</summary>
+        public TruckTraffic Traffic { get; private set; }
+
         public string SystemName => "Workers";
 
         public int InitOrder => SystemInitOrder.DependentDomains;
@@ -201,6 +204,7 @@ namespace GoldMineFrontier.Workers
                 TruckDrives.SpotGateSource = () => VehicleSystem.Current != null ? VehicleSystem.Current.RouteSpots : null; // STEP 077: work spots (set by logistics)
                 TruckHauling = new TruckHauling(vehicles.Fleet, TruckDrives, Operators.IsDriven); // STEP 080: auto haul
                 TruckHauling.DispatchSource = () => VehicleSystem.Current != null ? VehicleSystem.Current.Hauls : null;
+                Traffic = new TruckTraffic(); // STEP 081: gaps between trucks and long jams
                 if (vehicles.Service != null)
                 {
                     vehicles.Service.IsRunning = Operators.IsDriven; // STEP 075: fuel and wear only with the operator at the wheel
