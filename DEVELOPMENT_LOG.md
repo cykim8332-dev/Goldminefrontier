@@ -879,3 +879,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 참고: 금 가공(STEP 084·085) 전이라 출구 20 t가 차면 쇄석기는 계속 멈춰 있음(정상 — 다음 단계에서 출구를 비움)
 - 커밋: STEP 083 커밋(`git log --grep "STEP 083"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 084 금 추출 및 회수 계산
+
+## STEP 083 — 쇄석기 기본 시스템 (COMPLETED)
+- 날짜: 2026-12-12
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(초록 "Crushing 1.00 t/min"·Hopper 1.00·Output 9.00 t, 롤러 확대 4장 — 이빨 위치가 바뀜, 빨강 "Stopped: output full"·Hopper 20.00·Output 20.00 t, "Crusher: Off")을 보고 확인.
+테스트: EditMode 502/502 / CrusherSceneTests 5/5 / PlayMode 전체 169/170 후 실패 테스트(옛 기대값) 고쳐 해당 묶음 6/6(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
+- Git: 완료 기록 커밋(`git log --grep "STEP 083"`), GitHub push
+- 다음 작업: STEP 084 금 추출 및 회수 계산
