@@ -694,3 +694,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 창 높이 수정 뒤 관련 PlayMode 17개(장비 선택·연료·수리 장면·트럭 경로·장면 구성) 다시 통과, 다시 만든 APK에서 연료 탱크 창·트럭 창이 창 안에 맞게 보임
 - 커밋: STEP 075 구현 커밋(`git log --grep "STEP 075"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 076 물류 작업 및 운송 요청
+
+## STEP 075 — 연료·내구도·수리 (COMPLETED)
+- 날짜: 2026-12-11
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(연료 탱크 창에서 100 L 구매, 굴착기 작업 중 연료·내구도 감소, 연료가 떨어져 Out of fuel·운전원 하차, Refuel·Repair 후 Parked, 높이를 고친 연료 탱크 창, Refuel/Repair가 있는 트럭 창)을 보고 확인.
+테스트: EditMode 452/452 / PlayMode 148/148(창 높이 수정 전 전체 실행, 수정 뒤 관련 17개 다시 통과) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 무작위 고장·Broken·빨간 Worn 표시는 자동 테스트로만 확인(실기기 미실행).
+- Git: 완료 기록 커밋(`git log --grep "STEP 075"`), GitHub push
+- 다음 작업: STEP 076 물류 작업 및 운송 요청
