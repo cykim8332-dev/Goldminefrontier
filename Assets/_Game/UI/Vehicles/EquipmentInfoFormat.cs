@@ -55,6 +55,19 @@ namespace GoldMineFrontier.UI
             !hasDriver ? NeedsOperator
                 : "Test drive " + Math.Min(pointIndex + 1, pointCount).ToString(Invariant) + " / " + pointCount.ToString(Invariant);
 
+        /// <summary>STEP 077: "Waiting for Loading spot (2nd)" in line, or "At Loading spot" while standing there.</summary>
+        public static string SpotStatus(string spotName, int place, bool atSpot) =>
+            atSpot ? "At " + spotName : "Waiting for " + spotName + " (" + Ordinal(place) + ")";
+
+        /// <summary>"1st", "2nd", "3rd", "4th", "11th", "21st".</summary>
+        public static string Ordinal(int n)
+        {
+            int lastTwo = Math.Abs(n) % 100;
+            int last = Math.Abs(n) % 10;
+            string suffix = lastTwo >= 11 && lastTwo <= 13 ? "th" : last == 1 ? "st" : last == 2 ? "nd" : last == 3 ? "rd" : "th";
+            return n.ToString(Invariant) + suffix;
+        }
+
         /// <summary>STEP 074: why a test drive cannot start or stopped early (null when there is nothing to say).</summary>
         public static string DriveProblemText(TestDriveResult result)
         {

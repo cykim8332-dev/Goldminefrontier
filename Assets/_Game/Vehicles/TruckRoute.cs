@@ -40,6 +40,13 @@ namespace GoldMineFrontier.Vehicles
         /// <summary>Road pieces laid at play time (for tests).</summary>
         public int RoadPieceCount => _road != null ? _road.childCount : 0;
 
+        /// <summary>The route point object (STEP 077: work spots sit on route points).</summary>
+        public Transform PointTransformAt(int index)
+        {
+            Collect();
+            return index >= 0 && index < _points.Count ? _points[index] : null;
+        }
+
         /// <summary>World position of a route point (on the ground plane of the point).</summary>
         public Vector3 PointAt(int index)
         {

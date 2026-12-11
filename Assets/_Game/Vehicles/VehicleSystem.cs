@@ -61,6 +61,12 @@ namespace GoldMineFrontier.Vehicles
         /// <summary>Fuel, wear and repair (STEP 075, valid after start; the only place that refuels and repairs).</summary>
         public EquipmentService Service { get; private set; }
 
+        /// <summary>
+        /// STEP 077: the work spots on the test route — set by the logistics system, read by the workers' test drives (null = plain route
+        /// points). Lives here because both may use Vehicles but not each other.
+        /// </summary>
+        public IRouteSpotGate RouteSpots { get; set; }
+
         public string SystemName => "Vehicles";
 
         public int InitOrder => SystemInitOrder.Domains + 10;
@@ -139,6 +145,7 @@ namespace GoldMineFrontier.Vehicles
             }
             Service?.Dispose();
             Service = null;
+            RouteSpots = null;
             Models = null;
             Fleet = null;
             Purchase = null;

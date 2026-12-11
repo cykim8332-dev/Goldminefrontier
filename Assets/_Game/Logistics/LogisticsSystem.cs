@@ -13,7 +13,8 @@ namespace GoldMineFrontier.Logistics
     /// Logistics system (STEP 076). Put it on a child of GameBootstrap; it starts after the workers (InitOrder DependentDomains + 20).
     /// Holds the transport request list (<see cref="Requests"/>, the only place requests change) and the planner that makes requests by
     /// itself from the ore storage to the crusher hopper, one dump-truck load each (developer decisions). Nothing moves yet: trucks
-    /// carry requests from STEP 078–080.
+    /// carry requests from STEP 078–080. STEP 077: work spot reservations (<see cref="Reservations"/>) and the gate that makes test-drive
+    /// trucks reserve the loading / unloading spot on the route or line up behind it (plugged into VehicleSystem.RouteSpots, where the workers' test drives find it).
     /// (물류 시스템: 운송 요청 목록과 자동 요청 — 광석 저장소 → 쇄석기, 트럭 한 대 분량)
     /// </summary>
     [DisallowMultipleComponent]
@@ -27,6 +28,11 @@ namespace GoldMineFrontier.Logistics
         [Tooltip("Most automatic requests waiting at once on the ore storage → crusher route.")]
         [Range(1, 10)] [SerializeField] private int _maxAutoRequests = 3;
 
+        [Tooltip("Game minutes a test-drive truck stays at a work spot (STEP 077; real loading and unloading come in STEP 078–079).")]
+        [Range(0, 600)] [SerializeField] private int _testDwellMinutes = 20;
+
+        private TruckRoute _route;
+
         private StorageSetup _hopperSetup;
 
         /// <summary>The running logistics system (set after start, cleared at shutdown).</summary>
@@ -37,6 +43,12 @@ namespace GoldMineFrontier.Logistics
 
         /// <summary>Automatic requests (valid after start).</summary>
         public TransportPlanner Planner { get; private set; }
+
+        /// <summary>Work spot reservations and lines (STEP 077, valid after start; the only place spots are handed out).</summary>
+        public SpotReservations Reservations { get; private set; }
+
+        /// <summary>The test route's spot gate (STEP 077, valid after start).</summary>
+        public RouteSpotGate SpotGate { get; private set; }
 
         public string SystemName => "Logistics";
 
@@ -108,6 +120,9 @@ namespace GoldMineFrontier.Logistics
             EnsureHopper();
             Planner = new TransportPlanner(Requests, inventory.Inventory, () => SourceStorageId, () => HopperStorageId, TruckLoad,
                 _maxAutoRequests, bootstrap.Events);
+            Reservations = new SpotReservations();
+            SpotGate = new RouteSpotGate(Reservations, SpotAtRoutePoint, _testDwellMinutes);
+            VehicleSystem.Current.RouteSpots = SpotGate; // the workers' test drives read it from there
             Current = this;
             GameLog.Info(LogCategory, "Logistics ready: ore storage → crusher, " + ResourceUnits.Format(ResourceType.RawOre, TruckLoad())
                 + " per request, up to " + _maxAutoRequests + " waiting.", this);
@@ -122,6 +137,12 @@ namespace GoldMineFrontier.Logistics
             Planner?.Dispose();
             Planner = null;
             Requests = null;
+            if (VehicleSystem.Current != null && VehicleSystem.Current.RouteSpots == SpotGate)
+            {
+                VehicleSystem.Current.RouteSpots = null;
+            }
+            SpotGate = null;
+            Reservations = null;
         }
 
         /// <summary>Adds the empty crusher hopper when the inventory has none (save from before STEP 076).</summary>
@@ -131,6 +152,17 @@ namespace GoldMineFrontier.Logistics
             {
                 TransportStorages.EnsureHopper(InventorySystem.Current.Inventory, _hopperSetup);
             }
+        }
+
+        /// <summary>The work spot on route point <paramref name="index"/> of the scene's truck route, or null (STEP 077).</summary>
+        public TransportSpot SpotAtRoutePoint(int index)
+        {
+            if (_route == null)
+            {
+                _route = FindAnyObjectByType<TruckRoute>();
+            }
+            Transform point = _route != null ? _route.PointTransformAt(index) : null;
+            return point != null ? point.GetComponent<TransportSpot>() : null;
         }
 
         private static bool IsMachineStorage(GameId id) =>

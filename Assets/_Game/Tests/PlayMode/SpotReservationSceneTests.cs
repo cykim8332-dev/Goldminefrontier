@@ -1,0 +1,206 @@
+using System.Collections;
+using GoldMineFrontier.AI;
+using GoldMineFrontier.Core;
+using GoldMineFrontier.Economy;
+using GoldMineFrontier.Logistics;
+using GoldMineFrontier.Mining;
+using GoldMineFrontier.UI;
+using GoldMineFrontier.Vehicles;
+using GoldMineFrontier.Workers;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace GoldMineFrontier.Tests.PlayMode
+{
+    /// <summary>
+    /// STEP 077 in the real scene (done criterion: several trucks never take the same work spot at once) — the test route passes the
+    /// loading spot at the ore storage and the unloading spot at the crusher; two trucks on a test drive at the same time take turns: one
+    /// stands at the spot while the other waits in line behind it ("Waiting for Loading spot (1st)"), both finish and park; Stop frees the
+    /// spot and the place in line.
+    /// (작업 자리 예약 장면 통합: 트럭 2대 동시 시험 주행 — 한 대는 자리, 한 대는 줄, 둘 다 완주·주차, Stop은 자리·줄을 풂)
+    /// </summary>
+    public class SpotReservationSceneTests
+    {
+        private const string Load = "spot.loading";
+        private const string Unload = "spot.unloading";
+
+        private EquipmentSpawner _spawner;
+        private SelectionController _selection;
+        private EquipmentInfoPanel _panel;
+        private TruckRoute _route;
+        private EquipmentFleet _fleet;
+        private SpotReservations _spots;
+
+        [UnitySetUp]
+        public IEnumerator LoadScene()
+        {
+            yield return SceneManager.LoadSceneAsync("TestMine", LoadSceneMode.Single);
+            yield return null;
+            ResetGame();
+            _spawner = Object.FindAnyObjectByType<EquipmentSpawner>();
+            _selection = Object.FindAnyObjectByType<SelectionController>();
+            _panel = Object.FindAnyObjectByType<EquipmentInfoPanel>();
+            _route = Object.FindAnyObjectByType<TruckRoute>();
+            _fleet = VehicleSystem.Current.Fleet;
+            _spots = LogisticsSystem.Current.Reservations;
+            Assert.IsNotNull(_spots);
+            GameTimeSystem.Current.SetSpeed(3f);
+            GameTimeSystem.Current.Resume();
+            yield return null;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (GameTimeSystem.Current != null)
+            {
+                GameTimeSystem.Current.SetSpeed(1f);
+                GameTimeSystem.Current.Resume();
+            }
+            Object.FindAnyObjectByType<SelectionController>()?.SetSelection(null);
+            ResetGame();
+        }
+
+        private static void ResetGame()
+        {
+            MiningSystem.Current?.Veins.ResetToNewGame();
+            WorkerSystem.Current?.Jobs?.ResetToVeins();
+            WorkerSystem.Current?.Roster.ResetToNewGame();
+            WorkerSystem.Current?.Market.ResetToNewGame(); // two hires use up candidates other tests need
+            WorkerSystem.Current?.Activities?.ResetToRoster();
+            VehicleSystem.Current?.Fleet?.ResetToNewGame();
+            WorkerSystem.Current?.EquipmentJobs?.ResetToVeins();
+            WorkerSystem.Current?.TruckDrives?.Reset();
+            EconomySystem.Current?.Wallet?.ResetToNewGame();
+        }
+
+        private static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+
+        private EquipmentState Machine(GameId id)
+        {
+            Assert.IsTrue(_fleet.TryGet(id, out EquipmentState e));
+            return e;
+        }
+
+        // Two trucks, each with an operator assigned.
+        private IEnumerator TwoTrucks(System.Action<GameId, GameId> done)
+        {
+            WorkerSystem workers = WorkerSystem.Current;
+            Assert.AreEqual(BuyResult.Success, VehicleSystem.Current.Purchase.TryBuy("equipment.dump_truck_basic", out GameId a));
+            Assert.AreEqual(BuyResult.Success, VehicleSystem.Current.Purchase.TryBuy("equipment.dump_truck_basic", out GameId b));
+            Assert.AreEqual(HireResult.Success, workers.Hiring.TryHire(workers.Market.Candidates[0].Id, out GameId opA));
+            Assert.AreEqual(HireResult.Success, workers.Hiring.TryHire(workers.Market.Candidates[0].Id, out GameId opB));
+            yield return null;
+            yield return null;
+            Assert.AreEqual(OperatorResult.Success, workers.Operators.TryAssign(a, opA));
+            Assert.AreEqual(OperatorResult.Success, workers.Operators.TryAssign(b, opB));
+            done(a, b);
+        }
+
+        [UnityTest]
+        public IEnumerator TwoTrucks_TakeTurnsAtTheSpots_NeverTogether_AndBothFinish()
+        {
+            GameId a = default, b = default;
+            yield return TwoTrucks((x, y) => { a = x; b = y; });
+            Assert.IsTrue(_spawner.TryGetView(a, out EquipmentView viewA));
+            Assert.IsTrue(_spawner.TryGetView(b, out EquipmentView viewB));
+            Transform loadPoint = _route.PointTransformAt(1);
+            Transform unloadPoint = _route.PointTransformAt(2);
+            TransportSpot loading = loadPoint.GetComponent<TransportSpot>();
+            Assert.IsNotNull(loading, "the second route point is the loading spot");
+            Assert.AreEqual(Load, loading.Key);
+            Assert.AreEqual(Unload, unloadPoint.GetComponent<TransportSpot>().Key);
+            Assert.IsNotNull(loading.Mark, "a mark on the ground");
+            Assert.IsNull(loading.Mark.GetComponent<Collider>(), "the mark is not tappable");
+
+            WorkerSystem workers = WorkerSystem.Current;
+            Assert.AreEqual(TestDriveResult.Success, workers.TruckDrives.TryStart(a));
+            Assert.AreEqual(TestDriveResult.Success, workers.TruckDrives.TryStart(b));
+
+            bool sawWaiting = false;
+            bool sawWindowText = false;
+            float deadline = Time.realtimeSinceStartup + 150f;
+            while ((workers.TruckDrives.IsDriving(a) || workers.TruckDrives.IsDriving(b)) && Time.realtimeSinceStartup < deadline)
+            {
+                // Done criterion: never both standing on the same spot.
+                foreach (Transform spot in new[] { loadPoint, unloadPoint })
+                {
+                    bool aOn = Flat(viewA.transform.position, spot.position) < 2.5f;
+                    bool bOn = Flat(viewB.transform.position, spot.position) < 2.5f;
+                    Assert.IsFalse(aOn && bOn, "two trucks on " + spot.name);
+                }
+                foreach (string key in new[] { Load, Unload })
+                {
+                    GameId holder = _spots.HolderOf(key);
+                    GameId other = holder == a ? b : a;
+                    if (holder.IsValid && _spots.PlaceOf(key, other) == 1)
+                    {
+                        sawWaiting = true;
+                        Assert.AreEqual(0, _spots.PlaceOf(key, holder));
+                        if (!sawWindowText && key == Load && workers.Operators.IsDriven(other))
+                        {
+                            _spawner.TryGetView(other, out EquipmentView waitingView);
+                            _selection.SetSelection(waitingView.Selectable);
+                            _panel.Refresh();
+                            if (_panel.StatusText.text == "Waiting for Loading spot (1st)")
+                            {
+                                sawWindowText = true;
+                            }
+                        }
+                    }
+                }
+                yield return null;
+            }
+            Assert.IsFalse(workers.TruckDrives.IsDriving(a), "truck A finished");
+            Assert.IsFalse(workers.TruckDrives.IsDriving(b), "truck B finished");
+            Assert.IsNull(workers.TruckDrives.LastProblem(a));
+            Assert.IsNull(workers.TruckDrives.LastProblem(b));
+            Assert.IsTrue(sawWaiting, "one truck waited in line while the other used the spot");
+            Assert.IsTrue(sawWindowText, "the truck window showed the place in line");
+            Assert.AreEqual(GameId.None, _spots.HolderOf(Load), "spots are free after the drives");
+            Assert.AreEqual(GameId.None, _spots.HolderOf(Unload));
+
+            float parkDeadline = Time.realtimeSinceStartup + 40f;
+            while ((Machine(a).WorkState != EquipmentWorkState.Parked || Machine(b).WorkState != EquipmentWorkState.Parked) && Time.realtimeSinceStartup < parkDeadline)
+            {
+                yield return null;
+            }
+            Assert.AreEqual(9f, Machine(a).Z, 0.01f, "A parked");
+            Assert.AreEqual(9f, Machine(b).Z, 0.01f, "B parked");
+        }
+
+        [UnityTest]
+        public IEnumerator Stop_FreesTheSpotAndThePlaceInLine()
+        {
+            GameId a = default, b = default;
+            yield return TwoTrucks((x, y) => { a = x; b = y; });
+            WorkerSystem workers = WorkerSystem.Current;
+            workers.TruckDrives.TryStart(a);
+            workers.TruckDrives.TryStart(b);
+            float deadline = Time.realtimeSinceStartup + 60f;
+            while (!(_spots.HolderOf(Load).IsValid && _spots.LineOf(Load).Count == 1) && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+            GameId holder = _spots.HolderOf(Load);
+            Assert.IsTrue(holder.IsValid, "one truck holds the loading spot");
+            GameId waiting = holder == a ? b : a;
+            Assert.AreEqual(1, _spots.PlaceOf(Load, waiting), "the other waits first in line");
+
+            Assert.AreEqual(TestDriveResult.Success, workers.TruckDrives.TryStop(waiting));
+            Assert.AreEqual(0, _spots.LineOf(Load).Count, "Stop takes it out of the line");
+            Assert.AreEqual(TestDriveResult.Success, workers.TruckDrives.TryStop(holder));
+            Assert.AreEqual(GameId.None, _spots.HolderOf(Load), "Stop frees the spot");
+
+            float parkDeadline = Time.realtimeSinceStartup + 40f;
+            while ((Machine(a).WorkState != EquipmentWorkState.Parked || Machine(b).WorkState != EquipmentWorkState.Parked) && Time.realtimeSinceStartup < parkDeadline)
+            {
+                yield return null;
+            }
+            Assert.AreEqual(EquipmentWorkState.Parked, Machine(a).WorkState, "both drive home");
+            Assert.AreEqual(EquipmentWorkState.Parked, Machine(b).WorkState);
+        }
+    }
+}

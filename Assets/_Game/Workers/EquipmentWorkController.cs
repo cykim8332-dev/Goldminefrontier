@@ -19,6 +19,8 @@ namespace GoldMineFrontier.Workers
     /// STEP 074 (developer decisions): a truck on a test drive (<see cref="TruckDrives"/>) follows the scene's fixed route —
     /// path finding to each point in turn, back to its point when more than 6 m off the leg, two retries at a point that cannot be
     /// reached, then the drive gives up — and parks again at the end, where its operator gets out.
+    /// STEP 077: a route point with a work spot (<see cref="TruckDrives.SpotGate"/>) is entered only with a reservation — otherwise the
+    /// truck waits at its place in line and moves up — and the truck stays there for the gate's minutes before it frees the spot.
     /// (장비를 작업에 맞게 움직임: 배정되면 광맥 굴착기 자리로 가서 작업, 배정이 없으면 빈 주차 칸으로 돌아가 주차)
     /// </summary>
     [DisallowMultipleComponent]
@@ -37,6 +39,8 @@ namespace GoldMineFrontier.Workers
         private readonly List<EquipmentView> _views = new List<EquipmentView>();
         private readonly Dictionary<GameId, Vector3> _legStarts = new Dictionary<GameId, Vector3>();
         private readonly Dictionary<GameId, float> _repathAt = new Dictionary<GameId, float>();
+        private readonly Dictionary<GameId, int> _waitPlaces = new Dictionary<GameId, int>();    // STEP 077: waiting in line (place)
+        private readonly Dictionary<GameId, long> _dwellUntil = new Dictionary<GameId, long>(); // STEP 077: standing at a spot until this game minute
 
         // Stranded = could not drive back; stays parked where it is until it gets a job (no retry every frame).
         private enum Goal { None, ToVein, ToParking, Stranded, OnRoute }
@@ -128,10 +132,19 @@ namespace GoldMineFrontier.Workers
             }
             if (!driven && machine.WorkState == EquipmentWorkState.Moving)
             {
+                if (drives != null && drives.IsDriving(id))
+                {
+                    _waitPlaces.Remove(id);
+                    drives.LeaveSpots(id); // STEP 077: nobody at the wheel gives up its spot and its place in line
+                }
                 Halt(view, fleet); // the operator got out or fell asleep on the way: it stops where it is
                 return;
             }
 
+            if ((drives == null || !drives.IsDriving(id)) && (_waitPlaces.Remove(id) | _dwellUntil.Remove(id)))
+            {
+                _goals.Remove(id); // STEP 077: the drive was stopped while waiting or standing at a spot
+            }
             if (drives != null && drives.TryGetProgress(id, out RouteProgress route))
             {
                 StepRoute(view, machine, route, driven, goal, fleet, drives);
@@ -235,6 +248,28 @@ namespace GoldMineFrontier.Workers
                 return;
             }
             CharacterMover mover = view.Mover;
+            if (_dwellUntil.TryGetValue(id, out long until))
+            {
+                // STEP 077: standing at a work spot; when the time is up it frees the spot and drives on.
+                if (CurrentMinute() < until)
+                {
+                    return;
+                }
+                _dwellUntil.Remove(id);
+                drives.LeaveSpots(id);
+                _legStarts[id] = path.PointAt(route.Index);
+                route.Advance();
+                if (route.IsFinished)
+                {
+                    EndRoute(id);
+                    drives.Complete(id);
+                }
+                else if (driven && fleet.TryChangeState(id, EquipmentWorkState.Moving) == EquipmentResult.Success)
+                {
+                    DriveToPoint(view, path, route, fleet, drives);
+                }
+                return;
+            }
             switch (machine.WorkState)
             {
                 case EquipmentWorkState.Parked:
@@ -253,6 +288,18 @@ namespace GoldMineFrontier.Workers
                             _legStarts[id] = view.transform.position;
                         }
                         DriveToPoint(view, path, route, fleet, drives); // was driving elsewhere or was stopped
+                    }
+                    else if (_waitPlaces.ContainsKey(id))
+                    {
+                        StepWaiting(view, path, route, fleet, drives); // STEP 077: in line for a work spot
+                    }
+                    else if (mover.State == MoveState.Arrived && drives.SpotGate != null && drives.SpotGate.SpotName(route.Index) != null)
+                    {
+                        // STEP 077: at its reserved work spot — it stays a while (loading / unloading comes in STEP 078–079).
+                        _dwellUntil[id] = CurrentMinute() + System.Math.Max(0, drives.SpotGate.DwellMinutes);
+                        drives.SetAtSpot(id, drives.SpotGate.SpotName(route.Index));
+                        Record(fleet, id, view.transform.position, view.transform.eulerAngles.y);
+                        fleet.TryChangeState(id, EquipmentWorkState.Working);
                     }
                     else if (mover.State == MoveState.Arrived)
                     {
@@ -295,6 +342,21 @@ namespace GoldMineFrontier.Workers
         private void DriveToPoint(EquipmentView view, TruckRoute path, RouteProgress route, EquipmentFleet fleet, TruckDrives drives)
         {
             GameId id = view.EquipmentId;
+            IRouteSpotGate gate = drives.SpotGate;
+            if (gate != null)
+            {
+                // STEP 077: a work spot is entered only with a reservation; otherwise the truck lines up nearby.
+                SpotAccess access = gate.TryEnter(id, route.Index, out Vector3 waitAt, out int place);
+                if (access == SpotAccess.Waiting)
+                {
+                    _waitPlaces[id] = place;
+                    drives.SetWaiting(id, gate.SpotName(route.Index), place);
+                    MoveToWait(view, waitAt, fleet);
+                    return;
+                }
+                _waitPlaces.Remove(id);
+                drives.ClearSpotStatus(id);
+            }
             Vector3 target = path.PointAt(route.Index);
             NavMap map = NavMap.Current;
             if (map != null && map.TrySnap(target, out Vector3 walkable))
@@ -321,7 +383,50 @@ namespace GoldMineFrontier.Workers
             _goals.Remove(id);
             _legStarts.Remove(id);
             _repathAt.Remove(id);
+            _waitPlaces.Remove(id);
+            _dwellUntil.Remove(id);
         }
+
+        // STEP 077: waiting in line — asks again every frame; moves up when its place changes, drives in when it gets the spot.
+        private void StepWaiting(EquipmentView view, TruckRoute path, RouteProgress route, EquipmentFleet fleet, TruckDrives drives)
+        {
+            GameId id = view.EquipmentId;
+            IRouteSpotGate gate = drives.SpotGate;
+            Vector3 waitAt = default;
+            int place = 0;
+            SpotAccess access = gate != null ? gate.TryEnter(id, route.Index, out waitAt, out place) : SpotAccess.NoSpot;
+            if (access != SpotAccess.Waiting)
+            {
+                _waitPlaces.Remove(id);
+                DriveToPoint(view, path, route, fleet, drives);
+                return;
+            }
+            if (place != _waitPlaces[id])
+            {
+                _waitPlaces[id] = place;
+                drives.SetWaiting(id, gate.SpotName(route.Index), place);
+                MoveToWait(view, waitAt, fleet);
+            }
+        }
+
+        private void MoveToWait(EquipmentView view, Vector3 waitAt, EquipmentFleet fleet)
+        {
+            NavMap map = NavMap.Current;
+            if (map != null && map.TrySnap(waitAt, out Vector3 walkable))
+            {
+                waitAt = walkable;
+            }
+            if (view.Mover.MoveTo(waitAt) != MoveFailure.None)
+            {
+                view.Mover.Stop(); // cannot reach the waiting place: wait where it is
+                waitAt = view.transform.position;
+            }
+            Record(fleet, view.EquipmentId, waitAt, view.transform.eulerAngles.y);
+            _goals[view.EquipmentId] = Goal.OnRoute;
+        }
+
+        private static long CurrentMinute() =>
+            GameTimeSystem.Current != null && GameTimeSystem.Current.Clock != null ? GameTimeSystem.Current.Clock.TotalMinutes : 0;
 
         private void DriveToVein(EquipmentView view, GameId veinId, EquipmentFleet fleet, EquipmentJobs jobs)
         {

@@ -3058,8 +3058,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 115518548}
+  - component: {fileID: 115518549}
   m_Layer: 0
-  m_Name: Point2_LoadAtVeinB
+  m_Name: Point2_LoadingSpot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3073,13 +3074,31 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 115518547}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.5, y: 0, z: 18}
+  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+  m_LocalPosition: {x: 6.5, y: 0, z: 1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1050715342}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &115518549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 115518547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a35b90458aa4f64b99f032f7c0d4d98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.Logistics::GoldMineFrontier.Logistics.TransportSpot
+  _kind: 0
+  _spotKey: spot.loading
+  _displayName: Loading spot
+  _queueSpacing: 9
+  _markSize: {x: 4, y: 8}
+  _markMaterial: {fileID: 2100000, guid: caedbd3bb536d27488616c0f52501a34, type: 2}
 --- !u!1 &115677529
 GameObject:
   m_ObjectHideFlags: 0
@@ -24146,6 +24165,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.Logistics::GoldMineFrontier.Logistics.LogisticsSystem
   _crusherHopperName: "\uC1C4\uC11D\uAE30"
   _maxAutoRequests: 3
+  _testDwellMinutes: 20
 --- !u!1 &710535629
 GameObject:
   m_ObjectHideFlags: 0
@@ -41502,8 +41522,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1320271588}
+  - component: {fileID: 1320271589}
   m_Layer: 0
-  m_Name: Point3_UnloadAtOreStorage
+  m_Name: Point3_UnloadingSpot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41517,13 +41538,31 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1320271587}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5, y: 0, z: 1}
+  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+  m_LocalPosition: {x: -8, y: 0, z: -9.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1050715342}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1320271589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1320271587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a35b90458aa4f64b99f032f7c0d4d98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.Logistics::GoldMineFrontier.Logistics.TransportSpot
+  _kind: 1
+  _spotKey: spot.unloading
+  _displayName: Unloading spot
+  _queueSpacing: 9
+  _markSize: {x: 4, y: 8}
+  _markMaterial: {fileID: 2100000, guid: 5ed4e2334d95b6c449e4b2a7644354fa, type: 2}
 --- !u!1 &1321247746
 GameObject:
   m_ObjectHideFlags: 0

@@ -195,6 +195,7 @@ namespace GoldMineFrontier.Workers
                 Growth.OperatorOf = Operators.OperatorOf;
                 EquipmentJobs.OperatorPermille = OperatorPermilleOf;
                 TruckDrives = new TruckDrives(vehicles.Fleet); // STEP 074: test drives along the scene's fixed route
+                TruckDrives.SpotGateSource = () => VehicleSystem.Current != null ? VehicleSystem.Current.RouteSpots : null; // STEP 077: work spots (set by logistics)
                 if (vehicles.Service != null)
                 {
                     vehicles.Service.IsRunning = Operators.IsDriven; // STEP 075: fuel and wear only with the operator at the wheel

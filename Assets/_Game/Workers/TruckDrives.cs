@@ -11,6 +11,7 @@ namespace GoldMineFrontier.Workers
     /// route with its operator aboard — the same rule as excavators — and parks again at the end). The only place a drive starts
     /// or stops; it keeps each truck's <see cref="RouteProgress"/>, the scene (<see cref="EquipmentWorkController"/>) drives the
     /// truck along the route and reports the end or a failure. Not saved: after loading every truck is parked (STEP 069).
+    /// STEP 077: work spots on the route (<see cref="SpotGate"/>) — the drive's spot and place in line are freed whenever it ends.
     /// (트럭 시험 주행: 시작·중지의 유일한 곳, 트럭마다 경로 진행을 들고 있음, 실제 주행은 장면 쪽)
     /// </summary>
     public sealed class TruckDrives
@@ -20,6 +21,7 @@ namespace GoldMineFrontier.Workers
         private readonly EquipmentFleet _fleet;
         private readonly Dictionary<GameId, RouteProgress> _drives = new Dictionary<GameId, RouteProgress>();
         private readonly Dictionary<GameId, string> _problems = new Dictionary<GameId, string>();
+        private readonly Dictionary<GameId, SpotStatus> _spots = new Dictionary<GameId, SpotStatus>();
 
         public TruckDrives(EquipmentFleet fleet)
         {
@@ -28,6 +30,12 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>Number of points of the scene's test route (set by the scene; null or below 1 = no route).</summary>
         public Func<int> RoutePointCount { get; set; }
+
+        /// <summary>STEP 077: where to find the work spots on the route (set by the WorkerSystem: VehicleSystem.RouteSpots).</summary>
+        public Func<IRouteSpotGate> SpotGateSource { get; set; }
+
+        /// <summary>STEP 077: the work spots on the route (null = plain route points).</summary>
+        public IRouteSpotGate SpotGate => SpotGateSource?.Invoke();
 
         public bool IsDriving(GameId equipmentId) => _drives.ContainsKey(equipmentId) && _fleet.Contains(equipmentId);
 
@@ -81,6 +89,7 @@ namespace GoldMineFrontier.Workers
             {
                 return TestDriveResult.NotDriving;
             }
+            LeaveSpots(equipmentId);
             GameLog.Info(LogCategory, equipmentId + " stopped its test drive.");
             return TestDriveResult.Success;
         }
@@ -91,6 +100,7 @@ namespace GoldMineFrontier.Workers
             if (_drives.Remove(equipmentId))
             {
                 GameLog.Info(LogCategory, equipmentId + " finished its test drive.");
+                LeaveSpots(equipmentId);
             }
         }
 
@@ -100,6 +110,7 @@ namespace GoldMineFrontier.Workers
             if (_drives.Remove(equipmentId))
             {
                 _problems[equipmentId] = reason;
+                LeaveSpots(equipmentId);
                 GameLog.Warning(LogCategory, equipmentId + " gave up its test drive: " + reason + ".");
             }
         }
@@ -109,6 +120,51 @@ namespace GoldMineFrontier.Workers
         {
             _drives.Clear();
             _problems.Clear();
+            _spots.Clear();
+            SpotGate?.Clear();
+        }
+
+        // ---------- STEP 077: work spots ----------
+
+        /// <summary>The truck waits in line for <paramref name="spotName"/> at <paramref name="place"/> (scene side, for the window).</summary>
+        public void SetWaiting(GameId equipmentId, string spotName, int place) =>
+            _spots[equipmentId] = new SpotStatus(spotName, place, false);
+
+        /// <summary>The truck stands at <paramref name="spotName"/> (scene side, for the window).</summary>
+        public void SetAtSpot(GameId equipmentId, string spotName) => _spots[equipmentId] = new SpotStatus(spotName, 0, true);
+
+        /// <summary>The truck is between spots again.</summary>
+        public void ClearSpotStatus(GameId equipmentId) => _spots.Remove(equipmentId);
+
+        /// <summary>Where the truck stands with the work spots: false when it is not waiting for or at a spot.</summary>
+        public bool TryGetSpotStatus(GameId equipmentId, out string spotName, out int place, out bool atSpot)
+        {
+            bool found = _spots.TryGetValue(equipmentId, out SpotStatus s) && IsDriving(equipmentId);
+            spotName = found ? s.Name : null;
+            place = found ? s.Place : 0;
+            atSpot = found && s.AtSpot;
+            return found;
+        }
+
+        /// <summary>Frees the truck's spot and takes it out of every line (drive ended, operator out, broken).</summary>
+        public void LeaveSpots(GameId equipmentId)
+        {
+            _spots.Remove(equipmentId);
+            SpotGate?.Leave(equipmentId);
+        }
+
+        private readonly struct SpotStatus
+        {
+            public SpotStatus(string name, int place, bool atSpot)
+            {
+                Name = name;
+                Place = place;
+                AtSpot = atSpot;
+            }
+
+            public string Name { get; }
+            public int Place { get; }
+            public bool AtSpot { get; }
         }
     }
 }

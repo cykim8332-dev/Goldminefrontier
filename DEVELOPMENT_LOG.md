@@ -724,3 +724,20 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 461/461 / PlayMode 150/150(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 저장·불러오기는 자동 테스트로만 확인(저장 파일 연결 전).
 - Git: 완료 기록 커밋(`git log --grep "STEP 076"`), GitHub push
 - 다음 작업: STEP 077 적재 및 하역 위치 예약
+
+## STEP 077 — 적재 및 하역 위치 예약 (TEST_PENDING)
+- 날짜: 2026-12-11
+- 개발자 결정: 적재 자리·하역 자리 각 1개 / 늦게 온 트럭은 근처에서 순서대로 줄 서기 / 바닥 표시 + 트럭 창 글자("Waiting for Loading spot (2nd)", "At Loading spot") / 실기기 확인은 시험 주행 경로를 자리에 맞춰 트럭 2대로(자리에서 게임 20분 머묾) / 예약은 저장하지 않고 Stop·연료 없음·고장·운전원 하차 때 풀림
+- 변경 내용:
+  - Logistics(새 코드): SpotReservations(자리를 내주는 유일한 곳 — 자리마다 차지한 트럭 1대 + 줄, 끼어들기 없음, 한 트럭은 한 곳에만), SpotKind·ReservationResult, TransportSpot(장면의 자리 표시: 종류·키·이름·줄 간격 9 m·바닥 표시를 시작할 때 만듦), RouteSpotGate(경로 지점 → 자리 연결), LogisticsSystem이 Reservations·SpotGate를 갖고 VehicleSystem.RouteSpots에 등록(시험 머묾 20분)
+  - Vehicles: IRouteSpotGate·SpotAccess(Logistics와 Workers가 서로 참조하지 않도록 둘 다 아는 아래층에 둔 약속), VehicleSystem.RouteSpots, TruckRoute.PointTransformAt
+  - Workers: TruckDrives가 자리 상태(기다림·자리 순서·자리에 있음)를 기억하고 Stop·완주·실패 때 자리를 돌려줌, EquipmentWorkController가 자리 지점 앞에서 예약을 묻고 → 줄의 자리로 가서 기다리다 앞이 비면 들어가고 → 자리에서 게임 20분 머문 뒤 자리를 비우고 다음 지점으로. 운전원이 내리면 그 자리에서 멈추고 예약·줄을 반납
+  - UI: 트럭 창 상태 줄에 "Waiting for Loading spot (1st)" / "At Loading spot"(EquipmentInfoFormat.SpotStatus·Ordinal)
+  - 장면: TruckRoute_Test 지점 2를 적재 자리(초록 바닥, M_Temp_LoadSpot), 지점 3을 하역 자리(주황 바닥, M_Temp_UnloadSpot)로, 지점 위치 조정
+  - 테스트: EditMode SpotReservationsTests 5(순서·끼어들기 없음, 반납·잘못된 요청, 무작위 5,000번 동안 한 자리에 두 대가 없음, 줄 위치, 글자), PlayMode SpotReservationSceneTests 2(트럭 2대가 번갈아 자리 사용·동시에 같은 자리에 없음·둘 다 완주 후 주차·창 글자 / Stop하면 자리와 줄이 풀림)
+  - 문서: PROJECT_STRUCTURE(새 클래스·VehicleSystem·WorkerSystem·LogisticsSystem·장면), GAME_DESIGN, DEVELOPMENT_RULES(자리 예약 규칙, Logistics와 Workers는 서로 참조하지 않음)
+- 문제·해결: (1) 줄에서 기다리는 코드에 값이 정해지지 않은 변수가 있어 컴파일 오류(CS0165) → 호출 전에 변수를 먼저 선언 (2) 처음에 Logistics가 Workers를 참조하게 만들어 구조 테스트(ArchitectureTests)가 "Logistics -> Workers 금지"로 실패 → 약속(IRouteSpotGate·SpotAccess)을 Vehicles로 옮기고 VehicleSystem.RouteSpots로 연결, Logistics 참조 목록은 원래대로 (3) 새 장면 테스트가 일꾼 후보 2명을 고용해 뒤이어 도는 TruckRouteDriveTests가 후보 목록이 비어 실패 → 새 테스트의 초기화에 고용 시장 초기화(Market.ResetToNewGame) 추가
+- 실기기에서 본 것(이번 단계와 무관, 기존 문제): 트럭 창의 운전원 고르기 창에서 adb 탭으로 사람을 고르면 배정은 되지만 같은 탭이 뒤 땅으로 처리되어 트럭 창이 닫힘 — KI-021과 같은 현상. 운전원이 트럭에 타기 전에 Test Drive를 눌러야 하므로(타고 나서 일이 없으면 STEP 074 규칙대로 내림) 트럭 창을 다시 열어 눌렀음
+- 테스트 결과: 컴파일 오류 0 / EditMode 466/466 통과 / PlayMode 152/152 통과 / 실기기(Galaxy A52s, step077_dev.apk): 초록 적재 자리·주황 하역 자리 바닥 표시, 일꾼 2명·트럭 2대로 일시정지 중 두 대 모두 Test Drive → 1배속: 한 대가 적재 자리를 예약하고 다른 한 대는 뒤에서 "Waiting for Loading spot (1st)"로 기다림 → 앞 트럭이 20분 뒤 떠나자 바로 들어가 "At Loading spot" → 하역 자리에서도 같은 줄 서기(로그 "waits for spot.unloading (place 1)") → 두 대 모두 완주 후 주차·운전원 하차. 게임 오류 로그 없음. Stop·연료 없음·고장 때 예약 반납은 자동 테스트로만 확인(실기기 미실행). 개발자 확인 대기
+- 커밋: STEP 077 구현 커밋(`git log --grep "STEP 077"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 078 광석 적재
