@@ -717,3 +717,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 461/461 통과 / PlayMode 150/150 통과 / 실기기(Galaxy A52s, step076_dev.apk): 상단 바 Ore 0.00 / 200 t(투입구 제외), 쇄석기를 눌러 창(Hopper 0.00 / 20.00 t·Auto requests: On·No transport requests) → 광부 고용·굴착기 구매·광맥 B 채굴로 광석 21.57 t → 요청 2개 자동 생성(광석은 그대로) → 두 번째 줄 Normal → High로 맨 위로 이동 → Cancel로 1개 → Auto requests: Off → 다시 On 후 시간이 흐르자 2개로 다시 채워짐. 개발자 확인 대기
 - 커밋: STEP 076 구현 커밋(`git log --grep "STEP 076"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 077 적재 및 하역 위치 예약
+
+## STEP 076 — 물류 작업 및 운송 요청 (COMPLETED)
+- 날짜: 2026-12-11
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(빈 쇄석기 창, 광석 21.57 t에서 요청 2개 자동 생성, High로 맨 위 이동, Cancel·Auto Off, Auto On 후 다시 2개)을 보고 확인.
+테스트: EditMode 461/461 / PlayMode 150/150(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 저장·불러오기는 자동 테스트로만 확인(저장 파일 연결 전).
+- Git: 완료 기록 커밋(`git log --grep "STEP 076"`), GitHub push
+- 다음 작업: STEP 077 적재 및 하역 위치 예약
