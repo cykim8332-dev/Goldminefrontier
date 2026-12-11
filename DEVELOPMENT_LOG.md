@@ -701,3 +701,19 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 452/452 / PlayMode 148/148(창 높이 수정 전 전체 실행, 수정 뒤 관련 17개 다시 통과) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 무작위 고장·Broken·빨간 Worn 표시는 자동 테스트로만 확인(실기기 미실행).
 - Git: 완료 기록 커밋(`git log --grep "STEP 075"`), GitHub push
 - 다음 작업: STEP 076 물류 작업 및 운송 요청
+
+## STEP 076 — 물류 작업 및 운송 요청 (TEST_PENDING)
+- 날짜: 2026-12-11
+- 개발자 결정: 운송 구간은 광석 저장소 → 쇄석기(쇄석기에 작은 투입구) / 요청은 자동으로 만들기 / 요청 하나 = 트럭 한 번 적재량 / 우선순위 3단계 + 쇄석기 창의 작은 목록
+- 변경 내용:
+  - Data: 쇄석기(Crusher) 건물이 원광석을 담음, 설정 카드 Building_CrusherBasic(원광석 20 t, $3,000, 3×3셀)
+  - Core: EntityKind.TransportRequest(11)
+  - Logistics(새 코드): TransportRequests(운송 요청 목록의 유일한 곳 — 만들기·취소·우선순위·자동 켜기/끄기, 순서 = 높은 우선순위 → 먼저 만든 것, 저장 "logistics.requests"), TransportRequest·TransportPriority·TransportRequestState·TransportResult·TransportChange·TransportRequestChangedEvent·저장 형식, TransportPlanner(게임 1분마다 대기 요청을 빼고도 쇄석기 빈 공간·광석 저장소 원광석이 10 t 이상이면 Normal 요청 하나, 최대 3개), TransportStorages(투입구·광석 저장소 찾기, 예전 저장 파일에 빈 투입구 추가), LogisticsSystem(InitOrder 3020)
+  - 요청은 일의 목록일 뿐 광석을 옮기지 않음(실제 운송은 STEP 078–080)
+  - UI: CrusherPanel·CrusherFormat(쇄석기를 누르면 창: Hopper 0.00 / 20.00 t, Auto requests: On/Off, Transport requests (2), 요청 줄 3개 "Raw ore 10.00 t · Ore Storage to Crusher" + 우선순위 버튼 Normal → High → Low + Cancel), 상단 바 광석 최대량은 투입구를 빼고 셈(200 t 유지)
+  - 장면: InventorySystem 시작 저장소에 "쇄석기"(Building_CrusherBasic), GameBootstrap/Logistics, HUD에 CrusherPanel 창(연료 탱크 창을 복사해 너비 760·높이 574)
+  - 테스트: EditMode TransportRequestsTests 9, PlayMode CrusherPanelSceneTests 2, 기존 테스트 수정 2(InventoryTests — 쇄석기가 원광석을 담음·카드 20 t, InventorySystemTests — 시작 저장소 4개)
+- 문제·해결: (1) 원광석 표시는 소수 둘째 자리라 창 글자를 "0.00 / 20.00 t"·"10.00 t"로 맞춤 (2) 글꼴에 화살표(→)가 없을 수 있어 요청 줄은 "Ore Storage to Crusher"로 씀 (3) 저장 기능이 아직 실제 파일과 연결되지 않아(다른 시스템과 같음) 저장·불러오기는 자동 테스트로만 확인
+- 테스트 결과: 컴파일 오류 0 / EditMode 461/461 통과 / PlayMode 150/150 통과 / 실기기(Galaxy A52s, step076_dev.apk): 상단 바 Ore 0.00 / 200 t(투입구 제외), 쇄석기를 눌러 창(Hopper 0.00 / 20.00 t·Auto requests: On·No transport requests) → 광부 고용·굴착기 구매·광맥 B 채굴로 광석 21.57 t → 요청 2개 자동 생성(광석은 그대로) → 두 번째 줄 Normal → High로 맨 위로 이동 → Cancel로 1개 → Auto requests: Off → 다시 On 후 시간이 흐르자 2개로 다시 채워짐. 개발자 확인 대기
+- 커밋: STEP 076 구현 커밋(`git log --grep "STEP 076"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 077 적재 및 하역 위치 예약

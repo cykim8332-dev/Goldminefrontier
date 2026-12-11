@@ -58,7 +58,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.Less(_system.InitOrder, SystemInitOrder.Domains, "starts before mining and processing");
 
             Inventory inventory = _system.Inventory;
-            Assert.AreEqual(3, inventory.StorageCount);
+            Assert.AreEqual(4, inventory.StorageCount, "STEP 076: the crusher hopper too");
             GameId vault = _system.FindStorageFor(ResourceType.Gold);
             GameId ore = _system.FindStorageFor(ResourceType.RawOre);
             GameId fuel = _system.FindStorageFor(ResourceType.Fuel);
@@ -73,6 +73,10 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(500_000, inventory.GetAmount(fuel, ResourceType.Fuel), "starts with 500 L");
             Assert.AreEqual(0, inventory.TotalAmount(ResourceType.Gold));
             Assert.AreEqual(ore, _system.FindStorageFor(ResourceType.CrushedOre));
+            GameId crusher = inventory.StorageIds[3];
+            Assert.AreEqual("쇄석기", inventory.GetName(crusher));
+            Assert.AreEqual(20_000, inventory.GetCapacity(crusher, ResourceType.RawOre), "20 t hopper (STEP 076)");
+            Assert.IsFalse(inventory.Holds(crusher, ResourceType.CrushedOre));
         }
 
         [Test]

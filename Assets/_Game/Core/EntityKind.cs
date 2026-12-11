@@ -18,5 +18,6 @@ namespace GoldMineFrontier.Core
         Guard = 8,
         Thief = 9,
         Candidate = 10, // STEP 055 hiring candidate (becomes a Worker with a new id when hired)
+        TransportRequest = 11, // STEP 076 transport request (logistics)
     }
 }

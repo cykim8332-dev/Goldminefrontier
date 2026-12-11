@@ -275,7 +275,8 @@ namespace GoldMineFrontier.Tests.EditMode
             CollectionAssert.AreEqual(new[] { ResourceType.Gold }, BuildingDefinition.StoredResourcesOf(BuildingCategory.GoldVault));
             CollectionAssert.AreEqual(new[] { ResourceType.RawOre, ResourceType.CrushedOre }, BuildingDefinition.StoredResourcesOf(BuildingCategory.OreStorage));
             CollectionAssert.AreEqual(new[] { ResourceType.Fuel }, BuildingDefinition.StoredResourcesOf(BuildingCategory.FuelTank));
-            Assert.IsEmpty(BuildingDefinition.StoredResourcesOf(BuildingCategory.Crusher));
+            CollectionAssert.AreEqual(new[] { ResourceType.RawOre }, BuildingDefinition.StoredResourcesOf(BuildingCategory.Crusher), "STEP 076: the crusher hopper");
+            Assert.IsEmpty(BuildingDefinition.StoredResourcesOf(BuildingCategory.GoldProcessing));
 
             var ore = Card("Building_OreStorageBasic");
             var fuel = Card("Building_FuelTankBasic");
@@ -283,6 +284,9 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.IsEmpty(ore.Validate());
             Assert.IsEmpty(fuel.Validate());
             Assert.AreEqual(200 * Ton, ore.StorageCapacityBaseUnits);
+            var crusher = Card("Building_CrusherBasic");
+            Assert.IsEmpty(crusher.Validate());
+            Assert.AreEqual(20 * Ton, crusher.StorageCapacityBaseUnits, "STEP 076: 20 t hopper");
             Assert.AreEqual(2_000 * Liter, fuel.StorageCapacityBaseUnits);
             Assert.AreEqual(5_000 * Gram, vault.StorageCapacityBaseUnits);
 

@@ -24,7 +24,7 @@ namespace GoldMineFrontier.Data
         [Tooltip("Operating cost per game day.")]
         [Min(0)] [SerializeField] private long _operatingCostPerDay = 10;
 
-        [Tooltip("Storage capacity in screen units: tonnes of EACH ore type (ore storage), grams of gold (vault), litres of fuel (fuel tank). 0 if it stores nothing.")]
+        [Tooltip("Storage capacity in screen units: tonnes of EACH ore type (ore storage), tonnes of raw ore (crusher hopper, STEP 076), grams of gold (vault), litres of fuel (fuel tank). 0 if it stores nothing.")]
         [Min(0)] [SerializeField] private float _storageCapacity = 0f;
 
         [Tooltip("Highest upgrade level (0 = cannot be upgraded).")]
@@ -55,6 +55,7 @@ namespace GoldMineFrontier.Data
                 case BuildingCategory.GoldVault: return GoldOnly;
                 case BuildingCategory.OreStorage: return OreTypes;
                 case BuildingCategory.FuelTank: return FuelOnly;
+                case BuildingCategory.Crusher: return RawOreOnly; // STEP 076: the hopper trucks fill
                 default: return Nothing;
             }
         }
@@ -62,6 +63,7 @@ namespace GoldMineFrontier.Data
         private static readonly ResourceType[] GoldOnly = { ResourceType.Gold };
         private static readonly ResourceType[] OreTypes = { ResourceType.RawOre, ResourceType.CrushedOre };
         private static readonly ResourceType[] FuelOnly = { ResourceType.Fuel };
+        private static readonly ResourceType[] RawOreOnly = { ResourceType.RawOre };
         private static readonly ResourceType[] Nothing = new ResourceType[0];
 
         protected override void ValidateValues(List<string> errors)

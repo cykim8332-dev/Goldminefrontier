@@ -1,6 +1,7 @@
 using System;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Economy;
+using GoldMineFrontier.Logistics;
 using GoldMineFrontier.Vehicles;
 using TMPro;
 using UnityEngine;
@@ -95,8 +96,9 @@ namespace GoldMineFrontier.UI
             SetIfChanged(ref _gold, inventory != null ? inventory.TotalAmount(ResourceType.Gold) : (long?)null, _goldText,
                 v => HudFormat.GoldText(v));
             // STEP 073 (developer decision, KI-022): ore storages only — truck beds and machine tanks are left out.
-            EquipmentFleet fleet = VehicleSystem.Current != null ? VehicleSystem.Current.Fleet : null;
-            Func<GameId, bool> skip = fleet != null ? _skipMachines ?? (_skipMachines = id => VehicleSystem.Current != null && VehicleSystem.Current.Fleet != null && VehicleSystem.Current.Fleet.IsMachineStorage(id)) : null;
+            // STEP 076: the crusher hopper is left out too (the top bar stays at the ore storage size).
+            Func<GameId, bool> skip = _skipMachines ?? (_skipMachines = id => (VehicleSystem.Current != null && VehicleSystem.Current.Fleet != null && VehicleSystem.Current.Fleet.IsMachineStorage(id))
+                || (LogisticsSystem.Current != null && LogisticsSystem.Current.IsHopper(id)));
             long? ore = inventory != null ? inventory.TotalAmount(ResourceType.RawOre, skip) : (long?)null;
             long? oreCapacity = inventory != null ? inventory.TotalCapacity(ResourceType.RawOre, skip) : (long?)null;
             if (ore != _ore || oreCapacity != _oreCapacity)
