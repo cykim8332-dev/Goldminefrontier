@@ -557,3 +557,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: 컴파일 오류 0 / EditMode 389/389(신규 MinerFatigueTests 6 — 카드 값·지구력 0/50/100 = 120/240/480분·속도 50%까지 그대로·100%에서 70%, 20% → 80% 240분 뒤 그 자리 휴식·일자리 유지·60분 뒤 다시 채굴, **하루 동안 일·휴식 반복(첫 휴식 320분, 7번 이상, 한 시간 안에 되돌아가지 않음)**(완료 기준), 대기 중 회복·걷기는 그대로, 밀린 급여면 다시 채굴 안 함, 피로 변경은 명부로·바깥 변경을 따름; MinerActivitiesTests에 채굴 ⇄ 휴식 허용·운전 중 휴식 불가) / PlayMode 138/138(MinerWorkTests 1 추가 — 실제 장면에서 지친 광부가 느려지고 그 자리에서 쉬다가(움직이지 않음, 생산 0) 일자리 유지한 채 다시 채굴) / 개발용 APK 빌드 성공(Builds/Android/step066_dev.apk) / 실기기(제가 화면을 찍어 확인, Galaxy A52s): 2명 배정 후 3x로 두자 피로 80%에서 광맥 창 상태가 Resting(초록)으로 바뀌고 광맥 옆에 그대로 서 있음, 약 1게임시간 뒤 20%에서 다시 Mining, 쉬고 난 뒤 t/h가 올라감(0.31 → 0.37, 0.26 → 0.30 — 피로 감소 반영), 오류 로그 없음. EditorSettings(KI-016)·빌드 후 ProjectSettings(KI-018) 변경은 커밋하지 않음.
 - Git: 이 단계 커밋(`git log --grep "STEP 066"`), GitHub push
 - 다음 작업: 개발자 실기기 확인 → "확인완료" 후 STEP 066 COMPLETED → STEP 067 경험치 및 성장
+
+## STEP 066 — COMPLETED (2026-12-11)
+
+개발자 실기기(Galaxy A52s) 확인 "확인완료": 배정한 광부가 3x에서 피로가 쌓이면 광맥 옆에서 Resting(초록)으로 쉬고, 잠시 뒤 다시 Mining, Crew 화면 Fatigue %가 오르내림. 코드 변경 없음(구현 커밋 d223a33).
+테스트: EditMode 389/389 / PlayMode 138/138(구현 커밋 때 실행) / 실기기 확인: 통과(개발자 확인완료).
+- Git: 완료 기록 커밋(`git log --grep "STEP 066"`), GitHub push
+- 다음 작업: STEP 067 경험치 및 성장
