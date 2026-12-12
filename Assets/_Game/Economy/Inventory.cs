@@ -447,6 +447,60 @@ namespace GoldMineFrontier.Economy
         }
 
         /// <summary>
+        /// Gold extraction as ONE transaction (STEP 084): takes <paramref name="kilograms"/> of ore from <paramref name="oreStorageId"/>
+        /// (with its weight share of the pile's gold) and puts <paramref name="goldMilligrams"/> of that gold into
+        /// <paramref name="goldStorageId"/>; the rest of the share leaves with the tailings. Both change or neither does. Refused if the
+        /// resource is not ore (NotOre), the gold is more than the ore's share or negative (InvalidBatch), there is too little ore
+        /// (NotEnoughStock) or too little room for the gold (NotEnoughSpace). <paramref name="goldMilligrams"/> may be 0 (ore without gold).
+        /// </summary>
+        public InventoryResult TryExtractGold(GameId transactionId, GameId oreStorageId, ResourceType oreType, long kilograms,
+            GameId goldStorageId, long goldMilligrams, string reason)
+        {
+            InventoryResult check = !IsOre(oreType) ? InventoryResult.NotOre
+                : Check(transactionId, oreStorageId, oreType, kilograms, reason, out _);
+            if (check == InventoryResult.Success)
+            {
+                // The gold side is checked with 1 so a 0 mg extraction is allowed; the real amount is checked below.
+                check = Check(transactionId, goldStorageId, ResourceType.Gold, 1, reason, out _);
+            }
+            if (check != InventoryResult.Success)
+            {
+                return Report(check, "extract gold from", transactionId, oreStorageId, oreType, kilograms, reason);
+            }
+            Storage ore = _byId[oreStorageId];
+            Storage vault = _byId[goldStorageId];
+            long oreOld = ore.Amount[oreType];
+            if (!ResourceUnits.TrySubtract(oreOld, kilograms, out long oreNew))
+            {
+                return InventoryResult.NotEnoughStock;
+            }
+            long share = OreBatch.GoldShare(oreOld, GetGold(ore, oreType), kilograms);
+            if (goldMilligrams < 0 || goldMilligrams > share)
+            {
+                return Report(InventoryResult.InvalidBatch, "extract " + goldMilligrams + " mg gold (share " + share + ") from",
+                    transactionId, oreStorageId, oreType, kilograms, reason);
+            }
+            long goldOld = vault.Amount[ResourceType.Gold];
+            if (!ResourceUnits.TryAdd(goldOld, goldMilligrams, out long goldNew) || goldNew > vault.Capacity[ResourceType.Gold])
+            {
+                return InventoryResult.NotEnoughSpace;
+            }
+            _transactions.Remember(transactionId.Value);
+            ore.Amount[oreType] = oreNew;
+            ore.Gold[oreType] -= share; // emptying the pile takes all of its gold (GoldShare)
+            vault.Amount[ResourceType.Gold] = goldNew;
+            if (_events != null)
+            {
+                _events.Publish(new InventoryChangedEvent(ore.Id, ResourceUnits.Key(oreType), oreOld, oreNew, transactionId));
+                if (goldNew != goldOld)
+                {
+                    _events.Publish(new InventoryChangedEvent(vault.Id, ResourceUnits.Key(ResourceType.Gold), goldOld, goldNew, transactionId));
+                }
+            }
+            return InventoryResult.Success;
+        }
+
+        /// <summary>
         /// Gives an existing storage an empty pile of <paramref name="type"/> with <paramref name="capacity"/> (STEP 083: the crusher
         /// output of a save from before it existed). False (nothing changed) if the storage is unknown, already holds the type, or the
         /// type or capacity is invalid.

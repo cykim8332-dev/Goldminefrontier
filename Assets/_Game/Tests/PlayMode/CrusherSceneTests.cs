@@ -32,6 +32,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             yield return SceneManager.LoadSceneAsync("TestMine", LoadSceneMode.Single);
             yield return null;
             ResetGame();
+            ProcessingSystem.Current.GoldPlant.SetOn(false); // STEP 084: keep the crushed ore in the output for these checks
             _selection = Object.FindAnyObjectByType<SelectionController>();
             _panel = Object.FindAnyObjectByType<CrusherPanel>();
             _view = Object.FindAnyObjectByType<CrusherView>();
@@ -57,6 +58,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         {
             InventorySystem.Current?.Inventory?.ResetToNewGame();
             ProcessingSystem.Current?.Crusher?.ResetToNewGame();
+            ProcessingSystem.Current?.GoldPlant?.ResetToNewGame();
             LogisticsSystem.Current?.Requests?.ResetToNewGame();
             LogisticsSystem.Current?.Hauls?.ResetToNewGame();
             MiningSystem.Current?.Veins.ResetToNewGame();

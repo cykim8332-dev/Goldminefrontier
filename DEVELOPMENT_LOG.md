@@ -886,3 +886,19 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 502/502 / CrusherSceneTests 5/5 / PlayMode 전체 169/170 후 실패 테스트(옛 기대값) 고쳐 해당 묶음 6/6(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
 - Git: 완료 기록 커밋(`git log --grep "STEP 083"`), GitHub push
 - 다음 작업: STEP 084 금 추출 및 회수 계산
+
+## STEP 084 — 금 추출 및 회수 계산 (TEST_PENDING)
+- 날짜: 2026-12-12
+- 개발자 결정: 회수율 85% / 금 가공 시설이 실제로 작동(쇄석기 출구 → 금 창고) / 게임 1분에 1 t / 작은 창 + 실기기 확인
+- 변경 내용:
+  - Economy: Inventory.TryExtractGold(광석 저장소에서 광석과 그 금 몫 전체를 빼고 금 창고에 0~몫만큼 금을 넣음 — 거래 번호 하나, 몫보다 많은 금은 거부, 금 창고 공간이 모자라면 아무것도 안 바뀜)
+  - Processing(새 코드): GoldRecovery(정수 계산 — 1/1000 mg 단위 나머지를 다음 처리에 이어 붙임, 설계 공식 t × g/t × 회수율), GoldPlantWork(1분에 최대 1 t, 상태 Off·NoOre·VaultFull·Processing, 저장 "processing.gold_plant" — 켜짐·나머지·만든 금·처리량), GoldPlantState, GoldPlantWorkSaveData, GoldPlantView(작동 중에만 지붕 위 통 회전). ProcessingSystem이 게임 1분마다 쇄석기 다음에 금 가공 시설을 돌림(회수율 850‰·1,000 kg/분 Inspector 설정)
+  - UI: GoldPlantPanel·GoldPlantFormat — 금 가공 시설을 누르면 "Gold Plant" 창(상태 줄 색, Feed·Recovery·Gold made, "Plant: On/Off")
+  - 장면: GoldProcessing을 Prefab(Prefabs/Processing/GoldPlant)으로, 지붕 위 통 + 노란 날개 2개(충돌체 없음), HUD에 GoldPlantPanel(연료 탱크 창 복제)
+  - 테스트(새): GoldPlantWorkTests 10개(EditMode), GoldPlantSceneTests 4개(PlayMode). CrusherSceneTests는 출구 양을 확인하므로 시작 때 금 가공 시설을 끔
+  - 문서: GAME_DESIGN(금 가공 시설), PROJECT_STRUCTURE(새 클래스·Prefab·창·장면), DEVELOPMENT_RULES 33번(금 추출은 GoldPlantWork·TryExtractGold로만)
+- 작업 중 고친 것: 쇄석기와 금 가공 시설이 같은 1분에 돌아 쇄석기가 만든 가공 광석을 금 가공 시설이 바로 가져가므로, 출구가 늘 0으로 보여 일하는 중에도 창이 "Waiting: no crushed ore"·통이 멈춤(장면 테스트에서 발견) → 지난 1분에 처리했으면 출구가 0이어도 "Processing"으로 표시
+- 테스트 결과: 컴파일 오류 0 / EditMode 512/512 통과 / PlayMode 전체 174/174 통과(GoldPlantSceneTests 4/4 포함 — 처음 실행에서 위 표시 문제 1개 실패, 고친 뒤 전체 통과) / 실기기(Galaxy A52s, step084_dev.apk, 굴착기 1대·트럭 1대 Auto haul, 광맥 9 g/t): 첫 트럭 10 t가 쇄석기 → 금 가공 시설을 거쳐 상단 바 "Gold 76.50 g"·창 "Gold made 76.50 g"(10 t × 9 g/t × 85%와 정확히 같음), 두 번째 트럭 하역 중 창 초록 "Processing 1.00 t/min"(Feed 0.00 t여도 작동 중으로 표시), 1분마다 7.65 g씩 늘어 84.15 g → 145.35 g → 153.00 g(2대분 정확히), 지붕 위 통 날개 각도가 프레임마다 바뀜(회전), "Plant: Off" 누르면 회색 "Off". 게임 오류 로그 0. 개발자 확인 대기
+- 참고: 실기기 첫 게임에서 굴착기가 연료·고장으로 돌아온 뒤 돈($991)이 모자라 다시 보내지 못함 — 기존 STEP 075 동작(새 게임으로 다시 확인). 금 창고는 5,000 g이라 9 g/t 광석 약 650 t 뒤에 "Stopped: vault full"(금 판매는 이후 단계)
+- 커밋: STEP 084 커밋(`git log --grep "STEP 084"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 085

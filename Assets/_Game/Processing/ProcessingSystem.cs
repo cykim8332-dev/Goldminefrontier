@@ -9,7 +9,7 @@ namespace GoldMineFrontier.Processing
 {
     /// <summary>
     /// Processing system (STEP 083). Put it on a child of GameBootstrap; it starts with the domains (InitOrder Domains + 20).
-    /// Runs the crusher (<see cref="Crusher"/>): every game minute it turns up to 1 t of the hopper's raw ore into crushed ore in the
+    /// Runs the crusher (<see cref="Crusher"/>) and, from STEP 084, the gold plant (<see cref="GoldPlant"/> — 85% of the gold in 1 t of crushed ore per game minute into the gold vault): every game minute it turns up to 1 t of the hopper's raw ore into crushed ore in the
     /// crusher's own 20 t output (developer decisions). Gold processing takes from that output from STEP 084.
     /// (가공 시스템: 쇄석기 — 게임 1분마다 투입구 원광석을 가공 광석으로)
     /// </summary>
@@ -24,6 +24,12 @@ namespace GoldMineFrontier.Processing
         [Tooltip("Raw ore crushed per game minute, kg (STEP 083: 1,000 kg = a 10 t truck load in 10 minutes).")]
         [Range(100, 10000)] [SerializeField] private int _crushKilogramsPerMinute = 1000;
 
+        [Tooltip("Crushed ore the gold plant processes per game minute, kg (STEP 084: 1,000 kg, the same as the crusher).")]
+        [Range(100, 10000)] [SerializeField] private int _goldKilogramsPerMinute = 1000;
+
+        [Tooltip("Gold recovery, permille (STEP 084: 850 = 85%). 1 to 1,000.")]
+        [SerializeField] private int _recoveryPermille = 850;
+
         private long _outputCapacity;
 
         /// <summary>The running processing system, or null before start / after shutdown.</summary>
@@ -31,6 +37,9 @@ namespace GoldMineFrontier.Processing
 
         /// <summary>The crusher (valid after start; the only place raw ore is crushed).</summary>
         public CrusherWork Crusher { get; private set; }
+
+        /// <summary>The gold plant (STEP 084, valid after start; the only place gold is extracted from ore).</summary>
+        public GoldPlantWork GoldPlant { get; private set; }
 
         public string SystemName => "Processing";
 
@@ -78,16 +87,27 @@ namespace GoldMineFrontier.Processing
                     _outputCapacity = setup.CapacityOf(ResourceType.CrushedOre);
                 }
             }
+            if (!GoldRecovery.IsValidRecovery(_recoveryPermille))
+            {
+                errors.Add("Gold recovery " + _recoveryPermille + " permille is outside 1 to 1,000.");
+            }
+            if (inventory != null && inventory.Inventory != null && !inventory.FindStorageFor(ResourceType.Gold).IsValid)
+            {
+                errors.Add("No storage holds gold, so the gold plant has nowhere to put it.");
+            }
             if (errors.Count > 0)
             {
                 throw new InvalidOperationException("Processing setup is invalid: " + string.Join(" ", errors));
             }
             Crusher = new CrusherWork(inventory.Inventory, CrusherStorageId, inventory.NewTransactionId, _crushKilogramsPerMinute);
+            GoldPlant = new GoldPlantWork(inventory.Inventory, CrusherStorageId, () => InventorySystem.Current != null
+                ? InventorySystem.Current.FindStorageFor(ResourceType.Gold) : GameId.None, inventory.NewTransactionId, _goldKilogramsPerMinute,
+                _recoveryPermille);
             EnsureOutput();
             bootstrap.Events.Subscribe<GameMinutePassedEvent>(OnMinutePassed);
             Current = this;
             GameLog.Info(LogCategory, "Processing ready: crusher " + ResourceUnits.Format(ResourceType.RawOre, _crushKilogramsPerMinute)
-                + " per game minute.", this);
+                + " per game minute, gold plant " + ResourceUnits.Format(ResourceType.CrushedOre, _goldKilogramsPerMinute) + " per minute at " + (_recoveryPermille / 10f) + "% recovery.", this);
         }
 
         public void Shutdown()
@@ -101,6 +121,7 @@ namespace GoldMineFrontier.Processing
                 Current = null;
             }
             Crusher = null;
+            GoldPlant = null;
         }
 
         /// <summary>The crusher storage, or None.</summary>
@@ -124,6 +145,7 @@ namespace GoldMineFrontier.Processing
             }
             EnsureOutput(); // a loaded old save may lack it
             Crusher.PassMinute();
+            GoldPlant?.PassMinute(); // STEP 084: straight from the crusher output next door
         }
     }
 }
