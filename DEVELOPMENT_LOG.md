@@ -902,3 +902,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 참고: 실기기 첫 게임에서 굴착기가 연료·고장으로 돌아온 뒤 돈($991)이 모자라 다시 보내지 못함 — 기존 STEP 075 동작(새 게임으로 다시 확인). 금 창고는 5,000 g이라 9 g/t 광석 약 650 t 뒤에 "Stopped: vault full"(금 판매는 이후 단계)
 - 커밋: STEP 084 커밋(`git log --grep "STEP 084"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 085
+
+## STEP 084 — 금 추출 및 회수 계산 (COMPLETED)
+- 날짜: 2026-12-12
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(초록 "Processing 1.00 t/min"·금 84.15 g, 지붕 위 통 확대 4장 — 날개 각도가 바뀜, 금 145.35 g으로 증가, "Plant: Off" 회색·트럭 2대분 153.00 g)을 보고 확인.
+테스트: EditMode 512/512 / PlayMode 전체 174/174(구현 커밋 때 실행) / 실기기 확인: 통과(첫 트럭 10 t → 76.50 g 정확, 화면 캡처로 개발자 확인완료).
+- Git: 완료 기록 커밋(`git log --grep "STEP 084"`), GitHub push
+- 다음 작업: STEP 085 금 창고 및 생산 완료 처리
