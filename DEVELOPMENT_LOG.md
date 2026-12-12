@@ -925,3 +925,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 참고: 금 판매(STEP 086) 전이라 실제 게임에서는 창고가 가득 차면 금을 뺄 방법이 아직 없음(정상 — 다음 단계). 창고 꽉 참 상태에서 쇄석기 출구 20 t가 차면 쇄석기도 "Stopped: output full"로 멈춤
 - 커밋: STEP 085 커밋(`git log --grep "STEP 085"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 086 금 판매 거래
+
+## STEP 085 — 금 창고 및 생산 완료 처리 (COMPLETED)
+- 날짜: 2026-12-12
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(금 창고 창 0.00 g / 5,000.00 g, Dev 버튼으로 4,990.00 g·99%, 창고 4,999.99 g까지 차고 빨강 "Full: sell gold to make room", 금 가공 시설 빨강 "Stopped: vault full"·Feed 8.69 t, 게임 2시간 뒤에도 8.69 t·4,999.99 g 그대로)을 보고 확인.
+테스트: EditMode 517/517 / PlayMode 전체 176/176 + Dev 버튼 추가 후 장면 테스트 7/7(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
+- Git: 완료 기록 커밋(`git log --grep "STEP 085"`), GitHub push
+- 다음 작업: STEP 086 금 판매 거래
