@@ -909,3 +909,19 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 512/512 / PlayMode 전체 174/174(구현 커밋 때 실행) / 실기기 확인: 통과(첫 트럭 10 t → 76.50 g 정확, 화면 캡처로 개발자 확인완료).
 - Git: 완료 기록 커밋(`git log --grep "STEP 084"`), GitHub push
 - 다음 작업: STEP 085 금 창고 및 생산 완료 처리
+
+## STEP 085 — 금 창고 및 생산 완료 처리 (TEST_PENDING)
+- 날짜: 2026-12-12
+- 개발자 결정: 금 창고 5,000 g 그대로 / 남은 자리만큼만 처리 / 작은 창 만들기 / 자동 테스트 + 실기기 화면
+- 사전 분석: 금 창고 데이터·용량·금 재고(Inventory)와 생산 완료 거래(TryExtractGold 한 번)는 STEP 042·084에 이미 있음. 처리 중인 금은 따로 없음(광석 안이나 창고 안에만 있음). 남은 문제는 1분 분량이 다 안 들어가면 그 1분 전체를 기다려 창고에 최대 약 7 g 빈자리가 남는 것과, 금 창고를 눌러도 창이 없는 것
+- 변경 내용:
+  - Processing: GoldPlantWork — 남은 자리가 1분 분량보다 작으면 들어가는 만큼의 광석(kg)만 처리해 창고를 끝까지 채움(LargestAmountThatFits, 반씩 나눠 찾기). 1 kg 분량도 안 들어가면 아무것도 바꾸지 않고 "Stopped: vault full"로 대기, 광석과 그 금은 쇄석기 출구에 그대로. 금을 빼면 다음 1분부터 저절로 다시 작동
+  - UI: GoldVaultPanel·GoldVaultFormat — 금 창고를 누르면 "Gold Vault" 창(초록 "Storing gold" / 빨강 "Full: sell gold to make room", Stored·Capacity·Filled %·노란 막대). 개발용 빌드에만 "Dev" 버튼(창고를 4,990 g까지 채움 — 실기기에서 가득 찬 화면을 보기 위함, 출시 빌드에는 안 보임)
+  - 장면: HUD/SafeArea/GoldVaultPanel(금 가공 시설 창 복제), HUD에 GoldVaultPanel 컴포넌트(금 창고 연결)
+  - 테스트(새): GoldVaultTests 5개(EditMode), GoldVaultSceneTests 3개(PlayMode). GoldPlantWorkTests의 금 창고 가득 테스트를 남은 자리만큼 처리하도록 고침
+  - 문서: GAME_DESIGN(금 창고), PROJECT_STRUCTURE(변경·새 창·테스트·장면), DEVELOPMENT_RULES 33번(창고 용량 넘기거나 금 버리지 않기, 개발용 금은 개발 빌드에서만)
+- 작업 중 고친 것: 새 테스트의 기대값을 제가 손으로 잘못 계산함(353 kg × 8.5 mg = 3,000.5 mg은 3,000 mg으로 들어감) — 코드는 맞았고 테스트 기대값을 고침
+- 테스트 결과: 컴파일 오류 0 / EditMode 517/517 통과 / PlayMode 전체 176/176 통과(Dev 버튼 테스트 추가 전) / Dev 버튼 추가 후 GoldVaultSceneTests·GoldPlantSceneTests 7/7·EditMode 517/517 통과 / 실기기(Galaxy A52s, step085_dev.apk): 금 창고 창 "Storing gold"·0.00 g·5,000.00 g·0% → Dev 4,990.00 g·99%·노란 막대 → 굴착기 1대·트럭 1대 Auto haul(9 g/t)로 창고가 4,999.99 g까지 차고 빨강 "Full: sell gold to make room", 금 가공 시설 빨강 "Stopped: vault full"·Feed 8.69 t·Gold made 9.99 g(1.31 t × 9 g/t × 85%), 게임 2시간 뒤에도 Feed 8.69 t·금 4,999.99 g 그대로(광석·금 사라지지 않음). 게임 오류 로그 0. 개발자 확인 대기
+- 참고: 금 판매(STEP 086) 전이라 실제 게임에서는 창고가 가득 차면 금을 뺄 방법이 아직 없음(정상 — 다음 단계). 창고 꽉 참 상태에서 쇄석기 출구 20 t가 차면 쇄석기도 "Stopped: output full"로 멈춤
+- 커밋: STEP 085 커밋(`git log --grep "STEP 085"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 086 금 판매 거래

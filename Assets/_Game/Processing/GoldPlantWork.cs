@@ -11,7 +11,9 @@ namespace GoldMineFrontier.Processing
     /// crushed ore straight from the crusher output next door and, in ONE inventory transaction (<see cref="Inventory.TryExtractGold"/>),
     /// puts the recovered part of its gold into the gold vault; the rest leaves with the tailings. The gold is worked out by
     /// <see cref="GoldRecovery"/>, carrying parts of a milligram to the next batch. When the vault has no room nothing changes and the
-    /// plant shows <see cref="GoldPlantState.VaultFull"/> (waiting is finished in STEP 085).
+    /// plant shows <see cref="GoldPlantState.VaultFull"/>. STEP 085 (developer decision): when the vault has room for only part of a minute's
+    /// gold the plant processes the most ore whose gold still fits, so the vault fills right up; only when not even 1 kg fits does it wait,
+    /// leaving the ore and its gold in the crusher output until room is made (nothing is ever lost).
     /// (금 가공 시설: 1분마다 쇄석기 출구의 가공 광석 최대 1 t → 금의 85%를 금 창고로, 나머지는 광미)
     /// </summary>
     public sealed class GoldPlantWork : ISaveable
@@ -117,16 +119,26 @@ namespace GoldMineFrontier.Processing
             {
                 return 0;
             }
-            long share = OreBatch.GoldShare(pile, _inventory.GetOreGold(feed, ResourceType.CrushedOre), amount);
+            long oreGold = _inventory.GetOreGold(feed, ResourceType.CrushedOre);
+            long share = OreBatch.GoldShare(pile, oreGold, amount);
             if (!GoldRecovery.TryRecover(share, RecoveryPermille, Carry, out long gold, out long carry))
             {
                 GameLog.Warning("Processing", "Gold recovery could not be worked out for " + share + " mg.");
                 return 0;
             }
-            if (_inventory.GetFreeSpace(vault, ResourceType.Gold) < gold)
+            long free = _inventory.GetFreeSpace(vault, ResourceType.Gold);
+            if (free < gold)
             {
-                _blockedGold = gold; // nothing is taken; the ore and its gold wait in the crusher output
-                return 0;
+                // STEP 085: process only as much ore as the vault has room for (largest kg whose recovered gold fits)
+                long fits = LargestAmountThatFits(pile, oreGold, amount, free);
+                if (fits <= 0)
+                {
+                    _blockedGold = Recover(pile, oreGold, 1, out _); // nothing is taken; the ore and its gold wait in the crusher output
+                    return 0;
+                }
+                amount = fits;
+                share = OreBatch.GoldShare(pile, oreGold, amount);
+                GoldRecovery.TryRecover(share, RecoveryPermille, Carry, out gold, out carry);
             }
             InventoryResult result = _inventory.TryExtractGold(_newTransactionId(), feed, ResourceType.CrushedOre, amount, vault, gold, Reason);
             if (result != InventoryResult.Success)
@@ -149,7 +161,36 @@ namespace GoldMineFrontier.Processing
             return gold;
         }
 
+        /// <summary>Recovered gold (mg) of taking <paramref name="kilograms"/> from a pile, or -1 if it cannot be worked out.</summary>
+        private long Recover(long pile, long pileGold, long kilograms, out long carry)
+        {
+            long share = OreBatch.GoldShare(pile, pileGold, kilograms);
+            return GoldRecovery.TryRecover(share, RecoveryPermille, Carry, out long gold, out carry) ? gold : -1;
+        }
+
+        /// <summary>The most ore (kg, 0..<paramref name="most"/>) whose recovered gold fits in <paramref name="freeGold"/> mg. The gold only
+        /// grows with the amount, so a halving search finds it.</summary>
+        private long LargestAmountThatFits(long pile, long pileGold, long most, long freeGold)
+        {
+            long low = 0, high = most;
+            while (low < high)
+            {
+                long mid = low + (high - low + 1) / 2;
+                long gold = Recover(pile, pileGold, mid, out _);
+                if (gold >= 0 && gold <= freeGold)
+                {
+                    low = mid;
+                }
+                else
+                {
+                    high = mid - 1;
+                }
+            }
+            return low;
+        }
+
         // ---------- Saving (ISaveable) ----------
+
 
         public string CaptureJson() => JsonUtility.ToJson(new GoldPlantWorkSaveData
         {

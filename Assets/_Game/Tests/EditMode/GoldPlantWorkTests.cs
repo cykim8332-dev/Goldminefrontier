@@ -140,13 +140,16 @@ namespace GoldMineFrontier.Tests.EditMode
             Build(10 * Gram);
             PutCrushed(3 * Ton, 30 * Gram); // 10 g/t → 8.5 g a minute
             Assert.AreEqual(8_500, _plant.PassMinute());
-            Assert.AreEqual(0, _plant.PassMinute(), "only 1.5 g of room left");
+            // STEP 085: only 1.5 g of room left -> 176 kg (8.5 mg a kg = 1,496 mg) is processed so the vault fills right up
+            Assert.AreEqual(1_496, _plant.PassMinute(), "only as much ore as the room left");
+            Assert.AreEqual(9_996, Vault);
+            Assert.AreEqual(0, _plant.PassMinute(), "4 mg of room: not even 1 kg (8.5 mg) fits");
             Assert.AreEqual(GoldPlantState.VaultFull, _plant.State);
-            Assert.AreEqual(2 * Ton, Crushed, "the ore waits");
-            Assert.AreEqual(20 * Gram, CrushedGold, "with its gold");
-            Assert.AreEqual(8_500, Vault);
+            Assert.AreEqual(2 * Ton - 176, Crushed, "the ore waits");
+            Assert.AreEqual(20 * Gram - 1_760, CrushedGold, "with its gold");
+            Assert.AreEqual(9_996, Vault);
 
-            Assert.AreEqual(InventoryResult.Success, _inventory.TryRemove(Tx(), _vault, ResourceType.Gold, 8_500, "sold"));
+            Assert.AreEqual(InventoryResult.Success, _inventory.TryRemove(Tx(), _vault, ResourceType.Gold, 9_996, "sold"));
             Assert.AreEqual(GoldPlantState.Processing, _plant.State);
             Assert.AreEqual(8_500, _plant.PassMinute());
         }
