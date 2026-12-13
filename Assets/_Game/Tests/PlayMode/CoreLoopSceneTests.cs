@@ -101,7 +101,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreSame(t, y, "today became yesterday");
             Assert.AreEqual(beforeMidnight - EconomySystem.Current.Wallet.Balance, y.costs - costsBefore,
                 "the night's wages and operating costs are the money that left at midnight");
-            Assert.Greater(y.costs - costsBefore, 115, "two wages plus $115 of equipment and buildings");
+            Assert.Greater(y.costs - costsBefore, 135, "two wages plus $135 of equipment ($70) and buildings ($65)");
             GameBootstrap.Instance.Events.Publish(new GameDayStartedEvent(day + 1, 0));
             yield return null;
             Assert.AreEqual(0, stats.Today.costs, "the same midnight twice bills nothing");

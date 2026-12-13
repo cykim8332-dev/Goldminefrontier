@@ -1043,3 +1043,19 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 544/544 / PlayMode 전체 185/185 / 실기기: 트럭 기사 유지·굴착기 자동 주유 통과. 남은 문제: KI-028(병목 판정), KI-029(밸런스)
 - Git: STEP 089 커밋 2개(`git log --grep "STEP 089"`), GitHub push
 - 다음 작업: STEP 090 건물 설정 및 런타임 데이터
+
+## STEP 090 — 건물 설정 및 런타임 데이터 (TEST_PENDING)
+- 날짜: 2026-12-13
+- 개발자 결정: 금 가공 시설 운영비 $15·경비 초소 $5 / 업그레이드는 칸만 만들고 값은 STEP 097 / 입구 1개(건물 앞 한 칸, 회전 따라 돎) / 자동 테스트 + 폰 로그
+- 사전 분석: 건물 카드 4종(금 창고·광석 저장소·쇄석기·연료 탱크)만 있고 장면의 금 가공 시설·경비 초소는 카드가 없었음. 건물마다의 현재 상태(ID·위치·방향·단계)가 없었고, 시설 운영비($45)는 시작 저장소 카드로 계산. Construction 모듈은 빈 폴더, 저장 이름 "construction.buildings"는 예약만
+- 변경 내용:
+  - Data: BuildingDefinition에 입구 칸(EntranceCell — 한 면 바로 바깥만 허용)·업그레이드 단계 목록(BuildingUpgradeLevel: 비용·용량 증가 %·속도 증가 %, 비어 있거나 최대 단계 수만큼) 추가. 새 카드 Building_GoldPlantBasic(4×3, $4,000, 운영비 $15)·Building_GuardPostBasic(2×2, $1,200, $5). 6종 모두 입구 = 남쪽 면 가운데
+  - Construction(새 코드): BuildingState(ID·카드·칸·방향·단계·저장소, 회전 크기·입구 칸 계산), BuildingFootprint(회전·각도·세계 좌표 ↔ 칸), BuildingRegistry(ISaveable "construction.buildings" — 추가·거절 7가지·제거·조회·저장·새 게임 복원), PlacedBuilding(장면 건물에 카드 연결), ConstructionSystem(InitOrder 4000 — 장면 건물 6동을 이름 순으로 등록·ID 발급(선택 대상에도)·같은 카드의 저장소 연결, 시설 운영비를 목록 카드로)
+  - Economy: BuildingCostSource.Buildings(건설 시스템이 목록 카드를 꽂음) → 하루 시설 운영비 $45 → $65
+  - 장면: GameBootstrap/Construction(ConstructionSystem, 카드 6종), Buildings 6동에 PlacedBuilding
+  - 테스트(새): BuildingTests 6개(EditMode), ConstructionSceneTests 3개(PlayMode). 기존 OperatingCostsSceneTests($45 → $65, 알림 "-$115 (equipment $30, buildings $65, power $20)")·CoreLoopSceneTests(비용 하한 $135) 수정, MineSetup.ResetGame에 건물 목록 초기화 추가
+  - 문서: GAME_DESIGN(건물 설정과 현재 상태), PROJECT_STRUCTURE(Construction 클래스·카드·GameBootstrap 자식·테스트), DEVELOPMENT_RULES 33번(건물 상태는 BuildingRegistry로만, 카드는 실행 중 안 바꿈)
+- 작업 중 고친 것: (1) 테스트용 금 창고 카드에 저장 용량이 0이라 목록이 (올바르게) 거절 → 테스트 카드에 용량을 줌 (2) 장면을 다시 불러오면 GameBootstrap(건설 시스템)은 남고 새 건물 물체는 ID가 없었음 → PlacedBuilding이 Start에서 같은 카드·칸·방향의 목록 건물에 다시 연결(ConstructionSystem.Bind) (3) 새 게임 재고는 저장소를 새 ID로 다시 만들어 건물의 저장소 연결이 끊김 → 새 게임 복원·다시 연결 때 같은 카드의 저장소로 다시 찾음(RefreshStorages)
+- 테스트 결과: 컴파일 오류 0 / EditMode 550/550 통과 / PlayMode 전체 188/188 통과(Explicit 비교표 6개 건너뜀) / 에디터 플레이: "[Construction] 6 buildings registered (… ) building costs $65 a day", 오류 0 / 실기기(Galaxy A52s, step090_dev.apk): 시작 로그 같은 내용, 첫 자정 "[Economy] Day 1 costs: paid $65 (equipment $0, buildings $65, power $0)"·화면 알림 "Daily costs: -$65 (equipment $0, buildings $65, power $0)"·돈 $10,000 → $9,935, 쇄석기를 누르면 "Selected Building … (Building#1)"과 쇄석기 창 정상 — 통과. 빌드 경고 973개는 이미 설치된 Unity AI Inference 패키지 셰이더 경고(이번 변경과 무관)
+- 커밋: STEP 090 커밋(`git log --grep "STEP 090"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 091 숨겨진 건설 그리드

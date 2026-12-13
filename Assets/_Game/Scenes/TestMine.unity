@@ -881,6 +881,57 @@ Transform:
   - {fileID: 832575519}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &23285107
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 23285108}
+  - component: {fileID: 23285109}
+  m_Layer: 0
+  m_Name: Construction
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &23285108
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 23285107}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 206243334}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &23285109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 23285107}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d55bc9bd5ace51a419a908f1448cfdeb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.Construction::GoldMineFrontier.Construction.ConstructionSystem
+  _cards:
+  - {fileID: 11400000, guid: fbec4e4051e3436418a289483592d317, type: 2}
+  - {fileID: 11400000, guid: 63e5f3cc160a98046a6b6a0f60608d2a, type: 2}
+  - {fileID: 11400000, guid: 2c377d7ec72a8d04bba242b0dc2dd662, type: 2}
+  - {fileID: 11400000, guid: cbbafaa361c0f9143919ad301e4a84e7, type: 2}
+  - {fileID: 11400000, guid: a447dd801f4e48447933a62ce9f33242, type: 2}
+  - {fileID: 11400000, guid: ead67c8dd34a500439ae52e2681ce256, type: 2}
 --- !u!1 &27274032
 GameObject:
   m_ObjectHideFlags: 0
@@ -7806,6 +7857,7 @@ Transform:
   - {fileID: 640701820}
   - {fileID: 710141643}
   - {fileID: 1756619521}
+  - {fileID: 23285108}
   - {fileID: 780483163}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -8408,7 +8460,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7300979095471047248, guid: 55caa49a8af239a44b8d4f72cff2caa7, type: 3}
   m_PrefabInstance: {fileID: 4454219871418286949}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1094490348}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a385b15567dd9444aa378ed94b36932a, type: 3}
@@ -11593,6 +11645,7 @@ GameObject:
   m_Component:
   - component: {fileID: 311013828}
   - component: {fileID: 311013829}
+  - component: {fileID: 311013830}
   m_Layer: 0
   m_Name: GuardPost
   m_TagString: Untagged
@@ -11630,6 +11683,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.Core::GoldMineFrontier.Core.SelectableObject
   _kind: 4
   _displayName: "\uACBD\uBE44 \uCD08\uC18C"
+--- !u!114 &311013830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 311013827}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d735035853217c4d87492c9a19a1cde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.Construction::GoldMineFrontier.Construction.PlacedBuilding
+  _card: {fileID: 11400000, guid: a447dd801f4e48447933a62ce9f33242, type: 2}
 --- !u!1 &324829117
 GameObject:
   m_ObjectHideFlags: 0
@@ -14333,6 +14399,7 @@ GameObject:
   m_Component:
   - component: {fileID: 395791696}
   - component: {fileID: 395791697}
+  - component: {fileID: 395791698}
   m_Layer: 0
   m_Name: OreStorage
   m_TagString: Untagged
@@ -14370,6 +14437,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.Core::GoldMineFrontier.Core.SelectableObject
   _kind: 4
   _displayName: "\uAD11\uC11D \uC800\uC7A5\uC18C"
+--- !u!114 &395791698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 395791695}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d735035853217c4d87492c9a19a1cde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.Construction::GoldMineFrontier.Construction.PlacedBuilding
+  _card: {fileID: 11400000, guid: 63e5f3cc160a98046a6b6a0f60608d2a, type: 2}
 --- !u!1 &398022979
 GameObject:
   m_ObjectHideFlags: 0
@@ -28578,7 +28658,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4403256558439266995, guid: 8cafb224f8ad3344993c24aec1487f72, type: 3}
   m_PrefabInstance: {fileID: 6141018683620485315}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 871263446}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a385b15567dd9444aa378ed94b36932a, type: 3}
@@ -33157,6 +33237,24 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!1 &871263446 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8220004198599529289, guid: 8cafb224f8ad3344993c24aec1487f72, type: 3}
+  m_PrefabInstance: {fileID: 6141018683620485315}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &871263448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 871263446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d735035853217c4d87492c9a19a1cde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.Construction::GoldMineFrontier.Construction.PlacedBuilding
+  _card: {fileID: 11400000, guid: cbbafaa361c0f9143919ad301e4a84e7, type: 2}
 --- !u!1 &873676387
 GameObject:
   m_ObjectHideFlags: 0
@@ -39609,6 +39707,24 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1091438856}
   m_CullTransparentMesh: 1
+--- !u!1 &1094490348 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6125647543133503508, guid: 55caa49a8af239a44b8d4f72cff2caa7, type: 3}
+  m_PrefabInstance: {fileID: 4454219871418286949}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1094490350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1094490348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d735035853217c4d87492c9a19a1cde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.Construction::GoldMineFrontier.Construction.PlacedBuilding
+  _card: {fileID: 11400000, guid: 2c377d7ec72a8d04bba242b0dc2dd662, type: 2}
 --- !u!1 &1096010194
 GameObject:
   m_ObjectHideFlags: 0
@@ -48135,6 +48251,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1377258119}
   - component: {fileID: 1377258120}
+  - component: {fileID: 1377258121}
   m_Layer: 0
   m_Name: GoldVault
   m_TagString: Untagged
@@ -48172,6 +48289,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.Core::GoldMineFrontier.Core.SelectableObject
   _kind: 4
   _displayName: "\uAE08 \uCC3D\uACE0"
+--- !u!114 &1377258121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1377258118}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d735035853217c4d87492c9a19a1cde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.Construction::GoldMineFrontier.Construction.PlacedBuilding
+  _card: {fileID: 11400000, guid: fbec4e4051e3436418a289483592d317, type: 2}
 --- !u!1 &1380886111
 GameObject:
   m_ObjectHideFlags: 0
@@ -69971,6 +70101,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2064529480}
   - component: {fileID: 2064529481}
+  - component: {fileID: 2064529482}
   m_Layer: 0
   m_Name: FuelTank
   m_TagString: Untagged
@@ -70008,6 +70139,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.Core::GoldMineFrontier.Core.SelectableObject
   _kind: 4
   _displayName: Fuel Tank
+--- !u!114 &2064529482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2064529479}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d735035853217c4d87492c9a19a1cde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.Construction::GoldMineFrontier.Construction.PlacedBuilding
+  _card: {fileID: 11400000, guid: ead67c8dd34a500439ae52e2681ce256, type: 2}
 --- !u!1 &2064967605
 GameObject:
   m_ObjectHideFlags: 0
@@ -73048,7 +73192,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6125647543133503508, guid: 55caa49a8af239a44b8d4f72cff2caa7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1094490350}
   m_SourcePrefab: {fileID: 100100000, guid: 55caa49a8af239a44b8d4f72cff2caa7, type: 3}
 --- !u!1001 &6141018683620485315
 PrefabInstance:
@@ -73105,7 +73252,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8220004198599529289, guid: 8cafb224f8ad3344993c24aec1487f72, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 871263448}
   m_SourcePrefab: {fileID: 100100000, guid: 8cafb224f8ad3344993c24aec1487f72, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

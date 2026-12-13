@@ -45,6 +45,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             EconomySystem.Current?.Wallet?.ResetToNewGame();
             EconomySystem.Current?.OperatingCosts?.ResetToNewGame();
             StatsSystem.Current?.Book?.ResetToNewGame();
+            Construction.ConstructionSystem.Current?.Buildings?.ResetToNewGame();
             StatsSystem.Current?.Bottlenecks.Clear();
             Object.FindAnyObjectByType<SelectionController>()?.SetSelection(null);
         }

@@ -20,13 +20,19 @@ namespace GoldMineFrontier.Economy
 
         public OperatingCostKind Kind => OperatingCostKind.Building;
 
+        /// <summary>
+        /// STEP 090: the cards of the buildings standing in the mine, one per building (set by the construction system, which keeps the
+        /// building list). Empty = the cards given to the constructor (the starting storages).
+        /// </summary>
+        public Func<IEnumerable<BuildingDefinition>> Buildings { get; set; }
+
         /// <summary>All buildings' operating cost for one day, dollars.</summary>
         public long CostPerDay
         {
             get
             {
                 long total = 0;
-                foreach (BuildingDefinition building in _buildings())
+                foreach (BuildingDefinition building in (Buildings ?? _buildings)())
                 {
                     if (building != null && Money.TryAdd(total, building.OperatingCostPerDay, out long sum))
                     {

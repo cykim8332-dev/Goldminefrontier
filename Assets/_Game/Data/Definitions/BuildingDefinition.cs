@@ -5,8 +5,9 @@ using UnityEngine;
 namespace GoldMineFrontier.Data
 {
     /// <summary>
-    /// Fixed properties of a building type (GAME_DESIGN 5 "자유 건설"). Detailed in STEP 090.
-    /// (건물 설정: 건설 비용, 점유 칸 수, 운영비, 저장 용량, 최대 업그레이드 단계)
+    /// Fixed properties of a building type (GAME_DESIGN 5 "자유 건설"). STEP 090: entrance cell and upgrade level fields; the building's
+    /// current state (where it stands, which way it faces, its level) lives in Construction's BuildingState.
+    /// (건물 설정: 건설 비용, 점유 칸 수, 운영비, 저장 용량, 최대 업그레이드 단계, 입구 칸, 단계별 업그레이드 정보)
     /// </summary>
     [CreateAssetMenu(menuName = "Gold Mine Frontier/Building Definition", fileName = "Building_New")]
     public sealed class BuildingDefinition : GameDefinition
@@ -30,6 +31,12 @@ namespace GoldMineFrontier.Data
         [Tooltip("Highest upgrade level (0 = cannot be upgraded).")]
         [Range(0, 10)] [SerializeField] private int _maxUpgradeLevel = 0;
 
+        [Tooltip("STEP 090: the entrance cell, relative to the lower-left footprint cell before rotation (outside the footprint, touching one side; e.g. (1, -1) = in front of the second cell of the south side). Turns with the building.")]
+        [SerializeField] private Vector2Int _entranceCell = new Vector2Int(0, -1);
+
+        [Tooltip("STEP 090: one entry per upgrade level 1..Max upgrade level (values and effects in STEP 097). Empty when it cannot be upgraded.")]
+        [SerializeField] private List<BuildingUpgradeLevel> _upgradeLevels = new List<BuildingUpgradeLevel>();
+
         public BuildingCategory Category => _category;
         public long BuildCost => _buildCost;
         public Vector2Int FootprintCells => _footprintCells;
@@ -40,6 +47,20 @@ namespace GoldMineFrontier.Data
         public long StorageCapacityBaseUnits => ResourceUnits.TryFromDisplayNearest(_storageCapacity, out long amount) ? amount : 0;
 
         public int MaxUpgradeLevel => _maxUpgradeLevel;
+
+        /// <summary>STEP 090: the entrance cell relative to the lower-left footprint cell before rotation (see the Inspector tooltip).</summary>
+        public Vector2Int EntranceCell => _entranceCell;
+
+        /// <summary>STEP 090: upgrade levels 1..<see cref="MaxUpgradeLevel"/> (index 0 = level 1; values in STEP 097).</summary>
+        public IReadOnlyList<BuildingUpgradeLevel> UpgradeLevels => _upgradeLevels;
+
+        /// <summary>True when <paramref name="entrance"/> touches one side of a <paramref name="footprint"/> from outside (not a corner).</summary>
+        public static bool IsValidEntrance(Vector2Int footprint, Vector2Int entrance)
+        {
+            bool alongX = entrance.x >= 0 && entrance.x < footprint.x && (entrance.y == -1 || entrance.y == footprint.y);
+            bool alongZ = entrance.y >= 0 && entrance.y < footprint.y && (entrance.x == -1 || entrance.x == footprint.x);
+            return alongX || alongZ;
+        }
 
         /// <summary>
         /// Resources this kind of building stores (STEP 042). Each one gets the full <see cref="StorageCapacityBaseUnits"/>
@@ -80,6 +101,26 @@ namespace GoldMineFrontier.Data
                 DefinitionChecks.Positive(errors, _category + " storage capacity", _storageCapacity);
             }
             DefinitionChecks.InRange(errors, "Max upgrade level", _maxUpgradeLevel, 0, 10);
+            if (!IsValidEntrance(_footprintCells, _entranceCell))
+            {
+                errors.Add("Entrance cell " + _entranceCell + " must touch one side of the " + _footprintCells.x + "x" + _footprintCells.y + " footprint from outside.");
+            }
+            if (_upgradeLevels.Count > 0 && _upgradeLevels.Count != _maxUpgradeLevel)
+            {
+                errors.Add("Upgrade levels: " + _upgradeLevels.Count + " entries for max level " + _maxUpgradeLevel + " (one per level, or none until STEP 097).");
+            }
+            for (int i = 0; i < _upgradeLevels.Count; i++)
+            {
+                BuildingUpgradeLevel level = _upgradeLevels[i];
+                if (level == null)
+                {
+                    errors.Add("Upgrade level " + (i + 1) + " is empty.");
+                    continue;
+                }
+                DefinitionChecks.MoneyAmount(errors, "Upgrade level " + (i + 1) + " cost", level.Cost);
+                DefinitionChecks.InRange(errors, "Upgrade level " + (i + 1) + " capacity bonus %", level.CapacityBonusPercent, 0, 1000);
+                DefinitionChecks.InRange(errors, "Upgrade level " + (i + 1) + " speed bonus %", level.SpeedBonusPercent, 0, 1000);
+            }
         }
     }
 }

@@ -20,3 +20,5 @@ MonoBehaviour:
   _operatingCostPerDay: 20
   _storageCapacity: 20
   _maxUpgradeLevel: 0
+  _entranceCell: {x: 1, y: -1}
+  _upgradeLevels: []

@@ -16,7 +16,7 @@ using UnityEngine.TestTools;
 namespace GoldMineFrontier.Tests.PlayMode
 {
     /// <summary>
-    /// STEP 087 in the real scene — the cost sources are registered (buildings $45 a day from the cards, upkeep of the bought machines,
+    /// STEP 087 in the real scene — the cost sources are registered (buildings $65 a day from the building list since STEP 090, upkeep of the bought machines,
     /// power from the crusher and gold plant), midnight pays the wages first and then the costs through the central wallet, each day
     /// once, and the notice shows the bill. (운영비 장면 통합: 비용 출처, 자정 급여 → 비용 순서, 하루 한 번, 알림)
     /// </summary>
@@ -87,7 +87,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsNotNull(Object.FindAnyObjectByType<OperatingCostBilling>(), "midnight billing in the scene");
             Assert.IsNotNull(Object.FindAnyObjectByType<OperatingCostsNotice>(), "notice in the HUD");
             Assert.AreEqual(3, Costs.SourceCount, "buildings, equipment upkeep, power");
-            Assert.AreEqual(45, InventorySystem.Current.BuildingCosts.CostPerDay, "crusher $20 + vault $10 + ore storage $10 + fuel tank $5");
+            Assert.AreEqual(65, InventorySystem.Current.BuildingCosts.CostPerDay, "crusher $20 + vault $10 + ore storage $10 + fuel tank $5 + gold plant $15 + guard post $5 (STEP 090)");
             Assert.AreEqual(0, VehicleSystem.Current.Upkeep.CostPerDay, "no machines yet");
             Assert.AreEqual(BuyResult.Success, VehicleSystem.Current.Purchase.TryBuy("equipment.excavator_basic", out _));
             Assert.AreEqual(BuyResult.Success, VehicleSystem.Current.Purchase.TryBuy("equipment.dump_truck_basic", out _));
@@ -117,12 +117,12 @@ namespace GoldMineFrontier.Tests.PlayMode
             CollectionAssert.IsSubsetOf(new[] { "cost.building", "cost.power" }, _reasons);
             Assert.AreEqual(today, Costs.PaidThroughDay);
             Assert.AreEqual(0, Costs.Owed);
-            long wages = before - Wallet.Balance - (30 + 45 + 20);
+            long wages = before - Wallet.Balance - (30 + 65 + 20);
             Assert.Greater(wages, 0, "money left = wages + $95 of costs");
 
             OperatingCostsNotice notice = Object.FindAnyObjectByType<OperatingCostsNotice>();
             Assert.IsTrue(notice.IsShowing);
-            Assert.AreEqual("Daily costs: -$95 (equipment $30, buildings $45, power $20)", notice.Text.text);
+            Assert.AreEqual("Daily costs: -$115 (equipment $30, buildings $65, power $20)", notice.Text.text);
 
             long after = Wallet.Balance;
             _events.Publish(new GameDayStartedEvent(today + 1, 0));
