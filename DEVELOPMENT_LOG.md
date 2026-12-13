@@ -1031,3 +1031,15 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 544/544 통과 / PlayMode 전체 184/184 통과(BalanceReportTests 6개는 Explicit로 건너뜀) / 실기기(step089_dev.apk): 트럭 구매 → Auto haul Off 상태로 기사 배정 → 약 40초(게임 1시간) 뒤에도 "Hazel Hayes · Driving" 유지 → Auto haul On → "Waiting for work", 기사 하차 로그 없음 — 통과
 - 커밋: STEP 089 커밋(`git log --grep "STEP 089"`), GitHub push
 - 다음 작업: 개발자의 재미 판단·확인완료 후 STEP 090
+- 추가 수정(개발자 요청 "같이 고치고 확인완료 해줘" — 문제 2번 굴착기 연료, 방식은 개발자 선택 "자동으로 차고 다녀오기"):
+  - Workers/EquipmentWorkController: 광맥에서 일하는(운전원이 탄) 굴착기가 연료 20% 이하(RefuelBelowPercent)면 "low on fuel and drives home to refuel" → 빈 주차 칸으로 가서 주차 → EquipmentService가 연료 탱크 건물에서 분당 4 L 자동 보충 → 가득 차거나 건물이 비면 "refuelled at home … and drives back to work" → 같은 광맥으로 복귀. 작업·운전원 유지. 연료 탱크 건물이 비었거나 빈 주차 칸이 없으면 예전처럼 계속 일함. 길이 막혀 못 가면 게임 60분 뒤 다시 시도. 가는 길에 Recall하면 그냥 주차, 연료 없음·고장이면 여행 취소
+  - 테스트(새): RefuelTripSceneTests 1개(20%로 낮춤 → 귀환 → 가득 → 같은 광맥·같은 운전원으로 작업, 연료는 건물에서만 옴)
+  - 문서: GAME_DESIGN(굴착기 자동 주유), KNOWN_ISSUES(KI-027 → KR-027), PROJECT_STRUCTURE(STEP 089 테스트)
+  - 테스트 결과: 컴파일 오류 0 / RefuelTripSceneTests 1/1 / EditMode 544/544 / PlayMode 전체 185/185 통과(Explicit 6개 건너뜀) / 실기기(step089_dev.apk 다시 빌드, 굴착기 + 운전원을 광맥 B로, 3배속): Day 1 끝 무렵 "low on fuel and drives home to refuel" → 실제 약 11초(게임 약 66분) 뒤 "refuelled at home (240.0 L) and drives back to work" → Day 2 10:09 광맥 창 "Excavator Digging 0.83 t/h · Gus Quinn · Driving"(같은 운전원), 오류 0
+
+## STEP 089 — 핵심 경영 게임성 검증 (COMPLETED)
+- 날짜: 2026-12-13
+개발자 확인 "같이 고치고 확인완료 해줘": 검증 결과(통합 테스트·조합 비교표·폰 성능·20분 플레이)와 트럭 기사 수정 실기기 화면을 보고, 굴착기 연료 문제까지 고친 뒤 완료하도록 결정. 연료 수정은 자동 테스트와 실기기 화면(광맥 복귀·같은 운전원)으로 확인 후 완료 처리.
+테스트: EditMode 544/544 / PlayMode 전체 185/185 / 실기기: 트럭 기사 유지·굴착기 자동 주유 통과. 남은 문제: KI-028(병목 판정), KI-029(밸런스)
+- Git: STEP 089 커밋 2개(`git log --grep "STEP 089"`), GitHub push
+- 다음 작업: STEP 090 건물 설정 및 런타임 데이터

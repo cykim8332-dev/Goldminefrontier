@@ -48,6 +48,12 @@ namespace GoldMineFrontier.Workers
         private readonly Dictionary<GameId, float> _repathAt = new Dictionary<GameId, float>();
         private readonly Dictionary<GameId, int> _waitPlaces = new Dictionary<GameId, int>();    // STEP 077: waiting in line (place)
         private readonly Dictionary<GameId, long> _nextWorkMinute = new Dictionary<GameId, long>(); // STEP 077–078: at a spot, next game minute of work
+        private readonly HashSet<GameId> _refuelTrips = new HashSet<GameId>();                     // STEP 089: excavators driving home to refuel
+        private readonly Dictionary<GameId, long> _noRefuelTripUntil = new Dictionary<GameId, long>(); // STEP 089: after a failed trip (game minute)
+
+        /// <summary>STEP 089 (developer decision): an excavator at work drives home to refuel at or below this much fuel, %.</summary>
+        public const int RefuelBelowPercent = 20;
+        private const int RefuelRetryMinutes = 60;
 
         // Stranded = could not drive back; stays parked where it is until it gets a job (no retry every frame).
         private enum Goal { None, ToVein, ToParking, Stranded, OnRoute }
@@ -163,6 +169,10 @@ namespace GoldMineFrontier.Workers
 
             if (veinId.IsValid)
             {
+                if (StepRefuelTrip(view, machine, vehicles, driven, goal))
+                {
+                    return;
+                }
                 switch (machine.WorkState)
                 {
                     case EquipmentWorkState.Parked:
@@ -195,6 +205,7 @@ namespace GoldMineFrontier.Workers
             }
 
             // No job.
+            _refuelTrips.Remove(id); // recalled on the way home to refuel: it simply parks
             switch (machine.WorkState)
             {
                 case EquipmentWorkState.Parked:
@@ -666,6 +677,113 @@ namespace GoldMineFrontier.Workers
             _goals[view.EquipmentId] = Goal.ToParking;
         }
 
+        /// <summary>True while the excavator is on its way home to refuel or filling up there (STEP 089).</summary>
+        public bool IsOnRefuelTrip(GameId equipmentId) => _refuelTrips.Contains(equipmentId);
+
+        // STEP 089 (developer decision): an excavator digging with its operator at the wheel and its tank at or below
+        // RefuelBelowPercent drives home by itself, fills up at a parking spot from the fuel tank building (EquipmentService refuels a
+        // machine parked at its spot every minute) and drives back to its vein when the tank is full or the building is empty. It keeps
+        // its job and its operator. Without fuel in the building or a free parking spot it keeps digging (as before: it runs dry at the
+        // vein). True when this step handled the machine.
+        private bool StepRefuelTrip(EquipmentView view, EquipmentState machine, VehicleSystem vehicles, bool driven, Goal goal)
+        {
+            GameId id = view.EquipmentId;
+            EquipmentFleet fleet = vehicles.Fleet;
+            EquipmentService service = vehicles.Service;
+            EquipmentPurchase purchase = vehicles.Purchase;
+            if (!_refuelTrips.Contains(id))
+            {
+                if (service == null || purchase == null || !driven || machine.WorkState != EquipmentWorkState.Working
+                    || machine.Model == null || machine.Model.Category != EquipmentCategory.Excavator || !IsLowOnFuel(fleet, id)
+                    || service.FuelInStock() <= 0 || purchase.FindFreeSpot() < 0
+                    || (_noRefuelTripUntil.TryGetValue(id, out long until) && CurrentMinute() < until))
+                {
+                    return false;
+                }
+                if (fleet.TryChangeState(id, EquipmentWorkState.Moving) != EquipmentResult.Success)
+                {
+                    return false;
+                }
+                _refuelTrips.Add(id);
+                GameLog.Info(LogCategory, machine.Model.DisplayName + " (" + id + ") is low on fuel and drives home to refuel.");
+                DriveToParking(view, machine, vehicles);
+                if (_goals.TryGetValue(id, out Goal started) && started == Goal.Stranded)
+                {
+                    EndRefuelTrip(id, true); // could not set off: back to work, try again later
+                    return false;
+                }
+                return true;
+            }
+
+            CharacterMover mover = view.Mover;
+            switch (machine.WorkState)
+            {
+                case EquipmentWorkState.Moving:
+                    if (goal == Goal.ToParking && mover.State == MoveState.Arrived)
+                    {
+                        _goals.Remove(id);
+                        FaceAndRecord(view, fleet, new Vector3(machine.X, view.transform.position.y, machine.Z), machine.Heading);
+                        fleet.TryChangeState(id, EquipmentWorkState.Parked); // refuels there every minute
+                    }
+                    else if (goal == Goal.ToParking && mover.State == MoveState.Failed)
+                    {
+                        EndRefuelTrip(id, true); // cannot get home: back to the vein (the vein branch drives it there)
+                        return false;
+                    }
+                    else if (goal != Goal.ToParking || mover.State == MoveState.Idle)
+                    {
+                        DriveToParking(view, machine, vehicles);
+                        if (_goals.TryGetValue(id, out Goal again) && again == Goal.Stranded)
+                        {
+                            EndRefuelTrip(id, true);
+                            return false;
+                        }
+                    }
+                    return true;
+                case EquipmentWorkState.Parked:
+                    if (SpotAt(purchase, machine.X, machine.Z) < 0)
+                    {
+                        // Stopped on the way (its operator got out or fell asleep): on home once someone is at the wheel.
+                        if (driven && fleet.TryChangeState(id, EquipmentWorkState.Moving) == EquipmentResult.Success)
+                        {
+                            DriveToParking(view, machine, vehicles);
+                        }
+                        return true;
+                    }
+                    if (fleet.FuelMilliliters(id) < fleet.FuelCapacityMilliliters(id) && service != null && service.FuelInStock() > 0)
+                    {
+                        return true; // filling up
+                    }
+                    GameLog.Info(LogCategory, machine.Model.DisplayName + " (" + id + ") refuelled at home ("
+                        + ResourceUnits.Format(ResourceType.Fuel, fleet.FuelMilliliters(id)) + ") and drives back to work.");
+                    EndRefuelTrip(id, false);
+                    return false; // the vein branch drives it back
+                default:
+                    EndRefuelTrip(id, false);
+                    return false;
+            }
+        }
+
+        private static bool IsLowOnFuel(EquipmentFleet fleet, GameId id)
+        {
+            long capacity = fleet.FuelCapacityMilliliters(id);
+            return capacity > 0 && fleet.FuelMilliliters(id) * 100 <= capacity * RefuelBelowPercent;
+        }
+
+        private void EndRefuelTrip(GameId id, bool failed)
+        {
+            _refuelTrips.Remove(id);
+            if (failed)
+            {
+                _noRefuelTripUntil[id] = CurrentMinute() + RefuelRetryMinutes;
+                GameLog.Warning(LogCategory, id + " could not drive home to refuel; it goes on working and tries again later.");
+            }
+            else
+            {
+                _noRefuelTripUntil.Remove(id);
+            }
+        }
+
         // No driver: stop where it is and count as parked there (it drives on when its operator is back at the wheel).
         private void Halt(EquipmentView view, EquipmentFleet fleet)
         {
@@ -680,6 +798,7 @@ namespace GoldMineFrontier.Workers
         private void StopForService(EquipmentView view, EquipmentState machine, EquipmentFleet fleet, EquipmentOperators operators, TruckDrives drives)
         {
             GameId id = view.EquipmentId;
+            _refuelTrips.Remove(id);
             if (_goals.ContainsKey(id) || view.Mover.State == MoveState.Moving)
             {
                 view.Mover.Stop();
