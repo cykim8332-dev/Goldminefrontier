@@ -9,13 +9,14 @@ namespace GoldMineFrontier.Economy
     /// </summary>
     public readonly struct InventoryChangedEvent : IGameEvent
     {
-        public InventoryChangedEvent(GameId storageId, string resourceKey, long oldAmount, long newAmount, GameId transactionId)
+        public InventoryChangedEvent(GameId storageId, string resourceKey, long oldAmount, long newAmount, GameId transactionId, string reason = "")
         {
             StorageId = storageId;
             ResourceKey = resourceKey;
             OldAmount = oldAmount;
             NewAmount = newAmount;
             TransactionId = transactionId;
+            Reason = reason ?? "";
         }
 
         /// <summary>The storage that changed (EntityKind.Storage).</summary>
@@ -33,6 +34,9 @@ namespace GoldMineFrontier.Economy
 
         /// <summary>The transaction that caused the change (EntityKind.Transaction).</summary>
         public GameId TransactionId { get; }
+
+        /// <summary>Why it changed: the reason given to the Inventory (e.g. "mining", "Truck unloading", "crusher", "processing.gold"; STEP 088). Empty if none.</summary>
+        public string Reason { get; }
 
         public override string ToString() => StorageId + " " + ResourceKey + " " + OldAmount + " -> " + NewAmount + " (" + TransactionId + ")";
     }

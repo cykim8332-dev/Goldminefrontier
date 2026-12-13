@@ -1,0 +1,128 @@
+using GoldMineFrontier.Stats;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GoldMineFrontier.UI
+{
+    /// <summary>
+    /// Statistics window (STEP 088, developer decisions: a "Stats" button next to Shop opens it; today and yesterday side by side; the four
+    /// production stages with the bottleneck in red). Game time keeps running; it only reads <see cref="StatsSystem"/>.
+    /// (통계 창: Stats 버튼으로 열기, 오늘·어제 표, 생산 단계와 병목)
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class StatsPanel : MonoBehaviour
+    {
+        /// <summary>Real seconds between refreshes while open.</summary>
+        public const float RefreshSeconds = 0.25f;
+
+        [SerializeField] private Button _openButton;
+        [SerializeField] private GameObject _panel;
+        [SerializeField] private Button _closeButton;
+
+        [Tooltip("Hidden while the window is open, besides the Stats button (the Hire, Crew and Shop buttons).")]
+        [SerializeField] private GameObject[] _hideWhileOpen = new GameObject[0];
+
+        [SerializeField] private TMP_Text _tableText;
+        [SerializeField] private TMP_Text _stagesText;
+        [SerializeField] private TMP_Text _summaryText;
+
+        private float _nextRefresh;
+
+        public bool IsOpen => _panel != null && _panel.activeSelf;
+        public Button OpenButton => _openButton;
+        public Button CloseButton => _closeButton;
+        public TMP_Text TableText => _tableText;
+        public TMP_Text StagesText => _stagesText;
+        public TMP_Text SummaryText => _summaryText;
+
+        private void Awake()
+        {
+            if (_openButton != null)
+            {
+                _openButton.onClick.AddListener(Open);
+            }
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.AddListener(Close);
+            }
+            SetOpen(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (_openButton != null)
+            {
+                _openButton.onClick.RemoveListener(Open);
+            }
+            if (_closeButton != null)
+            {
+                _closeButton.onClick.RemoveListener(Close);
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (IsOpen && Time.unscaledTime >= _nextRefresh)
+            {
+                Refresh();
+            }
+        }
+
+        public void Open()
+        {
+            SetOpen(true);
+            Refresh();
+        }
+
+        public void Close()
+        {
+            SetOpen(false);
+        }
+
+        /// <summary>Writes the numbers from the statistics system (public for tests).</summary>
+        public void Refresh()
+        {
+            _nextRefresh = Time.unscaledTime + RefreshSeconds;
+            StatsSystem stats = StatsSystem.Current;
+            if (stats == null || stats.Book == null)
+            {
+                SetText(_tableText, "Statistics are not available.");
+                SetText(_stagesText, "");
+                SetText(_summaryText, "");
+                return;
+            }
+            Bottleneck current = stats.Bottlenecks.Current(out int minutes);
+            SetText(_tableText, StatsFormat.Table(stats.Book.Today, stats.Book.Yesterday));
+            SetText(_stagesText, StatsFormat.Stages(current));
+            SetText(_summaryText, StatsFormat.Summary(current, minutes));
+        }
+
+        private void SetOpen(bool open)
+        {
+            if (_panel != null && _panel.activeSelf != open)
+            {
+                _panel.SetActive(open);
+            }
+            if (_openButton != null && _openButton.gameObject.activeSelf == open)
+            {
+                _openButton.gameObject.SetActive(!open);
+            }
+            foreach (GameObject target in _hideWhileOpen)
+            {
+                if (target != null && target.activeSelf == open)
+                {
+                    target.SetActive(!open);
+                }
+            }
+        }
+
+        private static void SetText(TMP_Text text, string value)
+        {
+            if (text != null && text.text != value)
+            {
+                text.text = value;
+            }
+        }
+    }
+}

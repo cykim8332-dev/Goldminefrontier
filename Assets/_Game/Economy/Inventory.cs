@@ -244,7 +244,7 @@ namespace GoldMineFrontier.Economy
             {
                 return Report(InventoryResult.NotEnoughSpace, "add", transactionId, storageId, type, amount, reason);
             }
-            Apply(transactionId, storage, type, old, updated, GetGold(storage, type));
+            Apply(transactionId, storage, type, old, updated, GetGold(storage, type), reason);
             return InventoryResult.Success;
         }
 
@@ -262,7 +262,7 @@ namespace GoldMineFrontier.Economy
                 return Report(InventoryResult.NotEnoughStock, "remove", transactionId, storageId, type, amount, reason);
             }
             long gold = GetGold(storage, type);
-            Apply(transactionId, storage, type, old, updated, gold - OreBatch.GoldShare(old, gold, amount));
+            Apply(transactionId, storage, type, old, updated, gold - OreBatch.GoldShare(old, gold, amount), reason);
             return InventoryResult.Success;
         }
 
@@ -334,8 +334,8 @@ namespace GoldMineFrontier.Economy
             if (_events != null)
             {
                 string key = ResourceUnits.Key(type);
-                _events.Publish(new InventoryChangedEvent(from.Id, key, fromOld, fromNew, transactionId));
-                _events.Publish(new InventoryChangedEvent(to.Id, key, toOld, toNew, transactionId));
+                _events.Publish(new InventoryChangedEvent(from.Id, key, fromOld, fromNew, transactionId, reason));
+                _events.Publish(new InventoryChangedEvent(to.Id, key, toOld, toNew, transactionId, reason));
             }
             return InventoryResult.Success;
         }
@@ -362,7 +362,7 @@ namespace GoldMineFrontier.Economy
             {
                 return Report(InventoryResult.NotEnoughSpace, "add ore batch " + batch.Id + " to", transactionId, storageId, type, kg, reason);
             }
-            Apply(transactionId, storage, type, old, updated, gold);
+            Apply(transactionId, storage, type, old, updated, gold, reason);
             return InventoryResult.Success;
         }
 
@@ -393,7 +393,7 @@ namespace GoldMineFrontier.Economy
             {
                 return Report(InventoryResult.InvalidBatch, "take ore batch from", transactionId, storageId, type, kilograms, reason);
             }
-            Apply(transactionId, storage, type, old, updated, storage.Gold[type] - goldTaken);
+            Apply(transactionId, storage, type, old, updated, storage.Gold[type] - goldTaken, reason);
             return InventoryResult.Success;
         }
 
@@ -440,8 +440,8 @@ namespace GoldMineFrontier.Economy
             storage.Gold[to] += goldMoved;
             if (_events != null)
             {
-                _events.Publish(new InventoryChangedEvent(storage.Id, ResourceUnits.Key(from), fromOld, fromNew, transactionId));
-                _events.Publish(new InventoryChangedEvent(storage.Id, ResourceUnits.Key(to), toOld, toNew, transactionId));
+                _events.Publish(new InventoryChangedEvent(storage.Id, ResourceUnits.Key(from), fromOld, fromNew, transactionId, reason));
+                _events.Publish(new InventoryChangedEvent(storage.Id, ResourceUnits.Key(to), toOld, toNew, transactionId, reason));
             }
             return InventoryResult.Success;
         }
@@ -491,10 +491,10 @@ namespace GoldMineFrontier.Economy
             vault.Amount[ResourceType.Gold] = goldNew;
             if (_events != null)
             {
-                _events.Publish(new InventoryChangedEvent(ore.Id, ResourceUnits.Key(oreType), oreOld, oreNew, transactionId));
+                _events.Publish(new InventoryChangedEvent(ore.Id, ResourceUnits.Key(oreType), oreOld, oreNew, transactionId, reason));
                 if (goldNew != goldOld)
                 {
-                    _events.Publish(new InventoryChangedEvent(vault.Id, ResourceUnits.Key(ResourceType.Gold), goldOld, goldNew, transactionId));
+                    _events.Publish(new InventoryChangedEvent(vault.Id, ResourceUnits.Key(ResourceType.Gold), goldOld, goldNew, transactionId, reason));
                 }
             }
             return InventoryResult.Success;
@@ -559,7 +559,7 @@ namespace GoldMineFrontier.Economy
             return InventoryResult.Success;
         }
 
-        private void Apply(GameId transactionId, Storage storage, ResourceType type, long old, long updated, long gold)
+        private void Apply(GameId transactionId, Storage storage, ResourceType type, long old, long updated, long gold, string reason)
         {
             _transactions.Remember(transactionId.Value);
             storage.Amount[type] = updated;
@@ -568,7 +568,7 @@ namespace GoldMineFrontier.Economy
                 storage.Gold[type] = updated == 0 ? 0 : gold; // an empty pile holds no gold
             }
             // After the change is final, so listeners read the new amount.
-            _events?.Publish(new InventoryChangedEvent(storage.Id, ResourceUnits.Key(type), old, updated, transactionId));
+            _events?.Publish(new InventoryChangedEvent(storage.Id, ResourceUnits.Key(type), old, updated, transactionId, reason));
         }
 
         private InventoryResult Report(InventoryResult result, string action, GameId transactionId, GameId storageId,

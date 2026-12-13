@@ -13,6 +13,7 @@
     "GoldMineFrontier.Combat",
     "GoldMineFrontier.Workers",
     "GoldMineFrontier.Logistics",
+    "GoldMineFrontier.Stats",
     "GoldMineFrontier.Raid",
     "GoldMineFrontier.Construction",
     "GoldMineFrontier.Save",

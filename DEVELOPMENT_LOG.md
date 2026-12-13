@@ -980,3 +980,21 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 535/535 / PlayMode 전체 180/180(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 밀린 비용(Owed)은 자동 테스트로만 확인.
 - Git: 완료 기록 커밋(`git log --grep "STEP 087"`), GitHub push
 - 다음 작업: STEP 088 경영 통계 및 생산 병목
+
+## STEP 088 — 경영 통계 및 생산 병목 (TEST_PENDING)
+- 날짜: 2026-12-13
+- 개발자 결정: Stats 버튼 + 통계 창 / 오늘 + 어제 / 통계 창에 생산 단계별 줄 + 병목은 빨간 표시 / 자동 테스트 + 실기기 화면
+- 사전 분석: 재고 알림(InventoryChangedEvent)과 돈 알림(MoneyChangedEvent)이 이미 있으나 재고 알림에는 '무슨 일로'(사유)가 빠져 채굴과 트럭 하역을 나눌 수 없었음. 설계도는 통계를 서비스 계층(L4, 읽기 전용)으로, 저장 이름 "stats.daily"를 예약해 둠. 각 단계 상태(쇄석기 NoOre·OutputFull·Off, 금 가공 VaultFull·Off)가 병목 판정의 단서
+- 변경 내용:
+  - Economy: InventoryChangedEvent에 Reason(재고에 준 사유) 추가 — 재고 동작은 그대로. Logistics: TruckUnloading.Reason = "Truck unloading" 상수
+  - Stats(새 모듈 `Assets/_Game/Stats`, asmdef GoldMineFrontier.Stats): StatsSystem(InitOrder Services + 10, 알림만 읽음), StatsBook(오늘·어제 DailyStats, 저장 "stats.daily"), StatsMoneyKind(매출 sale.* · 투자 buy.equipment/hire.* · 무시 dev.* · 그 밖 비용), Bottleneck·BottleneckRules(금 창고 가득 → 쇄석기 출구 가득 → 쇄석기 꺼짐 → 투입구 가득 → 쇄석기가 광석을 기다림: 저장소에 1 t 이상이면 운송, 아니면 채굴 → 금 가공 꺼짐)·BottleneckTracker(최근 게임 60분 중 10분 이상 막힌 것 중 가장 긴 것)·ProductionSnapshot·ProductionStage
+  - 집계: 채굴량·운송량(트럭이 쇄석기에 내린 양)·쇄석량·금 가공량·금 생산량, 매출·비용·순이익(= 매출 − 비용, 투자 제외)·투자, 광부 생산성(캔 양 ÷ 그날 캔 광부 수), 장비 가동률(굴착기 작업·트럭 주행/작업 시간 비율). 자정에 오늘 → 어제(급여·운영비 다음이라 그날 비용에 들어감)
+  - UI: StatsPanel·StatsFormat — 아래 Shop 옆 "Stats" 버튼, 전체 화면 창(왼쪽 Today/Yesterday 표, 오른쪽 병목 요약과 1. Mining 2. Hauling 3. Crushing 4. Gold plant — 병목 단계만 빨강과 이유·힌트). Hire·Crew·Shop 창이 열리면 Stats 버튼도 숨김
+  - 장면: GameBootstrap/Stats, HUD/SafeArea/StatsButton·StatsPanel(ShopPanel 복제)
+  - 테스트(새): StatsTests 9개(EditMode), StatsSceneTests 2개(PlayMode). ArchitectureTests 참조 표에 Stats 추가(UI → Stats 허용)
+  - 문서: PROJECT_STRUCTURE(Stats 모듈 위치 확정·4.2 표·클래스·테스트), GAME_DESIGN(경영 통계), DEVELOPMENT_RULES 33번(통계는 읽기만, 새 생산 단계는 고유 사유를 쓰고 StatsBook에 추가)
+- 작업 중 고친 것: (1) 참조 규칙 테스트가 새 모듈을 몰라 실패 → 설계도 표와 함께 Stats를 등록 (2) 장면 테스트가 이름으로 다른 물체를 찾아 실패 → 창이 있는 HUD 안에서 찾도록 테스트를 고침(게임 동작은 정상, 에디터 플레이로 확인) (3) 실기기 첫 화면에서 긴 병목 이유가 줄바꿈되며 왼쪽 끝으로 돌아감 → 들여쓰기 태그로 오른쪽 칸에 맞춤 후 다시 빌드
+- 테스트 결과: 컴파일 오류 0 / EditMode 544/544 통과 / PlayMode 전체 182/182 통과(들여쓰기 수정 후 EditMode 544/544·StatsSceneTests 2/2 다시 통과, PlayMode 전체는 수정 전 실행) / 실기기(Galaxy A52s, step088_dev.apk, 광부 2명·굴착기·트럭 Auto haul): Day 2 00:17 — 어제 Ore mined 11.23 t·hauled 0.00 t, Costs $305(급여 $190 + 운영비 $115), Net profit -$305(빨강), Investment $7,550($10,000 − $2,450), Machines running 38%, 빨간 "Bottleneck: Hauling (60 of the last 60 min)"·"2. Hauling — Ore waits in storage: add trucks or drivers"(실제로 트럭 운전원이 밤사이 내려 운송이 멈춰 있었음) → 운전원 다시 배정, 쇄석기 끔 → Day 2 10:18 — 오늘 hauled·crushed·processed 10.00 t, Gold made 76.50 g, Machines running 71%, 빨간 "3. Crushing — Crusher is off" → 금 판매 후 Revenue $4,590(= 76.50 g × $60)·Net profit $4,590(초록), 돈 $2,145 → $6,735. 기기 로그: 같은 순간 급여 → 운영비 → "[Stats] Day 1: mined 11234 kg … costs $305, profit $-305, investment $7550, machines running 38%", 게임 오류 0. 개발자 확인 대기
+- 참고: "Ore per miner"는 그날 실제로 광석을 캔 사람만 셈(굴착기 운전원 1명 — 트럭 운전원은 캐지 않음). 병목 기록(최근 60분)은 저장하지 않음(불러온 뒤 게임 1시간 안에 다시 채워짐). 저장 기능이 아직 실제 파일과 연결되지 않아(다른 시스템과 같음) 저장·불러오기는 자동 테스트로만 확인
+- 커밋: STEP 088 커밋(`git log --grep "STEP 088"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 089 핵심 경영 게임성 검증

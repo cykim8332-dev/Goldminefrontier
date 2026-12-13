@@ -14,6 +14,9 @@ namespace GoldMineFrontier.Logistics
     /// </summary>
     public sealed class TruckUnloading
     {
+        /// <summary>Inventory reason for ore moved from a truck into the crusher hopper (STEP 088: statistics count hauled ore by it).</summary>
+        public const string Reason = "Truck unloading";
+
         private readonly Inventory _inventory;
         private readonly Func<GameId> _destination;
         private readonly Func<GameId, GameId> _truckStorage;
@@ -55,7 +58,7 @@ namespace GoldMineFrontier.Logistics
             long amount = _inventory.GetMovableAmount(from, to, ResourceType.RawOre, KilogramsPerMinute);
             if (amount > 0)
             {
-                if (_inventory.TryTransfer(_newTransactionId(), from, to, ResourceType.RawOre, amount, "Truck unloading")
+                if (_inventory.TryTransfer(_newTransactionId(), from, to, ResourceType.RawOre, amount, Reason)
                     != InventoryResult.Success)
                 {
                     return SpotWork.Blocked; // nothing moved; try again next minute

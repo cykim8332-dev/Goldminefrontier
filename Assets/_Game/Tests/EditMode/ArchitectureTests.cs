@@ -35,8 +35,9 @@ namespace GoldMineFrontier.Tests.EditMode
             { "Construction", new[] { "Core", "Data", "Economy", "Mining", "Processing", "Logistics", "Vehicles" } },
             { "Save",         new[] { "Core" } },
             { "Online",       new[] { "Core", "Economy" } },
+            { "Stats",        new[] { "Core", "Data", "Economy", "Mining", "Vehicles", "Processing", "Workers", "Logistics" } },
             { "UI",           new[] { "Core", "Data", "AI", "Input", "Economy", "Mining", "Vehicles", "Processing", "Combat",
-                                      "Workers", "Logistics", "Raid", "Construction", "Save", "Online" } },
+                                      "Workers", "Logistics", "Stats", "Raid", "Construction", "Save", "Online" } },
         };
 
         // Presentation-only Unity assemblies that game logic must not use (rule 4.4-7).
