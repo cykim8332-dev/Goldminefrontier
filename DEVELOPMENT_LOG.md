@@ -998,3 +998,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 참고: "Ore per miner"는 그날 실제로 광석을 캔 사람만 셈(굴착기 운전원 1명 — 트럭 운전원은 캐지 않음). 병목 기록(최근 60분)은 저장하지 않음(불러온 뒤 게임 1시간 안에 다시 채워짐). 저장 기능이 아직 실제 파일과 연결되지 않아(다른 시스템과 같음) 저장·불러오기는 자동 테스트로만 확인
 - 커밋: STEP 088 커밋(`git log --grep "STEP 088"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 089 핵심 경영 게임성 검증
+
+## STEP 088 — 경영 통계 및 생산 병목 (COMPLETED)
+- 날짜: 2026-12-13
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 통계 창 화면(Day 2 자정 직후 어제 Costs $305·Net profit -$305·Investment $7,550·빨간 "Hauling", 쇄석기를 끈 뒤 오늘 hauled·crushed·processed 10.00 t·Gold made 76.50 g·빨간 "3. Crushing — Crusher is off", 금 판매 후 Revenue $4,590·Net profit $4,590)을 보고 확인.
+테스트: EditMode 544/544 / PlayMode 전체 182/182 / 들여쓰기 수정 후 EditMode 544/544·StatsSceneTests 2/2(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
+- Git: 완료 기록 커밋(`git log --grep "STEP 088"`), GitHub push
+- 다음 작업: STEP 089 핵심 경영 게임성 검증
