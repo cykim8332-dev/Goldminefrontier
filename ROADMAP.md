@@ -4,9 +4,9 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 ## 현재 위치
-- 마지막 완료: STEP 086 (2026-12-13)
-- 진행 중: STEP 087 (TEST_PENDING — 실기기 화면 확인 대기)
-- 다음 예정: STEP 087 통합 운영비
+- 마지막 완료: STEP 087 (2026-12-13)
+- 진행 중: 없음 (STEP 088 질문·계획 단계)
+- 다음 예정: STEP 088 경영 통계 및 생산 병목
 
 ## 승인된 계획 변경 기록
 
@@ -175,7 +175,7 @@
 | 084 | 금 추출 및 회수 계산 | COMPLETED | 2026-12-12 |
 | 085 | 금 창고 및 생산 완료 처리 | COMPLETED | 2026-12-12 |
 | 086 | 금 판매 거래 | COMPLETED | 2026-12-13 |
-| 087 | 통합 운영비 | TEST_PENDING | 2026-12-13 |
+| 087 | 통합 운영비 | COMPLETED | 2026-12-13 |
 | 088 | 경영 통계 및 생산 병목 | NOT_STARTED |  |
 | 089 | 핵심 경영 게임성 검증 | NOT_STARTED |  |
 

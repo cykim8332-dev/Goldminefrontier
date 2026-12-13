@@ -973,3 +973,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 참고: 실기기 확인 중 트럭 운전원이 밤사이 내려 다시 배정함 — 기존 동작(이번 단계와 무관)
 - 커밋: STEP 087 커밋(`git log --grep "STEP 087"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 088 경영 통계 및 생산 병목
+
+## STEP 087 — 통합 운영비 (COMPLETED)
+- 날짜: 2026-12-13
+개발자 확인 "확인완료": 제가 adb로 찍은 실기기(Galaxy A52s) 화면(Day 2 자정 노란 "Daily costs: -$115 (equipment $70, buildings $45, power $0)" + 초록 "Paid wages $182", Day 3 자정 "Daily costs: -$215 (equipment $70, buildings $45, power $100)" + "Paid wages $182", 돈 $2,153 → $1,756)을 보고 확인.
+테스트: EditMode 535/535 / PlayMode 전체 180/180(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료). 밀린 비용(Owed)은 자동 테스트로만 확인.
+- Git: 완료 기록 커밋(`git log --grep "STEP 087"`), GitHub push
+- 다음 작업: STEP 088 경영 통계 및 생산 병목
