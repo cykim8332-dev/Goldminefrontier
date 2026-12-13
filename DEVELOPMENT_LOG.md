@@ -1134,3 +1134,18 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 568/568 / PlayMode 전체 195/195(Explicit 6개 건너뜀) / 실기기 확인: 통과.
 - Git: 완료 기록 커밋(`git log --grep "STEP 093"`), GitHub push
 - 다음 작업: STEP 094 건설 거래 및 시설 등록
+
+## STEP 094 — 건설 거래 및 시설 등록 (TEST_PENDING)
+- 날짜: 2026-12-13
+- 개발자 결정: 존재·등록까지(실제 일·저장 공간·트럭 연결은 STEP 095~097) / 즉시 완성 / 같은 종류 건물 모양 복사 / 지으면 미리보기 닫고 알림. 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: 설치 검사(STEP 093)·중앙 지갑(TrySpend, 거래 번호)·건물 목록(TryAdd/TryRemove)·격자는 있었으나 실제로 짓는 과정과 실패 시 되돌리기, 중복 방지가 없었음. 재고 시스템은 게임 시작 때만 저장 공간을 만듦
+- 변경 내용:
+  - Construction: BuildingConstruction(하나뿐인 짓기: 검사 다시 → 건설비 한 번 지불 "build.building" → 새 Building ID로 목록 등록 → 건물 모양 생성 → 칸 Building 표시 → BuildingBuiltEvent 한 번. 등록·생성 실패는 목록 제거 + 같은 금액 환불 "build.building.refund", 처리 중 다시 누르면 Busy), BuildResult, BuildingBuiltEvent, ConstructionSystem.TryBuild·SpawnBuilding(장면의 같은 카드 건물을 꺼진 상태로 복사, 작동 부품 GoldPlantView·CrusherView 등은 떼고 몸체·충돌체·선택만 남김). 저장 공간 없는 새 건물은 RefreshStorages가 건드리지 않음
+  - UI: 미리보기 Build 버튼 잠금 해제 → "Build $4,000"(초록일 때만 누를 수 있음), 성공하면 닫힘, 거절되면 이유 다시 표시. BuildNotice "Built Basic Gold Plant (-$4,000)" 4초(HUD/SafeArea/BuildNotice)
+  - 장면: 건물 6동(본체와 Body)의 Static 표시 해제 — 폰에서 새 건물의 몸체가 안 보였음(빌드 때 정적 물체는 한 덩어리 메시로 합쳐져서 복사본에 자기 메시가 없음). 건물은 STEP 096에서 움직이므로 정적이면 안 됨. 구운 조명·가림 데이터 없음 확인
+  - 테스트(새): BuildingConstructionTests 6개(EditMode), BuildSceneTests 2개(PlayMode, 건물이 정적 합치기에 들어가지 않는지 포함). BuildPreviewSceneTests는 버튼 글자 기대값 갱신
+  - 문서: GAME_DESIGN(건설), PROJECT_STRUCTURE(새 클래스·테스트), DEVELOPMENT_RULES 33(짓기는 TryBuild로만), KNOWN_ISSUES KI-030(새 건물은 아직 일하지 않음, 장면 다시 불러오면 모양이 다시 안 생김 → STEP 095~097·109)
+- 테스트 결과: 컴파일 오류 0 / EditMode 574/574 통과 / PlayMode 건설 관련 묶음 9/9·BuildSceneTests 2/2 통과 / PlayMode 전체 197/197 통과(Explicit 비교표 6개 건너뜀) / 실기기(Galaxy A52s, step094b_dev.apk): 빈 땅 초록 "Build $4,000" → 누르면 $10,000 → $6,000, 새 금 처리장(파란 몸체+드럼) 생김, "Built Basic Gold Plant (-$4,000)" 알림, 아래 버튼 복귀, 같은 자리 다시 미리보기 → 빨강 "a building is in the way"·Build 잠김·눌러도 돈 그대로, 로그 "Placed GoldProcessing_Building#7 (left off: GoldPlantView)", "Built Basic Gold Plant (Building#7) … for $4000 (Transaction#1); 7 buildings", 오류 0 — 통과
+- 참고: 이번 빌드 경고 973개는 패키지(com.unity.ai.inference) 셰이더 캐시를 다시 만들며 나온 것으로 게임 코드와 무관
+- 커밋: STEP 094 커밋(`git log --grep "STEP 094"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 095 도로 및 동적 이동 경로

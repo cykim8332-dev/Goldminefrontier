@@ -14,7 +14,11 @@ namespace GoldMineFrontier.UI
 
         public const string ChooseText = "Place";
 
-        public const string BuildLockedText = "Build (STEP 094)";
+        /// <summary>The Build button: "Build $4,000" (STEP 094).</summary>
+        public static string BuildButtonText(BuildingDefinition card) => card != null ? "Build " + Money.Format(card.BuildCost) : "Build";
+
+        /// <summary>The notice after building: "Built Basic Gold Plant (-$4,000)".</summary>
+        public static string BuiltText(BuildingBuiltEvent e) => "Built " + e.DisplayName + " (-" + Money.Format(e.Cost) + ")";
 
         /// <summary>One line under the preview: green "can be placed" or what is in the way.</summary>
         public static string StatusText(BuildPreview preview)

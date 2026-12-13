@@ -74,6 +74,24 @@ namespace GoldMineFrontier.Construction
             return PlacementRules.Check(Grid, Buildings.Buildings, card, origin, rotation, balance);
         }
 
+
+        /// <summary>Building buildings (STEP 094; null before start or without a wallet).</summary>
+        public BuildingConstruction Construction { get; private set; }
+
+        /// <summary>
+        /// Builds a building (STEP 094): the placement check again, pay, list, make its object, take its cells — or nothing at all.
+        /// See <see cref="BuildingConstruction"/>.
+        /// </summary>
+        public BuildResult TryBuild(BuildingDefinition card, Vector2Int origin, BuildingRotation rotation, out GameId buildingId, out PlacementCheck check)
+        {
+            if (Construction == null)
+            {
+                buildingId = GameId.None;
+                check = new PlacementCheck(PlacementResult.NotReady);
+                return BuildResult.NotReady;
+            }
+            return Construction.TryBuild(card, origin, rotation, out buildingId, out check);
+        }
         /// <summary>The known building cards by definition id.</summary>
         public IReadOnlyDictionary<string, BuildingDefinition> Cards => _cardsById;
 
@@ -151,6 +169,11 @@ namespace GoldMineFrontier.Construction
             RebuildGrid();
             GameLog.Info(LogCategory, "Build grid " + Grid.Size.x + "x" + Grid.Size.y + " cells (" + Grid.MinCell + " to " + Grid.MaxCell + "): "
                 + DescribeGrid() + ".", this);
+            Wallet wallet = EconomySystem.Current != null ? EconomySystem.Current.Wallet : null;
+            Construction = wallet != null
+                ? new BuildingConstruction(CheckPlacement, wallet, Buildings, Grid, EconomySystem.Current.NewTransactionId,
+                    () => ids.Next(EntityKind.Building), SpawnBuilding, GameBootstrap.Instance.Events)
+                : null;
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
@@ -167,6 +190,7 @@ namespace GoldMineFrontier.Construction
             {
                 Current = null;
             }
+            Construction = null;
             Buildings = null;
             Grid = null;
             _placed.Clear();
@@ -353,7 +377,7 @@ namespace GoldMineFrontier.Construction
             }
             foreach (BuildingState building in Buildings.Buildings)
             {
-                if (building.Card.StoredResources.Count > 0 && !stock.HasStorage(building.StorageId))
+                if (building.Card.StoredResources.Count > 0 && building.StorageId.IsValid && !stock.HasStorage(building.StorageId))
                 {
                     building.StorageId = FindStorageOf(building.Card);
                 }
@@ -381,6 +405,66 @@ namespace GoldMineFrontier.Construction
             }
             _cardsById[card.DefinitionId] = card;
             _cardList.Add(card);
+        }
+
+        /// <summary>
+        /// Makes the object of a newly built building (STEP 094, developer decision: a copy of the look of a building of the same card in
+        /// the mine). The copy keeps its look, colliders and selection; the working parts of the original (its crusher, plant, … views) are
+        /// left off — new buildings start working in STEP 095–097. False when no building of this card stands in the mine.
+        /// </summary>
+        private bool SpawnBuilding(BuildingState building)
+        {
+            _placed.RemoveAll(p => p == null);
+            PlacedBuilding template = null;
+            foreach (PlacedBuilding placed in _placed)
+            {
+                if (placed.Card == building.Card)
+                {
+                    template = placed;
+                    break;
+                }
+            }
+            if (template == null)
+            {
+                GameLog.Warning(LogCategory, "No " + building.Card.DisplayName + " in the mine to copy the look from.", this);
+                return false;
+            }
+            // Copied under an inactive holder so no part of the copy wakes up before the working parts are taken off.
+            var holder = new GameObject("BuildHolder");
+            holder.SetActive(false);
+            GameObject copy = Instantiate(template.gameObject, holder.transform);
+            var removed = new List<string>();
+            foreach (MonoBehaviour part in copy.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (part is PlacedBuilding || part is SelectableObject)
+                {
+                    continue;
+                }
+                string space = part.GetType().Namespace ?? string.Empty;
+                if (space.StartsWith("GoldMineFrontier", StringComparison.Ordinal))
+                {
+                    removed.Add(part.GetType().Name);
+                    DestroyImmediate(part);
+                }
+            }
+            Vector2Int size = BuildingFootprint.Size(building.Card.FootprintCells, building.Rotation);
+            Vector2 center = BuildingFootprint.CenterOf(building.Cell, size);
+            copy.name = template.name + "_" + building.Id;
+            copy.transform.SetParent(template.transform.parent, false);
+            copy.transform.SetPositionAndRotation(new Vector3(center.x, template.transform.position.y, center.y),
+                Quaternion.Euler(0f, BuildingFootprint.ToDegrees(building.Rotation), 0f));
+            copy.transform.localScale = template.transform.localScale;
+            Destroy(holder);
+            PlacedBuilding placedCopy = copy.GetComponent<PlacedBuilding>();
+            placedCopy.SetId(building.Id);
+            _placed.Add(placedCopy);
+            if (placedCopy.OriginCell != building.Cell || placedCopy.Rotation != building.Rotation)
+            {
+                GameLog.Warning(LogCategory, copy.name + " stands at " + placedCopy.OriginCell + " " + placedCopy.Rotation + " but is listed at "
+                    + building.Cell + " " + building.Rotation + ".", copy);
+            }
+            GameLog.Info(LogCategory, "Placed " + copy.name + (removed.Count > 0 ? " (left off: " + string.Join(", ", removed) + ")" : "") + ".", copy);
+            return true;
         }
 
         // The storage the inventory built from this card (its starting storage, matched by name), or None.

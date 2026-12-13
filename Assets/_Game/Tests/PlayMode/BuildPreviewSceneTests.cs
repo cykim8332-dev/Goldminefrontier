@@ -13,7 +13,7 @@ namespace GoldMineFrontier.Tests.PlayMode
     /// <summary>
     /// STEP 092 in the real scene: Build opens the six building cards, choosing one starts the see-through preview (grid shown, other
     /// buttons hidden, taps no longer select, the box can be grabbed), it is red on a building and green on free ground, turns, follows
-    /// a drag, and Cancel puts everything back — with no money spent and no building added (Build stays locked until STEP 094).
+    /// a drag, and Cancel puts everything back — with no money spent and no building added (Build is used in BuildSceneTests, STEP 094).
     /// (장면 건설 미리보기: 메뉴·반투명 상자·빨강/초록·회전·끌기·취소, 돈·건물 그대로)
     /// </summary>
     public class BuildPreviewSceneTests
@@ -83,8 +83,8 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsFalse(hire.activeSelf);
             Assert.IsFalse(menu.OpenButton.gameObject.activeSelf);
             Assert.IsTrue(preview.RotateButton.gameObject.activeInHierarchy);
-            Assert.IsFalse(preview.BuildButton.interactable, "building comes in STEP 094");
-            Assert.AreEqual("Build (STEP 094)", preview.BuildButton.GetComponentInChildren<TMPro.TMP_Text>().text);
+            Assert.IsFalse(preview.BuildButton.interactable, "red on the ore storage: Build cannot be pressed");
+            Assert.AreEqual(BuildFormat.BuildButtonText(preview.Preview.Card), preview.BuildButton.GetComponentInChildren<TMPro.TMP_Text>().text);
 
             // On the gold vault: red, and the text says why.
             BuildingState vault = null;

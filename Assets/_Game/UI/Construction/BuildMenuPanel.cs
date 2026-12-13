@@ -8,7 +8,7 @@ namespace GoldMineFrontier.UI
 {
     /// <summary>
     /// The build menu (STEP 092, developer decision: a "Build" button next to the others opens one card per building; choosing one
-    /// closes the menu and starts the building preview). Game time keeps running. Nothing is bought here (building is STEP 094).
+    /// closes the menu and starts the building preview). Game time keeps running. Nothing is bought here (the preview's Build button builds, STEP 094).
     /// (건설 메뉴: Build 버튼 → 건물 카드 목록 → 고르면 미리보기 시작)
     /// </summary>
     [DisallowMultipleComponent]

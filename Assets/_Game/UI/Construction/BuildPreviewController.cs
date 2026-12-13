@@ -14,8 +14,9 @@ namespace GoldMineFrontier.UI
     /// its entrance cell), green when the placement check passes (STEP 093: cells, entrance, road, others' ways, money — checked again when
     /// the money changes), red otherwise with the reason; the coloured grid is shown meanwhile. Drag
     /// the box with a finger to move it cell by cell (dragging elsewhere still moves the map), tap empty ground to bring it there, and
-    /// use Rotate (90°), Cancel and Build — Build stays locked until STEP 094. Selection rests while previewing; game time keeps running.
-    /// (건설 미리보기: 반투명 상자, 초록/빨강, 끌기·누르기로 칸 이동, 회전·취소, 짓기는 STEP 094까지 잠김)
+    /// use Rotate (90°), Cancel and Build ("Build $4,000", only while green; STEP 094: builds through ConstructionSystem.TryBuild and
+    /// closes). Selection rests while previewing; game time keeps running.
+    /// (건설 미리보기: 반투명 상자, 초록/빨강, 끌기·누르기로 칸 이동, 회전·취소·짓기 — 초록일 때만 짓기, 지으면 닫힘)
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BuildPreviewController : MonoBehaviour
@@ -90,12 +91,8 @@ namespace GoldMineFrontier.UI
             }
             if (_buildButton != null)
             {
-                _buildButton.interactable = false; // building is STEP 094
-                TMP_Text label = _buildButton.GetComponentInChildren<TMP_Text>(true);
-                if (label != null)
-                {
-                    label.text = BuildFormat.BuildLockedText;
-                }
+                _buildButton.onClick.AddListener(PressBuild);
+                _buildButton.interactable = false; // until a preview passes the placement check
             }
             if (_controls != null)
             {
@@ -112,6 +109,10 @@ namespace GoldMineFrontier.UI
             if (_cancelButton != null)
             {
                 _cancelButton.onClick.RemoveListener(Cancel);
+            }
+            if (_buildButton != null)
+            {
+                _buildButton.onClick.RemoveListener(PressBuild);
             }
             End(false);
             if (_boxMaterial != null)
@@ -182,6 +183,37 @@ namespace GoldMineFrontier.UI
 
         /// <summary>Ends the preview without building (Cancel button).</summary>
         public void Cancel() => End(true);
+
+        /// <summary>The answer of the last Build press (Success, or why nothing was built).</summary>
+        public BuildResult LastBuildResult { get; private set; } = BuildResult.NotReady;
+
+        private void PressBuild() => Build();
+
+        /// <summary>
+        /// Builds the previewed building where it is (Build button, STEP 094). Success closes the preview (the notice tells what was
+        /// built); anything else keeps it open and shows the reason again.
+        /// </summary>
+        public BuildResult Build()
+        {
+            if (Preview == null || ConstructionSystem.Current == null)
+            {
+                return LastBuildResult = BuildResult.NotReady;
+            }
+            BuildingDefinition card = Preview.Card;
+            BuildResult result = ConstructionSystem.Current.TryBuild(card, Preview.OriginCell, Preview.Rotation, out GameId id, out _);
+            LastBuildResult = result;
+            if (result == BuildResult.Success)
+            {
+                GameLog.Info(LogCategory, "Preview ended: built " + card.DisplayName + " (" + id + ").", this);
+                End(false);
+            }
+            else
+            {
+                GameLog.Info(LogCategory, "Build refused: " + card.DisplayName + " " + result + ".", this);
+                RefreshCheck();
+            }
+            return result;
+        }
 
         /// <summary>Moves the preview so its centre is as near as the cells allow to a world point (public for tests).</summary>
         public void MoveCenterTo(Vector3 world)
@@ -374,6 +406,15 @@ namespace GoldMineFrontier.UI
             {
                 _statusText.text = BuildFormat.StatusText(Preview);
                 _statusText.color = Preview.CanPlace ? new Color(0.45f, 1f, 0.5f) : new Color(1f, 0.45f, 0.4f);
+            }
+            if (_buildButton != null)
+            {
+                _buildButton.interactable = Preview.CanPlace;
+                TMP_Text label = _buildButton.GetComponentInChildren<TMP_Text>(true);
+                if (label != null)
+                {
+                    label.text = BuildFormat.BuildButtonText(Preview.Card);
+                }
             }
         }
 

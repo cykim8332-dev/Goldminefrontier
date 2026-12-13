@@ -8,7 +8,7 @@ namespace GoldMineFrontier.Construction
     /// <summary>
     /// A building being placed but not built yet (STEP 092): its card, lower-left cell and facing, kept on the build grid. After every
     /// move or turn it asks its checker whether it can be placed (STEP 093: in game every placement rule — cells, entrance, road
-    /// access, other buildings' ways, money). Nothing in the game changes until it is built (STEP 094).
+    /// access, other buildings' ways, money). Nothing in the game changes until it is built (STEP 094, ConstructionSystem.TryBuild).
     /// (건설 미리보기: 카드·칸·방향, 움직일 때마다 설치 검사)
     /// </summary>
     public sealed class BuildPreview
