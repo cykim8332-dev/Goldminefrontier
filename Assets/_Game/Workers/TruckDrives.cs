@@ -101,7 +101,7 @@ namespace GoldMineFrontier.Workers
                 return TestDriveResult.NotDriving;
             }
             LeaveSpots(equipmentId);
-            GameLog.Info(LogCategory, equipmentId + " stopped its test drive.");
+            GameLog.Info(LogCategory, equipmentId + " stopped its drive.");
             return TestDriveResult.Success;
         }
 
@@ -110,7 +110,7 @@ namespace GoldMineFrontier.Workers
         {
             if (_drives.Remove(equipmentId))
             {
-                GameLog.Info(LogCategory, equipmentId + " finished its test drive.");
+                GameLog.Info(LogCategory, equipmentId + " finished its drive.");
                 LeaveSpots(equipmentId);
             }
         }
@@ -122,7 +122,7 @@ namespace GoldMineFrontier.Workers
             {
                 _problems[equipmentId] = reason;
                 LeaveSpots(equipmentId);
-                GameLog.Warning(LogCategory, equipmentId + " gave up its test drive: " + reason + ".");
+                GameLog.Warning(LogCategory, equipmentId + " gave up its drive: " + reason + ".");
             }
         }
 

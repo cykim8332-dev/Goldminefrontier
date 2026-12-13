@@ -211,6 +211,11 @@ namespace GoldMineFrontier.Workers
                         {
                             // STEP 080: on auto haul it waits at home with its operator aboard for the next request.
                         }
+                        else if (atSpot)
+                        {
+                            // STEP 089: a truck already at home keeps its operator aboard (Auto haul may be switched on after the
+                            // operator was picked); driving "home" here would end at once and send the operator off.
+                        }
                         else if (driven && fleet.TryChangeState(id, EquipmentWorkState.Moving) == EquipmentResult.Success)
                         {
                             DriveToParking(view, machine, vehicles); // recalled while the operator rested or walked: drive home now
