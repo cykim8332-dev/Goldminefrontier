@@ -932,3 +932,19 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 517/517 / PlayMode 전체 176/176 + Dev 버튼 추가 후 장면 테스트 7/7(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
 - Git: 완료 기록 커밋(`git log --grep "STEP 085"`), GitHub push
 - 다음 작업: STEP 086 금 판매 거래
+
+## STEP 086 — 금 판매 거래 (TEST_PENDING)
+- 날짜: 2026-12-13
+- 개발자 결정: 금 가격 $60/g 고정 / 금 창고 창에 판매 버튼 / $1 단위로 나눠지는 만큼만 판매(나머지 금은 창고에 남김) / 자동 테스트 + 실기기 화면
+- 사전 분석: 금 가격($60/g)은 설정 카드 Economy_Default에 이미 있음(STEP 039). 지갑(Wallet)과 재고(Inventory)는 각각 거래 번호 중복을 막지만, 금을 빼고 돈을 넣는 것을 한 번에 처리하는 곳이 없었음
+- 변경 내용:
+  - Economy(새 코드): GoldSale·GoldSaleResult — 금을 파는 유일한 곳. 먼저 모두 검사(수량·$1 단위·창고 보유량·지갑 최대) → 금 창고에서 금 빼기 → 같은 거래 번호로 지갑에 돈 넣기, 돈 넣기가 실패하면 금을 되돌림. $60/g이면 50 mg = $3 단위. EconomySystem.GoldSale로 연결
+  - UI: 금 창고 창에 "Sell 100 g ($6,000)"·"Sell all ($4,590)" 버튼(팔 수 없으면 회색 + "Not enough gold"·"No gold to sell"·"Money is full")
+  - 장면: GoldVaultPanel에 SellRow(버튼 2개), 창 높이 516
+  - 테스트(새): GoldSaleTests 8개(EditMode), GoldVaultSceneTests에 판매 장면 테스트 1개
+  - 문서: GAME_DESIGN(금 판매), PROJECT_STRUCTURE(GoldSale·창·테스트·장면), DEVELOPMENT_RULES 33번(금 판매는 GoldSale.TrySell로만)
+- 작업 중 고친 것: 창 코드에 넣은 설명 문구(Tooltip)의 따옴표가 깨져 컴파일 오류 → 문구를 고침(게임 동작과 무관)
+- 테스트 결과: 컴파일 오류 0 / EditMode 525/525 통과 / PlayMode 전체 178/178 통과 / 실기기(Galaxy A52s, step086_dev.apk, 굴착기 1대·트럭 1대 Auto haul, 9 g/t): 금이 없을 때 두 버튼 회색 "Not enough gold"·"No gold to sell" → 트럭 2대분 153.00 g에서 "Sell 100 g ($6,000)"·"Sell all ($9,180)" → Sell 100 g: $2,094 → $8,094, 금 53.00 g("Not enough gold"로 바뀜, "Sell all ($3,180)") → Sell all: $11,274, 금 0.00 g. 153 g × $60 = $9,180과 정확히 같음. 기기 로그 "Sold 100000 mg of gold for $6000"·"Sold 53000 mg of gold for $3180", 게임 오류 0. 개발자 확인 대기
+- 참고: 회색 버튼은 원래 버튼 색(어두운 초록)이 흐려지는 방식이라 완전한 회색은 아님(글자로 이유를 보여 줌). 실기기 확인 중 트럭 운전원이 밤사이 내려 다시 배정함 — 기존 동작(이번 단계와 무관)
+- 커밋: STEP 086 커밋(`git log --grep "STEP 086"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 087 통합 운영비

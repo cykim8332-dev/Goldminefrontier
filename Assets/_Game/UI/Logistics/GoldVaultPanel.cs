@@ -10,7 +10,8 @@ namespace GoldMineFrontier.UI
     /// <summary>
     /// Gold vault window (STEP 085, developer decision: a small window). Opens while the scene's gold vault is selected and shows the
     /// gold stored, the capacity and a bar of how full it is. The status line turns red ("Full") when the vault has no room or the gold
-    /// plant is waiting for room. Read only: gold goes in through the gold plant and out by selling (STEP 086).
+    /// plant is waiting for room. Gold goes in through the gold plant and out only through the sell buttons (STEP 086), which call
+    /// <see cref="GoldSale"/> (greyed out with the reason when they cannot sell).
     /// (금 창고 창: 보관량·용량·막대·가득 참 표시)
     /// </summary>
     [DisallowMultipleComponent]
@@ -36,6 +37,14 @@ namespace GoldMineFrontier.UI
 
         [SerializeField] private Button _closeButton;
 
+        [Tooltip("Sells 100 g of gold (STEP 086).")]
+        [SerializeField] private Button _sellSomeButton;
+        [SerializeField] private TMP_Text _sellSomeText;
+
+        [Tooltip("Sells all the gold worth whole dollars (STEP 086).")]
+        [SerializeField] private Button _sellAllButton;
+        [SerializeField] private TMP_Text _sellAllText;
+
         [Tooltip("Development builds only: fills the vault to 10 g below capacity so the Full screen can be checked on a device.")]
         [SerializeField] private Button _devFillButton;
 
@@ -50,6 +59,16 @@ namespace GoldMineFrontier.UI
         public TMP_Text PercentText => _percentText;
         public RectTransform BarFill => _barFill;
         public Button DevFillButton => _devFillButton;
+        public Button SellSomeButton => _sellSomeButton;
+        public TMP_Text SellSomeText => _sellSomeText;
+        public Button SellAllButton => _sellAllButton;
+        public TMP_Text SellAllText => _sellAllText;
+
+        /// <summary>Gold sold by the "Sell 100 g" button, mg.</summary>
+        public const long SellSomeMilligrams = 100_000;
+
+        /// <summary>Result of the last sell button press (for tests and the log).</summary>
+        public GoldSaleResult LastSale { get; private set; } = GoldSaleResult.Success;
 
         /// <summary>Gold left free by the development fill button, mg (10 g).</summary>
         public const long DevFillRoom = 10_000;
@@ -66,6 +85,14 @@ namespace GoldMineFrontier.UI
                 _devFillButton.gameObject.SetActive(Debug.isDebugBuild);
                 _devFillButton.onClick.AddListener(OnDevFillClicked);
             }
+            if (_sellSomeButton != null)
+            {
+                _sellSomeButton.onClick.AddListener(OnSellSomeClicked);
+            }
+            if (_sellAllButton != null)
+            {
+                _sellAllButton.onClick.AddListener(OnSellAllClicked);
+            }
             SetOpen(false);
         }
 
@@ -78,6 +105,14 @@ namespace GoldMineFrontier.UI
             if (_devFillButton != null)
             {
                 _devFillButton.onClick.RemoveListener(OnDevFillClicked);
+            }
+            if (_sellSomeButton != null)
+            {
+                _sellSomeButton.onClick.RemoveListener(OnSellSomeClicked);
+            }
+            if (_sellAllButton != null)
+            {
+                _sellAllButton.onClick.RemoveListener(OnSellAllClicked);
             }
         }
 
@@ -124,6 +159,17 @@ namespace GoldMineFrontier.UI
                     _barFill.anchorMax = new Vector2(ratio, _barFill.anchorMax.y);
                 }
             }
+            GoldSale sale = EconomySystem.Current != null ? EconomySystem.Current.GoldSale : null;
+            if (sale != null)
+            {
+                GoldSaleResult some = sale.Check(SellSomeMilligrams);
+                SetButton(_sellSomeButton, _sellSomeText, some == GoldSaleResult.Success,
+                    GoldVaultFormat.SellSomeText(some, SellSomeMilligrams, sale.ValueOf(SellSomeMilligrams)));
+                long all = sale.SellableMilligrams(amount);
+                GoldSaleResult allCheck = all > 0 ? sale.Check(all) : GoldSaleResult.NotEnoughGold;
+                SetButton(_sellAllButton, _sellAllText, allCheck == GoldSaleResult.Success,
+                    GoldVaultFormat.SellAllText(allCheck, sale.ValueOf(all)));
+            }
         }
 
         /// <summary>Development builds only: tops the vault up to <see cref="DevFillRoom"/> below capacity through the central inventory.
@@ -148,6 +194,37 @@ namespace GoldMineFrontier.UI
                 GameLog.Warning("UI", "Development fill of the gold vault: +" + add + " mg (" + result + ").");
             }
             Refresh();
+        }
+
+        /// <summary>Sells 100 g (the "Sell 100 g" button). Public for tests.</summary>
+        public void OnSellSomeClicked() => Sell(SellSomeMilligrams);
+
+        /// <summary>Sells all the gold worth whole dollars (the "Sell all" button). Public for tests.</summary>
+        public void OnSellAllClicked()
+        {
+            GoldSale sale = EconomySystem.Current != null ? EconomySystem.Current.GoldSale : null;
+            Sell(sale != null ? sale.SellableMilligrams(sale.GoldInVault) : 0);
+        }
+
+        private void Sell(long milligrams)
+        {
+            EconomySystem economy = EconomySystem.Current;
+            GoldSale sale = economy != null ? economy.GoldSale : null;
+            if (sale == null || !IsOpen)
+            {
+                return;
+            }
+            LastSale = milligrams > 0 ? sale.TrySell(economy.NewTransactionId(), milligrams, out _) : GoldSaleResult.NotEnoughGold;
+            Refresh();
+        }
+
+        private static void SetButton(Button button, TMP_Text text, bool interactable, string label)
+        {
+            if (button != null && button.interactable != interactable)
+            {
+                button.interactable = interactable;
+            }
+            SetText(text, label);
         }
 
         private void OnCloseClicked()

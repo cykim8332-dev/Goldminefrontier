@@ -1,13 +1,18 @@
 using GoldMineFrontier.Core;
+using GoldMineFrontier.Economy;
 
 namespace GoldMineFrontier.UI
 {
-    /// <summary>Texts of the gold vault window (STEP 085). English by default (GAME_DESIGN). (금 창고 창 글자)</summary>
+    /// <summary>Texts of the gold vault window (STEP 085; sell buttons STEP 086). English by default (GAME_DESIGN). (금 창고 창 글자)</summary>
     public static class GoldVaultFormat
     {
         public const string Title = "Gold Vault";
         public const string Storing = "Storing gold";
         public const string Full = "Full: sell gold to make room";
+        public const string NotEnoughGold = "Not enough gold";
+        public const string NoGold = "No gold to sell";
+        public const string MoneyFull = "Money is full";
+        public const string NoVault = "No gold vault";
 
         /// <summary>"Storing gold" / "Full: sell gold to make room".</summary>
         public static string StateText(bool full) => full ? Full : Storing;
@@ -42,6 +47,31 @@ namespace GoldMineFrontier.UI
                 return "100%";
             }
             return (amount * 100 / capacity) + "%";
+        }
+
+        /// <summary>"Sell 100 g ($6,000)", or why it cannot sell: "Not enough gold" / "Money is full" / "No gold vault".</summary>
+        public static string SellSomeText(GoldSaleResult check, long milligrams, long dollars)
+        {
+            switch (check)
+            {
+                case GoldSaleResult.Success:
+                    return "Sell " + (milligrams / 1000) + " g (" + Money.Format(dollars < 0 ? 0 : dollars) + ")";
+                case GoldSaleResult.WalletFull: return MoneyFull;
+                case GoldSaleResult.NoVault: return NoVault;
+                default: return NotEnoughGold;
+            }
+        }
+
+        /// <summary>"Sell all ($4,590)", or "No gold to sell" / "Money is full" / "No gold vault".</summary>
+        public static string SellAllText(GoldSaleResult check, long dollars)
+        {
+            switch (check)
+            {
+                case GoldSaleResult.Success: return "Sell all (" + Money.Format(dollars < 0 ? 0 : dollars) + ")";
+                case GoldSaleResult.WalletFull: return MoneyFull;
+                case GoldSaleResult.NoVault: return NoVault;
+                default: return NoGold;
+            }
         }
     }
 }

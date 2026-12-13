@@ -26,6 +26,24 @@ namespace GoldMineFrontier.Economy
         /// <summary>The player's money (null before start).</summary>
         public Wallet Wallet { get; private set; }
 
+        private GoldSale _goldSale;
+
+        /// <summary>Gold sales at the card's price (STEP 086; null until both the wallet and the inventory are running). The only way
+        /// gold is sold.</summary>
+        public GoldSale GoldSale
+        {
+            get
+            {
+                if (_goldSale == null && Wallet != null && InventorySystem.Current != null && InventorySystem.Current.Inventory != null)
+                {
+                    InventorySystem inventory = InventorySystem.Current;
+                    _goldSale = new GoldSale(inventory.Inventory, Wallet, () => inventory.FindStorageFor(ResourceType.Gold),
+                        NewTransactionId, _economy.GoldPricePerGram);
+                }
+                return _goldSale;
+            }
+        }
+
         /// <summary>The settings card in use.</summary>
         public EconomyDefinition Definition => _economy;
 
@@ -63,6 +81,7 @@ namespace GoldMineFrontier.Economy
                 Current = null;
             }
             Wallet = null;
+            _goldSale = null;
         }
 
         /// <summary>A new, never-used transaction id (for callers that keep the id to protect against repeats).</summary>
