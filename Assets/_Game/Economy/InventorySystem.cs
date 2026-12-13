@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GoldMineFrontier.Core;
+using GoldMineFrontier.Data;
 using UnityEngine;
 
 namespace GoldMineFrontier.Economy
@@ -27,6 +28,23 @@ namespace GoldMineFrontier.Economy
         public Inventory Inventory { get; private set; }
 
         public IReadOnlyList<StartingStorage> StartingStorages => _startingStorages;
+
+        private BuildingCostSource _buildingCosts;
+
+        /// <summary>Building operating costs per day (STEP 087; null before start).</summary>
+        public BuildingCostSource BuildingCosts => _buildingCosts;
+
+        // The buildings of the storages in use (cards of the starting storages).
+        private IEnumerable<BuildingDefinition> BuildingsInUse()
+        {
+            foreach (StartingStorage starting in _startingStorages)
+            {
+                if (starting != null && starting.Building != null)
+                {
+                    yield return starting.Building;
+                }
+            }
+        }
 
         public string SystemName => "Inventory";
 
@@ -65,12 +83,17 @@ namespace GoldMineFrontier.Economy
             }
             GameBootstrap bootstrap = GameBootstrap.Instance;
             Inventory = new Inventory(bootstrap.Events, setups, () => bootstrap.Ids.Next(EntityKind.Storage));
+            // STEP 087: the buildings' daily operating costs go to the central ledger
+            _buildingCosts = new BuildingCostSource(BuildingsInUse);
+            EconomySystem.Current?.OperatingCosts?.AddSource(_buildingCosts);
             Current = this;
             GameLog.Info(LogCategory, "Inventory ready: " + Inventory.StorageCount + " storages.", this);
         }
 
         public void Shutdown()
         {
+            EconomySystem.Current?.OperatingCosts?.RemoveSource(_buildingCosts);
+            _buildingCosts = null;
             if (Current == this)
             {
                 Current = null;

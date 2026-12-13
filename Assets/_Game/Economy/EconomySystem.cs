@@ -26,6 +26,9 @@ namespace GoldMineFrontier.Economy
         /// <summary>The player's money (null before start).</summary>
         public Wallet Wallet { get; private set; }
 
+        /// <summary>The operating cost ledger (STEP 087; null before start). Domain systems register their cost sources here.</summary>
+        public OperatingCosts OperatingCosts { get; private set; }
+
         private GoldSale _goldSale;
 
         /// <summary>Gold sales at the card's price (STEP 086; null until both the wallet and the inventory are running). The only way
@@ -70,6 +73,8 @@ namespace GoldMineFrontier.Economy
             }
             EventBus events = GameBootstrap.Instance != null ? GameBootstrap.Instance.Events : null;
             Wallet = new Wallet(events, _economy.StartingMoney, _economy.MaxMoney);
+            int today = GameTimeSystem.Current != null && GameTimeSystem.Current.Clock != null ? GameTimeSystem.Current.Clock.Day : 1;
+            OperatingCosts = new OperatingCosts(events, Wallet, NewTransactionId, today);
             Current = this;
             GameLog.Info(LogCategory, "Wallet ready: " + Money.Format(Wallet.Balance) + " (max " + Money.Format(Wallet.MaxBalance) + ").", this);
         }
@@ -81,6 +86,7 @@ namespace GoldMineFrontier.Economy
                 Current = null;
             }
             Wallet = null;
+            OperatingCosts = null;
             _goldSale = null;
         }
 

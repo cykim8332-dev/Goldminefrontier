@@ -55,6 +55,9 @@ namespace GoldMineFrontier.Vehicles
         /// <summary>Owned equipment (STEP 069, valid after start; after loading nothing else is needed — states are restored as saved).</summary>
         public EquipmentFleet Fleet { get; private set; }
 
+        /// <summary>Equipment upkeep for the central operating cost ledger (STEP 087; null before start).</summary>
+        public EquipmentUpkeepSource Upkeep { get; private set; }
+
         /// <summary>Buying equipment (STEP 070, valid after start; the only way to buy).</summary>
         public EquipmentPurchase Purchase { get; private set; }
 
@@ -138,6 +141,8 @@ namespace GoldMineFrontier.Vehicles
             Purchase = new EquipmentPurchase(Fleet, models, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, _parkingSpots, bootstrap.Events);
             Service = new EquipmentService(Fleet, InventorySystem.Current.Inventory, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId,
                 InventorySystem.Current.NewTransactionId, _parkingSpots, rules, new GameRandom(unchecked((ulong)_breakdownSeed)), bootstrap.Events);
+            Upkeep = new EquipmentUpkeepSource(Fleet);
+            EconomySystem.Current.OperatingCosts?.AddSource(Upkeep); // STEP 087: upkeep billed at midnight
             Current = this;
             GameLog.Info(LogCategory, "Vehicles ready: " + Models.Count + " equipment model(s), " + _parkingSpots.Count + " parking spot(s).", this);
         }
@@ -148,6 +153,8 @@ namespace GoldMineFrontier.Vehicles
             {
                 Current = null;
             }
+            EconomySystem.Current?.OperatingCosts?.RemoveSource(Upkeep);
+            Upkeep = null;
             Service?.Dispose();
             Service = null;
             RouteSpots = null;

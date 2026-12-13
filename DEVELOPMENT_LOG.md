@@ -955,3 +955,21 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 525/525 / PlayMode 전체 178/178(구현 커밋 때 실행) / 실기기 확인: 통과(화면 캡처로 개발자 확인완료).
 - Git: 완료 기록 커밋(`git log --grep "STEP 086"`), GitHub push
 - 다음 작업: STEP 087 통합 운영비
+
+## STEP 087 — 통합 운영비 (TEST_PENDING)
+- 날짜: 2026-12-13
+- 개발자 결정: 자정에 급여와 함께 청구 / 전기료는 처리한 양만큼 / 돈이 모자라면 밀린 비용(Owed)으로 남기고 시설은 계속 작동 / 자정 비용 알림 + 실기기 화면
+- 사전 분석: 장비 유지비(EquipmentModel.MaintenancePerDay)와 건물 운영비(BuildingDefinition.OperatingCostPerDay)는 설정 카드에 이미 있었지만 실제로 빠져나가는 곳이 없었음. 급여(Payroll)는 자정 GameDayStartedEvent에서 이미 지급 중
+- 변경 내용:
+  - Economy(새 코드): OperatingCosts(운영비를 빼는 유일한 곳, 저장 "economy.operating_costs") — 자정에 끝난 날을 한 번만 청구, 밀린 비용 → 장비 → 건물 → 전기 순서로 가진 돈만큼 빼고 나머지는 Owed로 남김, 다음 자정에 밀린 비용부터 냄. IOperatingCostSource·OperatingCostKind·OperatingCostsPaidEvent·OperatingCostsSaveData, OperatingCostBilling(자정 이벤트 연결, 급여 다음 순서), BuildingCostSource(건물 카드 운영비 합)
+  - Vehicles: EquipmentUpkeepSource(보유 장비 유지비 합), VehicleSystem.Upkeep
+  - Processing: PowerMeter(쇄석 $2/t·금 가공 $3/t, 1달러 미만은 다음 날로 이월, 저장 "processing.power"), ProcessingSystem이 매분 처리량을 기록
+  - UI: OperatingCostsNotice·OperatingCostsFormat — 자정에 노란 "Daily costs: -$215 (equipment $70, buildings $45, power $100)", 밀리면 빨간 글자 + " · Owed $X"
+  - 장면: GameBootstrap/OperatingCosts, HUD/SafeArea/CostsNotice(급여 알림 위)
+  - 테스트(새): OperatingCostsTests 10개(EditMode), OperatingCostsSceneTests 2개(PlayMode)
+  - 문서: GAME_DESIGN(통합 운영비), PROJECT_STRUCTURE, DEVELOPMENT_RULES 33번(운영비는 OperatingCosts 출처로만, 자정 순서는 급여 → 운영비)
+- 작업 중 고친 것: OperatingCosts에 저장 규칙(ISaveable)의 인자 없는 ResetToNewGame()이 빠져 컴파일 오류 → 추가
+- 테스트 결과: 컴파일 오류 0 / EditMode 535/535 통과 / PlayMode 전체 180/180 통과 / 실기기(Galaxy A52s, step087_dev.apk, 광부 2명·굴착기 1대·트럭 1대 Auto haul, 3배속): Day 2 00:02 노란 "Daily costs: -$115 (equipment $70, buildings $45, power $0)" + 초록 "Paid wages $182"(첫날은 아직 쇄석기에 광석이 들어가지 않아 전기 $0) → Day 3 00:03 "Daily costs: -$215 (equipment $70, buildings $45, power $100)" + "Paid wages $182", 돈 $2,153 → $1,756(= −$182 −$215). 전기 $100 = 쇄석 20 t × $2 + 금 가공 20 t × $3(금 153.00 g). 기기 로그에서 같은 순간 급여 다음 운영비 순서 확인, 게임 오류 0. 밀린 비용(Owed)은 자동 테스트로만 확인(실기기 미실행). 개발자 확인 대기
+- 참고: 실기기 확인 중 트럭 운전원이 밤사이 내려 다시 배정함 — 기존 동작(이번 단계와 무관)
+- 커밋: STEP 087 커밋(`git log --grep "STEP 087"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 088 경영 통계 및 생산 병목

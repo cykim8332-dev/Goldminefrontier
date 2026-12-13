@@ -30,6 +30,12 @@ namespace GoldMineFrontier.Processing
         [Tooltip("Gold recovery, permille (STEP 084: 850 = 85%). 1 to 1,000.")]
         [SerializeField] private int _recoveryPermille = 850;
 
+        [Tooltip("Power cost of crushing, dollars per tonne (STEP 087: $2).")]
+        [Range(0, 1000)] [SerializeField] private int _crushPowerDollarsPerTonne = 2;
+
+        [Tooltip("Power cost of the gold plant, dollars per tonne (STEP 087: $3).")]
+        [Range(0, 1000)] [SerializeField] private int _plantPowerDollarsPerTonne = 3;
+
         private long _outputCapacity;
 
         /// <summary>The running processing system, or null before start / after shutdown.</summary>
@@ -40,6 +46,9 @@ namespace GoldMineFrontier.Processing
 
         /// <summary>The gold plant (STEP 084, valid after start; the only place gold is extracted from ore).</summary>
         public GoldPlantWork GoldPlant { get; private set; }
+
+        /// <summary>Power used by the crusher and the gold plant, billed at midnight by the central ledger (STEP 087; valid after start).</summary>
+        public PowerMeter Power { get; private set; }
 
         public string SystemName => "Processing";
 
@@ -103,6 +112,8 @@ namespace GoldMineFrontier.Processing
             GoldPlant = new GoldPlantWork(inventory.Inventory, CrusherStorageId, () => InventorySystem.Current != null
                 ? InventorySystem.Current.FindStorageFor(ResourceType.Gold) : GameId.None, inventory.NewTransactionId, _goldKilogramsPerMinute,
                 _recoveryPermille);
+            Power = new PowerMeter(_crushPowerDollarsPerTonne, _plantPowerDollarsPerTonne);
+            EconomySystem.Current?.OperatingCosts?.AddSource(Power); // STEP 087
             EnsureOutput();
             bootstrap.Events.Subscribe<GameMinutePassedEvent>(OnMinutePassed);
             Current = this;
@@ -120,6 +131,8 @@ namespace GoldMineFrontier.Processing
             {
                 Current = null;
             }
+            EconomySystem.Current?.OperatingCosts?.RemoveSource(Power);
+            Power = null;
             Crusher = null;
             GoldPlant = null;
         }
@@ -144,8 +157,12 @@ namespace GoldMineFrontier.Processing
                 return;
             }
             EnsureOutput(); // a loaded old save may lack it
-            Crusher.PassMinute();
+            long crushed = Crusher.PassMinute();
+            long processedBefore = GoldPlant != null ? GoldPlant.OreProcessed : 0;
             GoldPlant?.PassMinute(); // STEP 084: straight from the crusher output next door
+            // STEP 087: power by the tonnes processed
+            Power?.AddCrushed(crushed);
+            Power?.AddProcessed(GoldPlant != null ? GoldPlant.OreProcessed - processedBefore : 0);
         }
     }
 }
