@@ -7,7 +7,8 @@ namespace GoldMineFrontier.Input
     /// <summary>
     /// Turns raw pointer positions into common commands (pure C#, no device access, testable).
     /// Conflict rules (STEP 032):
-    /// - One finger: Tap if released quickly without moving past the drag threshold, otherwise Pan.
+    /// - One finger: Tap if released quickly without moving past the drag threshold, otherwise Pan — or Drag when it started on
+    ///   something <see cref="CanGrab"/> says can be grabbed (STEP 092).
     /// - Two fingers: locks to Zoom OR Rotate, whichever passes its threshold first, until all fingers lift.
     ///   No Pan or Tap while/after two fingers until every finger is released (no jumps).
     /// - A gesture that starts on UI is ignored entirely until all fingers lift.
@@ -23,6 +24,7 @@ namespace GoldMineFrontier.Input
             None,
             Pending,
             Pan,
+            Drag,
             TwoFinger,
             TwoFingerZoom,
             TwoFingerRotate,
@@ -39,6 +41,7 @@ namespace GoldMineFrontier.Input
         private float _startDistance, _lastDistance;
         private float _startAngle, _lastAngle;
         private Vector2 _panTotal;
+        private bool _grabbed;
         private float _zoomTotal = 1f, _rotateTotal;
 
         private bool _secondaryActive;
@@ -67,6 +70,19 @@ namespace GoldMineFrontier.Input
         /// <summary>Returns true when a screen point is over UI (set by the UI module). Null = no UI.</summary>
         public Func<Vector2, bool> IsOverUi { get; set; }
 
+        /// <summary>
+        /// Returns true when a screen point is on something that can be grabbed (STEP 092, set by e.g. the building preview). A one-finger
+        /// drag that starts there gives Drag commands instead of Pan, so the map stays still. Null = nothing can be grabbed.
+        /// </summary>
+        public Func<Vector2, bool> CanGrab { get; set; }
+
+        /// <summary>
+        /// When the current (or last) gesture began, on the clock given to <see cref="UpdatePointers"/>; a Tap or Drag belongs to that
+        /// gesture. STEP 092 (phone): a very quick tap on a button reaches the buttons a frame before it reaches the input here, so a
+        /// window that opens from that button sees the same touch start just after it opened — it ignores gestures that began then.
+        /// </summary>
+        public float GestureStartTime { get; private set; } = float.NegativeInfinity;
+
         /// <summary>Raised once when a gesture finishes, with a short summary (for development logs and tests).</summary>
         public event Action<string> GestureFinished;
 
@@ -79,7 +95,13 @@ namespace GoldMineFrontier.Input
 
             if (count == 0)
             {
-                if (_mode == Mode.Pending && time - _startTime <= TapMaxDuration)
+                if (_mode == Mode.Pending && time - _startTime <= TapMaxDuration && CheckUi(_lastPosition))
+                {
+                    // Seen on the phone (STEP 092): a very quick tap on a button could pass the check at its start. A tap that ends
+                    // on UI is the button's, never the map's.
+                    Finish("Tap on UI ignored at " + _lastPosition);
+                }
+                else if (_mode == Mode.Pending && time - _startTime <= TapMaxDuration)
                 {
                     output.Add(InputCommand.Tap(_lastPosition));
                     Finish("Tap at " + _lastPosition);
@@ -108,6 +130,7 @@ namespace GoldMineFrontier.Input
             {
                 case Mode.Pending:
                 case Mode.Pan:
+                case Mode.Drag:
                     if (count >= 2)
                     {
                         FinishCurrent();
@@ -196,6 +219,7 @@ namespace GoldMineFrontier.Input
 
         private void Begin(IReadOnlyList<PointerSample> pointers, float time)
         {
+            GestureStartTime = time;
             _panTotal = Vector2.zero;
             _zoomTotal = 1f;
             _rotateTotal = 0f;
@@ -220,6 +244,7 @@ namespace GoldMineFrontier.Input
             _startPosition = pointers[0].Position;
             _lastPosition = _startPosition;
             _startTime = time;
+            _grabbed = CanGrab != null && CanGrab(_startPosition);
         }
 
         private void UpdateOneFinger(PointerSample p, List<InputCommand> output)
@@ -236,7 +261,7 @@ namespace GoldMineFrontier.Input
             {
                 if ((p.Position - _startPosition).magnitude > DragThresholdPixels)
                 {
-                    _mode = Mode.Pan;
+                    _mode = _grabbed ? Mode.Drag : Mode.Pan;
                     EmitPan(p.Position, p.Position - _startPosition, output);
                 }
             }
@@ -254,7 +279,7 @@ namespace GoldMineFrontier.Input
         private void EmitPan(Vector2 position, Vector2 delta, List<InputCommand> output)
         {
             _panTotal += delta;
-            output.Add(InputCommand.Pan(position, delta));
+            output.Add(_mode == Mode.Drag ? InputCommand.Drag(position, delta) : InputCommand.Pan(position, delta));
         }
 
         private void BeginTwoFinger(IReadOnlyList<PointerSample> pointers)
@@ -365,6 +390,9 @@ namespace GoldMineFrontier.Input
             {
                 case Mode.Pan:
                     Finish("Pan total " + _panTotal);
+                    break;
+                case Mode.Drag:
+                    Finish("Drag total " + _panTotal);
                     break;
                 case Mode.TwoFingerZoom:
                     Finish("Zoom total x" + _zoomTotal.ToString("0.00"));

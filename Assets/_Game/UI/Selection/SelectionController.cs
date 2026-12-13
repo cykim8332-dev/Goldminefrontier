@@ -35,6 +35,9 @@ namespace GoldMineFrontier.UI
         /// <summary>The selected object, or null.</summary>
         public SelectableObject Current { get; private set; }
 
+        /// <summary>While true taps select nothing (STEP 092: the building preview uses the taps).</summary>
+        public bool IsPaused { get; set; }
+
         /// <summary>Raised after the selection changes (argument: the new selection or null). UI module only.</summary>
         public event Action<SelectableObject> SelectionChanged;
 
@@ -75,9 +78,9 @@ namespace GoldMineFrontier.UI
                 SetSelection(null); // hidden or disabled
             }
 
-            if (!inputEnabled)
+            if (!inputEnabled || IsPaused)
             {
-                return; // a popup is open: taps go to it, not to the map
+                return; // a popup is open (taps go to it, not to the map) or the building preview uses the taps
             }
             foreach (InputCommand command in commands)
             {

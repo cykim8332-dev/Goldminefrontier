@@ -46,6 +46,7 @@ namespace GoldMineFrontier.Construction
 
         private readonly Dictionary<string, BuildingDefinition> _cardsById = new Dictionary<string, BuildingDefinition>();
         private readonly List<PlacedBuilding> _placed = new List<PlacedBuilding>();
+        private readonly List<BuildingDefinition> _cardList = new List<BuildingDefinition>();
         private bool _hadTestSpace;
         private string _testSpaceName = "TestSpace";
 
@@ -60,6 +61,9 @@ namespace GoldMineFrontier.Construction
 
         /// <summary>The known building cards by definition id.</summary>
         public IReadOnlyDictionary<string, BuildingDefinition> Cards => _cardsById;
+
+        /// <summary>The known building cards in the set order (the build menu's order, STEP 092).</summary>
+        public IReadOnlyList<BuildingDefinition> CardList => _cardList;
 
         public string SystemName => "Construction";
 
@@ -78,6 +82,7 @@ namespace GoldMineFrontier.Construction
                 throw new InvalidOperationException("ConstructionSystem needs the running GameBootstrap (ids).");
             }
             _cardsById.Clear();
+            _cardList.Clear();
             _placed.Clear();
             _placed.AddRange(FindObjectsByType<PlacedBuilding>(FindObjectsInactive.Exclude, FindObjectsSortMode.None));
             _placed.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
@@ -360,6 +365,7 @@ namespace GoldMineFrontier.Construction
                 errors.Add(card.name + ": " + error);
             }
             _cardsById[card.DefinitionId] = card;
+            _cardList.Add(card);
         }
 
         // The storage the inventory built from this card (its starting storage, matched by name), or None.

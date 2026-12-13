@@ -1,0 +1,45 @@
+using GoldMineFrontier.Construction;
+using GoldMineFrontier.Core;
+using GoldMineFrontier.Data;
+
+namespace GoldMineFrontier.UI
+{
+    /// <summary>Texts of the build menu and the building preview (STEP 092). (건설 메뉴·미리보기 글자)</summary>
+    public static class BuildFormat
+    {
+        public static string InfoText(BuildingDefinition card) =>
+            "Cost " + Money.Format(card.BuildCost) + "\n"
+            + "Size " + card.FootprintCells.x + " x " + card.FootprintCells.y + " cells\n"
+            + "Upkeep " + Money.Format(card.OperatingCostPerDay) + " / day";
+
+        public const string ChooseText = "Place";
+
+        public const string BuildLockedText = "Build (STEP 094)";
+
+        /// <summary>One line under the preview: green "can be placed" or what is in the way.</summary>
+        public static string StatusText(BuildPreview preview)
+        {
+            if (preview.CanPlace)
+            {
+                return preview.Card.DisplayName + ": can be placed here";
+            }
+            return preview.Card.DisplayName + ": " + BlockerText(preview.Blocker.Use);
+        }
+
+        public static string BlockerText(CellUse use)
+        {
+            switch (use)
+            {
+                case CellUse.OutOfBounds: return "outside the mine";
+                case CellUse.Building: return "a building is in the way";
+                case CellUse.Vein: return "an ore vein is in the way";
+                case CellUse.VeinWork: return "too close to a vein's work spots";
+                case CellUse.Road: return "the truck road is in the way";
+                case CellUse.Parking: return "a parking spot is in the way";
+                case CellUse.TransportSpot: return "a loading spot is in the way";
+                case CellUse.TestSpace: return "the test space is in the way";
+                default: return "something is in the way";
+            }
+        }
+    }
+}

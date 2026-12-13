@@ -1089,3 +1089,18 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 555/555 / PlayMode 전체 191/191(Explicit 6개 건너뜀) / 실기기 확인: 통과.
 - Git: 완료 기록 커밋(`git log --grep "STEP 091"`), GitHub push
 - 다음 작업: STEP 092 건설 미리보기
+
+## STEP 092 — 건설 미리보기 (TEST_PENDING)
+- 날짜: 2026-12-13
+- 개발자 결정: 건물 끌기 + 빈 곳은 지도 / Build 버튼 + 카드 목록 / 격자 칸만으로 판단 + 격자 자동 표시 / 회전 · 취소 · 짓기(잠김). 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: 손가락 입력은 지도 끌기·확대·회전·누르기 4가지뿐이라 건물을 잡아 끌 방법이 없었음. 건물 고르는 메뉴 없음. STEP 091 격자로 칸이 비었는지 알 수 있음
+- 변경 내용:
+  - Input: 새 명령 Drag — 잡을 수 있는 곳(CanGrab / GameInput.SetGrabTest)에서 시작한 한 손가락 끌기는 Pan 대신 Drag(카메라는 무시). 끝날 때 버튼 위인 짧은 누르기는 지도 누르기가 아님("Tap on UI ignored"). GestureStartTime(손가락이 닿은 시각)
+  - Construction: BuildPreview(카드·칸·방향, 칸 맞춤 이동·90° 회전(중심 유지)·입구 칸, 모든 칸이 광산 안 빈칸이면 설치 가능 + 무엇이 막는지), ConstructionSystem.CardList(메뉴 순서)
+  - UI: 아래 Build 버튼(Grid 버튼은 그 오른쪽으로) → BuildPanel(카드 6장: 이름·건설비·크기·운영비·Place) → BuildPreviewController(반투명 상자·입구 흰 표시·초록/빨강·상태 글·격자 자동 표시·Rotate·Cancel·"Build (STEP 094)" 잠김, 상자 끌기·빈 땅 누르기로 이동, 미리보기 중 선택 쉼·아래 버튼 숨김). HiddenWhileOpen(숨긴 버튼만 원래대로). SelectionController.IsPaused. 재질 M_BuildPreview. Hire·Crew·Shop·Stats 창도 Build 버튼 숨김
+  - 테스트(새): BuildPreviewTests 3개(EditMode), GestureRecognizerTests 4개 추가(Drag·두 손가락·끝이 버튼인 짧은 누르기·누른 시각), BuildPreviewSceneTests 2개(PlayMode)
+  - 문서: GAME_DESIGN(건설 미리보기), PROJECT_STRUCTURE(새 클래스·입력 변경·테스트)
+- 폰에서 찾아 고친 것: (1) 아주 짧은 누르기는 버튼과 지도 둘 다에 전달됨(버튼이 한 프레임 먼저 받음) → 끝나는 곳이 버튼이면 지도 누르기로 치지 않음 (2) "Place"를 누른 그 손가락이 창이 닫힌 뒤 지도 누르기로 보여 상자가 누른 자리(광산 밖)로 옮겨짐 → 미리보기가 열린 뒤 0.15초 안에 닿은 손가락은 무시
+- 테스트 결과: 컴파일 오류 0 / EditMode 562/562 통과 / PlayMode 전체 193/193 통과(Explicit 비교표 6개 건너뜀) / 실기기(Galaxy A52s, step092_dev.apk): Build → 카드 6장 화면, Place → 화면 가운데 광석 저장소 위에 빨간 상자 "a building is in the way", 빈 땅 누르기 → 초록 "can be placed here", Rotate → 3×4로 돌고 입구 표시 이동, 상자 끌기 → 지도는 그대로 상자만 이동(벽 밖이면 빨강 "outside the mine"), 다른 곳 끌기 → 지도 이동, Cancel → 상자·격자 사라지고 버튼 복귀, 돈 $10,000 그대로, 오류 0 — 통과
+- 커밋: STEP 092 커밋(`git log --grep "STEP 092"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 093 건설 가능 여부 검증

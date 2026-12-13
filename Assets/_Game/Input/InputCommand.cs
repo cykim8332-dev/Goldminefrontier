@@ -36,6 +36,8 @@ namespace GoldMineFrontier.Input
 
         public static InputCommand Tap(Vector2 position) => new InputCommand(InputCommandType.Tap, position, Vector2.zero, 0f);
 
+        public static InputCommand Drag(Vector2 position, Vector2 delta) => new InputCommand(InputCommandType.Drag, position, delta, 0f);
+
         public override string ToString()
         {
             switch (Type)
@@ -43,6 +45,7 @@ namespace GoldMineFrontier.Input
                 case InputCommandType.Pan: return "Pan " + Delta;
                 case InputCommandType.Zoom: return "Zoom x" + Value.ToString("0.000");
                 case InputCommandType.Rotate: return "Rotate " + Value.ToString("0.0") + " deg";
+                case InputCommandType.Drag: return "Drag " + Delta + " at " + ScreenPosition;
                 default: return "Tap " + ScreenPosition;
             }
         }

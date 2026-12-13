@@ -150,6 +150,27 @@ namespace GoldMineFrontier.Input
             }
         }
 
+        /// <summary>
+        /// Sets the "can this screen point be grabbed?" check (STEP 092, e.g. by the building preview): a one-finger drag starting there
+        /// gives <see cref="InputCommandType.Drag"/> instead of Pan. Null = nothing can be grabbed.
+        /// </summary>
+        public void SetGrabTest(Func<Vector2, bool> canGrab) => _recognizer.CanGrab = canGrab;
+
+        /// <summary>Removes the grab check, only if it is still the given one.</summary>
+        public void ClearGrabTest(Func<Vector2, bool> canGrab)
+        {
+            if (_recognizer.CanGrab == canGrab)
+            {
+                _recognizer.CanGrab = null;
+            }
+        }
+
+        /// <summary>When the current (or last) finger gesture began (unscaled time, seconds).</summary>
+        public float GestureStartTime => _recognizer.GestureStartTime;
+
+        /// <summary>True when a grab check is registered.</summary>
+        public bool HasGrabTest => _recognizer.CanGrab != null;
+
         /// <summary>True when a UI check is registered.</summary>
         public bool HasUiHitTest => _uiHitTest != null;
 

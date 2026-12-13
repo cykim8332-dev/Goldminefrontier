@@ -14,5 +14,8 @@ namespace GoldMineFrontier.Input
 
         /// <summary>Short touch or click without dragging: select. Position is where it happened.</summary>
         Tap = 3,
+        /// <summary>One-finger / left mouse drag that started on something that can be grabbed (STEP 092, e.g. a building preview)
+        /// instead of the map: the camera ignores it. Position is the finger now, Delta the movement since the last Drag.</summary>
+        Drag = 4,
     }
 }

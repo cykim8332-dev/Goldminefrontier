@@ -69,6 +69,65 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.IsEmpty(_all);
         }
 
+        // ---------- drag on something grabbable (STEP 092) ----------
+
+        [Test]
+        public void DragStartingOnAGrabbableThing_IsDrag_NotPan()
+        {
+            _rec.CanGrab = p => p.x < 200f; // the left part of the screen can be grabbed
+            Frame(0.016f, 1, 100, 100);
+            List<InputCommand> first = Frame(0.016f, 1, 140, 100);
+            Frame(0.016f, 1, 260, 120); // leaving the grabbable part does not turn it into a pan
+            Frame(0.016f);
+
+            Assert.AreEqual(InputCommandType.Drag, first.Single().Type);
+            Assert.AreEqual(new Vector2(40, 0), first.Single().Delta);
+            Assert.AreEqual(new Vector2(140, 100), first.Single().ScreenPosition);
+            Assert.AreEqual(0, Of(InputCommandType.Pan).Count(), "the map does not move");
+            Vector2 total = Of(InputCommandType.Drag).Aggregate(Vector2.zero, (sum, c) => sum + c.Delta);
+            Assert.AreEqual(new Vector2(160, 20), total);
+            StringAssert.StartsWith("Drag total", _finished.Single());
+
+            // A drag starting elsewhere is still a pan, and a short touch on the grabbable part is still a tap.
+            Frame(0.016f, 1, 500, 100);
+            Frame(0.016f, 1, 560, 100);
+            Frame(0.016f);
+            Assert.AreEqual(1, Of(InputCommandType.Pan).Count());
+            Frame(0.016f, 1, 100, 100);
+            Assert.AreEqual(InputCommandType.Tap, Frame(0.05f).Single().Type);
+        }
+
+        [Test]
+        public void GestureStartTime_IsWhenTheTouchBegan_KeptUntilItsTap()
+        {
+            Assert.AreEqual(float.NegativeInfinity, _rec.GestureStartTime);
+            Frame(0.016f, 1, 100, 100);
+            float first = _time;
+            Assert.AreEqual(first, _rec.GestureStartTime);
+            Frame(0.016f, 1, 100, 100, 2, 300, 100); // a second finger is the same gesture
+            Assert.AreEqual(first, _rec.GestureStartTime);
+            Frame(0.016f);
+            Frame(0.016f, 1, 200, 200);
+            float second = _time;
+            Assert.AreEqual(second, _rec.GestureStartTime);
+            Assert.AreEqual(InputCommandType.Tap, Frame(0.05f).Single().Type);
+            Assert.AreEqual(second, _rec.GestureStartTime, "the tap still carries its touch's start");
+        }
+
+        [Test]
+        public void SecondFingerDuringDrag_SwitchesToTwoFingerGesture()
+        {
+            _rec.CanGrab = p => true;
+            Frame(0.016f, 1, 100, 100);
+            Frame(0.016f, 1, 150, 100);
+            Frame(0.016f, 1, 150, 100, 2, 400, 100);
+            Frame(0.016f, 1, 100, 100, 2, 450, 100); // pinch out
+            Frame(0.016f);
+            Assert.AreEqual(1, Of(InputCommandType.Drag).Count());
+            Assert.AreEqual(1, Of(InputCommandType.Zoom).Count());
+            Assert.AreEqual(0, Of(InputCommandType.Pan).Count());
+        }
+
         // ---------- pan ----------
 
         [Test]
@@ -189,6 +248,19 @@ namespace GoldMineFrontier.Tests.EditMode
             Frame(0.016f, 2, 200, 100);
             Frame(0.016f);
             Assert.AreEqual(InputCommandType.Tap, _all.Single().Type, "touch on the map still works");
+        }
+
+        [Test]
+        public void QuickTapEndingOnUi_IsNotAMapTap()
+        {
+            // STEP 092 (phone): the button check missed the start of a very quick tap; the end is checked too.
+            bool uiReady = false;
+            _rec.IsOverUi = p => uiReady && p.x < 50;
+            Frame(0.016f, 1, 10, 100); // the check misses at the start
+            uiReady = true;
+            Frame(0.016f);
+            Assert.IsEmpty(_all, "a tap on a button never reaches the map");
+            StringAssert.StartsWith("Tap on UI ignored", _finished.Single());
         }
 
         [Test]
