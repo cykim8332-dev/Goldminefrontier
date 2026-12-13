@@ -1127,3 +1127,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 참고: 상점 창이 열려 있을 때 개발용 Grid 버튼이 창 아래로 비쳐 보임(개발 빌드 전용, 기능 영향 없음) — 다음 건설 단계에서 숨김 목록에 넣을지 검토
 - 커밋: STEP 093 커밋(`git log --grep "STEP 093"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 094 건설 거래 및 시설 등록
+
+## STEP 093 — 건설 가능 여부 검증 (COMPLETED)
+- 날짜: 2026-12-13
+개발자 확인 "확인완료": 실기기 화면 3장(빈 땅 초록, 금 창고 입구 앞 "blocks the way to Basic Gold Vault", 돈 $3,000에서 "not enough money ($1,000 more)")과 테스트 결과를 보고 확인.
+테스트: EditMode 568/568 / PlayMode 전체 195/195(Explicit 6개 건너뜀) / 실기기 확인: 통과.
+- Git: 완료 기록 커밋(`git log --grep "STEP 093"`), GitHub push
+- 다음 작업: STEP 094 건설 거래 및 시설 등록
