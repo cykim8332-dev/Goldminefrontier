@@ -1149,3 +1149,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 참고: 이번 빌드 경고 973개는 패키지(com.unity.ai.inference) 셰이더 캐시를 다시 만들며 나온 것으로 게임 코드와 무관
 - 커밋: STEP 094 커밋(`git log --grep "STEP 094"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 095 도로 및 동적 이동 경로
+
+## STEP 094 — 건설 거래 및 시설 등록 (COMPLETED)
+- 날짜: 2026-12-14
+개발자 확인 "확인완료": 실기기 화면 3장(초록 "Build $4,000", 지은 뒤 $10,000 → $6,000·새 금 처리장·"Built Basic Gold Plant (-$4,000)" 알림, 같은 자리 다시 빨강·버튼 잠김·돈 그대로)과 테스트 결과를 보고 확인.
+테스트: EditMode 574/574 / PlayMode 전체 197/197(Explicit 6개 건너뜀) / 실기기 확인: 통과.
+- Git: 완료 기록 커밋(`git log --grep "STEP 094"`), GitHub push
+- 다음 작업: STEP 095 도로 및 동적 이동 경로
