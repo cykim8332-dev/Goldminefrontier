@@ -1,6 +1,7 @@
 using GoldMineFrontier.Construction;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Data;
+using GoldMineFrontier.Economy;
 using GoldMineFrontier.Input;
 using TMPro;
 using UnityEngine;
@@ -10,7 +11,8 @@ namespace GoldMineFrontier.UI
 {
     /// <summary>
     /// The building preview on the map (STEP 092, developer decisions): a see-through box the size of the building (and a small mark on
-    /// its entrance cell), green when every cell is free and inside the mine, red otherwise; the coloured grid is shown meanwhile. Drag
+    /// its entrance cell), green when the placement check passes (STEP 093: cells, entrance, road, others' ways, money — checked again when
+    /// the money changes), red otherwise with the reason; the coloured grid is shown meanwhile. Drag
     /// the box with a finger to move it cell by cell (dragging elsewhere still moves the map), tap empty ground to bring it there, and
     /// use Rotate (90°), Cancel and Build — Build stays locked until STEP 094. Selection rests while previewing; game time keeps running.
     /// (건설 미리보기: 반투명 상자, 초록/빨강, 끌기·누르기로 칸 이동, 회전·취소, 짓기는 STEP 094까지 잠김)
@@ -58,6 +60,7 @@ namespace GoldMineFrontier.UI
         private bool _dragging;
         private Vector3 _grabOffset;
         private float _beganAt = float.NegativeInfinity;
+        private long _balance;
 
         /// <summary>The building being previewed, or null.</summary>
         public BuildPreview Preview { get; private set; }
@@ -137,7 +140,8 @@ namespace GoldMineFrontier.UI
                 QuarterViewMath.TryRayToGround(cam.ScreenPointToRay(new Vector2(Screen.width / 2f, Screen.height / 2f)), 0f, out start);
             }
             Vector2Int size = card.FootprintCells;
-            Preview = new BuildPreview(grid, card, BuildingFootprint.OriginCellAt(new Vector2(start.x, start.z), size));
+            Preview = new BuildPreview(ConstructionSystem.Current.CheckPlacement, card, BuildingFootprint.OriginCellAt(new Vector2(start.x, start.z), size));
+            _balance = Balance;
             Preview.MoveTo(ClampInside(grid, Preview.OriginCell, Preview.Size));
 
             CreateVisual();
@@ -205,6 +209,10 @@ namespace GoldMineFrontier.UI
 
         private void LateUpdate()
         {
+            if (Preview != null && Balance != _balance)
+            {
+                RefreshCheck(); // money came in or went out: the money rule may change the colour
+            }
             GameInput input = GameInput.Current;
             if (Preview == null || input == null)
             {
@@ -250,6 +258,20 @@ namespace GoldMineFrontier.UI
             }
             MoveCenterTo(ground + _grabOffset);
         }
+
+        /// <summary>Checks the preview again where it is (after the money or the mine changed; public for tests).</summary>
+        public void RefreshCheck()
+        {
+            if (Preview == null)
+            {
+                return;
+            }
+            _balance = Balance;
+            Preview.Refresh();
+            UpdateVisual();
+        }
+
+        private static long Balance => EconomySystem.Current != null && EconomySystem.Current.Wallet != null ? EconomySystem.Current.Wallet.Balance : 0;
 
         /// <summary>Lets go of the current drag (the next Drag starts a new grab; public for tests).</summary>
         public void ReleaseDrag() => _dragging = false;

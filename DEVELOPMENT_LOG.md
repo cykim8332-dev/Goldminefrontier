@@ -1111,3 +1111,19 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 562/562 / PlayMode 전체 193/193(Explicit 6개 건너뜀) / 실기기 확인: 통과.
 - Git: 완료 기록 커밋(`git log --grep "STEP 092"`), GitHub push
 - 다음 작업: STEP 093 건설 가능 여부 검증
+
+## STEP 093 — 건설 가능 여부 검증 (TEST_PENDING)
+- 날짜: 2026-12-13
+- 개발자 결정: 입구에서 도로까지 빈 땅으로 이어져야 함 / 미리보기에서 빨강 + 이유(돈은 부족액까지) / 건물끼리 붙여도 됨, 입구 앞만 비움. 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: STEP 092 미리보기는 "칸이 비었는지"만 봤음. 입구가 막히거나 도로와 끊기거나 다른 건물의 길을 막아도, 돈이 모자라도 초록이었음. 짓기(STEP 094)가 쓸 공통 검사가 없었음
+- 변경 내용:
+  - Construction: 설치 검사를 한 곳으로 — ConstructionSystem.CheckPlacement(카드, 칸, 방향) → PlacementRules.Check. 순서: 광산 밖 → 칸이 차 있음 → 입구 앞 막힘 → 입구에서 도로까지 길 없음 → 다른 건물이 원래 있던 길을 잃음 → 돈 부족(부족액). 첫 번째로 어긴 이유 하나를 PlacementCheck로 돌려줌(아무것도 바꾸지 않음). RoadAccess.ReachesRoad(상하좌우로 빈칸·도로·주차장·적재 자리·작업 자리·테스트 공간을 지나 도로 칸에 닿는지). PlacementResult 이유 목록
+  - BuildPreview: 검사기(Checker)를 받아 움직이거나 돌릴 때마다 Check 갱신. 미리보기는 돈이 바뀌면 다시 검사
+  - UI: 상태 글에 이유 — "can be placed here" / "outside the mine" / "a building is in the way" 등 / "the entrance is blocked" / "no way to the road" / "blocks the way to <건물>" / "not enough money ($X more)"
+  - 테스트(새): PlacementRulesTests 6개(EditMode), PlacementSceneTests 2개(PlayMode)
+  - 문서: GAME_DESIGN(설치 조건), PROJECT_STRUCTURE(새 클래스·테스트), DEVELOPMENT_RULES 33(새 건물 설치는 이 검사로만, 짓기는 돈을 빼기 직전 다시 검사)
+- 장면 확인: 시작 건물 6동 모두 입구에서 도로로 이어짐. 남서쪽 빈 땅은 6종 모두 설치 가능
+- 테스트 결과: 컴파일 오류 0 / EditMode 568/568 통과 / PlayMode 전체 195/195 통과(Explicit 비교표 6개 건너뜀) / 실기기(Galaxy A52s, step093_dev.apk): 빈 땅 초록 "can be placed here", 금 창고 입구 앞 빨강 "blocks the way to Basic Gold Vault", 광석 저장소 위 "a building is in the way", 벽 밖 "outside the mine", 상점에서 굴착기·트럭을 사 $3,000이 된 뒤 같은 빈 땅에서 빨강 "not enough money ($1,000 more)", 취소 후 돈 그대로, 오류 0 — 통과. "the entrance is blocked"는 폰에서 위치를 맞추지 못해 PlayMode 테스트(금 창고 위 초소)로만 확인
+- 참고: 상점 창이 열려 있을 때 개발용 Grid 버튼이 창 아래로 비쳐 보임(개발 빌드 전용, 기능 영향 없음) — 다음 건설 단계에서 숨김 목록에 넣을지 검토
+- 커밋: STEP 093 커밋(`git log --grep "STEP 093"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 094 건설 거래 및 시설 등록

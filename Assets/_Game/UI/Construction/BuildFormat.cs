@@ -19,11 +19,24 @@ namespace GoldMineFrontier.UI
         /// <summary>One line under the preview: green "can be placed" or what is in the way.</summary>
         public static string StatusText(BuildPreview preview)
         {
-            if (preview.CanPlace)
+            return preview.Card.DisplayName + ": " + ReasonText(preview.Check);
+        }
+
+        /// <summary>The placement check in words (STEP 093).</summary>
+        public static string ReasonText(PlacementCheck check)
+        {
+            switch (check.Result)
             {
-                return preview.Card.DisplayName + ": can be placed here";
+                case PlacementResult.Ok: return "can be placed here";
+                case PlacementResult.OutOfBounds:
+                case PlacementResult.Blocked: return BlockerText(check.Blocker.Use);
+                case PlacementResult.EntranceBlocked: return "the entrance is blocked";
+                case PlacementResult.NoRoadAccess: return "no way to the road";
+                case PlacementResult.BlocksEntrance:
+                    return "blocks the way to " + (check.BlockedBuilding != null ? check.BlockedBuilding.Card.DisplayName : "a building");
+                case PlacementResult.NotEnoughMoney: return "not enough money (" + Money.Format(check.Shortfall) + " more)";
+                default: return "cannot be placed now";
             }
-            return preview.Card.DisplayName + ": " + BlockerText(preview.Blocker.Use);
         }
 
         public static string BlockerText(CellUse use)

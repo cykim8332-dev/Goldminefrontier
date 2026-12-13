@@ -59,6 +59,21 @@ namespace GoldMineFrontier.Construction
         /// <summary>The hidden build grid with what takes up each cell (STEP 091; null before start).</summary>
         public BuildGrid Grid { get; private set; }
 
+        /// <summary>
+        /// The one placement check (STEP 093): may this card be placed with its lower-left cell at <paramref name="origin"/> facing
+        /// <paramref name="rotation"/> now? Every rule of <see cref="PlacementRules.Check"/> against the grid, the buildings and the money.
+        /// The building preview shows it and building (STEP 094) must pass it. Changes nothing.
+        /// </summary>
+        public PlacementCheck CheckPlacement(BuildingDefinition card, Vector2Int origin, BuildingRotation rotation)
+        {
+            if (Grid == null || Buildings == null || card == null)
+            {
+                return new PlacementCheck(PlacementResult.NotReady);
+            }
+            long balance = EconomySystem.Current != null && EconomySystem.Current.Wallet != null ? EconomySystem.Current.Wallet.Balance : 0;
+            return PlacementRules.Check(Grid, Buildings.Buildings, card, origin, rotation, balance);
+        }
+
         /// <summary>The known building cards by definition id.</summary>
         public IReadOnlyDictionary<string, BuildingDefinition> Cards => _cardsById;
 

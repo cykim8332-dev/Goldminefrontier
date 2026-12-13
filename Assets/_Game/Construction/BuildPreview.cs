@@ -6,23 +6,45 @@ using UnityEngine;
 namespace GoldMineFrontier.Construction
 {
     /// <summary>
-    /// A building being placed but not built yet (STEP 092): its card, lower-left cell and facing, kept on the build grid. It only tells
-    /// whether its cells are free and inside the mine (developer decision: the grid alone decides green / red now; money, roads and
-    /// access are checked in STEP 093). Nothing in the game changes until it is built (STEP 094).
-    /// (건설 미리보기: 카드·칸·방향, 격자 칸이 모두 비어 있고 광산 안이면 설치 가능)
+    /// A building being placed but not built yet (STEP 092): its card, lower-left cell and facing, kept on the build grid. After every
+    /// move or turn it asks its checker whether it can be placed (STEP 093: in game every placement rule — cells, entrance, road
+    /// access, other buildings' ways, money). Nothing in the game changes until it is built (STEP 094).
+    /// (건설 미리보기: 카드·칸·방향, 움직일 때마다 설치 검사)
     /// </summary>
     public sealed class BuildPreview
     {
-        private readonly BuildGrid _grid;
+        /// <summary>Answers the placement check for a card, lower-left cell and facing.</summary>
+        public delegate PlacementCheck Checker(BuildingDefinition card, Vector2Int origin, BuildingRotation rotation);
+
+        private readonly Checker _check;
         private List<Vector2Int> _cells = new List<Vector2Int>();
 
+        /// <summary>A preview checked by the grid cells only (inside the mine, every cell free — STEP 092).</summary>
         public BuildPreview(BuildGrid grid, BuildingDefinition card, Vector2Int originCell, BuildingRotation rotation = BuildingRotation.Deg0)
+            : this(CellsOnly(grid), card, originCell, rotation)
         {
-            _grid = grid ?? throw new ArgumentNullException(nameof(grid));
+        }
+
+        /// <summary>A preview checked by the given checker (in game: every placement rule, <see cref="ConstructionSystem.CheckPlacement"/>).</summary>
+        public BuildPreview(Checker check, BuildingDefinition card, Vector2Int originCell, BuildingRotation rotation = BuildingRotation.Deg0)
+        {
+            _check = check ?? throw new ArgumentNullException(nameof(check));
             Card = card != null ? card : throw new ArgumentNullException(nameof(card));
             Rotation = rotation;
             MoveTo(originCell);
         }
+
+        private static Checker CellsOnly(BuildGrid grid)
+        {
+            if (grid == null)
+            {
+                throw new ArgumentNullException(nameof(grid));
+            }
+            return (card, origin, rotation) => PlacementRules.CheckCells(grid, card, origin, rotation);
+        }
+
+        /// <summary>The last answer of the placement check (STEP 093).</summary>
+        public PlacementCheck Check { get; private set; }
 
         /// <summary>The building card being placed.</summary>
         public BuildingDefinition Card { get; }
@@ -42,14 +64,14 @@ namespace GoldMineFrontier.Construction
         /// <summary>The cells the building would take.</summary>
         public IReadOnlyList<Vector2Int> Cells => _cells;
 
-        /// <summary>True when every cell is inside the mine and free.</summary>
-        public bool CanPlace { get; private set; }
+        /// <summary>True when the placement check passes.</summary>
+        public bool CanPlace => Check.IsOk;
 
-        /// <summary>What blocks the first blocked cell (OutOfBounds outside the mine); Free when it can be placed.</summary>
-        public CellOccupant Blocker { get; private set; }
+        /// <summary>What takes the cell the check is about (OutOfBounds outside the mine); Free when not about a cell.</summary>
+        public CellOccupant Blocker => Check.Blocker;
 
-        /// <summary>The first blocked cell (meaningless when it can be placed).</summary>
-        public Vector2Int BlockedCell { get; private set; }
+        /// <summary>The cell the check is about (meaningless when it can be placed).</summary>
+        public Vector2Int BlockedCell => Check.Cell;
 
         /// <summary>World position (x, 0, z) of the building's centre.</summary>
         public Vector3 WorldCenter
@@ -85,21 +107,9 @@ namespace GoldMineFrontier.Construction
         public void Refresh()
         {
             _cells = BuildGrid.FootprintCells(OriginCell, Card.FootprintCells, Rotation);
-            if (_grid.FirstTaken(_cells, out Vector2Int cell, out CellOccupant what))
-            {
-                CanPlace = false;
-                BlockedCell = cell;
-                Blocker = what;
-            }
-            else
-            {
-                CanPlace = true;
-                BlockedCell = OriginCell;
-                Blocker = CellOccupant.Free;
-            }
+            Check = _check(Card, OriginCell, Rotation);
         }
 
-        public override string ToString() => Card.DisplayName + " at " + OriginCell + ", " + (int)Rotation * 90 + "°: "
-            + (CanPlace ? "can be placed" : "blocked by " + Blocker + " at " + BlockedCell);
+        public override string ToString() => Card.DisplayName + " at " + OriginCell + ", " + (int)Rotation * 90 + "°: " + Check;
     }
 }
