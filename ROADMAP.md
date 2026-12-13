@@ -4,8 +4,8 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 ## 현재 위치
-- 마지막 완료: STEP 091 (2026-12-13)
-- 진행 중: STEP 092 건설 미리보기 (TEST_PENDING — 개발자 확인 대기)
+- 마지막 완료: STEP 092 (2026-12-13)
+- 진행 중: 없음 (STEP 093 질문·계획 단계)
 - 다음 예정: STEP 093 건설 가능 여부 검증
 
 ## 승인된 계획 변경 기록
@@ -185,7 +185,7 @@
 |---|---|---|---|
 | 090 | 건물 설정 및 런타임 데이터 | COMPLETED | 2026-12-13 |
 | 091 | 숨겨진 건설 그리드 | COMPLETED | 2026-12-13 |
-| 092 | 건설 미리보기 | TEST_PENDING | 2026-12-13 |
+| 092 | 건설 미리보기 | COMPLETED | 2026-12-13 |
 | 093 | 건설 가능 여부 검증 | NOT_STARTED |  |
 | 094 | 건설 거래 및 시설 등록 | NOT_STARTED |  |
 | 095 | 도로 및 동적 이동 경로 | NOT_STARTED |  |

@@ -1104,3 +1104,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 562/562 통과 / PlayMode 전체 193/193 통과(Explicit 비교표 6개 건너뜀) / 실기기(Galaxy A52s, step092_dev.apk): Build → 카드 6장 화면, Place → 화면 가운데 광석 저장소 위에 빨간 상자 "a building is in the way", 빈 땅 누르기 → 초록 "can be placed here", Rotate → 3×4로 돌고 입구 표시 이동, 상자 끌기 → 지도는 그대로 상자만 이동(벽 밖이면 빨강 "outside the mine"), 다른 곳 끌기 → 지도 이동, Cancel → 상자·격자 사라지고 버튼 복귀, 돈 $10,000 그대로, 오류 0 — 통과
 - 커밋: STEP 092 커밋(`git log --grep "STEP 092"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 093 건설 가능 여부 검증
+
+## STEP 092 — 건설 미리보기 (COMPLETED)
+- 날짜: 2026-12-13
+개발자 확인 "확인완료": 실기기 화면 5장(카드 목록, 건물 위 빨강, 빈 땅 초록·회전, 벽 밖으로 끌기 빨강, 취소 후 원래 화면)과 테스트 결과를 보고 확인.
+테스트: EditMode 562/562 / PlayMode 전체 193/193(Explicit 6개 건너뜀) / 실기기 확인: 통과.
+- Git: 완료 기록 커밋(`git log --grep "STEP 092"`), GitHub push
+- 다음 작업: STEP 093 건설 가능 여부 검증
