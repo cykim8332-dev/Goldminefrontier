@@ -1082,3 +1082,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 555/555 통과 / PlayMode 전체 191/191 통과(Explicit 비교표 6개 건너뜀) / 실기기(Galaxy A52s, step091_dev.apk): 시작 로그 격자 개수 에디터와 같음, Grid 누르면 칸이 색으로 보이고 다시 누르면 사라짐, 오류 0 — 통과. 빌드 경고 979개는 이미 설치된 Unity AI Inference 패키지 셰이더 경고(무관)
 - 커밋: STEP 091 커밋(`git log --grep "STEP 091"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 092 건설 미리보기
+
+## STEP 091 — 숨겨진 건설 그리드 (COMPLETED)
+- 날짜: 2026-12-13
+개발자 확인 "확인완료": 실기기 화면(Grid 켬 — 칸이 종류별 색으로 표시, Grid 끔 — 사라짐)과 시작 로그("Build grid 30x30 cells … Free 637, Building 45, …")·테스트 결과를 보고 확인.
+테스트: EditMode 555/555 / PlayMode 전체 191/191(Explicit 6개 건너뜀) / 실기기 확인: 통과.
+- Git: 완료 기록 커밋(`git log --grep "STEP 091"`), GitHub push
+- 다음 작업: STEP 092 건설 미리보기
