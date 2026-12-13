@@ -40,6 +40,9 @@ namespace GoldMineFrontier.Logistics
         public string DisplayName => _displayName;
         public float QueueSpacing => _queueSpacing;
 
+        /// <summary>Size of the ground mark: width x length, metres (STEP 091: the cells it covers are taken on the build grid).</summary>
+        public Vector2 MarkSize => _markSize;
+
         /// <summary>The ground mark laid at play time (for tests), or null.</summary>
         public Transform Mark => _mark;
 

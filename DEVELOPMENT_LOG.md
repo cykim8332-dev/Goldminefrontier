@@ -1066,3 +1066,19 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 550/550 / PlayMode 전체 188/188(Explicit 6개 건너뜀) / 실기기 확인: 통과.
 - Git: 완료 기록 커밋(`git log --grep "STEP 090"`), GitHub push
 - 다음 작업: STEP 091 숨겨진 건설 그리드
+
+## STEP 091 — 숨겨진 건설 그리드 (TEST_PENDING)
+- 날짜: 2026-12-13
+- 개발자 결정: 광산 전체 30×30칸 / 이미 있는 것 전부 종류와 함께 표시 / 개발용 격자 보기 + 폰 사진으로 확인
+- 사전 분석: 건물 칸 계산(BuildingFootprint, 칸 2 m·세계 0,0 기준)은 STEP 090에 있었지만 격자의 경계와 "어느 칸을 무엇이 차지하는지" 기록이 없었음. 광맥·작업 자리·적재/하역 자리·주차장·트럭 도로·테스트 공간은 장면 물체로만 존재
+- 변경 내용:
+  - Construction(새 코드): BuildGrid(30×30칸, 칸 -15~14 — 좌표 변환·안/밖·회전 점유 칸·점유 표시(먼저 표시한 주인 유지)·막는 칸 찾기·돌린 사각형 아래 칸·종류별 개수), CellUse(빈칸·건물·광맥·작업 자리·도로·주차장·적재/하역·테스트 공간·밖), CellOccupant(종류 + 주인 ID)
+  - ConstructionSystem: 시작 때 격자를 만들고 순서대로 표시(건물 → 광맥 바위 → 광맥 작업 자리 → 적재·하역 → 주차장 → 도로 폭 4 m → 테스트 공간), 장면을 다시 불러오면 다시 계산. 로그 "Build grid 30x30 cells … Free 637, Building 45, Vein 36, VeinWork 29, Road 34, Parking 63, TransportSpot 27, TestSpace 29". Logistics/TransportSpot에 MarkSize 공개
+  - UI(새): GridOverlay + HUD 아래 "Grid" 버튼(Stats 옆, 개발용 빌드와 에디터에서만) — 누르면 땅 위에 칸을 반투명 색으로(건물 빨강·광맥 갈색·작업 자리 주황·도로 회색·주차장 파랑·적재/하역 초록·테스트 공간 보라), 다시 누르면 숨김. 재질 M_Debug_GridOverlay
+  - 테스트(새): BuildGridTests 5개(EditMode), BuildGridSceneTests 3개(PlayMode)
+  - 문서: GAME_DESIGN(숨겨진 건설 격자), PROJECT_STRUCTURE(BuildGrid 등·GridOverlay·테스트)
+- 작업 중 고친 것: (1) 광맥 물체의 ID는 Start에서야 정해져 격자의 광맥 칸 주인이 비어 있었음 → 광맥 사이트 키로 직접 찾음 (2) 장면을 다시 불러오면 남아 있는 건설 시스템이 옛 장면을 기준으로 함 → 장면이 불리면 격자 다시 계산(테스트 공간도 새 물체로) (3) 격자 보기의 누름 판정 충돌체를 그 프레임 끝이 아니라 바로 제거
+- 참고: 주차장 일부가 테스트 공간과 겹침 — 먼저 표시한 주차장이 칸을 가짐. 개발용 Grid 버튼은 다른 창이 열릴 때 숨김 목록에 넣지 않음(창을 닫을 때 버튼을 다시 켜서 정식 빌드에도 보이게 되므로)
+- 테스트 결과: 컴파일 오류 0 / EditMode 555/555 통과 / PlayMode 전체 191/191 통과(Explicit 비교표 6개 건너뜀) / 실기기(Galaxy A52s, step091_dev.apk): 시작 로그 격자 개수 에디터와 같음, Grid 누르면 칸이 색으로 보이고 다시 누르면 사라짐, 오류 0 — 통과. 빌드 경고 979개는 이미 설치된 Unity AI Inference 패키지 셰이더 경고(무관)
+- 커밋: STEP 091 커밋(`git log --grep "STEP 091"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 092 건설 미리보기

@@ -3,7 +3,11 @@ using System.Collections.Generic;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Data;
 using GoldMineFrontier.Economy;
+using GoldMineFrontier.Logistics;
+using GoldMineFrontier.Mining;
+using GoldMineFrontier.Vehicles;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace GoldMineFrontier.Construction
 {
@@ -24,14 +28,35 @@ namespace GoldMineFrontier.Construction
         [Tooltip("Every building card the game knows (for loading saves and, later, the build menu). Cards of placed buildings are added by themselves.")]
         [SerializeField] private List<BuildingDefinition> _cards = new List<BuildingDefinition>();
 
+        [Header("Build grid (STEP 091)")]
+        [Tooltip("Side of the square mine inside the boundary, metres (60 = 30 × 30 cells).")]
+        [Min(2f)] [SerializeField] private float _mapSizeMeters = 60f;
+
+        [Tooltip("The test space ground area (its cells are taken). Empty = none.")]
+        [SerializeField] private Renderer _testSpace;
+
+        [Tooltip("Room kept around a vein's work spots and ore drop point, metres (square).")]
+        [Min(0.5f)] [SerializeField] private float _workSpotSize = 2f;
+
+        [Tooltip("Room kept for an excavator at a vein's excavator spot, metres (square).")]
+        [Min(1f)] [SerializeField] private float _excavatorSpotSize = 5f;
+
+        [Tooltip("Room kept for a machine at a parking spot: width x length, metres.")]
+        [SerializeField] private Vector2 _parkingSize = new Vector2(3f, 7f);
+
         private readonly Dictionary<string, BuildingDefinition> _cardsById = new Dictionary<string, BuildingDefinition>();
         private readonly List<PlacedBuilding> _placed = new List<PlacedBuilding>();
+        private bool _hadTestSpace;
+        private string _testSpaceName = "TestSpace";
 
         /// <summary>The running construction system, or null before start / after shutdown.</summary>
         public static ConstructionSystem Current { get; private set; }
 
         /// <summary>The buildings in the mine (null before start).</summary>
         public BuildingRegistry Buildings { get; private set; }
+
+        /// <summary>The hidden build grid with what takes up each cell (STEP 091; null before start).</summary>
+        public BuildGrid Grid { get; private set; }
 
         /// <summary>The known building cards by definition id.</summary>
         public IReadOnlyDictionary<string, BuildingDefinition> Cards => _cardsById;
@@ -102,10 +127,17 @@ namespace GoldMineFrontier.Construction
             Current = this;
             GameLog.Info(LogCategory, Buildings.Count + " buildings registered (" + string.Join(", ", names) + "); building costs $"
                 + (costs != null ? costs.CostPerDay : 0) + " a day.", this);
+            Grid = BuildGrid.Centered(_mapSizeMeters);
+            RebuildGrid();
+            GameLog.Info(LogCategory, "Build grid " + Grid.Size.x + "x" + Grid.Size.y + " cells (" + Grid.MinCell + " to " + Grid.MaxCell + "): "
+                + DescribeGrid() + ".", this);
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         public void Shutdown()
         {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
             BuildingCostSource costs = InventorySystem.Current != null ? InventorySystem.Current.BuildingCosts : null;
             if (costs != null)
             {
@@ -116,8 +148,135 @@ namespace GoldMineFrontier.Construction
                 Current = null;
             }
             Buildings = null;
+            Grid = null;
             _placed.Clear();
         }
+
+        /// <summary>
+        /// Marks again what takes up the grid (STEP 091, developer decision: everything in the mine, with its kind), first come first kept:
+        /// buildings (from the list) → vein rocks → vein work room (miner spots, ore drop point, excavator spot) → loading / unloading
+        /// spots → parking spots → the truck road (4 m along the route) → the test space.
+        /// </summary>
+        public void RebuildGrid()
+        {
+            if (Grid == null)
+            {
+                return;
+            }
+            Grid.Clear();
+            if (Buildings != null)
+            {
+                foreach (BuildingState b in Buildings.Buildings)
+                {
+                    Grid.Mark(BuildGrid.FootprintCells(b.Cell, b.Card.FootprintCells, b.Rotation), CellUse.Building, b.Id);
+                }
+            }
+            var veins = new List<OreVeinView>(FindObjectsByType<OreVeinView>(FindObjectsInactive.Exclude, FindObjectsSortMode.None));
+            veins.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            foreach (OreVeinView vein in veins)
+            {
+                Transform rock = vein.transform.Find("Rock");
+                Renderer body = rock != null ? rock.GetComponent<Renderer>() : null;
+                if (body != null)
+                {
+                    Bounds bounds = body.bounds;
+                    Grid.MarkRectangle(Flat(bounds.center), new Vector2(bounds.size.x, bounds.size.z), 0f, CellUse.Vein, VeinIdOf(vein));
+                }
+            }
+            foreach (OreVeinView vein in veins)
+            {
+                GameId owner = VeinIdOf(vein);
+                var square = new Vector2(_workSpotSize, _workSpotSize);
+                foreach (Transform spot in vein.WorkSpots)
+                {
+                    Grid.MarkRectangle(Flat(spot.position), square, 0f, CellUse.VeinWork, owner);
+                }
+                if (vein.OreDropPoint != null)
+                {
+                    Grid.MarkRectangle(Flat(vein.OreDropPoint.position), square, 0f, CellUse.VeinWork, owner);
+                }
+                if (vein.EquipmentSpot != null)
+                {
+                    Grid.MarkRectangle(Flat(vein.EquipmentSpot.position), new Vector2(_excavatorSpotSize, _excavatorSpotSize), 0f, CellUse.VeinWork, owner);
+                }
+            }
+            foreach (TransportSpot spot in FindObjectsByType<TransportSpot>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                Grid.MarkRectangle(Flat(spot.transform.position), spot.MarkSize, spot.transform.eulerAngles.y, CellUse.TransportSpot, GameId.None);
+            }
+            EquipmentPurchase purchase = VehicleSystem.Current != null ? VehicleSystem.Current.Purchase : null;
+            if (purchase != null)
+            {
+                foreach (ParkingSpot parking in purchase.Spots)
+                {
+                    Grid.MarkRectangle(new Vector2(parking.X, parking.Z), _parkingSize, parking.Heading, CellUse.Parking, GameId.None);
+                }
+            }
+            TruckRoute route = FindAnyObjectByType<TruckRoute>();
+            if (route != null)
+            {
+                for (int i = 0; i + 1 < route.Count; i++)
+                {
+                    Vector2 a = Flat(route.PointAt(i));
+                    Vector2 b = Flat(route.PointAt(i + 1));
+                    Vector2 along = b - a;
+                    if (along.magnitude < 0.01f)
+                    {
+                        continue;
+                    }
+                    float yaw = Mathf.Atan2(along.x, along.y) * Mathf.Rad2Deg; // as the road piece: its length runs along the leg
+                    Grid.MarkRectangle((a + b) / 2f, new Vector2(TruckRoute.RoadWidth, along.magnitude + TruckRoute.RoadWidth), yaw, CellUse.Road, GameId.None);
+                }
+            }
+            if (_testSpace == null && _hadTestSpace)
+            {
+                // The scene was loaded again: the set object is gone with the old scene, so take the new one with the same name.
+                GameObject again = GameObject.Find(_testSpaceName);
+                _testSpace = again != null ? again.GetComponent<Renderer>() : null;
+            }
+            if (_testSpace != null)
+            {
+                _hadTestSpace = true;
+                _testSpaceName = _testSpace.name;
+                Bounds space = _testSpace.bounds;
+                Grid.MarkRectangle(Flat(space.center), new Vector2(space.size.x, space.size.z), 0f, CellUse.TestSpace, GameId.None);
+            }
+        }
+
+        /// <summary>The vein id of a vein object, looked up by its site (its own id is only set in its Start, after the grid).</summary>
+        private static GameId VeinIdOf(OreVeinView vein)
+        {
+            MiningSystem mining = MiningSystem.Current;
+            return mining != null && mining.Veins != null ? mining.Veins.FindBySite(vein.SiteKey) : GameId.None;
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (Grid != null)
+            {
+                RebuildGrid(); // the persistent system sees the new scene's veins, spots, road and test space
+            }
+        }
+
+        /// <summary>Cells per kind, e.g. "building 54, vein 30, …, free 600".</summary>
+        public string DescribeGrid()
+        {
+            if (Grid == null)
+            {
+                return "no grid";
+            }
+            var parts = new List<string>();
+            foreach (CellUse use in (CellUse[])Enum.GetValues(typeof(CellUse)))
+            {
+                if (use != CellUse.OutOfBounds)
+                {
+                    parts.Add(use + " " + Grid.CountOf(use));
+                }
+            }
+            return string.Join(", ", parts);
+        }
+
+        private static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
 
         /// <summary>The placed building object of a building id, or null.</summary>
         public PlacedBuilding FindPlaced(GameId id)
