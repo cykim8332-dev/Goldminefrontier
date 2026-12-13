@@ -1059,3 +1059,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 550/550 통과 / PlayMode 전체 188/188 통과(Explicit 비교표 6개 건너뜀) / 에디터 플레이: "[Construction] 6 buildings registered (… ) building costs $65 a day", 오류 0 / 실기기(Galaxy A52s, step090_dev.apk): 시작 로그 같은 내용, 첫 자정 "[Economy] Day 1 costs: paid $65 (equipment $0, buildings $65, power $0)"·화면 알림 "Daily costs: -$65 (equipment $0, buildings $65, power $0)"·돈 $10,000 → $9,935, 쇄석기를 누르면 "Selected Building … (Building#1)"과 쇄석기 창 정상 — 통과. 빌드 경고 973개는 이미 설치된 Unity AI Inference 패키지 셰이더 경고(이번 변경과 무관)
 - 커밋: STEP 090 커밋(`git log --grep "STEP 090"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 091 숨겨진 건설 그리드
+
+## STEP 090 — 건물 설정 및 런타임 데이터 (COMPLETED)
+- 날짜: 2026-12-13
+개발자 확인 "확인완료": 실기기 화면(첫 자정 "Daily costs: -$65 (equipment $0, buildings $65, power $0)", 돈 $10,000 → $9,935)과 시작 로그("6 buildings registered … building costs $65 a day")·테스트 결과를 보고 확인.
+테스트: EditMode 550/550 / PlayMode 전체 188/188(Explicit 6개 건너뜀) / 실기기 확인: 통과.
+- Git: 완료 기록 커밋(`git log --grep "STEP 090"`), GitHub push
+- 다음 작업: STEP 091 숨겨진 건설 그리드
