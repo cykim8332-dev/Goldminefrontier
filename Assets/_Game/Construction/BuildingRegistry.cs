@@ -8,7 +8,7 @@ namespace GoldMineFrontier.Construction
 {
     /// <summary>
     /// The list of buildings standing in the mine (STEP 090, developer decision: the card's fixed values and each building's current
-    /// state are kept apart). The only place that adds buildings or changes their position, facing or level; the cards are never
+    /// state are kept apart). The only place that adds or removes buildings or changes their position, facing or level; the cards are never
     /// changed. Saved as "construction.buildings" (id, card id, cell, facing, level, storage). A new game goes back to the list
     /// remembered by <see cref="RememberAsNewGame"/> (the scene's starting buildings). Overlaps and the grid are checked from STEP 091–093.
     /// (설치된 건물 목록: 추가·조회·저장·새 게임 복원. 카드 값은 바꾸지 않음)
@@ -121,6 +121,49 @@ namespace GoldMineFrontier.Construction
             _byId.Remove(id);
             _buildings.Remove(building);
             return BuildingResult.Success;
+        }
+
+        /// <summary>
+        /// Puts a building somewhere else (STEP 096 move): its lower-left cell and facing. The grid and the rules are checked by the
+        /// caller (<see cref="BuildingChanges"/>). Refused requests change nothing.
+        /// </summary>
+        public BuildingResult TryMove(GameId id, Vector2Int cell, BuildingRotation rotation)
+        {
+            if (!_byId.TryGetValue(id, out BuildingState building))
+            {
+                return BuildingResult.NotFound;
+            }
+            if (rotation < BuildingRotation.Deg0 || rotation > BuildingRotation.Deg270)
+            {
+                return BuildingResult.InvalidRotation;
+            }
+            if (Math.Abs(cell.x) > MaxCellDistance || Math.Abs(cell.y) > MaxCellDistance)
+            {
+                return BuildingResult.InvalidCell;
+            }
+            building.Cell = cell;
+            building.Rotation = rotation;
+            return BuildingResult.Success;
+        }
+
+        /// <summary>
+        /// True for a building the mine starts with (on the new-game list, STEP 096, developer decision: only buildings built in the game
+        /// may be moved or demolished).
+        /// </summary>
+        public bool IsStarting(GameId id)
+        {
+            if (id.Kind != EntityKind.Building)
+            {
+                return false;
+            }
+            foreach (BuildingSaveEntry entry in _newGame.buildings)
+            {
+                if (entry != null && entry.id == id.Value)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>The current list becomes what a new game starts with (called once the scene's buildings are added).</summary>

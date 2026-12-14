@@ -185,6 +185,25 @@ namespace GoldMineFrontier.Construction
             return n;
         }
 
+        /// <summary>Frees every cell taken by <paramref name="owner"/> as <paramref name="use"/> (STEP 096: a building moved or demolished). Returns how many.</summary>
+        public int Unmark(GameId owner, CellUse use)
+        {
+            if (!owner.IsValid)
+            {
+                return 0;
+            }
+            int freed = 0;
+            for (int i = 0; i < _cells.Length; i++)
+            {
+                if (_cells[i].Owner == owner && _cells[i].Use == use)
+                {
+                    _cells[i] = CellOccupant.Free;
+                    freed++;
+                }
+            }
+            return freed;
+        }
+
         /// <summary>Frees every cell (before marking the mine again).</summary>
         public void Clear() => Array.Clear(_cells, 0, _cells.Length);
 

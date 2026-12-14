@@ -15,7 +15,8 @@ namespace GoldMineFrontier.UI
     /// the money changes), red otherwise with the reason; the coloured grid is shown meanwhile. Drag
     /// the box with a finger to move it cell by cell (dragging elsewhere still moves the map), tap empty ground to bring it there, and
     /// use Rotate (90°), Cancel and Build ("Build $4,000", only while green; STEP 094: builds through ConstructionSystem.TryBuild and
-    /// closes). Selection rests while previewing; game time keeps running.
+    /// closes). STEP 096: the same preview moves a built building (<see cref="BeginMove"/>, "Move here"). Selection rests while
+    /// previewing; game time keeps running.
     /// (건설 미리보기: 반투명 상자, 초록/빨강, 끌기·누르기로 칸 이동, 회전·취소·짓기 — 초록일 때만 짓기, 지으면 닫힘)
     /// </summary>
     [DisallowMultipleComponent]
@@ -144,7 +145,41 @@ namespace GoldMineFrontier.UI
             Preview = new BuildPreview(ConstructionSystem.Current.CheckPlacement, card, BuildingFootprint.OriginCellAt(new Vector2(start.x, start.z), size));
             _balance = Balance;
             Preview.MoveTo(ClampInside(grid, Preview.OriginCell, Preview.Size));
+            Open();
+            return true;
+        }
 
+        /// <summary>The building being moved, or None while previewing a new building or closed (STEP 096).</summary>
+        public GameId MovingId { get; private set; }
+
+        public bool IsMoving => Preview != null && MovingId.IsValid;
+
+        /// <summary>The answer of the last "Move here" press (STEP 096).</summary>
+        public BuildingChangeResult LastMoveResult { get; private set; } = BuildingChangeResult.NotReady;
+
+        /// <summary>
+        /// Starts moving a building (STEP 096, the building window's Move): the same preview, starting where the building stands, checked
+        /// with its own cells free and no money rule; the confirm button reads "Move here". False when it may not be moved.
+        /// </summary>
+        public bool BeginMove(GameId buildingId)
+        {
+            ConstructionSystem construction = ConstructionSystem.Current;
+            if (construction == null || construction.Buildings == null || construction.CanMove(buildingId) != BuildingChangeResult.Success
+                || !construction.Buildings.TryGet(buildingId, out BuildingState building))
+            {
+                return false;
+            }
+            End(false);
+            Preview = new BuildPreview((card, origin, rotation) => construction.CheckMove(buildingId, origin, rotation), building.Card,
+                building.Cell, building.Rotation);
+            MovingId = buildingId;
+            _balance = Balance;
+            Open();
+            return true;
+        }
+
+        private void Open()
+        {
             CreateVisual();
             GameInput input = GameInput.Current;
             _beganAt = Time.unscaledTime;
@@ -166,8 +201,7 @@ namespace GoldMineFrontier.UI
             }
             _dragging = false;
             UpdateVisual();
-            GameLog.Info(LogCategory, "Preview started: " + Preview + ".", this);
-            return true;
+            GameLog.Info(LogCategory, (MovingId.IsValid ? "Move preview started: " : "Preview started: ") + Preview + ".", this);
         }
 
         /// <summary>Turns the preview 90° (Rotate button).</summary>
@@ -187,7 +221,43 @@ namespace GoldMineFrontier.UI
         /// <summary>The answer of the last Build press (Success, or why nothing was built).</summary>
         public BuildResult LastBuildResult { get; private set; } = BuildResult.NotReady;
 
-        private void PressBuild() => Build();
+        private void PressBuild()
+        {
+            if (IsMoving)
+            {
+                ConfirmMove();
+            }
+            else
+            {
+                Build();
+            }
+        }
+
+        /// <summary>
+        /// Moves the building being moved to where the preview is ("Move here", STEP 096). Success closes the preview (the notice tells
+        /// it moved); anything else keeps it open and shows the reason again.
+        /// </summary>
+        public BuildingChangeResult ConfirmMove()
+        {
+            if (!IsMoving || ConstructionSystem.Current == null)
+            {
+                return LastMoveResult = BuildingChangeResult.NotReady;
+            }
+            GameId id = MovingId;
+            BuildingChangeResult result = ConstructionSystem.Current.TryMove(id, Preview.OriginCell, Preview.Rotation, out _);
+            LastMoveResult = result;
+            if (result == BuildingChangeResult.Success)
+            {
+                GameLog.Info(LogCategory, "Move preview ended: moved " + id + ".", this);
+                End(false);
+            }
+            else
+            {
+                GameLog.Info(LogCategory, "Move refused: " + id + " " + result + ".", this);
+                RefreshCheck();
+            }
+            return result;
+        }
 
         /// <summary>
         /// Builds the previewed building where it is (Build button, STEP 094). Success closes the preview (the notice tells what was
@@ -195,7 +265,7 @@ namespace GoldMineFrontier.UI
         /// </summary>
         public BuildResult Build()
         {
-            if (Preview == null || ConstructionSystem.Current == null)
+            if (Preview == null || IsMoving || ConstructionSystem.Current == null)
             {
                 return LastBuildResult = BuildResult.NotReady;
             }
@@ -325,6 +395,7 @@ namespace GoldMineFrontier.UI
                 GameLog.Info(LogCategory, "Preview cancelled: " + Preview.Card.DisplayName + ".", this);
             }
             Preview = null;
+            MovingId = GameId.None;
             _dragging = false;
             GameInput.Current?.ClearGrabTest(_grabTest);
             if (_selection != null)
@@ -419,7 +490,7 @@ namespace GoldMineFrontier.UI
                 TMP_Text label = _buildButton.GetComponentInChildren<TMP_Text>(true);
                 if (label != null)
                 {
-                    label.text = BuildFormat.BuildButtonText(Preview.Card);
+                    label.text = IsMoving ? BuildFormat.MoveButtonText : BuildFormat.BuildButtonText(Preview.Card);
                 }
             }
         }

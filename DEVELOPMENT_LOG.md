@@ -1179,3 +1179,18 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 앞 항목과 같음(EditMode 576/576, PlayMode 200/206 통과·6 건너뜀·실패 0, 실기기 통과)
 - 커밋: 193612e(구현), 이 기록 커밋
 - 다음 작업: STEP 096 건물 이동 및 철거 사전 분석·질문
+
+## STEP 096 — 건물 이동 및 철거 (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 새로 지은 건물만 옮기기·허물기(처음부터 있던 건물은 잠김, STEP 097에서 다시 판단) / 철거는 지은 값의 50% 환급 / 이동은 무료 / 건물을 누르면 작은 창. 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: 건물 목록에 TryRemove만 있고 이동·환급·칸 비우기는 없었음. 새 건물(STEP 094)은 저장소·일꾼이 없어 저장 자원·작업 중인 광부·차량 처리는 "안에 물건이 있으면 못 허묾" 검사로 대비만 함. 건물을 눌렀을 때 뜨는 창은 금 처리장·금고·쇄석기·연료 탱크에만 있었음
+- 변경 내용:
+  - Construction: BuildingChanges(이동·철거의 유일한 곳 — 이동: 자기 칸을 비운 채 설치 규칙 검사(돈 규칙 없음) → 옛 칸 비우기 → 목록 → 새 칸 → 모양 옮기기 → 알림, 모양 실패 시 원래대로 / 철거: 물건 있으면 거절 → 목록에서 빼기 → 칸 비우기 → 새 거래 번호로 50% 환급, 거절되면 원래대로 → 모양 끄고 지움 → 알림, 바쁨 표시로 중복 요청 거절), BuildingChangeResult, BuildingMovedEvent, BuildingDemolishedEvent, BuildingRegistry.TryMove/IsStarting(새 게임 목록으로 시작 건물 판단), BuildGrid.Unmark, ConstructionSystem.Changes/CanMove/CanDemolish/CheckMove/TryMove/TryDemolish(이동·철거 뒤에도 걷는 땅 다시 계산·도로 연결 확인)
+  - UI: BuildingInfoPanel(새 건물 창: 이름·가능 여부·운영비·Move·"Demolish +$2,000", 한 번 더 확인 "Demolish …? +$2,000 back" Demolish/Keep), BuildPreviewController.BeginMove/ConfirmMove(같은 미리보기로 이동, "Move here"), BuildNotice에 "Moved …"·"Demolished … (+$2,000)", BuildFormat 글자
+  - 장면 TestMine: HUD/SafeArea/BuildingPanel(금 처리장 창 복사), HUD에 BuildingInfoPanel(자기 창 목록: 금 처리장·금고·쇄석기·연료 탱크)
+  - 테스트(새): BuildingChangesTests 10개(EditMode), BuildingChangeSceneTests 3개(PlayMode)
+  - 문서: GAME_DESIGN(이동·철거), PROJECT_STRUCTURE, DEVELOPMENT_RULES 33(이동·철거는 TryMove·TryDemolish만, 자기 창 목록), KNOWN_ISSUES KI-030 갱신
+- 휴대폰에서 찾은 문제와 해결: 첫 빌드(step096_dev.apk)에서 연료 탱크를 누르면 연료 창과 새 건물 창이 겹침 → 연료 탱크를 자기 창 목록에 넣고 테스트에 4개 자기 창 확인 추가 → step096b_dev.apk에서 연료 창만 뜨는 것 확인
+- 테스트 결과: 컴파일 오류 0 / EditMode 586/586 통과 / PlayMode 전체 203/209 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s): 금 처리장 짓기 $10,000 → $6,000 → 눌러서 창(가능·"Demolish +$2,000") → Move → 서쪽 빈 땅 초록 "Move here" → 옮김($6,000 그대로, "Moved Basic Gold Plant") → Demolish → "Demolish Basic Gold Plant? +$2,000 back" → 허묾($8,000, "Demolished Basic Gold Plant (+$2,000)", 모양 사라짐) → 광석 저장소는 버튼 잠긴 창 "starting buildings can't be moved", 연료 탱크는 자기 창만. 로그 "Moved … from (-13, -13) to (-15, 4)", "Demolished … paid back $2000", 걷는 땅 다시 계산 27~28 ms, 오류 0 — 통과
+- 커밋: STEP 096 커밋(`git log --grep "STEP 096"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 097 시설 업그레이드 및 건설 통합 테스트

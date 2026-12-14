@@ -16,8 +16,8 @@ namespace GoldMineFrontier.Construction
     /// Keeps the <see cref="Buildings"/> list: at start every <see cref="PlacedBuilding"/> in the scene is added (in name order, so ids
     /// are the same every run) with a new Building id, linked to its inventory storage (the starting storage built from the same card)
     /// and remembered as the new-game list. From then on the daily building costs are the cards of the buildings on this list
-    /// (developer decision: gold plant $15 and guard post $5 join the $45 of the storages and the crusher). Grid, preview, building,
-    /// moving and upgrades follow in STEP 091–097.
+    /// (developer decision: gold plant $15 and guard post $5 join the $45 of the storages and the crusher). Grid, preview, building (094),
+    /// moving and demolishing (096) and upgrades follow in STEP 091–097.
     /// (건설 시스템: 장면의 건물을 목록에 등록·ID 발급·저장소 연결, 시설 운영비를 목록 기준으로)
     /// </summary>
     [DisallowMultipleComponent]
@@ -125,11 +125,17 @@ namespace GoldMineFrontier.Construction
             return Grid == null || Buildings == null ? new List<BuildingState>() : RoadAccess.CutOff(Grid, Buildings.Buildings);
         }
 
-        // After a build: the walkable map must change, and every building is checked for a way to the road.
-        private void OnBuilt(BuildingBuiltEvent e)
+        // After a build, move or demolish: the walkable map must change, and every building is checked for a way to the road.
+        private void OnBuilt(BuildingBuiltEvent e) => AfterChange("built " + e.DisplayName + " " + e.BuildingId);
+
+        private void OnMoved(BuildingMovedEvent e) => AfterChange("moved " + e.DisplayName + " " + e.BuildingId);
+
+        private void OnDemolished(BuildingDemolishedEvent e) => AfterChange("demolished " + e.DisplayName + " " + e.BuildingId);
+
+        private void AfterChange(string reason)
         {
             EventBus events = GameBootstrap.Instance != null ? GameBootstrap.Instance.Events : null;
-            events?.Publish(new WalkableAreaChangedEvent("built " + e.DisplayName + " " + e.BuildingId));
+            events?.Publish(new WalkableAreaChangedEvent(reason));
             List<BuildingState> cutOff = FindCutOff();
             if (cutOff.Count == 0)
             {
@@ -161,6 +167,34 @@ namespace GoldMineFrontier.Construction
             }
             return Construction.TryBuild(card, origin, rotation, out buildingId, out check);
         }
+
+        /// <summary>Moving and demolishing buildings (STEP 096; null before start or without a wallet).</summary>
+        public BuildingChanges Changes { get; private set; }
+
+        /// <summary>May this building be moved (STEP 096)? Only buildings built in the game. See <see cref="BuildingChanges.CanMove"/>.</summary>
+        public BuildingChangeResult CanMove(GameId id) => Changes != null ? Changes.CanMove(id) : BuildingChangeResult.NotReady;
+
+        /// <summary>May this building be demolished (STEP 096)? As <see cref="CanMove"/>, and nothing stored in it.</summary>
+        public BuildingChangeResult CanDemolish(GameId id) => Changes != null ? Changes.CanDemolish(id) : BuildingChangeResult.NotReady;
+
+        /// <summary>The placement check for moving a building there (its own cells free, no money rule). See <see cref="BuildingChanges.CheckMove"/>.</summary>
+        public PlacementCheck CheckMove(GameId id, Vector2Int origin, BuildingRotation rotation) =>
+            Changes != null ? Changes.CheckMove(id, origin, rotation) : new PlacementCheck(PlacementResult.NotReady);
+
+        /// <summary>Moves a building for free (STEP 096) — or nothing at all. See <see cref="BuildingChanges"/>.</summary>
+        public BuildingChangeResult TryMove(GameId id, Vector2Int origin, BuildingRotation rotation, out PlacementCheck check)
+        {
+            check = new PlacementCheck(PlacementResult.NotReady);
+            return Changes != null ? Changes.TryMove(id, origin, rotation, out check) : BuildingChangeResult.NotReady;
+        }
+
+        /// <summary>Demolishes a building and pays back half its build cost (STEP 096) — or nothing at all.</summary>
+        public BuildingChangeResult TryDemolish(GameId id, out long refund)
+        {
+            refund = 0;
+            return Changes != null ? Changes.TryDemolish(id, out refund) : BuildingChangeResult.NotReady;
+        }
+
         /// <summary>The known building cards by definition id.</summary>
         public IReadOnlyDictionary<string, BuildingDefinition> Cards => _cardsById;
 
@@ -243,16 +277,26 @@ namespace GoldMineFrontier.Construction
                 ? new BuildingConstruction(CheckPlacement, wallet, Buildings, Grid, EconomySystem.Current.NewTransactionId,
                     () => ids.Next(EntityKind.Building), SpawnBuilding, GameBootstrap.Instance.Events)
                 : null;
+            Changes = wallet != null
+                ? new BuildingChanges(Buildings, Grid, wallet, EconomySystem.Current.NewTransactionId, IsOccupied, HasStock,
+                    MoveObject, RemoveObject, GameBootstrap.Instance.Events)
+                : null;
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
             GameBootstrap.Instance.Events.Unsubscribe<BuildingBuiltEvent>(OnBuilt);
             GameBootstrap.Instance.Events.Subscribe<BuildingBuiltEvent>(OnBuilt);
+            GameBootstrap.Instance.Events.Unsubscribe<BuildingMovedEvent>(OnMoved);
+            GameBootstrap.Instance.Events.Subscribe<BuildingMovedEvent>(OnMoved);
+            GameBootstrap.Instance.Events.Unsubscribe<BuildingDemolishedEvent>(OnDemolished);
+            GameBootstrap.Instance.Events.Subscribe<BuildingDemolishedEvent>(OnDemolished);
         }
 
         public void Shutdown()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
             GameBootstrap.Instance?.Events?.Unsubscribe<BuildingBuiltEvent>(OnBuilt);
+            GameBootstrap.Instance?.Events?.Unsubscribe<BuildingMovedEvent>(OnMoved);
+            GameBootstrap.Instance?.Events?.Unsubscribe<BuildingDemolishedEvent>(OnDemolished);
             BuildingCostSource costs = InventorySystem.Current != null ? InventorySystem.Current.BuildingCosts : null;
             if (costs != null)
             {
@@ -263,6 +307,7 @@ namespace GoldMineFrontier.Construction
                 Current = null;
             }
             Construction = null;
+            Changes = null;
             Buildings = null;
             Grid = null;
             _placed.Clear();
@@ -519,24 +564,72 @@ namespace GoldMineFrontier.Construction
                     DestroyImmediate(part);
                 }
             }
-            Vector2Int size = BuildingFootprint.Size(building.Card.FootprintCells, building.Rotation);
-            Vector2 center = BuildingFootprint.CenterOf(building.Cell, size);
             copy.name = template.name + "_" + building.Id;
             copy.transform.SetParent(template.transform.parent, false);
-            copy.transform.SetPositionAndRotation(new Vector3(center.x, template.transform.position.y, center.y),
-                Quaternion.Euler(0f, BuildingFootprint.ToDegrees(building.Rotation), 0f));
             copy.transform.localScale = template.transform.localScale;
             Destroy(holder);
             PlacedBuilding placedCopy = copy.GetComponent<PlacedBuilding>();
             placedCopy.SetId(building.Id);
             _placed.Add(placedCopy);
-            if (placedCopy.OriginCell != building.Cell || placedCopy.Rotation != building.Rotation)
-            {
-                GameLog.Warning(LogCategory, copy.name + " stands at " + placedCopy.OriginCell + " " + placedCopy.Rotation + " but is listed at "
-                    + building.Cell + " " + building.Rotation + ".", copy);
-            }
+            PlaceObject(placedCopy, building, template.transform.position.y);
             GameLog.Info(LogCategory, "Placed " + copy.name + (removed.Count > 0 ? " (left off: " + string.Join(", ", removed) + ")" : "") + ".", copy);
             return true;
+        }
+
+        // Puts a building object where the list says: the middle of its cells, turned, at the given height.
+        private bool PlaceObject(PlacedBuilding placed, BuildingState building, float height)
+        {
+            Vector2Int size = BuildingFootprint.Size(building.Card.FootprintCells, building.Rotation);
+            Vector2 center = BuildingFootprint.CenterOf(building.Cell, size);
+            placed.transform.SetPositionAndRotation(new Vector3(center.x, height, center.y),
+                Quaternion.Euler(0f, BuildingFootprint.ToDegrees(building.Rotation), 0f));
+            if (placed.OriginCell != building.Cell || placed.Rotation != building.Rotation)
+            {
+                GameLog.Warning(LogCategory, placed.name + " stands at " + placed.OriginCell + " " + placed.Rotation + " but is listed at "
+                    + building.Cell + " " + building.Rotation + ".", placed);
+                return false;
+            }
+            return true;
+        }
+
+        // STEP 096: the object of a moved building follows the list.
+        private bool MoveObject(BuildingState building)
+        {
+            PlacedBuilding placed = FindPlaced(building.Id);
+            return placed != null && PlaceObject(placed, building, placed.transform.position.y);
+        }
+
+        // STEP 096: the object of a demolished building goes away at once (switched off first, so the walkable map made right after
+        // does not see it).
+        private bool RemoveObject(GameId id)
+        {
+            PlacedBuilding placed = FindPlaced(id);
+            if (placed == null)
+            {
+                return false;
+            }
+            _placed.Remove(placed);
+            placed.gameObject.SetActive(false);
+            Destroy(placed.gameObject);
+            return true;
+        }
+
+        // STEP 096: something is still stored in the building's storage.
+        private static bool HasStock(BuildingState building)
+        {
+            Inventory stock = InventorySystem.Current != null ? InventorySystem.Current.Inventory : null;
+            if (stock == null || !building.StorageId.IsValid || !stock.HasStorage(building.StorageId))
+            {
+                return false;
+            }
+            foreach (ResourceType type in (ResourceType[])Enum.GetValues(typeof(ResourceType)))
+            {
+                if (stock.Holds(building.StorageId, type) && stock.GetAmount(building.StorageId, type) > 0)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         // The storage the inventory built from this card (its starting storage, matched by name), or None.

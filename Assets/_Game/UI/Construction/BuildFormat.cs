@@ -4,7 +4,7 @@ using GoldMineFrontier.Data;
 
 namespace GoldMineFrontier.UI
 {
-    /// <summary>Texts of the build menu and the building preview (STEP 092). (건설 메뉴·미리보기 글자)</summary>
+    /// <summary>Texts of the build menu, the building preview (STEP 092) and the building window (STEP 096). (건설 메뉴·미리보기 글자)</summary>
     public static class BuildFormat
     {
         public static string InfoText(BuildingDefinition card) =>
@@ -19,6 +19,51 @@ namespace GoldMineFrontier.UI
 
         /// <summary>The notice after building: "Built Basic Gold Plant (-$4,000)".</summary>
         public static string BuiltText(BuildingBuiltEvent e) => "Built " + e.DisplayName + " (-" + Money.Format(e.Cost) + ")";
+
+        // ---------- Moving and demolishing (STEP 096) ----------
+
+        /// <summary>The preview's confirm button while moving a building.</summary>
+        public const string MoveButtonText = "Move here";
+
+        public const string MoveText = "Move";
+        public const string KeepText = "Keep";
+        public const string ConfirmDemolishButtonText = "Demolish";
+
+        /// <summary>The demolish button: "Demolish +$2,000".</summary>
+        public static string DemolishButtonText(long refund) => "Demolish +" + Money.Format(refund);
+
+        /// <summary>The question before demolishing: "Demolish Basic Gold Plant? +$2,000 back".</summary>
+        public static string ConfirmDemolishText(string displayName, long refund) => "Demolish " + displayName + "? +" + Money.Format(refund) + " back";
+
+        /// <summary>The notice after moving: "Moved Basic Gold Plant".</summary>
+        public static string MovedText(BuildingMovedEvent e) => "Moved " + e.DisplayName;
+
+        /// <summary>The notice after demolishing: "Demolished Basic Gold Plant (+$2,000)".</summary>
+        public static string DemolishedText(BuildingDemolishedEvent e) => "Demolished " + e.DisplayName + " (+" + Money.Format(e.Refund) + ")";
+
+        /// <summary>The building window's line: what may be done with it.</summary>
+        public static string ChangeText(BuildingChangeResult canMove, BuildingChangeResult canDemolish)
+        {
+            if (canMove != BuildingChangeResult.Success)
+            {
+                return ChangeReasonText(canMove);
+            }
+            return canDemolish == BuildingChangeResult.Success ? "can be moved or demolished" : ChangeReasonText(canDemolish);
+        }
+
+        /// <summary>A refused move or demolish in words.</summary>
+        public static string ChangeReasonText(BuildingChangeResult result)
+        {
+            switch (result)
+            {
+                case BuildingChangeResult.Success: return "done";
+                case BuildingChangeResult.StartingBuilding: return "starting buildings can't be moved";
+                case BuildingChangeResult.HasStock: return "empty it first";
+                case BuildingChangeResult.NotFound: return "already gone";
+                case BuildingChangeResult.NotAllowed: return "cannot be placed there";
+                default: return "cannot be changed now";
+            }
+        }
 
         /// <summary>One line under the preview: green "can be placed" or what is in the way.</summary>
         public static string StatusText(BuildPreview preview)

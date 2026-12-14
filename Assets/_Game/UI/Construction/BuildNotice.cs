@@ -7,7 +7,7 @@ namespace GoldMineFrontier.UI
 {
     /// <summary>
     /// The notice after building (STEP 094, developer decision): "Built Basic Gold Plant (-$4,000)" for a few real seconds when a
-    /// <see cref="BuildingBuiltEvent"/> comes. (건설 완료 알림: 몇 초 동안)
+    /// <see cref="BuildingBuiltEvent"/> comes; STEP 096 adds "Moved …" and "Demolished … (+$2,000)". (건설 완료 알림: 몇 초 동안)
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BuildNotice : MonoBehaviour
@@ -31,11 +31,15 @@ namespace GoldMineFrontier.UI
             Hide();
             _events = GameBootstrap.Instance != null ? GameBootstrap.Instance.Events : null;
             _events?.Subscribe<BuildingBuiltEvent>(Show);
+            _events?.Subscribe<BuildingMovedEvent>(OnMoved);
+            _events?.Subscribe<BuildingDemolishedEvent>(OnDemolished);
         }
 
         private void OnDestroy()
         {
             _events?.Unsubscribe<BuildingBuiltEvent>(Show);
+            _events?.Unsubscribe<BuildingMovedEvent>(OnMoved);
+            _events?.Unsubscribe<BuildingDemolishedEvent>(OnDemolished);
             _events = null;
         }
 
@@ -48,11 +52,18 @@ namespace GoldMineFrontier.UI
         }
 
         /// <summary>Shows the notice for a built building (public for tests).</summary>
-        public void Show(BuildingBuiltEvent e)
+        public void Show(BuildingBuiltEvent e) => Show(BuildFormat.BuiltText(e));
+
+        private void OnMoved(BuildingMovedEvent e) => Show(BuildFormat.MovedText(e));
+
+        private void OnDemolished(BuildingDemolishedEvent e) => Show(BuildFormat.DemolishedText(e));
+
+        /// <summary>Shows a notice line for a few seconds (public for tests).</summary>
+        public void Show(string message)
         {
             if (_text != null)
             {
-                _text.text = BuildFormat.BuiltText(e);
+                _text.text = message;
                 _text.color = NoticeColor;
             }
             if (_root != null)
