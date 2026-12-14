@@ -11,6 +11,7 @@ namespace GoldMineFrontier.AI
     /// progress for <see cref="StuckSeconds"/> (<see cref="MoveFailure.Stuck"/>); it then stops and reports once.
     /// Speed is <see cref="Core.WorldScale.MinerWalkSpeed"/> at 1x; 2x/3x and pause follow Time.timeScale.
     /// The NavMeshAgent is switched on in Start, after <see cref="NavMap"/> built the map.
+    /// STEP 095: when the map is updated (a building was built) a character on the way looks for a new path to the same place.
     /// (캐릭터 이동: 목적지 검사 후 출발, 도착·길 막힘·제자리 판정, 한 번 알림. 속도 초당 2.5 m, 배속·일시정지 따라감)
     /// </summary>
     [DisallowMultipleComponent]
@@ -73,6 +74,39 @@ namespace GoldMineFrontier.AI
         private void Start()
         {
             EnsureOnMap();
+        }
+
+        private void OnEnable()
+        {
+            NavMap.MapUpdated += OnMapUpdated;
+        }
+
+        private void OnDisable()
+        {
+            NavMap.MapUpdated -= OnMapUpdated;
+        }
+
+        /// <summary>How many times this character looked for a new way after the map changed (STEP 095, for tests).</summary>
+        public int Repaths { get; private set; }
+
+        // STEP 095: the walkable map changed (a building was built). On the way: look for a new full path to the same place now,
+        // or give up as Blocked when there is none.
+        private void OnMapUpdated()
+        {
+            if (State != MoveState.Moving || !IsReady)
+            {
+                return;
+            }
+            Repaths++;
+            if (NavMesh.CalculatePath(Agent.nextPosition, Destination, NavMesh.AllAreas, _path) && _path.status == NavMeshPathStatus.PathComplete)
+            {
+                Agent.SetPath(_path);
+                Agent.isStopped = IsHeld;
+                _bestDistance = float.MaxValue;
+                _stuckTimer = 0f;
+                return;
+            }
+            GiveUp(MoveFailure.Blocked);
         }
 
         /// <summary>

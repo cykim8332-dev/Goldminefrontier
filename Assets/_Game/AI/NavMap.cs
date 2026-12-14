@@ -38,6 +38,7 @@ namespace GoldMineFrontier.AI
         private static void ResetStatics()
         {
             Current = null;
+            MapUpdated = null;
         }
 
         private void Awake()
@@ -51,10 +52,80 @@ namespace GoldMineFrontier.AI
         private void Start()
         {
             Build();
+            _events = Core.GameBootstrap.Instance != null ? Core.GameBootstrap.Instance.Events : null;
+            _events?.Subscribe<Core.WalkableAreaChangedEvent>(OnWalkableAreaChanged);
+        }
+
+        private Core.EventBus _events;
+        private AsyncOperation _update;
+        private bool _updateAgain;
+        private Stopwatch _updateWatch;
+
+        /// <summary>
+        /// Sent when the walkable map was updated after a <see cref="Core.WalkableAreaChangedEvent"/> (STEP 095). Moving characters
+        /// look for a new way then.
+        /// </summary>
+        public static event System.Action MapUpdated;
+
+        /// <summary>True while an update of the map is running (STEP 095; a few frames).</summary>
+        public bool IsUpdating => _update != null;
+
+        /// <summary>How many times the map was updated since it was built (STEP 095, for tests and the log).</summary>
+        public int UpdateCount { get; private set; }
+
+        private void OnWalkableAreaChanged(Core.WalkableAreaChangedEvent e)
+        {
+            Core.GameLog.Info(LogCategory, "Updating the walkable map: " + e.Reason + ".", this);
+            UpdateMap();
+        }
+
+        /// <summary>
+        /// Recalculates the whole walkable map from the scene into the same map data (STEP 095, developer decision: the whole map each
+        /// time), so characters stay on it. Runs over a few frames; a request while one runs starts one more afterwards.
+        /// Miners and machines are left out of the map (NavMeshModifier "ignore from build").
+        /// </summary>
+        public void UpdateMap()
+        {
+            if (_surface == null || _surface.navMeshData == null)
+            {
+                Build();
+                MapUpdated?.Invoke();
+                return;
+            }
+            if (_update != null)
+            {
+                _updateAgain = true;
+                return;
+            }
+            Physics.SyncTransforms();
+            _updateWatch = Stopwatch.StartNew();
+            _update = _surface.UpdateNavMesh(_surface.navMeshData);
+            _update.completed += OnUpdated;
+        }
+
+        private void OnUpdated(AsyncOperation op)
+        {
+            _update = null;
+            if (this == null)
+            {
+                return;
+            }
+            _updateWatch.Stop();
+            UpdateCount++;
+            Core.GameLog.Info(LogCategory, "Walkable map updated in " + _updateWatch.Elapsed.TotalMilliseconds.ToString("0") + " ms.", this);
+            if (_updateAgain)
+            {
+                _updateAgain = false;
+                UpdateMap();
+                return;
+            }
+            MapUpdated?.Invoke();
         }
 
         private void OnDestroy()
         {
+            _events?.Unsubscribe<Core.WalkableAreaChangedEvent>(OnWalkableAreaChanged);
+            _events = null;
             if (Current == this)
             {
                 Current = null;

@@ -241,9 +241,9 @@ namespace GoldMineFrontier.UI
 
         private void LateUpdate()
         {
-            if (Preview != null && Balance != _balance)
+            if (Preview != null && (Balance != _balance || Time.unscaledTime >= _nextRecheckAt))
             {
-                RefreshCheck(); // money came in or went out: the money rule may change the colour
+                RefreshCheck(); // money came in or went out, or miners and machines moved (STEP 095): the colour may change
             }
             GameInput input = GameInput.Current;
             if (Preview == null || input == null)
@@ -299,9 +299,15 @@ namespace GoldMineFrontier.UI
                 return;
             }
             _balance = Balance;
+            _nextRecheckAt = Time.unscaledTime + RecheckSeconds;
             Preview.Refresh();
             UpdateVisual();
         }
+
+        /// <summary>The preview checks again this often while open (real seconds): miners and machines walk in and out (STEP 095).</summary>
+        public const float RecheckSeconds = 0.25f;
+
+        private float _nextRecheckAt;
 
         private static long Balance => EconomySystem.Current != null && EconomySystem.Current.Wallet != null ? EconomySystem.Current.Wallet.Balance : 0;
 

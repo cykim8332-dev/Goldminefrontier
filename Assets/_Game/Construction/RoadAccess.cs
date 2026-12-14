@@ -59,6 +59,24 @@ namespace GoldMineFrontier.Construction
             return false;
         }
 
+        /// <summary>The buildings whose entrance has no way to the road (STEP 095; empty when all can be reached).</summary>
+        public static List<BuildingState> CutOff(BuildGrid grid, IEnumerable<BuildingState> buildings)
+        {
+            var cutOff = new List<BuildingState>();
+            if (grid == null || buildings == null)
+            {
+                return cutOff;
+            }
+            foreach (BuildingState b in buildings)
+            {
+                if (!ReachesRoad(grid, b.EntranceCell))
+                {
+                    cutOff.Add(b);
+                }
+            }
+            return cutOff;
+        }
+
         private static bool CanStep(BuildGrid grid, Vector2Int cell, ICollection<Vector2Int> alsoBlocked) =>
             grid.IsInside(cell) && IsPassable(grid.Get(cell).Use) && (alsoBlocked == null || !alsoBlocked.Contains(cell));
     }

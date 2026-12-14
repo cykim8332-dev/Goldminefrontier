@@ -1156,3 +1156,19 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 테스트: EditMode 574/574 / PlayMode 전체 197/197(Explicit 6개 건너뜀) / 실기기 확인: 통과.
 - Git: 완료 기록 커밋(`git log --grep "STEP 094"`), GitHub push
 - 다음 작업: STEP 095 도로 및 동적 이동 경로
+
+## STEP 095 — 도로 및 동적 이동 경로 (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 자동 길찾기(입구 앞 접근 지점에서 트럭 도로까지 빈 땅) / 지을 때마다 걸을 수 있는 지도 전체 다시 계산 / 사람·차가 서 있으면 못 짓고, 지나가던 길은 새로 찾음 / 095는 갈 수 있게까지(실제 운송·처리 연결은 STEP 097, ROADMAP 계획 변경 기록). 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: 걸을 수 있는 지도는 시작 때 한 번만 계산되어 STEP 094의 새 건물을 광부가 뚫고 지나갈 수 있었음. 광부 프리팹은 지도 계산에 포함되어 다시 계산하면 서 있는 자리에 구멍이 생길 상태였음(장비는 이미 제외). Construction은 AI를 참조할 수 없음(층 규칙)
+- 변경 내용:
+  - Core: WalkableAreaChangedEvent(걷는 땅이 바뀜)
+  - AI: NavMap이 이 알림을 받아 같은 지도 데이터에 전체를 다시 계산(UpdateNavMesh, 몇 프레임, 진행 중 요청은 끝난 뒤 한 번 더) → MapUpdated. CharacterMover는 이동 중이면 같은 목적지로 새 길을 찾고 없으면 Blocked로 포기
+  - Construction: 설치 규칙 "사람·차 없음"(빈칸 다음 순서, 건물 칸 위 광부·장비 충돌체 검사 → Occupied "someone is in the way"), 접근 지점 AccessPointOf(입구 앞 칸 가운데), 지을 때마다 FindCutOff(RoadAccess.CutOff)로 모든 건물 도로 연결 확인("All N buildings reach the road." 또는 경고 + BuildingAccessLostEvent), 짓고 나면 WalkableAreaChangedEvent
+  - UI: 미리보기 0.25초마다 다시 검사(사람이 지나가면 색이 바뀜), 이유 글 "someone is in the way"
+  - 프리팹: Miner에 NavMeshModifier(지도 계산에서 제외) 추가
+  - 테스트(새): AccessRulesTests 2개(EditMode), AccessSceneTests 3개(PlayMode)
+  - 문서: GAME_DESIGN(길과 접근), PROJECT_STRUCTURE, DEVELOPMENT_RULES 33(걷는 땅을 바꾸면 알림, 움직이는 프리팹은 지도 계산 제외), KNOWN_ISSUES KI-030 갱신, ROADMAP 계획 변경 기록
+- 테스트 결과: 컴파일 오류 0 / EditMode 576/576 통과 / PlayMode 관련 묶음(접근·건설·이동·설치) 13/13 통과 / PlayMode 전체 200/206 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s, step095_dev.apk): 광부를 고용해 광맥에 배정, 걷는 중 일시정지 → 광부 위 미리보기 빨강 "someone is in the way" → 광부가 가던 길목에 금 처리장 짓기($9,900 → $5,900) → 재개하자 광부가 새 건물을 돌아 광맥 도착. 로그 "Updating the walkable map: built Basic Gold Plant Building#7", "All 7 buildings reach the road.", "Walkable map updated in 60 ms", 이동 실패·오류 0 — 통과
+- 커밋: STEP 095 커밋(`git log --grep "STEP 095"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 096 건물 이동 및 철거

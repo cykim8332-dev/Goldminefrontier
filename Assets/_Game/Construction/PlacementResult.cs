@@ -19,5 +19,8 @@ namespace GoldMineFrontier.Construction
         NotEnoughMoney = 6,
         /// <summary>No card, or the construction system is not running.</summary>
         NotReady = 7,
+
+        /// <summary>A miner or a machine stands on one of the cells (STEP 095). Cell = the first cell of the building.</summary>
+        Occupied = 8,
     }
 }

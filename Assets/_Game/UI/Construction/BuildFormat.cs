@@ -34,6 +34,7 @@ namespace GoldMineFrontier.UI
                 case PlacementResult.Ok: return "can be placed here";
                 case PlacementResult.OutOfBounds:
                 case PlacementResult.Blocked: return BlockerText(check.Blocker.Use);
+                case PlacementResult.Occupied: return "someone is in the way";
                 case PlacementResult.EntranceBlocked: return "the entrance is blocked";
                 case PlacementResult.NoRoadAccess: return "no way to the road";
                 case PlacementResult.BlocksEntrance:

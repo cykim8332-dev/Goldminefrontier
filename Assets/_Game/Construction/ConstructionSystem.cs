@@ -71,7 +71,76 @@ namespace GoldMineFrontier.Construction
                 return new PlacementCheck(PlacementResult.NotReady);
             }
             long balance = EconomySystem.Current != null && EconomySystem.Current.Wallet != null ? EconomySystem.Current.Wallet.Balance : 0;
-            return PlacementRules.Check(Grid, Buildings.Buildings, card, origin, rotation, balance);
+            return PlacementRules.Check(Grid, Buildings.Buildings, card, origin, rotation, balance, IsOccupied);
+        }
+
+        /// <summary>How high above the ground a miner or machine is looked for on building cells, metres.</summary>
+        public const float OccupiedCheckHeight = 6f;
+
+        /// <summary>
+        /// True when a miner or a machine stands on any of these cells (STEP 095, developer decision: nobody may be built over).
+        /// Looks for their colliders over the cells' rectangle (their object carries a <see cref="SelectableObject"/> with a Worker or
+        /// Equipment id).
+        /// </summary>
+        public bool IsOccupied(IReadOnlyList<Vector2Int> cells)
+        {
+            if (cells == null || cells.Count == 0)
+            {
+                return false;
+            }
+            Vector2Int min = cells[0];
+            Vector2Int max = cells[0];
+            foreach (Vector2Int c in cells)
+            {
+                min = Vector2Int.Min(min, c);
+                max = Vector2Int.Max(max, c);
+            }
+            Vector2Int size = max - min + Vector2Int.one;
+            Vector2 center = BuildingFootprint.CenterOf(min, size);
+            var half = new Vector3(WorldScale.CellsToMeters(size.x) / 2f - 0.05f, OccupiedCheckHeight / 2f, WorldScale.CellsToMeters(size.y) / 2f - 0.05f);
+            Physics.SyncTransforms();
+            foreach (Collider hit in Physics.OverlapBox(new Vector3(center.x, OccupiedCheckHeight / 2f, center.y), half, Quaternion.identity,
+                ~0, QueryTriggerInteraction.Ignore))
+            {
+                SelectableObject who = hit.GetComponentInParent<SelectableObject>();
+                if (who != null && (who.Id.Kind == EntityKind.Worker || who.Id.Kind == EntityKind.Equipment))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Where miners and machines go to reach a building (STEP 095): the middle of the cell in front of its entrance, on the ground.
+        /// </summary>
+        public static Vector3 AccessPointOf(BuildingState building) => BuildGrid.CellCenter(building.EntranceCell);
+
+        /// <summary>
+        /// Buildings whose entrance has no way to the truck road (STEP 095; empty when every building can be reached). Checked after
+        /// every build; each one found is logged as a warning and sent as a <see cref="BuildingAccessLostEvent"/>.
+        /// </summary>
+        public List<BuildingState> FindCutOff()
+        {
+            return Grid == null || Buildings == null ? new List<BuildingState>() : RoadAccess.CutOff(Grid, Buildings.Buildings);
+        }
+
+        // After a build: the walkable map must change, and every building is checked for a way to the road.
+        private void OnBuilt(BuildingBuiltEvent e)
+        {
+            EventBus events = GameBootstrap.Instance != null ? GameBootstrap.Instance.Events : null;
+            events?.Publish(new WalkableAreaChangedEvent("built " + e.DisplayName + " " + e.BuildingId));
+            List<BuildingState> cutOff = FindCutOff();
+            if (cutOff.Count == 0)
+            {
+                GameLog.Info(LogCategory, "All " + Buildings.Count + " buildings reach the road.", this);
+                return;
+            }
+            foreach (BuildingState b in cutOff)
+            {
+                GameLog.Warning(LogCategory, b.Card.DisplayName + " " + b.Id + " has no way from its entrance " + b.EntranceCell + " to the road.", this);
+                events?.Publish(new BuildingAccessLostEvent(b.Id, b.Card.DisplayName, b.EntranceCell));
+            }
         }
 
 
@@ -176,11 +245,14 @@ namespace GoldMineFrontier.Construction
                 : null;
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
+            GameBootstrap.Instance.Events.Unsubscribe<BuildingBuiltEvent>(OnBuilt);
+            GameBootstrap.Instance.Events.Subscribe<BuildingBuiltEvent>(OnBuilt);
         }
 
         public void Shutdown()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            GameBootstrap.Instance?.Events?.Unsubscribe<BuildingBuiltEvent>(OnBuilt);
             BuildingCostSource costs = InventorySystem.Current != null ? InventorySystem.Current.BuildingCosts : null;
             if (costs != null)
             {
