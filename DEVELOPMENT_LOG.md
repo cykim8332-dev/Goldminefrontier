@@ -1172,3 +1172,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 576/576 통과 / PlayMode 관련 묶음(접근·건설·이동·설치) 13/13 통과 / PlayMode 전체 200/206 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s, step095_dev.apk): 광부를 고용해 광맥에 배정, 걷는 중 일시정지 → 광부 위 미리보기 빨강 "someone is in the way" → 광부가 가던 길목에 금 처리장 짓기($9,900 → $5,900) → 재개하자 광부가 새 건물을 돌아 광맥 도착. 로그 "Updating the walkable map: built Basic Gold Plant Building#7", "All 7 buildings reach the road.", "Walkable map updated in 60 ms", 이동 실패·오류 0 — 통과
 - 커밋: STEP 095 커밋(`git log --grep "STEP 095"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 096 건물 이동 및 철거
+
+## STEP 095 — 도로 및 동적 이동 경로 (COMPLETED)
+- 날짜: 2026-12-15
+- 변경 내용: 개발자가 실기기 스크린샷(광부 위 빨강 "someone is in the way", 길목에 금 처리장 건설 $9,900 → $5,900, 광부가 새 건물을 돌아 광맥 도착)을 보고 "확인완료" → 완료 처리, ROADMAP·기록 갱신
+- 테스트 결과: 앞 항목과 같음(EditMode 576/576, PlayMode 200/206 통과·6 건너뜀·실패 0, 실기기 통과)
+- 커밋: 193612e(구현), 이 기록 커밋
+- 다음 작업: STEP 096 건물 이동 및 철거 사전 분석·질문
