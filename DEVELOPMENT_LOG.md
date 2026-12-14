@@ -1194,3 +1194,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 586/586 통과 / PlayMode 전체 203/209 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s): 금 처리장 짓기 $10,000 → $6,000 → 눌러서 창(가능·"Demolish +$2,000") → Move → 서쪽 빈 땅 초록 "Move here" → 옮김($6,000 그대로, "Moved Basic Gold Plant") → Demolish → "Demolish Basic Gold Plant? +$2,000 back" → 허묾($8,000, "Demolished Basic Gold Plant (+$2,000)", 모양 사라짐) → 광석 저장소는 버튼 잠긴 창 "starting buildings can't be moved", 연료 탱크는 자기 창만. 로그 "Moved … from (-13, -13) to (-15, 4)", "Demolished … paid back $2000", 걷는 땅 다시 계산 27~28 ms, 오류 0 — 통과
 - 커밋: STEP 096 커밋(`git log --grep "STEP 096"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 097 시설 업그레이드 및 건설 통합 테스트
+
+## STEP 096 — 건물 이동 및 철거 (COMPLETED)
+- 날짜: 2026-12-15
+- 변경 내용: 개발자가 실기기 스크린샷(건물 창, "Move here" 초록, 무료 이동, 허물기 재확인, $2,000 환급, 시작 건물 잠김)을 보고 "확인완료" → 완료 처리, ROADMAP·기록 갱신
+- 테스트 결과: 앞 항목과 같음(EditMode 586/586, PlayMode 203/209 통과·6 건너뜀·실패 0, 실기기 통과)
+- 커밋: 285d4e1(구현), 이 기록 커밋
+- 다음 작업: STEP 097 시설 업그레이드 및 건설 통합 테스트 사전 분석·질문
