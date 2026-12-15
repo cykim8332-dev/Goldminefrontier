@@ -238,6 +238,51 @@ namespace GoldMineFrontier.Tests.PlayMode
             yield return null;
         }
 
+        // STEP 110 fix: a new game (and a load) makes the veins again with new ids; the vein objects link to them again, so a tap opens
+        // the vein window and a miner sent there finds the vein and digs.
+        [UnityTest]
+        public IEnumerator NewGameAndLoad_VeinObjectsLinkAgain_WindowOpens_MinerDigs()
+        {
+            Assert.IsTrue(_saver.StartNewGame());
+            Assert.AreEqual(SaveWriteResult.Success, _saver.SaveNow("test"));
+            Assert.IsTrue(_saver.StartNewGame(), "a second new game: ids differ from the save's");
+            Assert.IsTrue(_buttons.LoadNow(), _buttons.LastError);
+            yield return null;
+            foreach (OreVeinView view in Object.FindObjectsByType<OreVeinView>(FindObjectsSortMode.None))
+            {
+                GameId current = MiningSystem.Current.Veins.FindBySite(view.SiteKey);
+                Assert.IsTrue(current.IsValid);
+                Assert.AreEqual(current, view.VeinId, view.name + " follows the loaded vein");
+            }
+
+            OreVeinView veinA = null;
+            foreach (OreVeinView view in Object.FindObjectsByType<OreVeinView>(FindObjectsSortMode.None))
+            {
+                if (view.VeinId == MineSetup.VeinA)
+                {
+                    veinA = view;
+                }
+            }
+            Assert.IsNotNull(veinA);
+            VeinInfoPanel panel = Object.FindAnyObjectByType<VeinInfoPanel>();
+            Object.FindAnyObjectByType<SelectionController>().SetSelection(veinA.GetComponent<SelectableObject>());
+            panel.Refresh();
+            Assert.IsTrue(panel.IsOpen, "the vein window opens");
+            Assert.AreEqual(MineSetup.VeinA, panel.ShownVeinId);
+            Object.FindAnyObjectByType<SelectionController>().SetSelection(null);
+
+            MineSetup.Miner(MineSetup.VeinA);
+            SetSpeedOptions(new[] { 1f, 2f, 3f, FastSpeed });
+            Assert.IsTrue(GameTimeSystem.Current.SetSpeed(FastSpeed));
+            GameTimeSystem.Current.Resume();
+            float end = Time.realtimeSinceStartup + 60f;
+            while (Produced(MineSetup.VeinA) == 0 && Time.realtimeSinceStartup < end)
+            {
+                yield return null;
+            }
+            Assert.Greater(Produced(MineSetup.VeinA), 0, "the miner found the vein and dug");
+        }
+
         [UnityTest]
         public IEnumerator NewGameButton_AskExpires()
         {

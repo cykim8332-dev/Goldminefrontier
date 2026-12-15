@@ -4,7 +4,7 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 - 마지막 완료: STEP 109 (2026-12-15)
-- 진행 중: 없음 (STEP 110 사전 분석·질문 단계)
+- 진행 중: STEP 110 최초 MVP 전체 통합 테스트 (TEST_PENDING — 개발자 외부 플레이어 테스트·확인 대기)
 - 다음 예정: STEP 110 최초 MVP 전체 통합 테스트
 
 ## 승인된 계획 변경 기록
@@ -214,7 +214,7 @@
 | 107 | 전체 저장 데이터 통합 | COMPLETED | 2026-12-15 |
 | 108 | 안전한 저장 및 자동 저장 | COMPLETED | 2026-12-15 |
 | 109 | 불러오기 및 데이터 복원 | COMPLETED | 2026-12-15 |
-| 110 | 최초 MVP 전체 통합 테스트 | NOT_STARTED |  |
+| 110 | 최초 MVP 전체 통합 테스트 | TEST_PENDING |  |
 
 ### PHASE 15. 반실사 3D 그래픽 (STEP 111~119)
 

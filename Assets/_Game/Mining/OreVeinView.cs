@@ -37,6 +37,7 @@ namespace GoldMineFrontier.Mining
         private readonly List<Transform> _workSpots = new List<Transform>();
         private readonly List<GameObject> _markers = new List<GameObject>();
         private SelectableObject _selectable;
+        private EventBus _events;
 
         public string SiteKey => _siteKey;
 
@@ -75,12 +76,24 @@ namespace GoldMineFrontier.Mining
         private void Start()
         {
             Link();
+            // STEP 110 fix: a new game or a load makes the veins again with new ids; link to them again, or a tap on the vein finds
+            // nothing (no vein window) and miners and machines cannot find their vein.
+            _events = GameBootstrap.Instance != null ? GameBootstrap.Instance.Events : null;
+            _events?.Subscribe<GameStateRestoredEvent>(OnRestored);
         }
+
+        private void OnDestroy()
+        {
+            _events?.Unsubscribe<GameStateRestoredEvent>(OnRestored);
+            _events = null;
+        }
+
+        private void OnRestored(GameStateRestoredEvent e) => Link();
 
         /// <summary>
         /// Finds the vein state with this view's site key and stores its id on the SelectableObject.
         /// Returns false (id None) when there is no running MiningSystem or no vein at this site.
-        /// Call again after loading a save.
+        /// Runs again by itself after a new game or a load (GameStateRestoredEvent).
         /// </summary>
         public bool Link()
         {
