@@ -16,6 +16,9 @@ namespace GoldMineFrontier.Raid
     /// at the edge (<see cref="ThiefEscapedEvent"/>). Put it next to the <see cref="ThiefSpawner"/>.
     /// STEP 104: the Steal order takes the thief's gold out of the gold vault through the <see cref="Ledger"/> (up to 50 g, one
     /// transaction) and puts the gold sack on its back.
+    /// STEP 105: a thief with gold that is caught gives it back the moment it falls (<see cref="StolenGoldLedger.TryRecover"/>, the
+    /// sack goes); one that gets away makes the loss final (<see cref="StolenGoldLedger.TryLose"/>); gold that did not fit the vault
+    /// is put in when there is room.
     /// (도둑 판단을 실제 몸 동작으로: 걷기·멈춤·반격·눕기·도주 성공, 금 탈취)
     /// </summary>
     [DisallowMultipleComponent]
@@ -95,6 +98,7 @@ namespace GoldMineFrontier.Raid
                 return;
             }
             EnsureLedger();
+            Ledger?.RetryReturns();
             long minute = CurrentMinute();
             double now = combat.Resolver.Now;
             Tactics.SetEdge(_spawner.EdgeMin.x, _spawner.EdgeMin.y, _spawner.EdgeMax.x, _spawner.EdgeMax.y);
@@ -203,6 +207,7 @@ namespace GoldMineFrontier.Raid
                 case ThiefOrderKind.LieDown:
                     StopOnce(a, order.Kind, view);
                     view.SetLyingDown(true);
+                    Recover(order.ThiefId, view);
                     view.DownSeconds += Time.deltaTime;
                     if (view.DownSeconds >= CaughtSeconds)
                     {
@@ -217,6 +222,7 @@ namespace GoldMineFrontier.Raid
                     break;
                 case ThiefOrderKind.Leave:
                     Escaped++;
+                    Lose(order.ThiefId, view);
                     GameLog.Info(LogCategory, "Thief " + order.ThiefId + " got away at " + view.transform.position + ".", view);
                     GameBootstrap.Instance?.Events?.Publish(new ThiefEscapedEvent(order.ThiefId));
                     _spawner.Remove(view);
@@ -298,6 +304,27 @@ namespace GoldMineFrontier.Raid
             else
             {
                 GameLog.Info(LogCategory, "Thief " + thiefId + " found no gold to steal.", view);
+            }
+        }
+
+        // A caught thief gives its gold back (once — the ledger refuses a second time) and drops the sack.
+        private void Recover(GameId thiefId, ThiefView view)
+        {
+            if (Ledger != null && Ledger.TryRecover(thiefId, out long returned))
+            {
+                long waiting = Ledger.TryGetRecord(thiefId, out TheftRecord record) ? record.Returning : 0;
+                GameLog.Info(LogCategory, "Caught thief " + thiefId + " gave back " + ResourceUnits.Format(ResourceType.Gold, returned)
+                    + (waiting > 0 ? " (" + ResourceUnits.Format(ResourceType.Gold, waiting) + " waits for room in the vault)." : "."), view);
+            }
+            view.SetCarryingGold(false);
+        }
+
+        // A thief that got away with gold: the loss is final.
+        private void Lose(GameId thiefId, ThiefView view)
+        {
+            if (Ledger != null && Ledger.TryLose(thiefId, out long lost))
+            {
+                GameLog.Info(LogCategory, "Thief " + thiefId + " got away with " + ResourceUnits.Format(ResourceType.Gold, lost) + ".", view);
             }
         }
 

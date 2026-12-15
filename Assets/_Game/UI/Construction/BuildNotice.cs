@@ -44,6 +44,8 @@ namespace GoldMineFrontier.UI
             _events?.Subscribe<GuardHiredEvent>(OnGuardHired);
             _events?.Subscribe<GuardFiredEvent>(OnGuardFired);
             _events?.Subscribe<GoldStolenEvent>(OnGoldStolen);
+            _events?.Subscribe<GoldRecoveredEvent>(OnGoldRecovered);
+            _events?.Subscribe<GoldLostEvent>(OnGoldLost);
         }
 
         private void OnDestroy()
@@ -56,6 +58,8 @@ namespace GoldMineFrontier.UI
             _events?.Unsubscribe<GuardHiredEvent>(OnGuardHired);
             _events?.Unsubscribe<GuardFiredEvent>(OnGuardFired);
             _events?.Unsubscribe<GoldStolenEvent>(OnGoldStolen);
+            _events?.Unsubscribe<GoldRecoveredEvent>(OnGoldRecovered);
+            _events?.Unsubscribe<GoldLostEvent>(OnGoldLost);
             _events = null;
         }
 
@@ -83,6 +87,10 @@ namespace GoldMineFrontier.UI
         private void OnGuardFired(GuardFiredEvent e) => Show(GuardFormat.FiredText(e.Name));
 
         private void OnGoldStolen(GoldStolenEvent e) => Show(RaidFormat.StoleText(e.Milligrams), AlarmColor);
+
+        private void OnGoldRecovered(GoldRecoveredEvent e) => Show(RaidFormat.RecoveredText(e.Milligrams));
+
+        private void OnGoldLost(GoldLostEvent e) => Show(RaidFormat.LostText(e.Milligrams), AlarmColor);
 
         /// <summary>Shows a notice line for a few seconds (public for tests).</summary>
         public void Show(string message) => Show(message, NoticeColor);

@@ -1378,3 +1378,16 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 변경 내용: 없음(완료 기록만) — 개발자가 스크린샷(금 자루를 멘 도둑, 빈 창고 즉시 도주)과 보고를 보고 "확인완료"
 - 테스트 결과: TEST_PENDING 기록과 같음(EditMode 663/663, PlayMode 232/238 통과·6 건너뜀·실패 0, 실기기 빈 창고 통과, 금이 있는 탈취는 에디터 플레이로 확인)
 - 다음 작업: STEP 105 금 회수 및 도난 확정 사전 분석·질문
+
+## STEP 105 — 금 회수 및 도난 확정 (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 쓰러지는 순간 바로 회수 / 창고가 꽉 차면 들어가는 만큼만 넣고 나머지는 대기 / 회수는 초록 알림·도주 손실은 빨간 알림 / 도난 기록은 내부에만(화면은 STEP 106 전투 결과 UI). 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: STEP 104의 StolenGoldLedger가 도둑별로 들고 있는 금(양·거래 번호·창고)을 기록. 잡힌 도둑은 LieDown 명령, 도주 성공은 Leave 명령에서 처리되므로 거기서 장부를 정산. Inventory.TryAdd는 용량을 넘으면 거절하므로 들어가는 만큼만 넣는 처리가 필요
+- 변경 내용:
+  - Raid: StolenGoldLedger에 TryRecover(새 거래 번호로 창고에 되돌림 — 원래 창고 먼저, 남으면 다른 금 창고, 그래도 남으면 회수 대기)·TryLose(손실 확정, 재고 변화 없음)·RetryReturns(대기 금을 자리가 생기면 넣음)·History·TotalStolen/Recovered/Returning/Lost·IsBalanced(훔친 양 = 회수 + 대기 + 손실 + 들고 있는 양) 추가. 한 도둑의 금은 회수 또는 손실 한 번만, 처리된 도둑은 다시 못 훔침. 새 타입 TheftRecord·StolenGoldOutcome·GoldRecoveredEvent·GoldLostEvent. ThiefController가 쓰러지는 순간 회수하고 자루를 내림, 도주 성공 때 손실 확정, 매 프레임 대기 금 재입고
+  - UI: RaidFormat("Recovered 50.00 g!" / "Thief escaped with 50.00 g!"), BuildNotice가 회수는 초록·손실은 빨간 글자로
+  - 테스트(새): GoldRecoveryTests 9개(EditMode), GoldRecoverySceneTests 3개(PlayMode)
+  - 문서: GAME_DESIGN(금 회수·도난 확정), PROJECT_STRUCTURE(금 회수·테스트 줄)
+- 테스트 결과: 컴파일 오류 0 / EditMode 672/672 통과 / PlayMode 전체 235/241 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 에디터 플레이(TestMine, 창고에 금 120 g 넣고 Dev 도둑): 경비원 없이 도주 → 손실 50 g·창고 70 g, 금 자루를 멘 도둑을 쓰러뜨림 → 그 순간 "gave back 50.00 g"·창고 120 g 복구, 장부 기록 4건(손실 3·회수 1)·IsBalanced 참, 오류 0 — 통과 / 실기기: 미실행(새 게임은 금이 0 g이라 기기에서 금을 가진 도둑을 만들기 어려움 — STEP 104처럼 에디터 플레이로 대신 확인)
+- 커밋: STEP 105 커밋(`git log --grep "STEP 105"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 106 랜덤 습격 및 방어 통합
