@@ -19,6 +19,7 @@ namespace GoldMineFrontier.Raid
     /// STEP 105: a thief with gold that is caught gives it back the moment it falls (<see cref="StolenGoldLedger.TryRecover"/>, the
     /// sack goes); one that gets away makes the loss final (<see cref="StolenGoldLedger.TryLose"/>); gold that did not fit the vault
     /// is put in when there is room.
+    /// STEP 106: each vault's steal time comes from its <see cref="RaidTarget"/> (reinforcement, broken door); a theft breaks the door.
     /// (도둑 판단을 실제 몸 동작으로: 걷기·멈춤·반격·눕기·도주 성공, 금 탈취)
     /// </summary>
     [DisallowMultipleComponent]
@@ -164,7 +165,7 @@ namespace GoldMineFrontier.Raid
                 bool hasGold = GoldInVault() > 0;
                 foreach (RaidTarget target in RaidTarget.All)
                 {
-                    _vaults.Add(new VaultSighting(target.Key, target.Entrance, hasGold));
+                    _vaults.Add(new VaultSighting(target.Key, target.Entrance, hasGold, target.StealMinutes(_stealMinutes, RaidRules.Default)));
                 }
             }
             foreach (CombatUnit unit in combat.Roster.All)
@@ -299,6 +300,13 @@ namespace GoldMineFrontier.Raid
             {
                 Thefts++;
                 view.SetCarryingGold(true);
+                RaidTarget vault = RaidTarget.Find(Tactics.VaultOf(thiefId));
+                if (vault != null && !vault.DoorBroken)
+                {
+                    vault.BreakDoor();
+                    GameLog.Info(LogCategory, "The gold vault door is broken: the next thief steals in "
+                        + RaidRules.Default.BrokenDoorStealMinutes + " minutes until it is repaired.", vault);
+                }
                 GameLog.Info(LogCategory, "Thief " + thiefId + " stole " + ResourceUnits.Format(ResourceType.Gold, milligrams) + ".", view);
             }
             else

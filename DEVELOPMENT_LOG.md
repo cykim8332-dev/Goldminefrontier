@@ -1397,3 +1397,18 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 변경 내용: 없음(완료 기록만) — 개발자가 보고와 스크린샷(도둑을 쓰러뜨리자 창고 금 120 g 복구)을 보고 "확인완료"
 - 테스트 결과: TEST_PENDING 기록과 같음(EditMode 672/672, PlayMode 235/241 통과·6 건너뜀·실패 0, 에디터 플레이 회수·손실 통과, 실기기 미실행 — 기기에서 금을 가진 도둑을 만들기 어려워 에디터로 대신 확인)
 - 다음 작업: STEP 106 랜덤 습격 및 방어 통합 사전 분석·질문
+
+## STEP 106 — 랜덤 습격 및 방어 통합 (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 계획 수치(3일 차부터·하루 20%·도둑 2~3명) + 한쪽 가장자리에서 함께(경비 구역 밖) / 게임 1시간 전 경고 띠 / 강화는 금 창고 업그레이드로(+5분/단계)·피해는 창고 문(망가지면 다음 도둑 5분, 수리 $200) / 결과 창. 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: 도둑 등장·탈취·회수·손실(STEP 102~105)과 경비원 명령(103)은 있음. 빠진 것은 언제·몇 명·어디서 오는지, 경고, 종료와 결과, 창고 강화·피해. Raid는 Construction(업그레이드 단계)·Workers(경비 구역)를 볼 수 없어 UI에 연결 부품(RaidLink)을 둠
+- 변경 내용:
+  - Raid: RaidRules(테스트 수치)·RaidSchedule(자정 확률·첫 습격일·다음 날 휴식·06~22시 도착·방향·2~3명·Dev 즉시)·RaidPlan·RaidSide·RaidState·RaidSummary·RaidDirector(예정 → 경고·빨간 표시 → 2초 간격 등장 → 모두 사라지면 종료·결과)·RaidWarningEvent·RaidStartedEvent·RaidEndedEvent·VaultRepairResult. RaidTarget에 업그레이드 단계·문 망가짐·훔치는 시간·수리("raid.repair" 지갑 거래 한 번). VaultSighting.StealMinutes와 ThiefTactics가 창고별 훔치는 시간을 씀. ThiefController는 탈취 때 문을 망가뜨림. ThiefSpawner는 경비 구역(+2 m) 밖에서만 등장(KI-032 해결)·한쪽 등장(TrySpawnOnSide)
+  - UI: RaidLink(업그레이드 단계·경비 구역 전달), RaidBanner(빨간 띠), RaidResultPanel("Raid over" 창), GoldVaultPanel 문 줄·Repair $200(문이 멀쩡하면 줄 전체 숨김), GuardPostPanel 개발용 "Raid" 버튼, RaidFormat 글자
+  - 장면 TestMine: Thieves에 RaidDirector·RaidWarningMarker(빨간 막대), HUD에 RaidLink·RaidBanner·RaidResultPanel, SafeArea/RaidBanner·RaidResultPanel, GoldVaultPanel/DoorText·RepairRow, GuardPostPanel/Header/DevRaidButton
+  - 테스트(새): RaidScheduleTests 10개(EditMode), RaidSceneTests 4개(PlayMode)
+  - 문서: GAME_DESIGN(랜덤 습격·방어 통합), PROJECT_STRUCTURE(습격 통합·테스트 줄), KNOWN_ISSUES(KI-032 → KR-032 해결)
+- 문제와 해결: 폰에서 금 창고 창의 문이 멀쩡할 때 숨긴 Repair 버튼 자리가 빈칸으로 남음 → 줄 전체를 숨기도록 고침. 결과 창 배경이 비쳐 보임 → 불투명도 0.86 → 0.97. 다시 빌드해 확인(step106_dev2.apk)
+- 테스트 결과: 컴파일 오류 0 / EditMode 682/682 통과 / PlayMode 전체 239/245 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0 — 화면 수정 뒤 관련 8개 다시 통과) / 실기기(Galaxy A52s): 금 창고 Dev로 금 4,990 g → 경비 초소 창 "Raid" → 빨간 띠 "Raid incoming from the east!"·동쪽 가장자리 빨간 표시 → 도둑 3명이 동쪽(경비 구역 밖)에서 들어와 띠가 "Raid! Thieves from the east" → 첫 도둑 50 g 탈취·문 망가짐 → 셋 다 도주 → 결과 창 "Thieves: 3 (0 caught, 3 got away) / Stolen 150.00 g / Recovered 0.00 g / Lost 150.00 g" → 금 창고 창 빨간 "Door broken: thieves steal in 5 min"·Repair $200 → 누르니 $10,000 → $9,800·문 복구. 경비원 2명 + Defend vault 뒤 Raid → 결과 "Thieves: 2 (2 caught, 0 got away)"·도난 0 g. 오류 0 — 통과. 무작위 습격(3일 차부터 하루 20%)은 실기기에서 며칠을 기다려야 해서 에디터 테스트(확률·쉬는 날·도착 시각)로 확인
+- 커밋: STEP 106 커밋(`git log --grep "STEP 106"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 107 전체 저장 데이터 통합

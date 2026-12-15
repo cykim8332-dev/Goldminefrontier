@@ -46,6 +46,9 @@ namespace GoldMineFrontier.UI
         [Tooltip("Sends one thief in from the map edge (STEP 102), to see thieves and guards on a device.")]
         [SerializeField] private Button _devThiefButton;
         [SerializeField] private ThiefSpawner _thiefSpawner;
+        [Tooltip("Starts a raid now: warning at once, thieves an hour later (STEP 106).")]
+        [SerializeField] private Button _devRaidButton;
+        [SerializeField] private RaidDirector _raidDirector;
 
         [Header("Orders for all guards (STEP 103)")]
         [Tooltip("Auto, Move, Defend vault, Focus, Retreat - in this order.")]
@@ -77,6 +80,8 @@ namespace GoldMineFrontier.UI
         public TMP_Text ConfirmText => _confirmText;
         public Button DevThiefButton => _devThiefButton;
         public ThiefSpawner ThiefSpawner => _thiefSpawner;
+        public Button DevRaidButton => _devRaidButton;
+        public RaidDirector RaidDirector => _raidDirector;
         public Button[] CommandButtons => _commandButtons;
         public TMP_Text CommandHint => _commandHint;
         public GuardMovePicker MovePicker => _movePicker;
@@ -96,6 +101,11 @@ namespace GoldMineFrontier.UI
             {
                 _devThiefButton.gameObject.SetActive(Debug.isDebugBuild); // release builds never show it
                 _devThiefButton.onClick.AddListener(OnDevThiefButton);
+            }
+            if (_devRaidButton != null)
+            {
+                _devRaidButton.gameObject.SetActive(Debug.isDebugBuild); // release builds never show it
+                _devRaidButton.onClick.AddListener(OnDevRaidButton);
             }
             for (int i = 0; i < _rows.Length; i++)
             {
@@ -126,6 +136,7 @@ namespace GoldMineFrontier.UI
             _confirmButton?.onClick.RemoveListener(OnConfirmClicked);
             _keepButton?.onClick.RemoveListener(OnKeepClicked);
             _devThiefButton?.onClick.RemoveListener(OnDevThiefButton);
+            _devRaidButton?.onClick.RemoveListener(OnDevRaidButton);
             foreach (GuardRowView row in _rows)
             {
                 row?.FireButton?.onClick.RemoveAllListeners();
@@ -210,6 +221,11 @@ namespace GoldMineFrontier.UI
             if (_devThiefButton != null && _devThiefButton.gameObject.activeSelf)
             {
                 _devThiefButton.interactable = _thiefSpawner != null && _thiefSpawner.CanSpawn;
+            }
+            if (_devRaidButton != null && _devRaidButton.gameObject.activeSelf)
+            {
+                _devRaidButton.interactable = _raidDirector != null
+                    && (_raidDirector.State == RaidState.Idle || _raidDirector.State == RaidState.Planned);
             }
             RefreshCommands(guards, hiring.Count > 0 && !asking);
         }
@@ -323,6 +339,16 @@ namespace GoldMineFrontier.UI
         }
 
         private void OnDevThiefButton() => OnDevThiefClicked();
+
+        private void OnDevRaidButton() => OnDevRaidClicked();
+
+        /// <summary>Development builds only: a raid starts now — warning at once, thieves an hour later (public for tests).</summary>
+        public bool OnDevRaidClicked()
+        {
+            bool started = Debug.isDebugBuild && _raidDirector != null && IsOpen && _raidDirector.StartNow();
+            Refresh();
+            return started;
+        }
 
         /// <summary>Development builds only: one thief comes in from the map edge and goes for the gold vault (public for tests).</summary>
         public bool OnDevThiefClicked()

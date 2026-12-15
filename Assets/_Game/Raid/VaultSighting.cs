@@ -9,12 +9,20 @@ namespace GoldMineFrontier.Raid
         {
         }
 
-        public VaultSighting(int key, Vector3 entrance, bool hasGold)
+        public VaultSighting(int key, Vector3 entrance, bool hasGold) : this(key, entrance, hasGold, -1)
+        {
+        }
+
+        public VaultSighting(int key, Vector3 entrance, bool hasGold, int stealMinutes)
         {
             Key = key;
             Entrance = entrance;
             HasGold = hasGold;
+            StealMinutes = stealMinutes;
         }
+
+        /// <summary>Game minutes a thief needs at this vault (STEP 106: reinforcement, broken door); below 0 = the thieves' usual time.</summary>
+        public int StealMinutes { get; }
 
         public int Key { get; }
 

@@ -28,7 +28,7 @@ namespace GoldMineFrontier.Raid
             public ThiefMode Mode = ThiefMode.Approaching;
             public ThiefMode Resume = ThiefMode.Approaching;
             public int VaultKey = -1;
-            public long StealUntilMinute;
+            public long StealStartMinute;
             public bool Wounded;
             public Vector3 Exit;
             public int ExitTries;
@@ -214,7 +214,7 @@ namespace GoldMineFrontier.Raid
                     StartFleeing(m, false); // nothing to steal: it does not wait (STEP 104 developer decision)
                     return Flee(t, m);
                 }
-                else if (minute >= m.StealUntilMinute)
+                else if (minute >= m.StealStartMinute + (at.StealMinutes >= 0 ? at.StealMinutes : Rules.StealMinutes))
                 {
                     StartFleeing(m, false);
                     if (!m.StealOrdered)
@@ -316,7 +316,7 @@ namespace GoldMineFrontier.Raid
         private void StartStealing(Memory m, long minute)
         {
             m.Mode = ThiefMode.Stealing;
-            m.StealUntilMinute = minute + Rules.StealMinutes;
+            m.StealStartMinute = minute;
             m.GoldChecked = false;
         }
 

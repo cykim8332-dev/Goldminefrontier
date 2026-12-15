@@ -1,6 +1,7 @@
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Economy;
 using GoldMineFrontier.Processing;
+using GoldMineFrontier.Raid;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,6 +13,7 @@ namespace GoldMineFrontier.UI
     /// gold stored, the capacity and a bar of how full it is. The status line turns red ("Full") when the vault has no room or the gold
     /// plant is waiting for room. Gold goes in through the gold plant and out only through the sell buttons (STEP 086), which call
     /// <see cref="GoldSale"/> (greyed out with the reason when they cannot sell).
+    /// STEP 106: a door line (the steal time of the reinforced vault, or "Door broken" in red) and "Repair $200" while it is broken.
     /// (금 창고 창: 보관량·용량·막대·가득 참 표시)
     /// </summary>
     [DisallowMultipleComponent]
@@ -48,6 +50,15 @@ namespace GoldMineFrontier.UI
         [Tooltip("Development builds only: fills the vault to 10 g below capacity so the Full screen can be checked on a device.")]
         [SerializeField] private Button _devFillButton;
 
+        [Header("Vault door (STEP 106)")]
+        [Tooltip("The vault's thief target (door and reinforcement).")]
+        [SerializeField] private RaidTarget _raidTarget;
+        [SerializeField] private TMP_Text _doorText;
+        [Tooltip("The row holding the Repair button; shown only while the door is broken.")]
+        [SerializeField] private GameObject _repairRow;
+        [SerializeField] private Button _repairButton;
+        [SerializeField] private TMP_Text _repairText;
+
         [SerializeField] private Color _okColor = new Color(0.45f, 0.9f, 0.45f);
         [SerializeField] private Color _fullColor = new Color(1f, 0.45f, 0.4f);
 
@@ -63,6 +74,14 @@ namespace GoldMineFrontier.UI
         public TMP_Text SellSomeText => _sellSomeText;
         public Button SellAllButton => _sellAllButton;
         public TMP_Text SellAllText => _sellAllText;
+        public RaidTarget RaidTarget => _raidTarget;
+        public TMP_Text DoorText => _doorText;
+        public Button RepairButton => _repairButton;
+        public GameObject RepairRow => _repairRow;
+        public TMP_Text RepairText => _repairText;
+
+        /// <summary>Result of the last repair press (for tests).</summary>
+        public VaultRepairResult LastRepair { get; private set; } = VaultRepairResult.Success;
 
         /// <summary>Gold sold by the "Sell 100 g" button, mg.</summary>
         public const long SellSomeMilligrams = 100_000;
@@ -93,6 +112,7 @@ namespace GoldMineFrontier.UI
             {
                 _sellAllButton.onClick.AddListener(OnSellAllClicked);
             }
+            _repairButton?.onClick.AddListener(OnRepairButton);
             SetOpen(false);
         }
 
@@ -114,6 +134,7 @@ namespace GoldMineFrontier.UI
             {
                 _sellAllButton.onClick.RemoveListener(OnSellAllClicked);
             }
+            _repairButton?.onClick.RemoveListener(OnRepairButton);
         }
 
         private void LateUpdate()
@@ -170,6 +191,44 @@ namespace GoldMineFrontier.UI
                 SetButton(_sellAllButton, _sellAllText, allCheck == GoldSaleResult.Success,
                     GoldVaultFormat.SellAllText(allCheck, sale.ValueOf(all)));
             }
+            RefreshDoor();
+        }
+
+        private void RefreshDoor()
+        {
+            RaidRules rules = RaidRules.Default;
+            bool broken = _raidTarget != null && _raidTarget.DoorBroken;
+            if (_raidTarget != null)
+            {
+                SetText(_doorText, RaidFormat.DoorText(broken, _raidTarget.StealMinutes(ThiefBehaviour.Default.StealMinutes, rules)));
+            }
+            if (_doorText != null)
+            {
+                _doorText.color = broken ? _fullColor : _okColor;
+            }
+            if (_repairRow != null && _repairRow.activeSelf != broken)
+            {
+                _repairRow.SetActive(broken);
+            }
+            if (_repairButton != null && _repairButton.gameObject.activeSelf != broken)
+            {
+                _repairButton.gameObject.SetActive(broken);
+            }
+            if (broken)
+            {
+                VaultRepairResult check = _raidTarget.CanRepair(rules);
+                SetButton(_repairButton, _repairText, check == VaultRepairResult.Success, RaidFormat.RepairText(check, rules.RepairCost));
+            }
+        }
+
+        private void OnRepairButton() => OnRepairClicked();
+
+        /// <summary>Repairs the broken vault door (the "Repair $200" button; public for tests).</summary>
+        public VaultRepairResult OnRepairClicked()
+        {
+            LastRepair = _raidTarget != null && IsOpen ? _raidTarget.TryRepair(RaidRules.Default) : VaultRepairResult.NoEconomy;
+            Refresh();
+            return LastRepair;
         }
 
         /// <summary>Development builds only: tops the vault up to <see cref="DevFillRoom"/> below capacity through the central inventory.
