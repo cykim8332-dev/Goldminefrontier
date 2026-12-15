@@ -1,6 +1,7 @@
 using GoldMineFrontier.Construction;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Raid;
+using GoldMineFrontier.Save;
 using GoldMineFrontier.Vehicles;
 using GoldMineFrontier.Workers;
 using TMPro;
@@ -46,6 +47,7 @@ namespace GoldMineFrontier.UI
             _events?.Subscribe<GoldStolenEvent>(OnGoldStolen);
             _events?.Subscribe<GoldRecoveredEvent>(OnGoldRecovered);
             _events?.Subscribe<GoldLostEvent>(OnGoldLost);
+            _events?.Subscribe<SaveFailedEvent>(OnSaveFailed);
         }
 
         private void OnDestroy()
@@ -60,6 +62,7 @@ namespace GoldMineFrontier.UI
             _events?.Unsubscribe<GoldStolenEvent>(OnGoldStolen);
             _events?.Unsubscribe<GoldRecoveredEvent>(OnGoldRecovered);
             _events?.Unsubscribe<GoldLostEvent>(OnGoldLost);
+            _events?.Unsubscribe<SaveFailedEvent>(OnSaveFailed);
             _events = null;
         }
 
@@ -91,6 +94,12 @@ namespace GoldMineFrontier.UI
         private void OnGoldRecovered(GoldRecoveredEvent e) => Show(RaidFormat.RecoveredText(e.Milligrams));
 
         private void OnGoldLost(GoldLostEvent e) => Show(RaidFormat.LostText(e.Milligrams), AlarmColor);
+
+        /// <summary>STEP 108: a failed save shows in red (the game goes on, the next automatic save tries again).</summary>
+        private void OnSaveFailed(SaveFailedEvent e) => Show(SaveFailedText, AlarmColor);
+
+        /// <summary>The notice of a failed save.</summary>
+        public const string SaveFailedText = "Save failed \u2014 previous save kept";
 
         /// <summary>Shows a notice line for a few seconds (public for tests).</summary>
         public void Show(string message) => Show(message, NoticeColor);

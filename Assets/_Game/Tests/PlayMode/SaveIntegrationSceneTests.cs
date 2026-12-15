@@ -3,6 +3,7 @@ using GoldMineFrontier.Combat;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Economy;
 using GoldMineFrontier.Raid;
+using GoldMineFrontier.Save;
 using GoldMineFrontier.UI;
 using GoldMineFrontier.Workers;
 using NUnit.Framework;
@@ -27,6 +28,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         private RaidTarget _vault;
         private InventorySystem _inventory;
         private long _startMinute;
+        private string _folder;
 
         [UnitySetUp]
         public IEnumerator LoadScene()
@@ -39,6 +41,9 @@ namespace GoldMineFrontier.Tests.PlayMode
             _inventory = InventorySystem.Current;
             _inventory.Inventory.ResetToNewGame();
             _buttons = Object.FindAnyObjectByType<DevSaveButtons>();
+            _folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gmf_save_test_" + System.Guid.NewGuid().ToString("N"));
+            SaveSystem.Current.UseStore(new SaveFileStore(_folder)); // never the player's save
+            SaveSystem.Current.AutoSave = false;
             _director = Object.FindAnyObjectByType<RaidDirector>();
             _vault = Object.FindAnyObjectByType<RaidTarget>();
             _director.ResetToNewGame();
@@ -51,6 +56,15 @@ namespace GoldMineFrontier.Tests.PlayMode
         [TearDown]
         public void TearDown()
         {
+            if (SaveSystem.Current != null)
+            {
+                SaveSystem.Current.UseStore(null);
+                SaveSystem.Current.AutoSave = true;
+            }
+            if (_folder != null && System.IO.Directory.Exists(_folder))
+            {
+                System.IO.Directory.Delete(_folder, true);
+            }
             Object.FindAnyObjectByType<RaidDirector>()?.ResetToNewGame();
             Object.FindAnyObjectByType<RaidTarget>()?.ResetToNewGame();
             Object.FindAnyObjectByType<ThiefSpawner>()?.Clear();
@@ -104,7 +118,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             long minute = GameTimeSystem.Current.Clock.TotalMinutes;
 
             Assert.IsTrue(_buttons.SaveNow(), _buttons.LastError);
-            Assert.IsNotNull(_buttons.SavedText);
+            Assert.IsTrue(System.IO.File.Exists(SaveSystem.Current.Store.MainPath), "written to the save file");
             StringAssert.StartsWith("Saved", _buttons.StatusText.text);
 
             // change everything
@@ -166,7 +180,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         public IEnumerator BrokenSave_ChangesNothing()
         {
             Assert.IsTrue(_buttons.SaveNow(), _buttons.LastError);
-            string text = _buttons.SavedText;
+            string text = System.IO.File.ReadAllText(SaveSystem.Current.Store.MainPath);
             long money = EconomySystem.Current.Wallet.Balance;
             Assert.AreEqual(GuardResult.Success, GuardSystem.Current.Hiring.TryHire(out _));
             long after = EconomySystem.Current.Wallet.Balance;

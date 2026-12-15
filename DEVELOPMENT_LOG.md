@@ -1440,3 +1440,17 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 변경 내용: 없음(완료 기록만) — 개발자가 실기기 스크린샷(저장 07:39 → 경비원 해고·습격 종료 → 불러오기로 시간·경고·경비원 2명·명령 복구)을 보고 "확인완료"
 - 테스트 결과: TEST_PENDING 기록과 같음(EditMode 688/688, PlayMode 243/249 통과·6 건너뜀·실패 0, 실기기 통과·오류 0)
 - 다음 작업: STEP 108 안전한 저장 및 자동 저장 사전 분석·질문
+
+## STEP 108 — 안전한 저장 및 자동 저장 (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 실제 2분마다 + 앱을 내리거나 끌 때 자동 저장 / 백업은 직전 1개 / 저장 실패는 빨간 알림 + 게임 계속 / 개발용 Save·Load는 파일 사용. 저장 칸은 1개(MVP). 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: STEP 107로 게임 전체를 한 저장 글로 만들 수 있지만 파일로 쓰는 코드가 없었음(앱을 끄면 사라짐). 앱 시작 때 자동 불러오기·건물 모양 복원은 STEP 109
+- 변경 내용:
+  - Save: SaveFileStore(save.json·save.bak·save.tmp — 임시 파일 쓰기 → 다시 읽어 같은지·형식 검사 → 정상 저장은 백업으로(망가진 저장은 백업을 밀어내지 않음) → 교체, 읽기는 저장 파일 → 백업), ISaveFileIO·DiskSaveFileIO(디스크까지 Flush), SaveWriteResult, SaveReadSource, SaveSystem(GameBootstrap/Save, 2분마다·OnApplicationPause·OnApplicationQuit 저장, 겹친 저장 막음, TryLoadFile — 저장 파일이 안 되면 백업, 전부 검사 후 적용), GameSavedEvent, SaveFailedEvent
+  - UI: BuildNotice가 저장 실패에 빨간 "Save failed — previous save kept". DevSaveButtons가 저장 파일 사용("Loaded … from backup"), Load 버튼은 저장 파일이나 백업이 있을 때만
+  - 장면 TestMine: GameBootstrap 아래 Save(SaveSystem)
+  - 테스트(새): SaveFileStoreTests 7개(EditMode), SaveSystemSceneTests 6개(PlayMode). SaveIntegrationSceneTests는 임시 폴더 사용으로 바꿈(테스트가 플레이어 저장을 건드리지 않음)
+  - 문서: GAME_DESIGN(안전한 저장·자동 저장), PROJECT_STRUCTURE(저장 파일·저장 시스템·테스트 줄), KNOWN_ISSUES(KI-034 새로: STEP 109 전까지 앱을 켜면 새 게임이고 2분 뒤 자동 저장이 저장 파일을 바꿈)
+- 테스트 결과: 컴파일 오류 0 / EditMode 695/695 통과 / PlayMode 전체 249/255 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s, step108.apk): 경비원 1명 고용($9,500) → Save("Saved day 1 06:56", save.json 생성) → 홈 버튼에 "Saved (pause)"·save.bak 생김 → 앱 완전히 종료 후 다시 켬($10,000 새 게임) → Load → $9,500·경비원 다시("Loaded day 1 07:24") → 2분 뒤 "Saved (auto)" → save.json을 "{ broken"으로 망가뜨리고 Load → "Loaded day 1 07:24 from backup"·$9,500. 오류 0 — 통과. 저장 실패 알림은 실기기에서 만들기 어려워 PlayMode 테스트(쓸 수 없는 폴더)로 확인
+- 커밋: STEP 108 커밋(`git log --grep "STEP 108"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 109 불러오기 및 데이터 복원
