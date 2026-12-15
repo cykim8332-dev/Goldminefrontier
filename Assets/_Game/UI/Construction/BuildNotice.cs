@@ -1,5 +1,6 @@
 using GoldMineFrontier.Construction;
 using GoldMineFrontier.Core;
+using GoldMineFrontier.Raid;
 using GoldMineFrontier.Vehicles;
 using GoldMineFrontier.Workers;
 using TMPro;
@@ -15,6 +16,9 @@ namespace GoldMineFrontier.UI
     public sealed class BuildNotice : MonoBehaviour
     {
         private static readonly Color NoticeColor = new Color(0.45f, 1f, 0.5f, 1f);
+
+        /// <summary>Bad news (STEP 104: gold stolen).</summary>
+        public static readonly Color AlarmColor = new Color(1f, 0.35f, 0.3f, 1f);
 
         [SerializeField] private GameObject _root;
         [SerializeField] private TMP_Text _text;
@@ -39,6 +43,7 @@ namespace GoldMineFrontier.UI
             _events?.Subscribe<EquipmentUpgradedEvent>(OnMachineUpgraded);
             _events?.Subscribe<GuardHiredEvent>(OnGuardHired);
             _events?.Subscribe<GuardFiredEvent>(OnGuardFired);
+            _events?.Subscribe<GoldStolenEvent>(OnGoldStolen);
         }
 
         private void OnDestroy()
@@ -50,6 +55,7 @@ namespace GoldMineFrontier.UI
             _events?.Unsubscribe<EquipmentUpgradedEvent>(OnMachineUpgraded);
             _events?.Unsubscribe<GuardHiredEvent>(OnGuardHired);
             _events?.Unsubscribe<GuardFiredEvent>(OnGuardFired);
+            _events?.Unsubscribe<GoldStolenEvent>(OnGoldStolen);
             _events = null;
         }
 
@@ -76,13 +82,18 @@ namespace GoldMineFrontier.UI
 
         private void OnGuardFired(GuardFiredEvent e) => Show(GuardFormat.FiredText(e.Name));
 
+        private void OnGoldStolen(GoldStolenEvent e) => Show(RaidFormat.StoleText(e.Milligrams), AlarmColor);
+
         /// <summary>Shows a notice line for a few seconds (public for tests).</summary>
-        public void Show(string message)
+        public void Show(string message) => Show(message, NoticeColor);
+
+        /// <summary>Shows a notice line in a colour for a few seconds (public for tests).</summary>
+        public void Show(string message, Color color)
         {
             if (_text != null)
             {
                 _text.text = message;
-                _text.color = NoticeColor;
+                _text.color = color;
             }
             if (_root != null)
             {

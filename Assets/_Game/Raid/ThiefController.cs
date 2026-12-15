@@ -3,6 +3,7 @@ using GoldMineFrontier.AI;
 using GoldMineFrontier.Combat;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Data;
+using GoldMineFrontier.Economy;
 using UnityEngine;
 
 namespace GoldMineFrontier.Raid
@@ -13,7 +14,9 @@ namespace GoldMineFrontier.Raid
     /// for the orders and carries them out — walk with the thief's <see cref="CharacterMover"/> (slower while running away hurt), stand,
     /// hit back through <see cref="CombatResolver"/>, lie down when caught (gone after <see cref="CaughtSeconds"/>), or leave the map
     /// at the edge (<see cref="ThiefEscapedEvent"/>). Put it next to the <see cref="ThiefSpawner"/>.
-    /// (도둑 판단을 실제 몸 동작으로: 걷기·멈춤·반격·눕기·도주 성공)
+    /// STEP 104: the Steal order takes the thief's gold out of the gold vault through the <see cref="Ledger"/> (up to 50 g, one
+    /// transaction) and puts the gold sack on its back.
+    /// (도둑 판단을 실제 몸 동작으로: 걷기·멈춤·반격·눕기·도주 성공, 금 탈취)
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ThiefController : MonoBehaviour
@@ -45,6 +48,9 @@ namespace GoldMineFrontier.Raid
         [Tooltip("Speed of a thief running away hurt (metres per second at 1x; guards walk 2.5).")]
         [Min(0.1f)] [SerializeField] private float _woundedSpeed = 2.0f;
 
+        [Tooltip("Most gold one thief takes from the vault, grams (STEP 104).")]
+        [Min(0.001f)] [SerializeField] private float _maxStealGrams = 50f;
+
         private readonly List<ThiefSense> _senses = new List<ThiefSense>();
         private readonly List<ThiefView> _bodies = new List<ThiefView>();
         private readonly List<VaultSighting> _vaults = new List<VaultSighting>();
@@ -55,6 +61,12 @@ namespace GoldMineFrontier.Raid
         private long _attackKey;
 
         public ThiefTactics Tactics { get; private set; }
+
+        /// <summary>Who carries how much stolen gold (STEP 104); made once the inventory is ready.</summary>
+        public StolenGoldLedger Ledger { get; private set; }
+
+        /// <summary>Thefts so far (for tests).</summary>
+        public int Thefts { get; private set; }
 
         public ThiefSpawner Spawner => _spawner;
 
@@ -82,6 +94,7 @@ namespace GoldMineFrontier.Raid
             {
                 return;
             }
+            EnsureLedger();
             long minute = CurrentMinute();
             double now = combat.Resolver.Now;
             Tactics.SetEdge(_spawner.EdgeMin.x, _spawner.EdgeMin.y, _spawner.EdgeMax.x, _spawner.EdgeMax.y);
@@ -144,9 +157,10 @@ namespace GoldMineFrontier.Raid
             }
             if (RaidTarget.HoldsGold)
             {
+                bool hasGold = GoldInVault() > 0;
                 foreach (RaidTarget target in RaidTarget.All)
                 {
-                    _vaults.Add(new VaultSighting(target.Key, target.Entrance));
+                    _vaults.Add(new VaultSighting(target.Key, target.Entrance, hasGold));
                 }
             }
             foreach (CombatUnit unit in combat.Roster.All)
@@ -197,6 +211,10 @@ namespace GoldMineFrontier.Raid
                         _spawner.Remove(view);
                     }
                     return;
+                case ThiefOrderKind.Steal:
+                    StopOnce(a, ThiefOrderKind.Hold, view);
+                    Steal(order.ThiefId, view);
+                    break;
                 case ThiefOrderKind.Leave:
                     Escaped++;
                     GameLog.Info(LogCategory, "Thief " + order.ThiefId + " got away at " + view.transform.position + ".", view);
@@ -261,6 +279,49 @@ namespace GoldMineFrontier.Raid
             }
             _attackKey = System.Math.Max(_attackKey + 1, unit.LastAttackKey + 1);
             combat.Resolver.TryAttack(order.ThiefId, order.Target, distance, _attackKey, out _);
+        }
+
+        // Takes this thief's gold out of the vault (once; nothing from an empty vault) and shows the sack.
+        private void Steal(GameId thiefId, ThiefView view)
+        {
+            InventorySystem inventory = InventorySystem.Current;
+            if (Ledger == null || inventory == null)
+            {
+                return;
+            }
+            if (Ledger.TrySteal(thiefId, inventory.FindStorageFor(ResourceType.Gold), out long milligrams))
+            {
+                Thefts++;
+                view.SetCarryingGold(true);
+                GameLog.Info(LogCategory, "Thief " + thiefId + " stole " + ResourceUnits.Format(ResourceType.Gold, milligrams) + ".", view);
+            }
+            else
+            {
+                GameLog.Info(LogCategory, "Thief " + thiefId + " found no gold to steal.", view);
+            }
+        }
+
+        private void EnsureLedger()
+        {
+            InventorySystem inventory = InventorySystem.Current;
+            if (Ledger != null || inventory == null || inventory.Inventory == null)
+            {
+                return;
+            }
+            ResourceUnits.TryFromDisplayNearest(_maxStealGrams, out long max);
+            Ledger = new StolenGoldLedger(inventory.Inventory, inventory.NewTransactionId, System.Math.Max(1, max),
+                GameBootstrap.Instance != null ? GameBootstrap.Instance.Events : null);
+        }
+
+        private static long GoldInVault()
+        {
+            InventorySystem inventory = InventorySystem.Current;
+            if (inventory == null || inventory.Inventory == null)
+            {
+                return 0;
+            }
+            GameId vault = inventory.FindStorageFor(ResourceType.Gold);
+            return vault.IsValid ? inventory.Inventory.GetAmount(vault, ResourceType.Gold) : 0;
         }
 
         private void DropMissing()

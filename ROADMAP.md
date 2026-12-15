@@ -4,7 +4,7 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 - 마지막 완료: STEP 103 (2026-12-15)
-- 진행 중: 없음 (STEP 104 사전 분석·질문 단계)
+- 진행 중: STEP 104 금 탈취 거래 (TEST_PENDING — 개발자 확인 대기)
 - 다음 예정: STEP 104 금 탈취 거래
 
 ## 승인된 계획 변경 기록
@@ -203,7 +203,7 @@
 | 101 | 경비원 자동 행동 AI | COMPLETED | 2026-12-15 |
 | 102 | 도둑 침입 AI | COMPLETED | 2026-12-15 |
 | 103 | 자동 전투 및 전략 명령 | COMPLETED | 2026-12-15 |
-| 104 | 금 탈취 거래 | NOT_STARTED |  |
+| 104 | 금 탈취 거래 | TEST_PENDING |  |
 | 105 | 금 회수 및 도난 확정 | NOT_STARTED |  |
 | 106 | 랜덤 습격 및 방어 통합 | NOT_STARTED |  |
 

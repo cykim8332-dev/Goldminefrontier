@@ -37,6 +37,11 @@ namespace GoldMineFrontier.Tests.PlayMode
             GuardSystem.Current.ResetToNewGame();
             CombatSystem.Current.ResetToNewGame();
             EconomySystem.Current.Wallet.ResetToNewGame();
+            // STEP 104: a thief at an empty vault runs at once — gold in the vault keeps it there the steal time, as these tests expect
+            InventorySystem inventory = InventorySystem.Current;
+            inventory.Inventory.ResetToNewGame();
+            Assert.AreEqual(InventoryResult.Success, inventory.Inventory.TryAdd(inventory.NewTransactionId(),
+                inventory.FindStorageFor(ResourceType.Gold), ResourceType.Gold, 1_000_000, "test"));
             _window = Object.FindAnyObjectByType<GuardPostPanel>();
             _spawner = Object.FindAnyObjectByType<GuardSpawner>();
             _thieves = Object.FindAnyObjectByType<ThiefSpawner>();
@@ -60,6 +65,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             GuardSystem.Current?.ResetToNewGame();
             CombatSystem.Current?.ResetToNewGame();
             EconomySystem.Current?.Wallet?.ResetToNewGame();
+            InventorySystem.Current?.Inventory?.ResetToNewGame();
         }
 
         private GuardRecord Hire()

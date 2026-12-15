@@ -69,6 +69,7 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(ThiefOrderKind.Hold, Think(0d, 600).Kind);
             Assert.AreEqual(ThiefMode.Stealing, _tactics.ModeOf(T1));
             Assert.AreEqual(ThiefOrderKind.Hold, Think(0d, 609).Kind, "still stealing after 9 minutes");
+            Assert.AreEqual(ThiefOrderKind.Steal, Think(0d, 610).Kind, "STEP 104: takes the gold at 10 minutes");
             ThiefOrder order = Think(0d, 610);
             Assert.AreEqual(ThiefMode.Fleeing, _tactics.ModeOf(T1), "runs after 10 minutes");
             Assert.AreEqual(ThiefOrderKind.MoveTo, order.Kind);
@@ -151,7 +152,8 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(ThiefOrderKind.Attack, Think(5d, 603).Kind);
             Assert.AreEqual(ThiefOrderKind.Hold, Think(9d, 604).Kind);
             Assert.AreEqual(ThiefMode.Stealing, _tactics.ModeOf(T1), "the steal time keeps running");
-            Assert.AreEqual(ThiefOrderKind.MoveTo, Think(9d, 610).Kind, "runs at 10 minutes as before");
+            Assert.AreEqual(ThiefOrderKind.Steal, Think(9d, 610).Kind, "takes the gold at 10 minutes as before (STEP 104)");
+            Assert.AreEqual(ThiefOrderKind.MoveTo, Think(9d, 610).Kind, "then runs");
         }
 
         [Test]

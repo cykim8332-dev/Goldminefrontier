@@ -57,6 +57,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             GuardSystem.Current?.ResetToNewGame();
             CombatSystem.Current?.ResetToNewGame();
             EconomySystem.Current?.Wallet?.ResetToNewGame();
+            InventorySystem.Current?.Inventory?.ResetToNewGame();
         }
 
         private void OnEscaped(ThiefEscapedEvent e) => _escapes++;
@@ -73,6 +74,10 @@ namespace GoldMineFrontier.Tests.PlayMode
         [UnityTest]
         public IEnumerator Thief_WalksToTheVault_Steals_RunsToTheEdge_AndLeaves()
         {
+            // STEP 104: a thief at an empty vault runs at once, so put gold in to see it stay the steal time
+            InventorySystem inventory = InventorySystem.Current;
+            Assert.AreEqual(InventoryResult.Success, inventory.Inventory.TryAdd(inventory.NewTransactionId(),
+                inventory.FindStorageFor(ResourceType.Gold), ResourceType.Gold, 10_000, "test"));
             ThiefView thief = Spawn();
             GameId id = thief.UnitId;
             Vector3 entrance = RaidTarget.All[0].Entrance;

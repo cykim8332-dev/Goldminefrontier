@@ -16,6 +16,9 @@ namespace GoldMineFrontier.Raid
     /// <item>otherwise walk to the nearest vault it can reach, stay there the steal time, then run to the nearest edge. A vault
     /// that is gone or cannot be reached is given up for another one; with no vault left it runs.</item>
     /// </list>
+    /// STEP 104: a thief that finds the vault empty when it gets there runs at once, empty-handed; when the steal time is over it
+    /// gets one <see cref="ThiefOrderKind.Steal"/> order (the gold is taken then, all at once) and runs from the next frame.
+    /// Caught or driven off before that, it takes nothing.
     /// (도둑 판단: 창고로 접근·훔치기·도주·반격·제압·목표 변경·접근 불가 처리)
     /// </summary>
     public sealed class ThiefTactics
@@ -29,6 +32,8 @@ namespace GoldMineFrontier.Raid
             public bool Wounded;
             public Vector3 Exit;
             public int ExitTries;
+            public bool GoldChecked;
+            public bool StealOrdered;
             public GameId Target;
             public readonly HashSet<int> GivenUp = new HashSet<int>();
         }
@@ -71,6 +76,9 @@ namespace GoldMineFrontier.Raid
         public int VaultOf(GameId thiefId) => _memory.TryGetValue(thiefId, out Memory m) ? m.VaultKey : -1;
 
         public bool IsWounded(GameId thiefId) => _memory.TryGetValue(thiefId, out Memory m) && m.Wounded;
+
+        /// <summary>True once this thief got its Steal order (STEP 104; it never gets a second one).</summary>
+        public bool StealOrdered(GameId thiefId) => _memory.TryGetValue(thiefId, out Memory m) && m.StealOrdered;
 
         /// <summary>Where it runs to (valid while fleeing).</summary>
         public Vector3 ExitOf(GameId thiefId) => _memory.TryGetValue(thiefId, out Memory m) ? m.Exit : default;
@@ -195,18 +203,30 @@ namespace GoldMineFrontier.Raid
             }
             if (m.Mode == ThiefMode.Stealing)
             {
-                if (!TryFindVault(vaults, m.VaultKey, out _))
+                if (!TryFindVault(vaults, m.VaultKey, out VaultSighting at))
                 {
                     m.Mode = ThiefMode.Approaching; // the vault is gone: look for another one
                     m.VaultKey = -1;
                 }
+                else if (!m.GoldChecked && !at.HasGold)
+                {
+                    m.GoldChecked = true;
+                    StartFleeing(m, false); // nothing to steal: it does not wait (STEP 104 developer decision)
+                    return Flee(t, m);
+                }
                 else if (minute >= m.StealUntilMinute)
                 {
                     StartFleeing(m, false);
+                    if (!m.StealOrdered)
+                    {
+                        m.StealOrdered = true;
+                        return Order(t, m, ThiefOrderKind.Steal, t.Position, GameId.None); // take the gold now, run next frame
+                    }
                     return Flee(t, m);
                 }
                 else
                 {
+                    m.GoldChecked = true;
                     return Order(t, m, ThiefOrderKind.Hold, t.Position, GameId.None);
                 }
             }
@@ -297,6 +317,7 @@ namespace GoldMineFrontier.Raid
         {
             m.Mode = ThiefMode.Stealing;
             m.StealUntilMinute = minute + Rules.StealMinutes;
+            m.GoldChecked = false;
         }
 
         private static void StartFleeing(Memory m, bool wounded)

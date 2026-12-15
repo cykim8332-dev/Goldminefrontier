@@ -1358,3 +1358,17 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 변경 내용: 없음(완료 기록만) — 개발자가 실기기 스크린샷(Move 땅 고르기·자리 지킴, Focus 추적, 창고 방어, Retreat 복귀)을 보고 "확인완료"
 - 테스트 결과: TEST_PENDING 기록과 같음(EditMode 656/656, PlayMode 229/235 통과·6 건너뜀·실패 0, 실기기 통과)
 - 다음 작업: STEP 104 금 탈취 거래 사전 분석·질문
+
+## STEP 104 — 금 탈취 거래 (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 도둑당 최대 50 g / 10분을 다 채운 순간 한 번에 / 빈 창고면 바로 빈손으로 도망 / 금 자루 + 알림. 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: 금은 Inventory의 금 창고(단위 mg)에만 있고, 바꾸는 길은 거래 번호를 붙인 TryAdd/TryRemove뿐(중복 거래 거절). 도둑은 STEP 102에서 10분 머문 뒤 빈손으로 도주. 금 총량 = 창고 + 도둑이 든 금이 되도록 Raid 쪽 장부를 둠(STEP 105가 돌려놓기·손실 확정)
+- 변경 내용:
+  - Raid: StolenGoldLedger(유일한 탈취 창구 — 최대 50 g, 적으면 있는 만큼, TryRemove 거래 한 번, 도둑별 기록, 한 도둑 한 번, 빈 창고 0), StolenGold, GoldStolenEvent, ThiefOrderKind.Steal, VaultSighting.HasGold, ThiefTactics(10분이 되면 Steal 한 번 → 다음 프레임 도주, 도착 때 금이 없으면 즉시 도주, StealOrdered), ThiefController(Ledger·Steal 실행·Thefts·인스펙터 최대 50 g), ThiefView(금 자루 SetCarryingGold)
+  - 프리팹 Thief: 등에 노란 GoldSack(M_Temp_GoldVault, 처음엔 꺼짐)
+  - UI: RaidFormat("Thief stole 50.00 g!"), BuildNotice가 GoldStolenEvent를 빨간 글자로
+  - 테스트(새): GoldTheftTests 7개(EditMode), GoldTheftSceneTests 3개(PlayMode). 고친 것: ThiefTacticsTests 2개(10분 때 Steal 다음 도주), ThiefRaidSceneTests(창고에 금을 넣고 시작), GuardBehaviourSceneTests·GuardCommandSceneTests(창고에 금을 넣고 시작 — 빈 창고면 도둑이 바로 떠나 경비원이 잡을 시간이 없어 3개 실패했던 것)
+  - 문서: GAME_DESIGN(금 탈취), PROJECT_STRUCTURE(금 탈취·테스트 줄)
+- 테스트 결과: 컴파일 오류 0 / EditMode 663/663 통과 / PlayMode 전체 232/238 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0 — 첫 실행의 실패 3개는 위처럼 테스트 준비를 고친 뒤 통과) / 실기기(Galaxy A52s, step104_dev.apk): 새 게임(금 0 g)에서 Dev 도둑이 북쪽 가장자리로 들어와 창고에 도착하자 기다리지 않고 바로 남쪽으로 빈손 도주(약 20초), 오류 0 — 통과. 금이 있는 탈취는 새 게임에서 금을 모으기 오래 걸려 에디터 플레이에서 확인: 창고 120 g → 70 g, 장부 50 g, 두 번째 도둑도 훔침, 등에 금 자루(스크린샷) — 통과
+- 커밋: STEP 104 커밋(`git log --grep "STEP 104"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 105 금 회수 및 도난 확정
