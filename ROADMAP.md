@@ -4,8 +4,8 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 - 마지막 완료: STEP 097 (2026-12-15)
-- 진행 중: 없음 (STEP 098 사전 분석·질문 단계)
-- 다음 예정: STEP 098 전투 데이터 및 진영
+- 진행 중: STEP 098 전투 데이터 및 진영 (TEST_PENDING — 개발자 확인 대기)
+- 다음 예정: STEP 099 공격·피해·제압 처리 (개발자 확인완료 후)
 
 ## 승인된 계획 변경 기록
 
@@ -197,7 +197,7 @@
 
 | 단계 | 이름 | 상태 | 완료일 |
 |---|---|---|---|
-| 098 | 전투 데이터 및 진영 | NOT_STARTED |  |
+| 098 | 전투 데이터 및 진영 | TEST_PENDING | 2026-12-15 |
 | 099 | 공격·피해·제압 처리 | NOT_STARTED |  |
 | 100 | 경비원 채용 및 배치 | NOT_STARTED |  |
 | 101 | 경비원 자동 행동 AI | NOT_STARTED |  |

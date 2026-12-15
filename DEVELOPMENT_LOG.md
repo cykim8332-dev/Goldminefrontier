@@ -1226,3 +1226,17 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 앞 항목과 같음(EditMode 593/593, PlayMode 209/215 통과·6 건너뜀·실패 0, 실기기 통과)
 - 커밋: d55b3b9(구현), 이 기록 커밋
 - 다음 작업: STEP 098 전투 데이터 및 진영 사전 분석·질문
+
+## STEP 098 — 전투 데이터 및 진영 (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 경비원이 더 강함(도둑은 더 빠름) / 체력 0이면 쓰러졌다 회복(경비원은 게임 시간 1시간 뒤 체력 50%, 도둑은 붙잡혀 사라짐, 피·죽음 표현 없음) / 둘 다 근접만. 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: Combat 모듈은 폴더와 코드 설정(asmdef)만 있고 코드가 없었음. ID 종류 Guard·Thief는 이미 예약돼 있음. 이번 단계는 데이터만(때리고 맞는 계산은 STEP 099, 경비원 고용은 STEP 100)
+- 변경 내용:
+  - Data: CombatFaction(없음·아군·적군), CombatantDefinition(진영·체력·공격력·공격 거리·공격 주기·이동 속도·쓰러진 뒤 회복 시간과 체력 %, 값 검사). 카드 Data/Configs/Combat/Combatant_Guard(아군, 100·10·1.5 m·1초·2.5 m/s, 60분 뒤 50%), Combatant_Thief(적군, 60·6·1.5 m·1.2초·3.0 m/s, 회복 없음)
+  - Combat: CombatState(대기·이동·공격·후퇴·쓰러짐), CombatSides(적 판별, 진영별 ID 종류), CombatUnit(ID·카드·현재 체력 0~최대·상태, 체력 0이면 쓰러짐이고 다른 상태로 못 바꿈), CombatRoster(캐릭터를 만드는 유일한 곳, 같은 ID·틀린 ID 종류·잘못된 카드 거절, 진영별 목록·빼기·새 게임 초기화), CombatSystem(Domains + 30, 시작 때 경비원·도둑 카드 검사)
+  - 장면 TestMine: GameBootstrap 아래 Combat(전투 시스템, 카드 2장 연결)
+  - 테스트(새): CombatDataTests 9개(EditMode), CombatSystemTests 2개(PlayMode)
+  - 문서: GAME_DESIGN(전투 데이터), PROJECT_STRUCTURE
+- 테스트 결과: 컴파일 오류 0 / EditMode 602/602 통과 / PlayMode 전체 211/217 통과(새 CombatSystemTests 2개 포함, 6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 화면 변화가 없어 휴대폰 빌드는 하지 않음(미실행)
+- 커밋: STEP 098 커밋(`git log --grep "STEP 098"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 099 공격·피해·제압 처리
