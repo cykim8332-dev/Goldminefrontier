@@ -79,7 +79,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             GuardRecord guard = GuardSystem.Current.Hiring.Guards[0];
             Assert.IsTrue(_window.Rows[0].gameObject.activeSelf);
             Assert.AreEqual(guard.Name, _window.Rows[0].NameText.text);
-            Assert.AreEqual("100/100 · Idle", _window.Rows[0].InfoText.text);
+            Assert.AreEqual("100/100 · Patrolling", _window.Rows[0].InfoText.text);
             yield return null;
             Assert.AreEqual(1, _spawner.Count, "one guard in the mine");
             Assert.IsTrue(_spawner.TryGetGuard(guard.Id, out GuardView body));

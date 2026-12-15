@@ -1290,3 +1290,21 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 앞 항목과 같음(EditMode 621/621, PlayMode 215/221 통과·6 건너뜀·실패 0, 실기기 통과)
 - 커밋: 0464202(구현), 이 기록 커밋
 - 다음 작업: STEP 101 경비원 자동 행동 AI 사전 분석·질문
+
+## STEP 101 — 경비원 자동 행동 AI (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 순찰은 구역 안 아무 곳으로 걸어감 / 10 m 안 발견, 구역+5 m(초소에서 20 m)까지 추적 / 체력 30% 이하면 초소로 후퇴 / 개발용 '연습 도둑' 버튼. 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: 경비원은 고용되면 초소 옆 줄에 서 있기만 했음(STEP 100). 전투 캐릭터에 위치가 없어 Combat에 위치 목록을 추가(Workers·Raid 둘 다 Combat만 참조하므로 서로 몰라도 됨). 회복도 체력 변경이라 CombatResolver에 둠. 걷기는 기존 CharacterMover 사용
+- 변경 내용:
+  - Combat: CombatPositions(전투 ID → 몸 위치, 평면 거리), CombatResolver.TryHeal(쓰러지지 않은 캐릭터만 상한까지), CombatUnit.LastHitBy/LastHitTime(마지막 피격), LyingBody(몸 눕히기·세우기), CombatSystem.Positions
+  - Workers: GuardTactics(판단만 하는 순수 클래스 — 쓰러짐 눕기, 미지급 정지, 30 이하 자기 자리로 후퇴·휴식, 후퇴 시작 뒤 맞으면 반격, 10 m 발견·구역 안은 가장 가까운 경비원, 1.5 m 공격, 20 m 넘으면 포기·복귀, 순찰 5~10분 대기, 길 실패 처리), GuardMode, GuardBehaviour(수치), GuardOrder·GuardOrderKind·GuardSense·ThreatSense, GuardBehaviourController(장면 — 명령을 CharacterMover·CombatResolver로, 게임 1분마다 휴식 중 체력 +1), GuardSystem.Tactics와 행동 수치 4개(Inspector), GuardView 위치 등록·눕기
+  - Raid(첫 코드): PracticeThief(제자리 반격, 잡히면 눕고 3초 뒤 사라짐·전투 캐릭터도 뺌), PracticeThiefSpawner(구역 가장자리, 경비원 자리에서 걸어갈 수 있는 첫 방향, 최대 3명)
+  - 프리팹·재질: Prefabs/Raid/PracticeThief(짙은 회색 몸 M_Temp_Thief, 빨간 두건 M_Temp_ThiefBandana)
+  - UI: 경비원 줄에 하는 일(Patrolling·Chasing·Fighting·Retreating·Recovering·Down·Unpaid·Returning), 창 머리에 개발용 빌드 전용 "Dev" 버튼
+  - 장면 TestMine: GuardSpawner에 GuardBehaviourController, PracticeThieves(PracticeThiefSpawner), GuardPostPanel/Header/DevThiefButton
+  - 테스트(새): GuardTacticsTests 14개(EditMode), GuardBehaviourSceneTests 5개(PlayMode, 3배속), GuardEmploymentTests·GuardPostSceneTests 줄 글자 "· Idle" → "· Patrolling"
+  - 문서: GAME_DESIGN(경비원 행동), PROJECT_STRUCTURE(행동·위치·연습 도둑·테스트 줄, Workers·Raid 역할)
+- 작업 중 찾은 문제와 해결: 경비 초소가 맵 남동쪽 모서리(벽 x=30, z=−30)에 있어 15 m 구역 일부가 벽 밖 → 연습 도둑이 벽 너머에 생겨 경비원이 "길 없음"을 반복 → 도둑 자리와 순찰 지점을 경비원 자리에서 걸어갈 수 있는 곳만 고르도록 함(NavMap.HasFullPath, 순찰 지점은 최대 12번 다시 고름). 휴대폰에서 "cannot walk" 경고 0
+- 테스트 결과: 컴파일 오류 0 / EditMode 635/635 통과 / PlayMode 전체 220/226 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s, step101_dev.apk): 경비원 고용 → "100/100 · Patrolling"으로 구역 안을 걸어 다님 → Dev → 연습 도둑이 구역 북쪽 끝(24, −10)에 생김 → 경비원이 쫓아가 "82/100 · Fighting" → 도둑 쓰러져 사라짐, "70/100 · Patrolling" → Dev 두 번(도둑 2명) → "22/100 · Retreating"으로 초소 옆 자리로 돌아감 → "Recovering" 체력 22 → 42 → 55(게임 1분에 1) → 70이 되면 남은 도둑에게 다시 가서 싸우고 다시 30 이하로 후퇴(설계대로). 오류 0 — 통과
+- 커밋: STEP 101 커밋(`git log --grep "STEP 101"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 102 도둑 침입 AI

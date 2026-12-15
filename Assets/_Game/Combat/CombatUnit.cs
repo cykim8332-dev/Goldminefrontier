@@ -46,6 +46,12 @@ namespace GoldMineFrontier.Combat
         /// <summary>Game minute it went down (STEP 099; meaningful only while down).</summary>
         public long DownSinceMinute { get; internal set; }
 
+        /// <summary>Who hit it last (STEP 101: a retreating guard fights back; None before the first hit).</summary>
+        public GameId LastHitBy { get; internal set; }
+
+        /// <summary>Combat-clock second of the last hit it took (STEP 101; negative before the first hit).</summary>
+        public double LastHitTime { get; internal set; } = -1d;
+
         /// <summary>True when the other character is on the other side (never for itself or null).</summary>
         public bool IsEnemyOf(CombatUnit other) =>
             other != null && other != this && CombatSides.AreEnemies(Faction, other.Faction);

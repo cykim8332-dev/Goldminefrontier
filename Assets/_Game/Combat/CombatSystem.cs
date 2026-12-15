@@ -40,6 +40,9 @@ namespace GoldMineFrontier.Combat
         /// <summary>Attacks, damage, going down and getting up (STEP 099, valid after start; the only place that decides attacks).</summary>
         public CombatResolver Resolver { get; private set; }
 
+        /// <summary>Where every combat character stands (STEP 101, valid after start).</summary>
+        public CombatPositions Positions { get; private set; }
+
         private EventBus _events;
 
         public string SystemName => "Combat";
@@ -89,6 +92,7 @@ namespace GoldMineFrontier.Combat
             }
             Roster = new CombatRoster(bootstrap.Ids.Next);
             Resolver = new CombatResolver(Roster, bootstrap.Events, NowMinutes);
+            Positions = new CombatPositions();
             _events = bootstrap.Events;
             _events.Subscribe<GameMinutePassedEvent>(OnMinute);
             Current = this;
@@ -106,6 +110,7 @@ namespace GoldMineFrontier.Combat
             _events = null;
             Resolver = null;
             Roster = null;
+            Positions = null;
         }
 
         /// <summary>A new game: no combat characters and the combat clock back at 0.</summary>
@@ -113,6 +118,7 @@ namespace GoldMineFrontier.Combat
         {
             Roster?.ResetToNewGame();
             Resolver?.ResetToNewGame();
+            Positions?.Clear();
         }
 
         private void Update()

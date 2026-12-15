@@ -1,4 +1,3 @@
-using GoldMineFrontier.Combat;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Workers;
 
@@ -38,9 +37,12 @@ namespace GoldMineFrontier.UI
             }
         }
 
-        /// <summary>A guard row's second part: "100/100 · Idle", or "Unpaid" instead of the state.</summary>
-        public static string RowInfo(int health, int maxHealth, CombatState state, bool unpaid) =>
-            health + "/" + maxHealth + " · " + (unpaid ? UnpaidText : state.ToString());
+        /// <summary>A guard row's second part: "100/100 · Patrolling" (STEP 101: what the guard is doing), or "Unpaid".</summary>
+        public static string RowInfo(int health, int maxHealth, GuardMode mode, bool unpaid) =>
+            health + "/" + maxHealth + " · " + (unpaid ? UnpaidText : mode.ToString());
+
+        /// <summary>The development-only practice thief button.</summary>
+        public const string DevThiefText = "Dev";
 
         /// <summary>"Fire Gus Brooks?".</summary>
         public static string ConfirmFireText(string name) => "Fire " + name + "?";

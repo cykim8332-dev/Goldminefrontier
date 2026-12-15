@@ -12,6 +12,7 @@ namespace GoldMineFrontier.Combat
     /// or when its key is not larger than the attacker's last one (the same attack is never applied twice). The hit that takes
     /// health to 0 puts the target down and publishes <see cref="CombatUnitDownEvent"/> once. <see cref="OnGameMinute"/> stands
     /// up characters whose recovery time has passed (<see cref="CombatUnitRecoveredEvent"/>); thieves stay caught.
+    /// STEP 101: <see cref="TryHeal"/> for a guard resting at the post, and the last hit is remembered on the target.
     /// (전투 판정의 유일한 곳: 공격 거리·주기·피해·제압·중복 방지·회복)
     /// </summary>
     public sealed class CombatResolver
@@ -80,6 +81,8 @@ namespace GoldMineFrontier.Combat
             int before = target.Health;
             int after = target.SetHealth(before - attacker.Card.AttackDamage);
             damage = before - after;
+            target.LastHitBy = attacker.Id;
+            target.LastHitTime = Now;
             if (after == 0)
             {
                 long minute = _nowMinutes();
@@ -115,6 +118,25 @@ namespace GoldMineFrontier.Combat
                 _events?.Publish(new CombatUnitRecoveredEvent(unit.Id, unit.Health));
             }
             return up.Count;
+        }
+
+        /// <summary>
+        /// Heals a character that is not down by <paramref name="amount"/>, never above <paramref name="upTo"/> (and never above its
+        /// full health) — STEP 101: a guard resting at the post. Returns the health actually added (0 when refused or already there).
+        /// </summary>
+        public int TryHeal(GameId unitId, int amount, int upTo)
+        {
+            if (amount <= 0 || !_roster.TryGet(unitId, out CombatUnit unit) || unit.IsDown)
+            {
+                return 0;
+            }
+            int cap = Math.Min(unit.MaxHealth, upTo);
+            if (unit.Health >= cap)
+            {
+                return 0;
+            }
+            int before = unit.Health;
+            return unit.SetHealth(Math.Min(cap, before + amount)) - before;
         }
 
         /// <summary>A new game restarts the combat clock.</summary>

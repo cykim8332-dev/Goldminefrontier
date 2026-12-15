@@ -14,7 +14,8 @@ namespace GoldMineFrontier.Workers
     /// Checks the Inspector numbers (developer decisions: $500 to hire, $120 a day, at most 4, zone 15 m around the guard post)
     /// and offers <see cref="Hiring"/> (hire and fire, the guard list) and <see cref="Payroll"/> (guard wages). Guards are
     /// combat characters of the combat system's guard card. Not saved yet (STEP 107).
-    /// (경비원 고용 시스템: 고용·해고·급여. 자정에 광부 급여 다음에 경비원 급여)
+    /// STEP 101: <see cref="Tactics"/> decides what each guard does (patrol, chase, fight, retreat).
+    /// (경비원 고용 시스템: 고용·해고·급여·행동 판단. 자정에 광부 급여 다음에 경비원 급여)
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class GuardSystem : MonoBehaviour, IGameSystem
@@ -36,6 +37,19 @@ namespace GoldMineFrontier.Workers
         [Tooltip("Radius of the guard zone around the guard post, metres.")]
         [Min(0)] [SerializeField] private float _zoneRadius = 15f;
 
+        [Header("Behaviour (STEP 101)")]
+        [Tooltip("A thief this close to a guard is seen, metres.")]
+        [Min(0.5f)] [SerializeField] private float _spotRadius = 10f;
+
+        [Tooltip("How far beyond the zone edge guards still chase, metres.")]
+        [Min(0)] [SerializeField] private float _chaseMargin = 5f;
+
+        [Tooltip("At this health or less a guard walks back to the post to rest.")]
+        [Min(0)] [SerializeField] private int _retreatHealth = 30;
+
+        [Tooltip("A resting guard goes back on patrol at this health (1 health per game minute).")]
+        [Min(1)] [SerializeField] private int _resumeHealth = 70;
+
         private EventBus _events;
         private GameRandom _random;
 
@@ -49,6 +63,9 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>Guard wages (valid after start).</summary>
         public GuardPayroll Payroll { get; private set; }
+
+        /// <summary>The guards' decisions: patrol, chase, fight, retreat (STEP 101, valid after start).</summary>
+        public GuardTactics Tactics { get; private set; }
 
         public string SystemName => "Guards";
 
@@ -70,6 +87,10 @@ namespace GoldMineFrontier.Workers
             var errors = new List<string>();
             var rules = new GuardRules(_hireCost, _dailyWage, _maxGuards, _zoneRadius);
             rules.IsValid(errors);
+            GuardBehaviour d = GuardBehaviour.Default;
+            var behaviour = new GuardBehaviour(_spotRadius, _chaseMargin, _retreatHealth, _resumeHealth, d.HealPerMinute,
+                d.PatrolWaitMinMinutes, d.PatrolWaitMaxMinutes, d.IgnoreSeconds, d.DefendSeconds, d.RestDistance);
+            behaviour.IsValid(errors);
             if (_names == null)
             {
                 errors.Add("No guard names card.");
@@ -96,6 +117,7 @@ namespace GoldMineFrontier.Workers
             Hiring = new GuardHiring(CombatSystem.Current.Roster, CombatSystem.Current.Guard, rules, wallet, EconomySystem.Current.NewTransactionId,
                 NextName, bootstrap.Events);
             Payroll = new GuardPayroll(Hiring, wallet, EconomySystem.Current.NewTransactionId, CurrentDay);
+            Tactics = new GuardTactics(behaviour, new GameRandom(_random.NextULong()));
             _events = bootstrap.Events;
             _events.Subscribe<GameDayStartedEvent>(OnDayStarted);
             Current = this;
@@ -113,6 +135,7 @@ namespace GoldMineFrontier.Workers
             _events = null;
             Hiring = null;
             Payroll = null;
+            Tactics = null;
         }
 
         /// <summary>A new game: no guards, nothing owed.</summary>
@@ -120,6 +143,7 @@ namespace GoldMineFrontier.Workers
         {
             Hiring?.ResetToNewGame();
             Payroll?.ResetToNewGame();
+            Tactics?.ResetToNewGame();
         }
 
         private void OnDayStarted(GameDayStartedEvent e)

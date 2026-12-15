@@ -1,5 +1,6 @@
 using GoldMineFrontier.Combat;
 using GoldMineFrontier.Core;
+using GoldMineFrontier.Raid;
 using GoldMineFrontier.Workers;
 using TMPro;
 using UnityEngine;
@@ -36,6 +37,11 @@ namespace GoldMineFrontier.UI
         [SerializeField] private GuardRowView[] _rows = new GuardRowView[0];
         [SerializeField] private Button _closeButton;
 
+        [Header("Development builds only (STEP 101)")]
+        [Tooltip("Puts a practice thief at the zone edge, to see the guards chase and fight on a device.")]
+        [SerializeField] private Button _devThiefButton;
+        [SerializeField] private PracticeThiefSpawner _thiefSpawner;
+
         [Header("Asking before firing")]
         [SerializeField] private GameObject _confirmRow;
         [SerializeField] private TMP_Text _confirmText;
@@ -53,6 +59,8 @@ namespace GoldMineFrontier.UI
         public TMP_Text HireText => _hireText;
         public GuardRowView[] Rows => _rows;
         public TMP_Text ConfirmText => _confirmText;
+        public Button DevThiefButton => _devThiefButton;
+        public PracticeThiefSpawner ThiefSpawner => _thiefSpawner;
 
         /// <summary>The guard "Fire …?" is asked about, or None.</summary>
         public GameId AskingAbout => IsOpen ? _asking : GameId.None;
@@ -65,6 +73,11 @@ namespace GoldMineFrontier.UI
             _closeButton?.onClick.AddListener(OnCloseClicked);
             _confirmButton?.onClick.AddListener(OnConfirmClicked);
             _keepButton?.onClick.AddListener(OnKeepClicked);
+            if (_devThiefButton != null)
+            {
+                _devThiefButton.gameObject.SetActive(Debug.isDebugBuild); // release builds never show it
+                _devThiefButton.onClick.AddListener(OnDevThiefButton);
+            }
             for (int i = 0; i < _rows.Length; i++)
             {
                 int index = i;
@@ -82,6 +95,7 @@ namespace GoldMineFrontier.UI
             _closeButton?.onClick.RemoveListener(OnCloseClicked);
             _confirmButton?.onClick.RemoveListener(OnConfirmClicked);
             _keepButton?.onClick.RemoveListener(OnKeepClicked);
+            _devThiefButton?.onClick.RemoveListener(OnDevThiefButton);
             foreach (GuardRowView row in _rows)
             {
                 row?.FireButton?.onClick.RemoveAllListeners();
@@ -140,9 +154,10 @@ namespace GoldMineFrontier.UI
                 CombatUnit unit = null;
                 combat?.TryGet(guard.Id, out unit);
                 bool unpaid = guards.Payroll != null && guards.Payroll.IsUnpaid(guard.Id);
+                GuardMode mode = guards.Tactics != null ? guards.Tactics.ModeOf(guard.Id) : GuardMode.Patrolling;
                 string info = unit != null
-                    ? GuardFormat.RowInfo(unit.Health, unit.MaxHealth, unit.State, unpaid)
-                    : GuardFormat.RowInfo(0, 0, CombatState.Idle, unpaid);
+                    ? GuardFormat.RowInfo(unit.Health, unit.MaxHealth, mode, unpaid)
+                    : GuardFormat.RowInfo(0, 0, mode, unpaid);
                 _rows[i].Show(guard.Name, info, !_asking.IsValid);
             }
             if (_asking.IsValid && !hiring.TryGet(_asking, out _))
@@ -156,6 +171,24 @@ namespace GoldMineFrontier.UI
             }
             SetActive(_confirmRow, asking);
             SetActive(_confirmText != null ? _confirmText.gameObject : null, asking);
+            if (_devThiefButton != null && _devThiefButton.gameObject.activeSelf)
+            {
+                _devThiefButton.interactable = _thiefSpawner != null && _thiefSpawner.CanSpawn;
+            }
+        }
+
+        private void OnDevThiefButton() => OnDevThiefClicked();
+
+        /// <summary>Development builds only: a practice thief at the edge of the guard zone (public for tests).</summary>
+        public bool OnDevThiefClicked()
+        {
+            bool made = false;
+            if (Debug.isDebugBuild && _thiefSpawner != null && _spawner != null && IsOpen)
+            {
+                made = _thiefSpawner.TrySpawn(_spawner.ZoneCenter, _spawner.ZoneRadius, _spawner.PlacePosition(0), out _);
+            }
+            Refresh();
+            return made;
         }
 
         /// <summary>Hires one guard (the Hire button; public for tests).</summary>

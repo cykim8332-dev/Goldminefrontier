@@ -232,8 +232,8 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual("Hire guard $500", GuardFormat.HireText(GuardResult.Success, Rules));
             Assert.AreEqual("All 4 places taken", GuardFormat.HireText(GuardResult.Full, Rules));
             Assert.AreEqual("Need $500", GuardFormat.HireText(GuardResult.NotEnoughMoney, Rules));
-            Assert.AreEqual("100/100 · Idle", GuardFormat.RowInfo(100, 100, CombatState.Idle, false));
-            Assert.AreEqual("50/100 · Unpaid", GuardFormat.RowInfo(50, 100, CombatState.Idle, true));
+            Assert.AreEqual("100/100 · Patrolling", GuardFormat.RowInfo(100, 100, GuardMode.Patrolling, false));
+            Assert.AreEqual("50/100 · Unpaid", GuardFormat.RowInfo(50, 100, GuardMode.Patrolling, true));
             Assert.AreEqual("Fire Gus Brooks?", GuardFormat.ConfirmFireText("Gus Brooks"));
             Assert.AreEqual("Hired guard Gus Brooks (-$500)", GuardFormat.HiredText("Gus Brooks", 500));
             Assert.AreEqual("Fired guard Gus Brooks", GuardFormat.FiredText("Gus Brooks"));
