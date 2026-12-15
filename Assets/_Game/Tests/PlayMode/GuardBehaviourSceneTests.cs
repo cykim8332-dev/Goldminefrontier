@@ -13,17 +13,17 @@ using UnityEngine.TestTools;
 namespace GoldMineFrontier.Tests.PlayMode
 {
     /// <summary>
-    /// STEP 101: guards in the test mine — a hired guard walks around inside the zone, chases and takes down a practice thief from
-    /// the window's Dev button (the thief fights back and disappears), leaves a thief far outside the zone alone, walks back to the
-    /// post at low health and rests there to 70, and stands still while unpaid. Runs at 3x game speed.
-    /// (경비원 행동: 순찰, 연습 도둑 추적·제압, 먼 도둑 무시, 후퇴·회복, 미지급 정지)
+    /// STEP 101: guards in the test mine — a hired guard walks around inside the zone, chases and catches a thief in the zone (STEP 102:
+    /// a real thief; the window's Dev button sends one in from the map edge), leaves a thief far outside the zone alone, walks back to
+    /// the post at low health and rests there to 70, and stands still while unpaid. Runs at 3x game speed.
+    /// (경비원 행동: 순찰, 도둑 추적·제압, 먼 도둑 무시, 후퇴·회복, 미지급 정지)
     /// </summary>
     public class GuardBehaviourSceneTests
     {
         private GuardPostPanel _window;
         private GuardSpawner _spawner;
         private GuardBehaviourController _controller;
-        private PracticeThiefSpawner _thieves;
+        private ThiefSpawner _thieves;
         private SelectionController _selection;
 
         [UnitySetUp]
@@ -37,11 +37,11 @@ namespace GoldMineFrontier.Tests.PlayMode
             _window = Object.FindAnyObjectByType<GuardPostPanel>();
             _spawner = Object.FindAnyObjectByType<GuardSpawner>();
             _controller = Object.FindAnyObjectByType<GuardBehaviourController>();
-            _thieves = Object.FindAnyObjectByType<PracticeThiefSpawner>();
+            _thieves = Object.FindAnyObjectByType<ThiefSpawner>();
             _selection = Object.FindAnyObjectByType<SelectionController>();
             Assert.IsNotNull(_controller, "guard behaviour in the scene");
-            Assert.IsNotNull(_thieves, "practice thief spawner in the scene");
-            Assert.AreSame(_thieves, _window.ThiefSpawner, "the Dev button puts practice thieves");
+            Assert.IsNotNull(_thieves, "thief spawner in the scene");
+            Assert.AreSame(_thieves, _window.ThiefSpawner, "the Dev button sends thieves");
             GameTimeSystem.Current.Resume();
             GameTimeSystem.Current.SetSpeed(3f);
             yield return null;
@@ -52,7 +52,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         {
             GameTimeSystem.Current?.SetSpeed(1f);
             Object.FindAnyObjectByType<SelectionController>()?.SetSelection(null);
-            Object.FindAnyObjectByType<PracticeThiefSpawner>()?.Clear();
+            Object.FindAnyObjectByType<ThiefSpawner>()?.Clear();
             GuardSystem.Current?.ResetToNewGame();
             CombatSystem.Current?.ResetToNewGame();
             EconomySystem.Current?.Wallet?.ResetToNewGame();
@@ -92,19 +92,13 @@ namespace GoldMineFrontier.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator PracticeThief_IsChasedAttackedAndTakenDown_ThenDisappears()
+        public IEnumerator ThiefInTheZone_IsChasedAttackedAndCaught_ThenDisappears()
         {
             GuardRecord guard = Hire();
-            _selection.SetSelection(_window.Post);
-            _window.Refresh();
-            Assert.IsTrue(_window.IsOpen);
-            Assert.AreEqual(Debug.isDebugBuild, _window.DevThiefButton.gameObject.activeSelf, "Dev only in development builds");
-            Assert.IsTrue(_window.OnDevThiefClicked(), "a practice thief appears");
-            Assert.AreEqual(1, _thieves.Count);
-            PracticeThief thief = _thieves.Thieves[0];
+            yield return null;
+            // STEP 102: a real thief, put at the north edge of the guard zone; it walks to the gold vault inside the zone
+            Assert.IsTrue(_thieves.TrySpawnAt(_spawner.ZoneCenter + new Vector3(0f, 0f, _spawner.ZoneRadius - 1f), out ThiefView thief));
             GameId thiefId = thief.UnitId;
-            Assert.IsTrue(_spawner.IsInZone(thief.transform.position), "at the zone edge, inside");
-            Assert.Greater(CombatPositions.FlatDistance(thief.transform.position, _spawner.ZoneCenter), _spawner.ZoneRadius - 3f);
 
             bool chased = false;
             bool fought = false;
@@ -121,11 +115,26 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsTrue(lay, "the caught thief lay down");
             Assert.IsFalse(CombatSystem.Current.Roster.Contains(thiefId), "and disappeared");
             Assert.GreaterOrEqual(_controller.AttacksLanded, 6, "60 health / 10 a hit");
-            int left = Unit(guard.Id).Health;
-            Assert.That(left, Is.InRange(64, 76), "the thief hit back about 5 times (6 each) before it went down");
+            Assert.Greater(Unit(guard.Id).Health, 50, "the thief only hits back a few times (6 each)");
             yield return null;
             Assert.AreNotEqual(GuardMode.Fighting, Mode(guard.Id));
             Assert.AreNotEqual(GuardMode.Chasing, Mode(guard.Id));
+        }
+
+        [UnityTest]
+        public IEnumerator DevButton_SendsAThiefInFromTheMapEdge_InDevelopmentBuilds()
+        {
+            _selection.SetSelection(_window.Post);
+            _window.Refresh();
+            Assert.IsTrue(_window.IsOpen);
+            Assert.AreEqual(Debug.isDebugBuild, _window.DevThiefButton.gameObject.activeSelf, "Dev only in development builds");
+            Assert.IsTrue(_window.OnDevThiefClicked(), "a thief comes in");
+            Assert.AreEqual(1, _thieves.Count);
+            Vector3 at = _thieves.Thieves[0].transform.position;
+            float toEdge = Mathf.Min(Mathf.Min(at.x - _thieves.EdgeMin.x, _thieves.EdgeMax.x - at.x),
+                Mathf.Min(at.z - _thieves.EdgeMin.y, _thieves.EdgeMax.y - at.z));
+            Assert.Less(toEdge, 1.1f, "on the map edge, inside the walls");
+            yield return null;
         }
 
         [UnityTest]

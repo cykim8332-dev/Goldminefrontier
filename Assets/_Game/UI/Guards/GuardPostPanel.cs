@@ -38,9 +38,9 @@ namespace GoldMineFrontier.UI
         [SerializeField] private Button _closeButton;
 
         [Header("Development builds only (STEP 101)")]
-        [Tooltip("Puts a practice thief at the zone edge, to see the guards chase and fight on a device.")]
+        [Tooltip("Sends one thief in from the map edge (STEP 102), to see thieves and guards on a device.")]
         [SerializeField] private Button _devThiefButton;
-        [SerializeField] private PracticeThiefSpawner _thiefSpawner;
+        [SerializeField] private ThiefSpawner _thiefSpawner;
 
         [Header("Asking before firing")]
         [SerializeField] private GameObject _confirmRow;
@@ -60,7 +60,7 @@ namespace GoldMineFrontier.UI
         public GuardRowView[] Rows => _rows;
         public TMP_Text ConfirmText => _confirmText;
         public Button DevThiefButton => _devThiefButton;
-        public PracticeThiefSpawner ThiefSpawner => _thiefSpawner;
+        public ThiefSpawner ThiefSpawner => _thiefSpawner;
 
         /// <summary>The guard "Fire …?" is asked about, or None.</summary>
         public GameId AskingAbout => IsOpen ? _asking : GameId.None;
@@ -179,13 +179,13 @@ namespace GoldMineFrontier.UI
 
         private void OnDevThiefButton() => OnDevThiefClicked();
 
-        /// <summary>Development builds only: a practice thief at the edge of the guard zone (public for tests).</summary>
+        /// <summary>Development builds only: one thief comes in from the map edge and goes for the gold vault (public for tests).</summary>
         public bool OnDevThiefClicked()
         {
             bool made = false;
-            if (Debug.isDebugBuild && _thiefSpawner != null && _spawner != null && IsOpen)
+            if (Debug.isDebugBuild && _thiefSpawner != null && IsOpen)
             {
-                made = _thiefSpawner.TrySpawn(_spawner.ZoneCenter, _spawner.ZoneRadius, _spawner.PlacePosition(0), out _);
+                made = _thiefSpawner.TrySpawn(out _);
             }
             Refresh();
             return made;

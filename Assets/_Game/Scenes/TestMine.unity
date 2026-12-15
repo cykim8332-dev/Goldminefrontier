@@ -5948,6 +5948,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 132617327}
   m_CullTransparentMesh: 1
+--- !u!1 &132910987
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 132910988}
+  m_Layer: 0
+  m_Name: ThiefEntrance
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &132910988
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 132910987}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1377258119}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &134652363
 GameObject:
   m_ObjectHideFlags: 0
@@ -43512,6 +43543,71 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &918748170
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 918748173}
+  - component: {fileID: 918748172}
+  - component: {fileID: 918748171}
+  m_Layer: 0
+  m_Name: Thieves
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &918748171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918748170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a5330bcba1ef9542bd5087c83ef9dab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.Raid::GoldMineFrontier.Raid.ThiefController
+  _spawner: {fileID: 918748172}
+  _stealMinutes: 10
+  _fleeHealthPercent: 30
+  _woundedSpeed: 2
+--- !u!114 &918748172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918748170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ddacd2cd4a7783459ba074f249a89b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.Raid::GoldMineFrontier.Raid.ThiefSpawner
+  _prefab: {fileID: 7708273466623573498, guid: 541b3217cf4841041986e2bcf9e1b08b, type: 3}
+  _maxThieves: 3
+  _edgeMin: {x: -28.5, y: -28.5}
+  _edgeMax: {x: 28.5, y: 28.5}
+--- !u!4 &918748173
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918748170}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &922015982
 GameObject:
   m_ObjectHideFlags: 0
@@ -55974,52 +56070,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!1 &1227607729
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1227607731}
-  - component: {fileID: 1227607730}
-  m_Layer: 0
-  m_Name: PracticeThieves
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1227607730
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1227607729}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 95b602d062ace1c42b3f939144ec20e4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: GoldMineFrontier.Raid::GoldMineFrontier.Raid.PracticeThiefSpawner
-  _prefab: {fileID: 6353865578109852432, guid: 6ded94f714756cd4bbea0f8e2a017b2c, type: 3}
-  _maxThieves: 3
---- !u!4 &1227607731
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1227607729}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1229326571
 GameObject:
   m_ObjectHideFlags: 0
@@ -61915,6 +61965,7 @@ GameObject:
   - component: {fileID: 1377258119}
   - component: {fileID: 1377258120}
   - component: {fileID: 1377258121}
+  - component: {fileID: 1377258122}
   m_Layer: 0
   m_Name: GoldVault
   m_TagString: Untagged
@@ -61936,6 +61987,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1129409716}
+  - {fileID: 132910988}
   m_Father: {fileID: 168839444}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1377258120
@@ -61965,6 +62017,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GoldMineFrontier.Construction::GoldMineFrontier.Construction.PlacedBuilding
   _card: {fileID: 11400000, guid: fbec4e4051e3436418a289483592d317, type: 2}
+--- !u!114 &1377258122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1377258118}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41a1e33f240d7544a99124db3e68e9d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.Raid::GoldMineFrontier.Raid.RaidTarget
+  _entrance: {fileID: 132910988}
 --- !u!1 &1380886111
 GameObject:
   m_ObjectHideFlags: 0
@@ -77953,7 +78018,7 @@ MonoBehaviour:
   - {fileID: 672241707}
   _closeButton: {fileID: 134652368}
   _devThiefButton: {fileID: 86891728}
-  _thiefSpawner: {fileID: 1227607730}
+  _thiefSpawner: {fileID: 918748172}
   _confirmRow: {fileID: 683113997}
   _confirmText: {fileID: 1208454157}
   _confirmButton: {fileID: 1076673898}
@@ -93085,4 +93150,4 @@ SceneRoots:
   - {fileID: 787597348}
   - {fileID: 807801065}
   - {fileID: 1833580985}
-  - {fileID: 1227607731}
+  - {fileID: 918748173}

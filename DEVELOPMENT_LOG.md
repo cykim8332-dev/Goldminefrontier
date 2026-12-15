@@ -1315,3 +1315,18 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 앞 항목과 같음(EditMode 635/635, PlayMode 220/226 통과·6 건너뜀·실패 0, 실기기 통과)
 - 커밋: 679efef(구현), 이 기록 커밋
 - 다음 작업: STEP 102 도둑 침입 AI 사전 분석·질문
+
+## STEP 102 — 도둑 침입 AI (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 벽 안쪽 가장자리 아무 곳에서 등장 / Dev 버튼을 진짜 도둑으로 교체(연습 도둑 삭제) / 창고에서 게임 10분 머문 뒤 가장 가까운 가장자리로 도망 / 맞으면 반격, 체력 30% 이하면 도망 / (추가 질문) 다친 도둑은 2.0 m/s로 느려짐 — 도둑(3.0)이 경비원(2.5)보다 빨라 혼자서는 늘 놓치는 문제 때문. 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: 금 창고는 1곳((12, −18), 경비 구역 안). 금은 가공 공장에서 창고로 바로 들어가 창고의 맵 위치를 Raid가 알 방법이 없어 창고 건물에 도둑 목표 표시(RaidTarget)를 둠. 맵은 ±30 m 벽으로 막혀 있어 가장자리는 ±28.5 m
+- 변경 내용:
+  - Raid: ThiefTactics(판단만 하는 순수 클래스 — 접근·훔치기 10분·도주·반격 후 계속·18 이하 다친 도주(반격 안 함)·제압·창고 없어짐/길 실패 → 다른 창고/도주, 도주 길 실패 → 다음 가장자리·4방향 실패 → 그 자리에서 떠남), ThiefMode, ThiefBehaviour, ThiefOrder·ThiefOrderKind·ThiefSense·GuardSighting·VaultSighting, ThiefEscapedEvent, RaidTarget(금 창고의 훔치는 자리), ThiefView(몸·위치 등록·카드 속도 3.0·다치면 2.0·눕기, 몸이 없어지면 전투 캐릭터도 뺌), ThiefSpawner(가장자리 무작위·창고까지 걸어갈 수 있는 곳·최대 3명), ThiefController(명령 실행·반격·잡힌 도둑 3초 뒤 제거·도주 성공 알림)
+  - 삭제: STEP 101 연습 도둑(PracticeThief, PracticeThiefSpawner, Prefabs/Raid/PracticeThief)
+  - 프리팹: Prefabs/Raid/Thief(경비원 프리팹 바탕 — NavMeshAgent·CharacterMover, 짙은 회색 몸·빨간 두건)
+  - 장면 TestMine: Thieves(ThiefSpawner·ThiefController), Buildings/GoldVault에 RaidTarget과 ThiefEntrance(12, 0, −15, 창고 북쪽), 경비 초소 창 Dev 버튼이 진짜 도둑을 보냄
+  - 테스트(새): ThiefTacticsTests 11개(EditMode), ThiefRaidSceneTests 4개(PlayMode), GuardBehaviourSceneTests의 도둑 테스트를 진짜 도둑으로 바꾸고 Dev 버튼 테스트 추가
+  - 문서: GAME_DESIGN(도둑 침입), PROJECT_STRUCTURE(도둑 침입·테스트 줄), KNOWN_ISSUES KI-032(경비 구역 안 가장자리 등장)
+- 테스트 결과: 컴파일 오류 0 / EditMode 646/646 통과 / PlayMode 전체 225/231 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s, step102_dev.apk): ① 경비원 없이 Dev → 도둑이 서쪽 가장자리(−28.5, 7.9)로 들어와 금 창고 앞까지 걸어가 머문 뒤 남쪽 가장자리(11.0, −27.5)로 도망쳐 사라짐(약 25초) ② 경비원 2명 고용 후 Dev → 도둑이 경비 구역 안 남쪽 벽 앞(12.3, −28.5)에 나타나 경비원 둘이 바로 공격("Chasing"·"Fighting") → 다쳐서 1 m 뒤 가장자리로 바로 빠져나감(KI-032) ③ 다시 Dev → 동쪽 가장자리(28.5, 8.6)로 들어와 창고 앞에서 경비원과 싸움("88/100 · Fighting") → 잡혀 누웠다가 사라짐, 경비원 "70/100 · Returning". 로그 "came in"·"got away"·"Caught thief … taken away", 오류 0 — 통과
+- 커밋: STEP 102 커밋(`git log --grep "STEP 102"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 103 자동 전투 및 전략 명령

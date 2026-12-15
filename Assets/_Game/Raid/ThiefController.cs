@@ -1,0 +1,301 @@
+using System.Collections.Generic;
+using GoldMineFrontier.AI;
+using GoldMineFrontier.Combat;
+using GoldMineFrontier.Core;
+using GoldMineFrontier.Data;
+using UnityEngine;
+
+namespace GoldMineFrontier.Raid
+{
+    /// <summary>
+    /// Makes the thief bodies follow the thieves' decisions (STEP 102). Every frame: tells <see cref="ThiefTactics"/> how each walk went,
+    /// collects what every thief knows, the gold vaults (<see cref="RaidTarget"/>) and the standing guards (combat position list), asks
+    /// for the orders and carries them out — walk with the thief's <see cref="CharacterMover"/> (slower while running away hurt), stand,
+    /// hit back through <see cref="CombatResolver"/>, lie down when caught (gone after <see cref="CaughtSeconds"/>), or leave the map
+    /// at the edge (<see cref="ThiefEscapedEvent"/>). Put it next to the <see cref="ThiefSpawner"/>.
+    /// (도둑 판단을 실제 몸 동작으로: 걷기·멈춤·반격·눕기·도주 성공)
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class ThiefController : MonoBehaviour
+    {
+        /// <summary>A walk is sent again only when its destination moved farther than this, metres.</summary>
+        public const float RepathDistance = 0.5f;
+
+        /// <summary>Game seconds a caught thief lies on the ground before it disappears.</summary>
+        public const float CaughtSeconds = 3f;
+
+        private const string LogCategory = "Raid";
+
+        private sealed class Applied
+        {
+            public ThiefOrderKind Kind = (ThiefOrderKind)(-1);
+            public Vector3 Point;
+            public bool Walking;
+        }
+
+        [Tooltip("Brings the thieves in (and knows the map edge).")]
+        [SerializeField] private ThiefSpawner _spawner;
+
+        [Tooltip("Game minutes a thief stays at the vault before it runs.")]
+        [Min(0)] [SerializeField] private int _stealMinutes = 10;
+
+        [Tooltip("At this share of its health or less a thief runs away hurt (percent).")]
+        [Range(0, 99)] [SerializeField] private int _fleeHealthPercent = 30;
+
+        [Tooltip("Speed of a thief running away hurt (metres per second at 1x; guards walk 2.5).")]
+        [Min(0.1f)] [SerializeField] private float _woundedSpeed = 2.0f;
+
+        private readonly List<ThiefSense> _senses = new List<ThiefSense>();
+        private readonly List<ThiefView> _bodies = new List<ThiefView>();
+        private readonly List<VaultSighting> _vaults = new List<VaultSighting>();
+        private readonly List<GuardSighting> _guards = new List<GuardSighting>();
+        private readonly List<ThiefOrder> _orders = new List<ThiefOrder>();
+        private readonly Dictionary<GameId, Applied> _applied = new Dictionary<GameId, Applied>();
+        private readonly List<GameId> _scratch = new List<GameId>();
+        private long _attackKey;
+
+        public ThiefTactics Tactics { get; private set; }
+
+        public ThiefSpawner Spawner => _spawner;
+
+        /// <summary>Thieves that got away so far (for tests).</summary>
+        public int Escaped { get; private set; }
+
+        /// <summary>Thieves caught and taken away so far (for tests).</summary>
+        public int Caught { get; private set; }
+
+        private void Awake()
+        {
+            if (_spawner == null)
+            {
+                _spawner = GetComponent<ThiefSpawner>();
+            }
+            ThiefBehaviour d = ThiefBehaviour.Default;
+            Tactics = new ThiefTactics(new ThiefBehaviour(_stealMinutes, _fleeHealthPercent, _woundedSpeed, d.DefendSeconds, d.ArriveDistance));
+            Tactics.PathCheck = CanWalk;
+        }
+
+        private void Update()
+        {
+            CombatSystem combat = CombatSystem.Current;
+            if (_spawner == null || combat == null || combat.Resolver == null || combat.Roster == null)
+            {
+                return;
+            }
+            long minute = CurrentMinute();
+            double now = combat.Resolver.Now;
+            Tactics.SetEdge(_spawner.EdgeMin.x, _spawner.EdgeMin.y, _spawner.EdgeMax.x, _spawner.EdgeMax.y);
+            ReportWalks(minute);
+            Collect(combat);
+            Tactics.Think(now, minute, _senses, _vaults, _guards, _orders);
+            for (int i = 0; i < _orders.Count; i++)
+            {
+                Apply(_orders[i], _bodies[i], combat);
+            }
+            DropMissing();
+        }
+
+        private void ReportWalks(long minute)
+        {
+            foreach (ThiefView view in _spawner.Thieves)
+            {
+                if (!_applied.TryGetValue(view.UnitId, out Applied a) || !a.Walking)
+                {
+                    continue;
+                }
+                if (view.Mover.State == MoveState.Arrived)
+                {
+                    a.Walking = false;
+                    Tactics.ReportArrived(view.UnitId, minute);
+                }
+                else if (view.Mover.State == MoveState.Failed)
+                {
+                    a.Walking = false;
+                    a.Kind = (ThiefOrderKind)(-1);
+                    Tactics.ReportMoveFailed(view.UnitId);
+                }
+            }
+        }
+
+        private void Collect(CombatSystem combat)
+        {
+            _senses.Clear();
+            _bodies.Clear();
+            _vaults.Clear();
+            _guards.Clear();
+            foreach (ThiefView view in _spawner.Thieves)
+            {
+                if (!combat.Roster.TryGet(view.UnitId, out CombatUnit unit))
+                {
+                    continue;
+                }
+                _senses.Add(new ThiefSense
+                {
+                    Id = unit.Id,
+                    Position = view.transform.position,
+                    Health = unit.Health,
+                    MaxHealth = unit.MaxHealth,
+                    AttackRange = unit.Card.AttackRange,
+                    IsDown = unit.IsDown,
+                    LastHitBy = unit.LastHitBy,
+                    LastHitTime = unit.LastHitTime,
+                });
+                _bodies.Add(view);
+            }
+            if (RaidTarget.HoldsGold)
+            {
+                foreach (RaidTarget target in RaidTarget.All)
+                {
+                    _vaults.Add(new VaultSighting(target.Key, target.Entrance));
+                }
+            }
+            foreach (CombatUnit unit in combat.Roster.All)
+            {
+                if (unit.Faction == CombatFaction.Ally && !unit.IsDown && combat.Positions.TryGet(unit.Id, out Vector3 position))
+                {
+                    _guards.Add(new GuardSighting(unit.Id, position));
+                }
+            }
+        }
+
+        private void Apply(ThiefOrder order, ThiefView view, CombatSystem combat)
+        {
+            if (!_applied.TryGetValue(order.ThiefId, out Applied a))
+            {
+                a = new Applied();
+                _applied.Add(order.ThiefId, a);
+            }
+            view.SetWounded(order.Wounded, Tactics.Rules.WoundedSpeed);
+            switch (order.Kind)
+            {
+                case ThiefOrderKind.MoveTo:
+                    if (!(a.Kind == ThiefOrderKind.MoveTo && Flat(a.Point, order.Point) <= RepathDistance))
+                    {
+                        a.Kind = ThiefOrderKind.MoveTo;
+                        a.Point = order.Point;
+                        a.Walking = true;
+                        if (view.Mover.MoveTo(order.Point) != MoveFailure.None)
+                        {
+                            a.Walking = false;
+                            a.Kind = (ThiefOrderKind)(-1);
+                            Tactics.ReportMoveFailed(order.ThiefId);
+                        }
+                    }
+                    break;
+                case ThiefOrderKind.Attack:
+                    StopOnce(a, order.Kind, view);
+                    Attack(order, view, combat);
+                    break;
+                case ThiefOrderKind.LieDown:
+                    StopOnce(a, order.Kind, view);
+                    view.SetLyingDown(true);
+                    view.DownSeconds += Time.deltaTime;
+                    if (view.DownSeconds >= CaughtSeconds)
+                    {
+                        Caught++;
+                        GameLog.Info(LogCategory, "Caught thief " + order.ThiefId + " taken away.", view);
+                        _spawner.Remove(view);
+                    }
+                    return;
+                case ThiefOrderKind.Leave:
+                    Escaped++;
+                    GameLog.Info(LogCategory, "Thief " + order.ThiefId + " got away at " + view.transform.position + ".", view);
+                    GameBootstrap.Instance?.Events?.Publish(new ThiefEscapedEvent(order.ThiefId));
+                    _spawner.Remove(view);
+                    return;
+                default:
+                    StopOnce(a, order.Kind, view);
+                    break;
+            }
+            if (combat.Roster.TryGet(order.ThiefId, out CombatUnit unit) && !unit.IsDown)
+            {
+                unit.TrySetState(CombatStateOf(Tactics.ModeOf(order.ThiefId)));
+            }
+        }
+
+        /// <summary>The combat state that matches a thief mode.</summary>
+        public static CombatState CombatStateOf(ThiefMode mode)
+        {
+            switch (mode)
+            {
+                case ThiefMode.Approaching:
+                    return CombatState.Moving;
+                case ThiefMode.Fighting:
+                    return CombatState.Attacking;
+                case ThiefMode.Fleeing:
+                case ThiefMode.Escaped:
+                    return CombatState.Retreating;
+                case ThiefMode.Down:
+                    return CombatState.Down;
+                default:
+                    return CombatState.Idle;
+            }
+        }
+
+        private static void StopOnce(Applied a, ThiefOrderKind kind, ThiefView view)
+        {
+            if (a.Kind != kind)
+            {
+                a.Kind = kind;
+                a.Walking = false;
+                view.Mover.Stop();
+            }
+        }
+
+        private void Attack(ThiefOrder order, ThiefView view, CombatSystem combat)
+        {
+            if (!combat.Positions.TryGet(order.Target, out Vector3 target) || !combat.Roster.TryGet(order.ThiefId, out CombatUnit unit))
+            {
+                return;
+            }
+            Vector3 look = target - view.transform.position;
+            look.y = 0f;
+            if (look.sqrMagnitude > 0.0001f)
+            {
+                view.transform.rotation = Quaternion.LookRotation(look);
+            }
+            float distance = Flat(view.transform.position, target);
+            if (combat.Resolver.CanAttack(order.ThiefId, order.Target, distance) != AttackResult.Success)
+            {
+                return;
+            }
+            _attackKey = System.Math.Max(_attackKey + 1, unit.LastAttackKey + 1);
+            combat.Resolver.TryAttack(order.ThiefId, order.Target, distance, _attackKey, out _);
+        }
+
+        private void DropMissing()
+        {
+            _scratch.Clear();
+            foreach (GameId id in _applied.Keys)
+            {
+                bool present = false;
+                foreach (ThiefView view in _spawner.Thieves)
+                {
+                    present |= view.UnitId == id;
+                }
+                if (!present)
+                {
+                    _scratch.Add(id);
+                }
+            }
+            foreach (GameId id in _scratch)
+            {
+                _applied.Remove(id);
+            }
+        }
+
+        private static bool CanWalk(Vector3 from, Vector3 to)
+        {
+            NavMap map = NavMap.Current;
+            return map == null || !map.IsReady || map.HasFullPath(from, to);
+        }
+
+        private static long CurrentMinute()
+        {
+            GameTimeSystem time = GameTimeSystem.Current;
+            return time != null && time.Clock != null ? time.Clock.TotalMinutes : 0;
+        }
+
+        private static float Flat(Vector3 a, Vector3 b) => CombatPositions.FlatDistance(a, b);
+    }
+}
