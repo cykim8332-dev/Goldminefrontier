@@ -1475,3 +1475,9 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 696/696 통과 / PlayMode 전체 1차 253/261(UpgradeSceneTests 2개 실패 — 새 게임이 번호표까지 처음으로 돌려 새 건물 번호가 겹침(DuplicateId) → 번호표는 새 게임에서 빼도록 고치고 테스트에 "새 게임 뒤 짓기" 추가) → 2차 255/261 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s, step109.apk): 설치 후 켜자마자 STEP 108 앱의 저장으로 이어짐("[Save] Carried on from the save file", Day 5) → New game 첫 탭 "Sure?" → 두 번째 탭 $10,000·Day 1 → 연료 탱크 짓기($9,200)·경비원 1명 고용($8,700) → 홈 버튼 → 앱 완전 종료 → 다시 켜니 버튼 없이 $8,700·연료 탱크·경비원 Ruby Lowe(100/100, Patrolling, 초소 자리에서 시작) 그대로, "Building objects follow the loaded list: 1 changed". 오류 0 — 통과. 둘 다 망가진 저장 알림은 PlayMode 테스트로 확인(실기기 미실행)
 - 커밋: STEP 109 커밋(`git log --grep "STEP 109"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 110 최초 MVP 전체 통합 테스트
+
+## STEP 109 — 불러오기 및 데이터 복원 (COMPLETED)
+- 날짜: 2026-12-15
+- 변경 내용: 없음(완료 기록만) — 개발자가 실기기 스크린샷(New game 두 번 탭 → 새 게임, 연료 탱크·경비원 고용 → 앱 완전 종료·재실행 → 버튼 없이 그대로 이어짐)을 보고 "확인완료"
+- 테스트 결과: TEST_PENDING 기록과 같음(EditMode 696/696, PlayMode 255/261 통과·6 건너뜀·실패 0, 실기기 통과·오류 0, 둘 다 망가진 저장 알림은 실기기 미실행 — PlayMode 테스트로 확인)
+- 다음 작업: STEP 110 최초 MVP 전체 통합 테스트 사전 분석·질문
