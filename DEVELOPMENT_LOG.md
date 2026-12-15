@@ -1454,3 +1454,9 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 695/695 통과 / PlayMode 전체 249/255 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s, step108.apk): 경비원 1명 고용($9,500) → Save("Saved day 1 06:56", save.json 생성) → 홈 버튼에 "Saved (pause)"·save.bak 생김 → 앱 완전히 종료 후 다시 켬($10,000 새 게임) → Load → $9,500·경비원 다시("Loaded day 1 07:24") → 2분 뒤 "Saved (auto)" → save.json을 "{ broken"으로 망가뜨리고 Load → "Loaded day 1 07:24 from backup"·$9,500. 오류 0 — 통과. 저장 실패 알림은 실기기에서 만들기 어려워 PlayMode 테스트(쓸 수 없는 폴더)로 확인
 - 커밋: STEP 108 커밋(`git log --grep "STEP 108"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 109 불러오기 및 데이터 복원
+
+## STEP 108 — 안전한 저장 및 자동 저장 (COMPLETED)
+- 날짜: 2026-12-15
+- 변경 내용: 없음(완료 기록만) — 개발자가 실기기 스크린샷(저장 → 앱 완전 종료·재실행 → Load로 $9,500·경비원 복구, 망가진 저장 파일 → 백업에서 복구)을 보고 "확인완료"
+- 테스트 결과: TEST_PENDING 기록과 같음(EditMode 695/695, PlayMode 249/255 통과·6 건너뜀·실패 0, 실기기 통과·오류 0, 저장 실패 알림은 실기기 미실행 — PlayMode 테스트로 확인)
+- 다음 작업: STEP 109 불러오기 및 데이터 복원 사전 분석·질문
