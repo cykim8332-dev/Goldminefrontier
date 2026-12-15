@@ -173,6 +173,12 @@ namespace GoldMineFrontier.Workers
             }
         }
 
+        /// <summary>Puts a saved guard back on the list (STEP 107 loading; its combat character must be back already). No event, no payment.</summary>
+        public void AddRestored(GameId id, string name, long dailyWage, int place)
+        {
+            _guards.Add(new GuardRecord(id, name, dailyWage, place));
+        }
+
         /// <summary>A new game: no guards (their combat characters are taken out too).</summary>
         public void ResetToNewGame()
         {

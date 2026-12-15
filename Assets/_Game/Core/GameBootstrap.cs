@@ -35,6 +35,9 @@ namespace GoldMineFrontier.Core
         /// </summary>
         public EventBus Events { get; } = new EventBus();
 
+        /// <summary>Every part of the game that goes into the save file (STEP 107). Systems register when they start.</summary>
+        public SaveRegistry Saves { get; } = new SaveRegistry();
+
         // Static values survive between Play sessions when domain reload is disabled (KI-016),
         // so clear them before each run.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -64,6 +67,7 @@ namespace GoldMineFrontier.Core
             Application.targetFrameRate = TargetFrameRate;
             QualitySettings.vSyncCount = 0; // otherwise targetFrameRate is ignored on desktop
 
+            Saves.Register(Ids);
             IGameSystem[] systems = GetComponentsInChildren<IGameSystem>(true);
             if (_initializer.InitializeAll(systems))
             {

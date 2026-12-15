@@ -111,6 +111,7 @@ namespace GoldMineFrontier.Mining
             Rates = rates;
             GameBootstrap bootstrap = GameBootstrap.Instance;
             Veins = new OreVeins(bootstrap.Events, _startingVeins, () => bootstrap.Ids.Next(EntityKind.OreVein), FindCard);
+            GameBootstrap.Instance?.Saves.Register(Veins); // STEP 107: part of the save file
             Production = new MiningProduction(Veins, inventory.Inventory, () => inventory.FindStorageFor(ResourceType.RawOre), rates, inventory.NewTransactionId, inventory.NewBatchId, CurrentMinute());
             bootstrap.Events.Subscribe<GameMinutePassedEvent>(OnMinutePassed);
             bootstrap.Events.Subscribe<GameTimeChangedEvent>(OnTimeChanged);

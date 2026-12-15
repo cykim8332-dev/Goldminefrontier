@@ -61,6 +61,9 @@ namespace GoldMineFrontier.Raid
 
         public void ResetToNewGame() => LastRaidDay = 0;
 
+        /// <summary>Puts the saved last raid day back (STEP 107 loading).</summary>
+        public void RestoreLastRaidDay(int day) => LastRaidDay = day < 0 ? 0 : day;
+
         private RaidPlan Make(int day, long arrive)
         {
             RaidSide side = (RaidSide)_random.Range(0, 3);

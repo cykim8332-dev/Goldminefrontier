@@ -336,6 +336,13 @@ namespace GoldMineFrontier.Raid
             }
         }
 
+        /// <summary>Makes the ledger now if the inventory is ready (STEP 107 loading) and returns it (null when not ready).</summary>
+        public StolenGoldLedger PrepareLedger()
+        {
+            EnsureLedger();
+            return Ledger;
+        }
+
         private void EnsureLedger()
         {
             InventorySystem inventory = InventorySystem.Current;

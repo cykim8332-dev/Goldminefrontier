@@ -79,6 +79,9 @@ namespace GoldMineFrontier.Raid
         /// <summary>A new game: the door is whole.</summary>
         public void ResetToNewGame() => DoorBroken = false;
 
+        /// <summary>Puts the saved door back (STEP 107 loading).</summary>
+        public void RestoreDoor(bool broken) => DoorBroken = broken;
+
         /// <summary>The wallet reason of a door repair.</summary>
         public const string RepairReason = "raid.repair";
 

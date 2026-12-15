@@ -83,6 +83,7 @@ namespace GoldMineFrontier.Economy
             }
             GameBootstrap bootstrap = GameBootstrap.Instance;
             Inventory = new Inventory(bootstrap.Events, setups, () => bootstrap.Ids.Next(EntityKind.Storage));
+            GameBootstrap.Instance?.Saves.Register(Inventory); // STEP 107: part of the save file
             // STEP 087: the buildings' daily operating costs go to the central ledger
             _buildingCosts = new BuildingCostSource(BuildingsInUse);
             EconomySystem.Current?.OperatingCosts?.AddSource(_buildingCosts);

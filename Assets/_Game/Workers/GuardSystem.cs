@@ -67,6 +67,9 @@ namespace GoldMineFrontier.Workers
         /// <summary>The guards' decisions: patrol, chase, fight, retreat (STEP 101, valid after start).</summary>
         public GuardTactics Tactics { get; private set; }
 
+        /// <summary>The guards' part of the save file (STEP 107).</summary>
+        public GuardSaveSection SaveSection { get; private set; }
+
         public string SystemName => "Guards";
 
         public int InitOrder => SystemInitOrder.DependentDomains + 10;
@@ -118,6 +121,8 @@ namespace GoldMineFrontier.Workers
                 NextName, bootstrap.Events);
             Payroll = new GuardPayroll(Hiring, wallet, EconomySystem.Current.NewTransactionId, CurrentDay);
             Tactics = new GuardTactics(behaviour, new GameRandom(_random.NextULong()));
+            SaveSection = new GuardSaveSection(Hiring, Payroll, Tactics, CombatSystem.Current.Roster, CombatSystem.Current.Guard);
+            bootstrap.Saves.Register(SaveSection); // STEP 107: part of the save file
             _events = bootstrap.Events;
             _events.Subscribe<GameDayStartedEvent>(OnDayStarted);
             Current = this;

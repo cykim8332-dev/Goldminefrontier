@@ -113,6 +113,7 @@ namespace GoldMineFrontier.Processing
                 ? InventorySystem.Current.FindStorageFor(ResourceType.Gold) : GameId.None, inventory.NewTransactionId, _goldKilogramsPerMinute,
                 _recoveryPermille);
             Power = new PowerMeter(_crushPowerDollarsPerTonne, _plantPowerDollarsPerTonne);
+            GameBootstrap.Instance?.Saves.Register(Crusher, GoldPlant, Power); // STEP 107: part of the save file
             EconomySystem.Current?.OperatingCosts?.AddSource(Power); // STEP 087
             EnsureOutput();
             bootstrap.Events.Subscribe<GameMinutePassedEvent>(OnMinutePassed);

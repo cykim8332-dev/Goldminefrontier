@@ -72,8 +72,13 @@ namespace GoldMineFrontier.Raid
             ShowMarker(false);
         }
 
+        /// <summary>The raids' part of the save file (STEP 107).</summary>
+        public RaidSaveSection SaveSection { get; private set; }
+
         private void Start()
         {
+            SaveSection = new RaidSaveSection(this, _controller, _spawner);
+            GameBootstrap.Instance?.Saves.Register(SaveSection); // STEP 107: part of the save file
             _events = GameBootstrap.Instance != null ? GameBootstrap.Instance.Events : null;
             _events?.Subscribe<GameDayStartedEvent>(OnDayStarted);
             _events?.Subscribe<ThiefEscapedEvent>(OnEscaped);
@@ -81,6 +86,10 @@ namespace GoldMineFrontier.Raid
 
         private void OnDestroy()
         {
+            if (SaveSection != null && GameBootstrap.Instance != null)
+            {
+                GameBootstrap.Instance.Saves.Unregister(SaveSection);
+            }
             _events?.Unsubscribe<GameDayStartedEvent>(OnDayStarted);
             _events?.Unsubscribe<ThiefEscapedEvent>(OnEscaped);
             _events = null;
@@ -124,6 +133,21 @@ namespace GoldMineFrontier.Raid
             _raidThieves.Clear();
             _escaped.Clear();
             Schedule.ResetToNewGame();
+            ShowMarker(false);
+        }
+
+        /// <summary>
+        /// Puts a saved raid back (STEP 107 loading): planned stays planned; a warning comes back as planned so it shows again at
+        /// once. No thieves of a raid are left.
+        /// </summary>
+        public void Restore(RaidState state, RaidPlan plan, int lastRaidDay)
+        {
+            _raidThieves.Clear();
+            _escaped.Clear();
+            Schedule.RestoreLastRaidDay(lastRaidDay);
+            bool keep = state == RaidState.Planned || state == RaidState.Warning;
+            State = keep ? RaidState.Planned : RaidState.Idle;
+            Plan = keep ? plan : default;
             ShowMarker(false);
         }
 

@@ -115,6 +115,23 @@ namespace GoldMineFrontier.Workers
             return true;
         }
 
+        /// <summary>Puts saved wages back (STEP 107 loading): the last day handled and what each guard is owed.</summary>
+        public void Restore(int paidThroughDay, IEnumerable<KeyValuePair<GameId, long>> owed)
+        {
+            _owed.Clear();
+            PaidThroughDay = Math.Max(0, paidThroughDay);
+            if (owed != null)
+            {
+                foreach (KeyValuePair<GameId, long> pair in owed)
+                {
+                    if (pair.Value > 0)
+                    {
+                        _owed[pair.Key] = pair.Value;
+                    }
+                }
+            }
+        }
+
         /// <summary>A new game: nothing owed, the days before today count as paid.</summary>
         public void ResetToNewGame()
         {

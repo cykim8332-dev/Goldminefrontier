@@ -141,6 +141,7 @@ namespace GoldMineFrontier.Vehicles
             }
             Models = models;
             Fleet = new EquipmentFleet(bootstrap.Events, models, InventorySystem.Current.Inventory, () => bootstrap.Ids.Next(EntityKind.Equipment));
+            GameBootstrap.Instance?.Saves.Register(Fleet); // STEP 107: part of the save file
             Purchase = new EquipmentPurchase(Fleet, models, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, _parkingSpots, bootstrap.Events);
             Upgrades = new EquipmentUpgrades(Fleet, InventorySystem.Current.Inventory, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, bootstrap.Events);
             Service = new EquipmentService(Fleet, InventorySystem.Current.Inventory, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId,

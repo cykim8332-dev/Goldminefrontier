@@ -174,6 +174,7 @@ namespace GoldMineFrontier.Workers
             Hiring = new WorkerHiring(Market, Roster, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, _rules.MaxWorkers, bootstrap.Events);
             Dismissal = new WorkerDismissal(Roster, new IWorkerLinks[] { new VeinWorkerLinks(MiningSystem.Current.Veins) }, bootstrap.Events);
             Payroll = new Payroll(Roster, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, CurrentDay, bootstrap.Events);
+            GameBootstrap.Instance?.Saves.Register(Roster, Market, Payroll); // STEP 107: part of the save file
             Activities = new MinerActivities(Roster, Payroll.IsUnpaid, bootstrap.Events);
             Jobs = new MinerJobs(MiningSystem.Current.Veins, Roster, Activities, Payroll.IsUnpaid, bootstrap.Events);
             FatigueRules.TryFrom(_rules, out FatigueRules fatigueRules); // the card was checked above with the other worker rules

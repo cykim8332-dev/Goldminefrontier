@@ -50,6 +50,28 @@ namespace GoldMineFrontier.Combat
             return true;
         }
 
+        /// <summary>
+        /// Puts a saved character back with its own id (STEP 107 loading): health as saved, or lying down (health 0) since
+        /// <paramref name="downSinceMinute"/> when that is 0 or more. False for a bad card, an id of the wrong kind or one already here.
+        /// </summary>
+        public bool TryRestore(CombatantDefinition card, GameId id, int health, long downSinceMinute, out CombatUnit unit)
+        {
+            unit = null;
+            if (card == null || card.Validate().Count > 0 || !id.IsValid || id.Kind != CombatSides.KindOf(card.Faction) || _byId.ContainsKey(id))
+            {
+                return false;
+            }
+            unit = new CombatUnit(id, card);
+            unit.SetHealth(downSinceMinute >= 0 ? 0 : health); // 0 lies it down
+            if (downSinceMinute >= 0)
+            {
+                unit.DownSinceMinute = downSinceMinute;
+            }
+            _byId.Add(id, unit);
+            _order.Add(unit);
+            return true;
+        }
+
         public bool TryGet(GameId id, out CombatUnit unit) => _byId.TryGetValue(id, out unit);
 
         public bool Contains(GameId id) => _byId.ContainsKey(id);

@@ -138,6 +138,7 @@ namespace GoldMineFrontier.Logistics
             SpotGate = new RouteSpotGate(Reservations, SpotAtRoutePoint, Loading, Unloading);
             VehicleSystem.Current.RouteSpots = SpotGate; // the workers' test drives read it from there
             Hauls = new TruckHauls(Requests, IsTruck);
+            GameBootstrap.Instance?.Saves.Register(Requests, Hauls); // STEP 107: part of the save file
             VehicleSystem.Current.Hauls = Hauls; // STEP 080: the workers' trucks read it from there
             Current = this;
             GameLog.Info(LogCategory, "Logistics ready: ore storage → crusher, " + ResourceUnits.Format(ResourceType.RawOre, TruckLoad())

@@ -333,6 +333,7 @@ namespace GoldMineFrontier.Construction
             }
 
             Buildings = new BuildingRegistry(id => _cardsById.TryGetValue(id, out BuildingDefinition card) ? card : null);
+            GameBootstrap.Instance?.Saves.Register(Buildings); // STEP 107: part of the save file
             IdGenerator ids = GameBootstrap.Instance.Ids;
             var names = new List<string>();
             foreach (PlacedBuilding placed in _placed)

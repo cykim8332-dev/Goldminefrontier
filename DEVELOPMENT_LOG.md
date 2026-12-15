@@ -1418,3 +1418,19 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 변경 내용: 없음(완료 기록만) — 개발자가 실기기 스크린샷(경고 띠·빨간 표시, 도둑 등장·탈취, 결과 창, 망가진 문·Repair, 경비원이 막은 습격)을 보고 "확인완료"
 - 테스트 결과: TEST_PENDING 기록과 같음(EditMode 682/682, PlayMode 239/245 통과·6 건너뜀·실패 0, 실기기 통과·오류 0)
 - 다음 작업: STEP 107 전체 저장 데이터 통합 사전 분석·질문
+
+## STEP 107 — 전체 저장 데이터 통합 (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 도둑은 저장 안 함, 들고 있던 금은 손실 / 경비원은 명단·체력·급여·명령 저장, 위치는 초소 자리에서 다시 시작 / 습격은 예정·경고까지 저장 / 개발용 Save·Load 버튼. 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: 저장 구역(ISaveable) 17개는 이미 있었지만 한데 모으는 곳이 없었음. 경비원(KI-031)·습격·문·도난 기록은 저장 구역이 없었음. 불러온 뒤 광부·장비·경비원 모양은 개수가 같으면 다시 맞추지 않아 알림이 필요
+- 변경 내용:
+  - Core: SaveRegistry(GameBootstrap.Saves — 각 시스템이 만들 때 등록, 키 순), GameStateRestoredEvent. 기존 17개 구역을 각 시스템에서 등록
+  - Workers: GuardSaveSection("workers.guards")·GuardsSaveData·GuardSaveData, GuardHiring.AddRestored, GuardPayroll.Restore, GuardSystem.SaveSection. Combat: CombatRoster.TryRestore(같은 id·체력·쓰러짐으로 다시 넣기)
+  - Raid: RaidSaveSection("raid.state")·RaidSaveData·TheftSaveData, RaidDirector.Restore·SaveSection(Start에 등록·OnDestroy에 해제), RaidSchedule.RestoreLastRaidDay, RaidTarget.RestoreDoor, StolenGoldLedger.Restore, ThiefController.PrepareLedger
+  - 광부·장비·경비원 스포너: GameStateRestoredEvent에 모두 지우고 다시 만듦
+  - UI: DevSaveButtons(개발용 빌드에만 Save·Load, 메모리 저장, 전부 검사 후 복원, 상태 글자). 장면 TestMine: HUD에 DevSaveButtons, SafeArea/DevSaveButton·DevLoadButton·DevSaveStatus(아래 버튼 줄 Grid 오른쪽)
+  - 테스트(새): SaveIntegrationTests 6개(EditMode), SaveIntegrationSceneTests 4개(PlayMode)
+  - 문서: GAME_DESIGN(저장 통합), PROJECT_STRUCTURE(저장 통합 줄), KNOWN_ISSUES(KI-031 → KR-031 해결, KI-033 새로: 개발용 Load는 저장 뒤 짓기·옮기기·허문 건물 모양을 다시 만들지 않음 — STEP 109)
+- 테스트 결과: 컴파일 오류 0 / EditMode 688/688 통과 / PlayMode 전체 243/249 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s, step107.apk): 경비원 2명 고용($9,000)·Defend vault → Raid(빨간 띠 "Raid incoming from the west!") → Save("Saved day 1 07:39", 19개 구역) → 경비원 1명 해고·3배속으로 습격이 와서 끝남(결과 창, 10:49) → Load("Loaded day 1 07:39") → 시간 07:39로 돌아감·경고 띠 다시·경비원 2명(Jesse Young·Daisy Carter, 100/100, Vault guard)·Defend vault 그대로. 오류 0 — 통과
+- 커밋: STEP 107 커밋(`git log --grep "STEP 107"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 108 안전한 저장 및 자동 저장

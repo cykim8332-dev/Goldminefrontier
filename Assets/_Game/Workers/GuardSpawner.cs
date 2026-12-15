@@ -64,6 +64,7 @@ namespace GoldMineFrontier.Workers
             _events = GameBootstrap.Instance != null ? GameBootstrap.Instance.Events : null;
             _events?.Subscribe<GuardHiredEvent>(OnHired);
             _events?.Subscribe<GuardFiredEvent>(OnFired);
+            _events?.Subscribe<GameStateRestoredEvent>(OnRestored);
             Sync();
         }
 
@@ -71,7 +72,20 @@ namespace GoldMineFrontier.Workers
         {
             _events?.Unsubscribe<GuardHiredEvent>(OnHired);
             _events?.Unsubscribe<GuardFiredEvent>(OnFired);
+            _events?.Unsubscribe<GameStateRestoredEvent>(OnRestored);
             _events = null;
+        }
+
+        /// <summary>A save was loaded (STEP 107): every guard is made again from the restored data (at its starting place).</summary>
+        private void OnRestored(GameStateRestoredEvent e)
+        {
+            _scratch.Clear();
+            _scratch.AddRange(_views.Keys);
+            foreach (GameId id in _scratch)
+            {
+                Despawn(id);
+            }
+            Sync();
         }
 
         private void LateUpdate()

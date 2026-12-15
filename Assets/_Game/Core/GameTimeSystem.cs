@@ -86,6 +86,7 @@ namespace GoldMineFrontier.Core
 
             _events = GameBootstrap.Instance != null ? GameBootstrap.Instance.Events : null;
             Clock = new GameClock(_events, GameClock.ToTotalMinutes(_startDay, _startHour, 0), _minutesPerRealSecond);
+            GameBootstrap.Instance?.Saves.Register(Clock); // STEP 107: part of the save file
             Clock.SetSpeedMultiplier(_speedOptions[0]);
             _events?.Subscribe<GameDayStartedEvent>(OnDayStarted);
             _events?.Subscribe<GameTimeChangedEvent>(OnTimeChanged); // e.g. a save restored pause / speed

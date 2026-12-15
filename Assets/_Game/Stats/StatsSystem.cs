@@ -38,6 +38,7 @@ namespace GoldMineFrontier.Stats
             Current = this;
             GameClock clock = GameTimeSystem.Current != null ? GameTimeSystem.Current.Clock : null;
             Book = new StatsBook(clock != null ? clock.Day : 1);
+            GameBootstrap.Instance?.Saves.Register(Book); // STEP 107: part of the save file
             Bottlenecks.Clear();
             RememberMinedTotals(false);
             _events = GameBootstrap.Instance != null ? GameBootstrap.Instance.Events : null;

@@ -49,13 +49,27 @@ namespace GoldMineFrontier.Vehicles
             }
             _events = GameBootstrap.Instance != null ? GameBootstrap.Instance.Events : null;
             _events?.Subscribe<EquipmentChangedEvent>(OnEquipmentChanged);
+            _events?.Subscribe<GameStateRestoredEvent>(OnRestored);
             Sync();
         }
 
         private void OnDestroy()
         {
             _events?.Unsubscribe<EquipmentChangedEvent>(OnEquipmentChanged);
+            _events?.Unsubscribe<GameStateRestoredEvent>(OnRestored);
             _events = null;
+        }
+
+        /// <summary>A save was loaded (STEP 107): every machine is made again from the restored data (at its starting place).</summary>
+        private void OnRestored(GameStateRestoredEvent e)
+        {
+            _scratch.Clear();
+            _scratch.AddRange(_views.Keys);
+            foreach (GameId id in _scratch)
+            {
+                Despawn(id);
+            }
+            Sync();
         }
 
         private void LateUpdate()

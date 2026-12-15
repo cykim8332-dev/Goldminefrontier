@@ -270,6 +270,32 @@ namespace GoldMineFrontier.Raid
             return total;
         }
 
+        /// <summary>
+        /// Puts saved theft records back (STEP 107 loading): no thief carries gold any more; gold that was waiting for room keeps
+        /// waiting. Records that still say Carried are refused.
+        /// </summary>
+        public void Restore(IEnumerable<TheftRecord> records)
+        {
+            ResetToNewGame();
+            if (records == null)
+            {
+                return;
+            }
+            foreach (TheftRecord r in records)
+            {
+                if (r.Outcome == StolenGoldOutcome.Carried || _history.ContainsKey(r.ThiefId))
+                {
+                    throw new ArgumentException("A saved theft record is carried or used twice: " + r, nameof(records));
+                }
+                _history.Add(r.ThiefId, r);
+                _order.Add(r.ThiefId);
+                if (r.Returning > 0)
+                {
+                    _returning.Add(r.ThiefId);
+                }
+            }
+        }
+
         /// <summary>A new game: no thief carries gold and the records are empty.</summary>
         public void ResetToNewGame()
         {

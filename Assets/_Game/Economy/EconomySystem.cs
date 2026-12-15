@@ -75,6 +75,7 @@ namespace GoldMineFrontier.Economy
             Wallet = new Wallet(events, _economy.StartingMoney, _economy.MaxMoney);
             int today = GameTimeSystem.Current != null && GameTimeSystem.Current.Clock != null ? GameTimeSystem.Current.Clock.Day : 1;
             OperatingCosts = new OperatingCosts(events, Wallet, NewTransactionId, today);
+            GameBootstrap.Instance?.Saves.Register(Wallet, OperatingCosts); // STEP 107: part of the save file
             Current = this;
             GameLog.Info(LogCategory, "Wallet ready: " + Money.Format(Wallet.Balance) + " (max " + Money.Format(Wallet.MaxBalance) + ").", this);
         }
