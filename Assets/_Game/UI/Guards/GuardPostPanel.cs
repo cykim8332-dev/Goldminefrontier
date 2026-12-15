@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using GoldMineFrontier.Combat;
 using GoldMineFrontier.Core;
+using GoldMineFrontier.Data;
 using GoldMineFrontier.Raid;
 using GoldMineFrontier.Workers;
 using TMPro;
@@ -13,7 +15,10 @@ namespace GoldMineFrontier.UI
     /// is selected and shows "Guards 1 / 4", the zone ("15 m around the post"), the wage, the "Hire guard $500" button (locked with the reason when it cannot) and
     /// one row per guard (name, health · state or Unpaid, Fire). Fire asks once more ("Fire …?" Fire / Keep). The zone
     /// circle is drawn on the ground while the window is open. The buttons only call <see cref="GuardHiring"/>.
-    /// (경비 초소 창: 인원·구역·고용 버튼·경비원 줄·해고 확인, 열려 있는 동안 경비 구역 표시)
+    /// STEP 103: an Orders row of five buttons for all guards together — Auto, Move (the window closes and the next tap on the ground
+    /// is the spot, <see cref="GuardMovePicker"/>), Defend vault (the gold vault's thief entrance), Focus (the thief nearest the gold
+    /// vault) and Retreat; the command in force is lit. They only call <see cref="GuardTactics.SetCommand"/>.
+    /// (경비 초소 창: 인원·구역·고용 버튼·경비원 줄·해고 확인, 열려 있는 동안 경비 구역 표시, STEP 103 전략 명령 버튼)
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class GuardPostPanel : MonoBehaviour
@@ -42,13 +47,24 @@ namespace GoldMineFrontier.UI
         [SerializeField] private Button _devThiefButton;
         [SerializeField] private ThiefSpawner _thiefSpawner;
 
+        [Header("Orders for all guards (STEP 103)")]
+        [Tooltip("Auto, Move, Defend vault, Focus, Retreat - in this order.")]
+        [SerializeField] private Button[] _commandButtons = new Button[0];
+        [Tooltip("Why the last order could not be given (no thief, no vault).")]
+        [SerializeField] private TMP_Text _commandHint;
+        [SerializeField] private GuardMovePicker _movePicker;
+
         [Header("Asking before firing")]
         [SerializeField] private GameObject _confirmRow;
         [SerializeField] private TMP_Text _confirmText;
         [SerializeField] private Button _confirmButton;
         [SerializeField] private Button _keepButton;
 
+        /// <summary>The lit button of the command in force.</summary>
+        public static readonly Color ActiveCommandColor = new Color(0.95f, 0.72f, 0.18f, 1f);
+
         private GameId _asking;
+        private Color[] _commandColors = new Color[0];
 
         public bool IsOpen => _panel != null && _panel.activeSelf;
         public SelectableObject Post => _post;
@@ -61,6 +77,9 @@ namespace GoldMineFrontier.UI
         public TMP_Text ConfirmText => _confirmText;
         public Button DevThiefButton => _devThiefButton;
         public ThiefSpawner ThiefSpawner => _thiefSpawner;
+        public Button[] CommandButtons => _commandButtons;
+        public TMP_Text CommandHint => _commandHint;
+        public GuardMovePicker MovePicker => _movePicker;
 
         /// <summary>The guard "Fire …?" is asked about, or None.</summary>
         public GameId AskingAbout => IsOpen ? _asking : GameId.None;
@@ -86,6 +105,17 @@ namespace GoldMineFrontier.UI
                     _rows[i].FireButton.onClick.AddListener(() => OnFireClicked(index));
                 }
             }
+            _commandColors = new Color[_commandButtons.Length];
+            for (int i = 0; i < _commandButtons.Length; i++)
+            {
+                if (_commandButtons[i] == null)
+                {
+                    continue;
+                }
+                var kind = (GuardCommandKind)i;
+                _commandColors[i] = _commandButtons[i].image != null ? _commandButtons[i].image.color : Color.white;
+                _commandButtons[i].onClick.AddListener(() => OnCommandClicked(kind));
+            }
             SetOpen(false);
         }
 
@@ -99,6 +129,10 @@ namespace GoldMineFrontier.UI
             foreach (GuardRowView row in _rows)
             {
                 row?.FireButton?.onClick.RemoveAllListeners();
+            }
+            foreach (Button button in _commandButtons)
+            {
+                button?.onClick.RemoveAllListeners();
             }
         }
 
@@ -120,6 +154,7 @@ namespace GoldMineFrontier.UI
             if (open != IsOpen)
             {
                 _asking = GameId.None;
+                SetText(_commandHint, "");
                 SetOpen(open);
             }
             if (!open)
@@ -155,9 +190,10 @@ namespace GoldMineFrontier.UI
                 combat?.TryGet(guard.Id, out unit);
                 bool unpaid = guards.Payroll != null && guards.Payroll.IsUnpaid(guard.Id);
                 GuardMode mode = guards.Tactics != null ? guards.Tactics.ModeOf(guard.Id) : GuardMode.Patrolling;
+                GuardCommandKind command = guards.Tactics != null ? guards.Tactics.Command.Kind : GuardCommandKind.Auto;
                 string info = unit != null
-                    ? GuardFormat.RowInfo(unit.Health, unit.MaxHealth, mode, unpaid)
-                    : GuardFormat.RowInfo(0, 0, mode, unpaid);
+                    ? GuardFormat.RowInfo(unit.Health, unit.MaxHealth, mode, unpaid, command)
+                    : GuardFormat.RowInfo(0, 0, mode, unpaid, command);
                 _rows[i].Show(guard.Name, info, !_asking.IsValid);
             }
             if (_asking.IsValid && !hiring.TryGet(_asking, out _))
@@ -175,6 +211,115 @@ namespace GoldMineFrontier.UI
             {
                 _devThiefButton.interactable = _thiefSpawner != null && _thiefSpawner.CanSpawn;
             }
+            RefreshCommands(guards, hiring.Count > 0 && !asking);
+        }
+
+        private void RefreshCommands(GuardSystem guards, bool usable)
+        {
+            GuardCommandKind active = guards.Tactics != null ? guards.Tactics.Command.Kind : GuardCommandKind.Auto;
+            for (int i = 0; i < _commandButtons.Length; i++)
+            {
+                Button button = _commandButtons[i];
+                if (button == null)
+                {
+                    continue;
+                }
+                button.interactable = usable;
+                if (button.image != null && i < _commandColors.Length)
+                {
+                    Color color = (GuardCommandKind)i == active ? ActiveCommandColor : _commandColors[i];
+                    if (button.image.color != color)
+                    {
+                        button.image.color = color;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// An Orders button (STEP 103; public for tests): gives every guard the command. Move starts the ground tap (the window
+        /// closes); Defend vault uses the gold vault's thief entrance; Focus picks the standing thief nearest the gold vault. False
+        /// (with the reason under the buttons) when it cannot be given.
+        /// </summary>
+        public bool OnCommandClicked(GuardCommandKind kind)
+        {
+            GuardSystem guards = GuardSystem.Current;
+            if (!IsOpen || guards == null || guards.Tactics == null || guards.Hiring == null || guards.Hiring.Count == 0)
+            {
+                return false;
+            }
+            bool given;
+            string hint = "";
+            switch (kind)
+            {
+                case GuardCommandKind.MoveTo:
+                    given = _movePicker != null && _movePicker.Begin();
+                    break;
+                case GuardCommandKind.DefendVault:
+                    given = TryVaultPoint(out Vector3 vault) && guards.Tactics.SetCommand(GuardCommand.DefendVault(vault));
+                    hint = given ? "" : GuardFormat.NoVaultText;
+                    break;
+                case GuardCommandKind.Focus:
+                    given = TryFocusTarget(out GameId thief) && guards.Tactics.SetCommand(GuardCommand.Focus(thief));
+                    hint = given ? "" : GuardFormat.NoThiefText;
+                    break;
+                case GuardCommandKind.Retreat:
+                    given = guards.Tactics.SetCommand(GuardCommand.Retreat);
+                    break;
+                default:
+                    given = guards.Tactics.SetCommand(GuardCommand.Auto);
+                    break;
+            }
+            if (given)
+            {
+                GameLog.Info("Guards", "Guard orders: " + guards.Tactics.Command + ".", this);
+            }
+            SetText(_commandHint, hint);
+            Refresh();
+            return given;
+        }
+
+        // The first gold vault's thief entrance.
+        private static bool TryVaultPoint(out Vector3 point)
+        {
+            IReadOnlyList<RaidTarget> targets = RaidTarget.All;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                if (targets[i] != null)
+                {
+                    point = targets[i].Entrance;
+                    return true;
+                }
+            }
+            point = default;
+            return false;
+        }
+
+        // The standing thief nearest the gold vault (nearest the post when there is no vault).
+        private bool TryFocusTarget(out GameId thief)
+        {
+            thief = GameId.None;
+            CombatSystem combat = CombatSystem.Current;
+            if (combat == null || combat.Roster == null || combat.Positions == null)
+            {
+                return false;
+            }
+            Vector3 from = TryVaultPoint(out Vector3 vault) ? vault : _spawner != null ? _spawner.ZoneCenter : Vector3.zero;
+            float best = float.MaxValue;
+            foreach (CombatUnit unit in combat.Roster.All)
+            {
+                if (unit.Faction != CombatFaction.Enemy || unit.IsDown || !combat.Positions.TryGet(unit.Id, out Vector3 position))
+                {
+                    continue;
+                }
+                float d = CombatPositions.FlatDistance(position, from);
+                if (d < best)
+                {
+                    best = d;
+                    thief = unit.Id;
+                }
+            }
+            return thief.IsValid;
         }
 
         private void OnDevThiefButton() => OnDevThiefClicked();

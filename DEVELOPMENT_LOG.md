@@ -1337,3 +1337,18 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: TEST_PENDING 기록과 같음(EditMode 646/646, PlayMode 225/231 통과·6 건너뜀·실패 0, 실기기 통과)
 - 남은 문제: KI-032(경비 구역 안 가장자리 등장) — STEP 106에서 결정
 - 다음 작업: STEP 103 자동 전투 및 전략 명령 사전 분석·질문
+
+## STEP 103 — 자동 전투 및 전략 명령 (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 명령은 모든 경비원 한꺼번에 / 버튼은 경비 초소 창 안 / 명령 중이라도 체력 30 이하면 자동 후퇴 / 집중 공격은 창고에 가장 가까운 도둑 자동. 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: 자동 교전(경비원 순찰·추적·전투·후퇴, 도둑 침입)은 STEP 101·102에서 이미 동작. 이번은 플레이어 명령과 그 우선순위·취소. Workers는 Raid를 볼 수 없어 창고 위치·노릴 도둑은 UI가 찾아 넘겨줌
+- 변경 내용:
+  - Workers: GuardCommand·GuardCommandKind(Auto·MoveTo·DefendVault·Focus·Retreat), GuardMode에 Guarding·Withdrawn 추가(끝에 덧붙임), GuardTactics.SetCommand — 자리 지키기(경비원마다 1.2 m 옆 자리, 자리 10 m 안 도둑 추적·15 m 넘으면 놓아줌), Focus(어디서든 추적, 도둑이 사라지면 Auto), Retreat(초소 자리로, 맞으면 반격만), 명령 중 길 실패는 2초 대기 후 다시. 쓰러짐·미지급·체력 30 후퇴·휴식이 명령보다 먼저, 다 쉬면 명령으로 복귀
+  - UI: 경비 초소 창에 명령 버튼 두 줄(Auto·Move·Retreat / Defend vault·Focus, 지금 명령은 노랑), 이유 글자(No thief to focus on 등), 경비원 줄 글자 "Holding spot"·"Vault guard"·"Withdrawn", GuardMovePicker(Move: 창 닫힘 → "Tap the ground for the guards"·Cancel 띠 → 누른 땅, 걸어갈 수 없으면 "Can't go there - tap another spot")
+  - 장면 TestMine: HUD/GuardPostPanel/OrdersRow1·OrdersRow2·OrdersHint, HUD/GuardMoveBanner, HUD에 GuardMovePicker
+  - 테스트(새): GuardCommandTests 10개(EditMode), GuardCommandSceneTests 4개(PlayMode, 끝나면 게임 시각을 처음으로 되돌림 — 3배속으로 오래 돌아 뒤 테스트의 "Day 1" 확인이 깨졌던 것 수정)
+  - 문서: GAME_DESIGN(전략 명령), PROJECT_STRUCTURE(전략 명령·테스트 줄)
+- 문제와 해결: 폰에서 경비원 줄 "Defending vault"가 길어 이름과 겹침 → "Vault guard"로 줄임(다시 빌드해 확인)
+- 테스트 결과: 컴파일 오류 0 / EditMode 656/656 통과 / PlayMode 전체 229/235 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0 — 글자 수정 뒤 관련 23개 다시 통과) / 실기기(Galaxy A52s, step103_dev2.apk): 경비원 2명 고용 → Move 누르면 창이 닫히고 안내 띠, 땅을 누르니 둘이 그곳으로 가서 "Holding spot" / Dev 도둑 + Focus → 둘 다 "Chasing" → 도둑 제압 → 저절로 Auto / Defend vault → 둘이 창고 앞 "Vault guard", Dev 도둑이 들어와 창고 앞에서 잡힘 / Retreat → 초소로 돌아가 "Withdrawn". 오류 0 — 통과
+- 커밋: STEP 103 커밋(`git log --grep "STEP 103"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 104 금 탈취 거래

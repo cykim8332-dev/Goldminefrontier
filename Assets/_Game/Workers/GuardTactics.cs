@@ -19,7 +19,12 @@ namespace GoldMineFrontier.Workers
     /// </list>
     /// When a walk fails (<see cref="ReportMoveFailed"/>) a patrolling guard picks another spot and a chasing guard leaves that
     /// thief alone for the ignore time and walks back.
-    /// (경비원 판단: 쓰러짐·미지급·후퇴·회복·반격·발견·추적·공격·포기·순찰, 길 실패 처리)
+    /// STEP 103: the player's strategy command for all guards (<see cref="SetCommand"/>) replaces patrol and the zone rules —
+    /// MoveTo / DefendVault: walk to the spot and hold it (guards stand side by side), fight thieves within the spot radius of it
+    /// and let them go at the chase margin beyond; Focus: every guard goes for that thief anywhere, back to Auto when it is caught or
+    /// gone; Retreat: walk back to its place at the post and stand there, only hitting back. Down, unpaid and the low-health retreat
+    /// still come first (a guard that rested back to the resume health follows the command again).
+    /// (경비원 판단: 쓰러짐·미지급·후퇴·회복·반격·발견·추적·공격·포기·순찰, 길 실패 처리, STEP 103 전략 명령)
     /// </summary>
     public sealed class GuardTactics
     {
@@ -32,6 +37,7 @@ namespace GoldMineFrontier.Workers
             public Vector3 Point;
             public long WaitUntilMinute = long.MinValue;
             public double RestingSince = double.MinValue;
+            public double HoldUntil = double.MinValue;
             public readonly Dictionary<GameId, double> IgnoreUntil = new Dictionary<GameId, double>();
         }
 
@@ -68,6 +74,56 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>A thief farther than this from the post is not chased, metres (zone radius + chase margin).</summary>
         public float ChaseLimit => ZoneRadius + Rules.ChaseMargin;
+
+        /// <summary>After a walk under a command fails, the guard stands this long before trying again, combat seconds.</summary>
+        public const double CommandRetrySeconds = 2.0;
+
+        /// <summary>Guards holding a spot stand this far apart (the first on the spot, the others left, right and in front), metres.</summary>
+        public const float StandSpacing = 1.2f;
+
+        /// <summary>The player's current command for all guards (STEP 103); Auto when there is none.</summary>
+        public GuardCommand Command { get; private set; } = GuardCommand.Auto;
+
+        /// <summary>A thief farther than this from the held spot is let go, metres (spot radius + chase margin).</summary>
+        public float HoldChaseLimit => Rules.SpotRadius + Rules.ChaseMargin;
+
+        /// <summary>
+        /// Gives every guard a new command (STEP 103; Auto cancels it). Guards that are down, unpaid or resting finish that first.
+        /// False (nothing changes) for a Focus without a thief.
+        /// </summary>
+        public bool SetCommand(GuardCommand command)
+        {
+            if (command.Kind == GuardCommandKind.Focus && !command.Target.IsValid)
+            {
+                return false;
+            }
+            Command = command;
+            foreach (Memory m in _memory.Values)
+            {
+                m.HoldUntil = double.MinValue;
+                if (m.Mode != GuardMode.Down && m.Mode != GuardMode.Unpaid && !IsResting(m))
+                {
+                    Clear(m, GuardMode.Patrolling);
+                }
+            }
+            return true;
+        }
+
+        /// <summary>Where the guard at <paramref name="index"/> (hiring order) stands when holding <paramref name="spot"/>.</summary>
+        public static Vector3 StandPoint(Vector3 spot, int index)
+        {
+            switch (index % 4)
+            {
+                case 1:
+                    return spot + new Vector3(-StandSpacing, 0f, 0f);
+                case 2:
+                    return spot + new Vector3(StandSpacing, 0f, 0f);
+                case 3:
+                    return spot + new Vector3(0f, 0f, StandSpacing);
+                default:
+                    return spot;
+            }
+        }
 
         /// <summary>Sets the guard zone (the guard post and its radius).</summary>
         public void SetZone(Vector3 center, float radius)
@@ -107,10 +163,12 @@ namespace GoldMineFrontier.Workers
                 case GuardMode.Chasing:
                 case GuardMode.Patrolling:
                 case GuardMode.Returning:
+                case GuardMode.Guarding:
                     return CombatState.Moving;
                 case GuardMode.Fighting:
                     return CombatState.Attacking;
                 case GuardMode.Retreating:
+                case GuardMode.Withdrawn:
                     return CombatState.Retreating;
                 case GuardMode.Down:
                     return CombatState.Down;
@@ -132,6 +190,10 @@ namespace GoldMineFrontier.Workers
             threats = threats ?? Array.Empty<ThreatSense>();
             orders.Clear();
             ForgetMissing(guards);
+            if (Command.Kind == GuardCommandKind.Focus && !TryFind(threats, Command.Target, out _))
+            {
+                SetCommand(GuardCommand.Auto); // the thief was caught, got away or went down: the guards go on on their own
+            }
             _guards = guards;
             // first the guards' own state (down, unpaid, retreat), so "nearest free guard" below sees this frame's modes
             for (int i = 0; i < guards.Count; i++)
@@ -140,7 +202,7 @@ namespace GoldMineFrontier.Workers
             }
             for (int i = 0; i < guards.Count; i++)
             {
-                orders.Add(Decide(guards[i], now, minute, threats));
+                orders.Add(Decide(guards[i], i, now, minute, threats));
             }
             _guards = null;
         }
@@ -176,6 +238,11 @@ namespace GoldMineFrontier.Workers
             }
             switch (m.Mode)
             {
+                case GuardMode.Chasing when Command.Kind == GuardCommandKind.Focus:
+                case GuardMode.Guarding:
+                case GuardMode.Withdrawn:
+                    m.HoldUntil = now + CommandRetrySeconds; // stand a moment, then try again
+                    break;
                 case GuardMode.Chasing:
                     if (m.Target.IsValid)
                     {
@@ -207,6 +274,7 @@ namespace GoldMineFrontier.Workers
         public void ResetToNewGame()
         {
             _memory.Clear();
+            Command = GuardCommand.Auto;
         }
 
         private Memory Mem(GameId id)
@@ -272,7 +340,7 @@ namespace GoldMineFrontier.Workers
             }
         }
 
-        private GuardOrder Decide(GuardSense g, double now, long minute, IReadOnlyList<ThreatSense> threats)
+        private GuardOrder Decide(GuardSense g, int index, double now, long minute, IReadOnlyList<ThreatSense> threats)
         {
             Memory m = Mem(g.Id);
             switch (m.Mode)
@@ -313,6 +381,16 @@ namespace GoldMineFrontier.Workers
                     return new GuardOrder(g.Id, GuardOrderKind.MoveTo, g.Home, GameId.None);
                 }
             }
+            switch (Command.Kind)
+            {
+                case GuardCommandKind.MoveTo:
+                case GuardCommandKind.DefendVault:
+                    return DecideHold(g, m, StandPoint(Command.Point, index), now, threats);
+                case GuardCommandKind.Focus:
+                    return DecideFocus(g, m, now, threats);
+                case GuardCommandKind.Retreat:
+                    return DecideWithdraw(g, m, now, threats);
+            }
             if (TryChooseTarget(g, m, now, threats, out ThreatSense target))
             {
                 m.Target = target.Id;
@@ -345,6 +423,102 @@ namespace GoldMineFrontier.Workers
             }
             return new GuardOrder(g.Id, GuardOrderKind.MoveTo, m.Point, GameId.None);
         }
+
+        // MoveTo / DefendVault: fight a thief near the held spot, otherwise walk to this guard's place there and stand.
+        private GuardOrder DecideHold(GuardSense g, Memory m, Vector3 stand, double now, IReadOnlyList<ThreatSense> threats)
+        {
+            if (TryChooseHoldTarget(g, m, now, threats, out ThreatSense target))
+            {
+                return GoFor(g, m, target);
+            }
+            m.Target = GameId.None;
+            m.Mode = GuardMode.Guarding;
+            if (now < m.HoldUntil || Distance(g.Position, stand) <= Rules.RestDistance)
+            {
+                return Hold(g);
+            }
+            return new GuardOrder(g.Id, GuardOrderKind.MoveTo, stand, GameId.None);
+        }
+
+        // Focus: go for the command's thief wherever it is.
+        private GuardOrder DecideFocus(GuardSense g, Memory m, double now, IReadOnlyList<ThreatSense> threats)
+        {
+            if (!TryFind(threats, Command.Target, out ThreatSense target))
+            {
+                return Hold(g);
+            }
+            if (now < m.HoldUntil && Distance(g.Position, target.Position) > g.AttackRange + CombatResolver.RangeTolerance)
+            {
+                m.Target = target.Id;
+                m.Mode = GuardMode.Chasing;
+                return Hold(g);
+            }
+            return GoFor(g, m, target);
+        }
+
+        // Retreat: hit back a thief that just hit it from close by, otherwise walk to its place at the post and stand there.
+        private GuardOrder DecideWithdraw(GuardSense g, Memory m, double now, IReadOnlyList<ThreatSense> threats)
+        {
+            if (g.LastHitTime >= 0 && now - g.LastHitTime <= Rules.DefendSeconds && TryFind(threats, g.LastHitBy, out ThreatSense attacker)
+                && Distance(g.Position, attacker.Position) <= g.AttackRange + CombatResolver.RangeTolerance)
+            {
+                m.Mode = GuardMode.Fighting;
+                m.Target = attacker.Id;
+                return new GuardOrder(g.Id, GuardOrderKind.Attack, g.Position, attacker.Id);
+            }
+            m.Target = GameId.None;
+            m.Mode = GuardMode.Withdrawn;
+            if (now < m.HoldUntil || Distance(g.Position, g.Home) <= Rules.RestDistance)
+            {
+                return Hold(g);
+            }
+            return new GuardOrder(g.Id, GuardOrderKind.MoveTo, g.Home, GameId.None);
+        }
+
+        // Attack the thief in reach, or walk after it.
+        private GuardOrder GoFor(GuardSense g, Memory m, ThreatSense target)
+        {
+            m.Target = target.Id;
+            m.HasPoint = false;
+            if (Distance(g.Position, target.Position) <= g.AttackRange + CombatResolver.RangeTolerance)
+            {
+                m.Mode = GuardMode.Fighting;
+                return new GuardOrder(g.Id, GuardOrderKind.Attack, g.Position, target.Id);
+            }
+            m.Mode = GuardMode.Chasing;
+            return new GuardOrder(g.Id, GuardOrderKind.MoveTo, target.Position, target.Id);
+        }
+
+        // Keeps the current thief while it is within the hold chase limit of the spot; otherwise the nearest thief within the spot radius of it.
+        private bool TryChooseHoldTarget(GuardSense g, Memory m, double now, IReadOnlyList<ThreatSense> threats, out ThreatSense target)
+        {
+            Vector3 spot = Command.Point;
+            if (m.Target.IsValid && TryFind(threats, m.Target, out target) && Distance(target.Position, spot) <= HoldChaseLimit && !Ignoring(m, target.Id, now))
+            {
+                return true;
+            }
+            bool found = false;
+            float best = float.MaxValue;
+            target = default;
+            for (int i = 0; i < threats.Count; i++)
+            {
+                ThreatSense t = threats[i];
+                if (Distance(t.Position, spot) > Rules.SpotRadius || Ignoring(m, t.Id, now))
+                {
+                    continue;
+                }
+                float d = Distance(g.Position, t.Position);
+                if (d < best)
+                {
+                    best = d;
+                    target = t;
+                    found = true;
+                }
+            }
+            return found;
+        }
+
+        private static bool Ignoring(Memory m, GameId threatId, double now) => m.IgnoreUntil.TryGetValue(threatId, out double until) && now < until;
 
         // Keeps the current thief while it can still be chased; otherwise the nearest thief this guard sees (within the spot
         // radius) or must take (inside the zone, this guard the nearest free one).

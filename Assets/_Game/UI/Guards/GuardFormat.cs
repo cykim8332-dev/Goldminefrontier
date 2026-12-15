@@ -37,9 +37,52 @@ namespace GoldMineFrontier.UI
             }
         }
 
-        /// <summary>A guard row's second part: "100/100 · Patrolling" (STEP 101: what the guard is doing), or "Unpaid".</summary>
-        public static string RowInfo(int health, int maxHealth, GuardMode mode, bool unpaid) =>
-            health + "/" + maxHealth + " · " + (unpaid ? UnpaidText : mode.ToString());
+        /// <summary>
+        /// A guard row's second part: "100/100 · Patrolling" (STEP 101: what the guard is doing), or "Unpaid". STEP 103: a guard
+        /// holding a spot reads "Vault guard" or "Holding spot", one pulled back by the Retreat command "Withdrawn".
+        /// </summary>
+        public static string RowInfo(int health, int maxHealth, GuardMode mode, bool unpaid, GuardCommandKind command = GuardCommandKind.Auto) =>
+            health + "/" + maxHealth + " · " + (unpaid ? UnpaidText : ModeText(mode, command));
+
+        /// <summary>What a guard is doing in words (STEP 103: the held spot named after the command).</summary>
+        public static string ModeText(GuardMode mode, GuardCommandKind command)
+        {
+            if (mode == GuardMode.Guarding)
+            {
+                return command == GuardCommandKind.DefendVault ? "Vault guard" : "Holding spot"; // short: the row is narrow
+            }
+            return mode.ToString();
+        }
+
+        public const string OrdersLabel = "Orders";
+
+        /// <summary>A command button's label (STEP 103): "Auto", "Move", "Defend vault", "Focus", "Retreat".</summary>
+        public static string CommandButtonText(GuardCommandKind kind)
+        {
+            switch (kind)
+            {
+                case GuardCommandKind.MoveTo:
+                    return "Move";
+                case GuardCommandKind.DefendVault:
+                    return "Defend vault";
+                default:
+                    return kind.ToString();
+            }
+        }
+
+        /// <summary>The Move command's banner (STEP 103).</summary>
+        public const string MovePickText = "Tap the ground for the guards";
+
+        /// <summary>The Move command's banner after a tap guards cannot walk to.</summary>
+        public const string CantGoText = "Can't go there - tap another spot";
+
+        public const string CancelText = "Cancel";
+
+        /// <summary>Focus without a thief in the mine.</summary>
+        public const string NoThiefText = "No thief to focus on";
+
+        /// <summary>Defend vault without a gold vault.</summary>
+        public const string NoVaultText = "No gold vault to defend";
 
         /// <summary>The development-only practice thief button.</summary>
         public const string DevThiefText = "Dev";
