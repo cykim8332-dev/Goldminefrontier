@@ -220,6 +220,27 @@ namespace GoldMineFrontier.Tests.EditMode
         }
 
         [Test]
+        public void KeepBrokenAside_MovesBothFiles_AndANewSaveStartsClean()
+        {
+            _io.Files[_store.MainPath] = "broken one";
+            _io.Files[_store.BackupPath] = "broken two";
+            _io.Files[_store.BrokenPath] = "older broken";
+            Assert.IsTrue(_store.TryKeepBrokenAside(out string error), error);
+            Assert.IsFalse(_store.HasSave);
+            Assert.AreEqual("broken one", _io.Files[_store.BrokenPath], "the older broken copy goes");
+            Assert.AreEqual("broken two", _io.Files[_store.BrokenBackupPath]);
+            string one = SaveText(1);
+            Assert.AreEqual(SaveWriteResult.Success, _store.TryWrite(one, out error), error);
+            Assert.AreEqual(one, Main);
+            Assert.IsNull(Backup);
+            Assert.AreEqual("broken one", _io.Files[_store.BrokenPath]);
+
+            _io.FailMove = true;
+            Assert.IsFalse(_store.TryKeepBrokenAside(out error));
+            Assert.IsNotNull(error);
+        }
+
+        [Test]
         public void Store_NeedsAFolder()
         {
             Assert.Throws<ArgumentException>(() => new SaveFileStore(" "));

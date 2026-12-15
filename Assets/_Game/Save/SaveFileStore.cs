@@ -15,6 +15,8 @@ namespace GoldMineFrontier.Save
         public const string FileName = "save.json";
         public const string BackupName = "save.bak";
         public const string TempName = "save.tmp";
+        public const string BrokenName = "save.broken.json";
+        public const string BrokenBackupName = "save.broken.bak";
 
         private readonly ISaveFileIO _io;
 
@@ -35,6 +37,38 @@ namespace GoldMineFrontier.Save
         public string BackupPath => Path.Combine(Folder, BackupName);
 
         public string TempPath => Path.Combine(Folder, TempName);
+
+        public string BrokenPath => Path.Combine(Folder, BrokenName);
+
+        public string BrokenBackupPath => Path.Combine(Folder, BrokenBackupName);
+
+        /// <summary>
+        /// Moves the save file and its backup aside (STEP 109 — both could not be loaded) so the next save does not write over them:
+        /// save.json → save.broken.json, save.bak → save.broken.bak (older broken copies go). False when a file could not be moved.
+        /// </summary>
+        public bool TryKeepBrokenAside(out string error)
+        {
+            try
+            {
+                if (_io.Exists(MainPath))
+                {
+                    _io.Delete(BrokenPath);
+                    _io.Move(MainPath, BrokenPath);
+                }
+                if (_io.Exists(BackupPath))
+                {
+                    _io.Delete(BrokenBackupPath);
+                    _io.Move(BackupPath, BrokenBackupPath);
+                }
+                error = null;
+                return true;
+            }
+            catch (Exception e)
+            {
+                error = "Could not keep the broken save aside: " + e.Message;
+                return false;
+            }
+        }
 
         /// <summary>True when there is a save file or a backup to read.</summary>
         public bool HasSave => SafeExists(MainPath) || SafeExists(BackupPath);

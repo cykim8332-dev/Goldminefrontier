@@ -20,6 +20,15 @@ namespace GoldMineFrontier.UI
         [SerializeField] private Button _saveButton;
         [SerializeField] private Button _loadButton;
 
+        [Tooltip("STEP 109: starts a new game (tap twice).")]
+        [SerializeField] private Button _newGameButton;
+
+        /// <summary>Real seconds the New game button waits for the second tap.</summary>
+        public const float ConfirmSeconds = 4f;
+
+        private float _confirmUntil = -1f;
+        private string _newGameLabel;
+
         [Tooltip("Shows what happened (optional).")]
         [SerializeField] private TMP_Text _statusText;
 
@@ -29,6 +38,11 @@ namespace GoldMineFrontier.UI
         public Button SaveButton => _saveButton;
 
         public Button LoadButton => _loadButton;
+
+        public Button NewGameButton => _newGameButton;
+
+        /// <summary>True while the New game button waits for the second tap.</summary>
+        public bool AskingNewGame => _confirmUntil >= 0f && Time.unscaledTime <= _confirmUntil;
 
         public TMP_Text StatusText => _statusText;
 
@@ -58,6 +72,13 @@ namespace GoldMineFrontier.UI
                 _loadButton.gameObject.SetActive(show);
                 _loadButton.onClick.AddListener(OnLoadButton);
             }
+            if (_newGameButton != null)
+            {
+                _newGameButton.gameObject.SetActive(show);
+                _newGameButton.onClick.AddListener(OnNewGameButton);
+                TMP_Text label = _newGameButton.GetComponentInChildren<TMP_Text>(true);
+                _newGameLabel = label != null ? label.text : "New game";
+            }
             if (_statusText != null)
             {
                 _statusText.gameObject.SetActive(show);
@@ -69,6 +90,7 @@ namespace GoldMineFrontier.UI
         {
             _saveButton?.onClick.RemoveListener(OnSaveButton);
             _loadButton?.onClick.RemoveListener(OnLoadButton);
+            _newGameButton?.onClick.RemoveListener(OnNewGameButton);
         }
 
         private float _checkTimer;
@@ -77,6 +99,12 @@ namespace GoldMineFrontier.UI
         {
             // looking for the files is slow-ish: twice a second is enough
             _checkTimer -= Time.unscaledDeltaTime;
+            if (_confirmUntil >= 0f && !AskingNewGame)
+            {
+                _confirmUntil = -1f;
+                SetNewGameLabel(_newGameLabel);
+                Show("");
+            }
             if (_loadButton != null && _loadButton.gameObject.activeSelf && _checkTimer <= 0f)
             {
                 _checkTimer = 0.5f;
@@ -87,6 +115,46 @@ namespace GoldMineFrontier.UI
         private void OnSaveButton() => SaveNow();
 
         private void OnLoadButton() => LoadNow();
+
+        private void OnNewGameButton() => NewGamePressed();
+
+        /// <summary>
+        /// The New game button (public for tests): the first tap asks "Start a new game?" (the button says "Sure?"), a second tap within
+        /// <see cref="ConfirmSeconds"/> starts it. True when the new game started.
+        /// </summary>
+        public bool NewGamePressed()
+        {
+            if (!Allowed || Saver == null)
+            {
+                return Fail("The game is not running.");
+            }
+            if (!AskingNewGame)
+            {
+                _confirmUntil = Time.unscaledTime + ConfirmSeconds;
+                SetNewGameLabel("Sure?");
+                Show("Start a new game? Tap again");
+                return false;
+            }
+            _confirmUntil = -1f;
+            SetNewGameLabel(_newGameLabel);
+            if (!Saver.StartNewGame())
+            {
+                return Fail("Could not start a new game.");
+            }
+            LastError = null;
+            _checkTimer = 0f;
+            Show("New game " + TimeNow());
+            return true;
+        }
+
+        private void SetNewGameLabel(string text)
+        {
+            TMP_Text label = _newGameButton != null ? _newGameButton.GetComponentInChildren<TMP_Text>(true) : null;
+            if (label != null && text != null)
+            {
+                label.text = text;
+            }
+        }
 
         /// <summary>Saves the whole game to the save file. False (with <see cref="LastError"/>) when it could not.</summary>
         public bool SaveNow()

@@ -1460,3 +1460,18 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 변경 내용: 없음(완료 기록만) — 개발자가 실기기 스크린샷(저장 → 앱 완전 종료·재실행 → Load로 $9,500·경비원 복구, 망가진 저장 파일 → 백업에서 복구)을 보고 "확인완료"
 - 테스트 결과: TEST_PENDING 기록과 같음(EditMode 695/695, PlayMode 249/255 통과·6 건너뜀·실패 0, 실기기 통과·오류 0, 저장 실패 알림은 실기기 미실행 — PlayMode 테스트로 확인)
 - 다음 작업: STEP 109 불러오기 및 데이터 복원 사전 분석·질문
+
+## STEP 109 — 불러오기 및 데이터 복원 (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 앱을 켜면 저장을 바로 이어하기 / 하던 일·짐은 그대로, 위치는 시작 자리 / 불러오기 실패는 새 게임 + 빨간 알림, 망가진 파일은 따로 보관 / 개발용 "New game" 버튼(두 번 눌러 확인). 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: STEP 108까지는 앱을 켜면 새 게임이었고(KI-034), 불러온 뒤 건물 모양이 다시 세워지지 않았으며(KI-033) 광부 일·트럭 운반 같은 진행 중 작업 목록이 불러온 명단과 맞지 않을 수 있었음
+- 변경 내용:
+  - Save: SaveSystem.LoadOnStart(첫 프레임에 저장 파일 → 백업 순으로 이어하기, 둘 다 망가지면 save.broken.json·save.broken.bak로 옮겨 두고 새 게임 + SaveLoadFailedEvent), StartNewGame(번호표(Ids)는 빼고 모든 구역을 처음 상태로 → GameStateRestoredEvent → 바로 저장), StartLoadResult, SaveLoadFailedEvent, SaveFileStore.TryKeepBrokenAside. 시작 불러오기 전에는 앱 내림·종료 저장을 하지 않음(빈 새 게임이 좋은 저장을 덮지 않게). 테스트 중(UnderTest)에는 시작 불러오기·자동 저장 끔, 임시 폴더 사용
+  - Construction: ConstructionSystem.SyncObjects — 불러온 목록대로 건물 모양을 새로 만들거나 옮기거나 지우고, 레벨·길찾기 지도를 다시 맞춤
+  - Workers: WorkerSystem.RebuildAfterLoad — 광부 일·활동·피로·성장·장비 일·운전자·트럭 운반·교통을 불러온 명단에 맞춰 다시 세움
+  - UI: BuildNotice가 불러오기 실패에 빨간 "Save could not be loaded — new game started". DevSaveButtons에 New game(첫 탭 "Sure?", 4초 안에 다시 탭하면 새 게임). 장면 TestMine: SafeArea/DevNewGameButton(왼쪽 위)
+  - 테스트(새): SaveRestoreSceneTests 7개(PlayMode — 건물 복원, 채굴·운반 이어짐, 앱 시작 이어하기(저장 파일·백업), 둘 다 망가짐, 새 게임 두 번 탭(그 뒤 건물 짓기 번호 겹침 없음), 확인 시간 지남), PlayModeSaveGuard(테스트가 플레이어 저장을 건드리지 않게), SaveFileStoreTests 1개 추가
+  - 문서: GAME_DESIGN(불러오기·복원), PROJECT_STRUCTURE(STEP 109 줄), KNOWN_ISSUES(KI-033·KI-034 → KR-033·KR-034 해결, KI-030 문구 갱신)
+- 테스트 결과: 컴파일 오류 0 / EditMode 696/696 통과 / PlayMode 전체 1차 253/261(UpgradeSceneTests 2개 실패 — 새 게임이 번호표까지 처음으로 돌려 새 건물 번호가 겹침(DuplicateId) → 번호표는 새 게임에서 빼도록 고치고 테스트에 "새 게임 뒤 짓기" 추가) → 2차 255/261 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s, step109.apk): 설치 후 켜자마자 STEP 108 앱의 저장으로 이어짐("[Save] Carried on from the save file", Day 5) → New game 첫 탭 "Sure?" → 두 번째 탭 $10,000·Day 1 → 연료 탱크 짓기($9,200)·경비원 1명 고용($8,700) → 홈 버튼 → 앱 완전 종료 → 다시 켜니 버튼 없이 $8,700·연료 탱크·경비원 Ruby Lowe(100/100, Patrolling, 초소 자리에서 시작) 그대로, "Building objects follow the loaded list: 1 changed". 오류 0 — 통과. 둘 다 망가진 저장 알림은 PlayMode 테스트로 확인(실기기 미실행)
+- 커밋: STEP 109 커밋(`git log --grep "STEP 109"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 110 최초 MVP 전체 통합 테스트

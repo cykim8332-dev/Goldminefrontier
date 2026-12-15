@@ -52,7 +52,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             if (SaveSystem.Current != null)
             {
                 SaveSystem.Current.AutoSaveSeconds = _seconds;
-                SaveSystem.Current.AutoSave = true;
+                SaveSystem.Current.AutoSave = false; // test mode (STEP 109)
                 SaveSystem.Current.UseStore(null);
             }
             if (_folder != null && Directory.Exists(_folder))
@@ -74,9 +74,12 @@ namespace GoldMineFrontier.Tests.PlayMode
         public IEnumerator Defaults_SaveEveryTwoMinutes_ToTheAppFolder()
         {
             Assert.AreEqual(120f, _seconds, "developer decision: every 2 real minutes");
-            Assert.IsTrue(_saver.AutoSave);
+            Assert.IsTrue(SaveSystem.UnderTest);
+            Assert.IsFalse(_saver.AutoSave, "tests never save on their own");
             _saver.UseStore(null);
-            Assert.AreEqual(Path.Combine(Application.persistentDataPath, SaveFileStore.FileName), _saver.Store.MainPath);
+            Assert.AreNotEqual(Path.Combine(Application.persistentDataPath, SaveFileStore.FileName), _saver.Store.MainPath,
+                "tests never use the player's save folder");
+            Assert.AreNotEqual(StartLoadResult.NotYet, _saver.StartLoad, "the start load ran (and was skipped in test mode)");
             yield return null;
         }
 
@@ -84,6 +87,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         public IEnumerator AutoSave_OnTheTimer_WritesTheSaveFile()
         {
             _saver.AutoSaveSeconds = 1f;
+            _saver.AutoSave = true;
             Assert.IsFalse(File.Exists(_saver.Store.MainPath));
             for (float t = 0f; t < 5f && _saved.Count == 0; t += Time.unscaledDeltaTime)
             {
@@ -98,6 +102,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         [UnityTest]
         public IEnumerator AppGoesToTheBackground_Saves()
         {
+            _saver.AutoSave = true;
             _saver.SendMessage("OnApplicationPause", true);
             Assert.AreEqual(1, _saved.Count);
             Assert.AreEqual("pause", _saved[0].Reason);

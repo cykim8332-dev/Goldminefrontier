@@ -48,6 +48,7 @@ namespace GoldMineFrontier.UI
             _events?.Subscribe<GoldRecoveredEvent>(OnGoldRecovered);
             _events?.Subscribe<GoldLostEvent>(OnGoldLost);
             _events?.Subscribe<SaveFailedEvent>(OnSaveFailed);
+            _events?.Subscribe<SaveLoadFailedEvent>(OnLoadFailed);
         }
 
         private void OnDestroy()
@@ -63,6 +64,7 @@ namespace GoldMineFrontier.UI
             _events?.Unsubscribe<GoldRecoveredEvent>(OnGoldRecovered);
             _events?.Unsubscribe<GoldLostEvent>(OnGoldLost);
             _events?.Unsubscribe<SaveFailedEvent>(OnSaveFailed);
+            _events?.Unsubscribe<SaveLoadFailedEvent>(OnLoadFailed);
             _events = null;
         }
 
@@ -97,6 +99,12 @@ namespace GoldMineFrontier.UI
 
         /// <summary>STEP 108: a failed save shows in red (the game goes on, the next automatic save tries again).</summary>
         private void OnSaveFailed(SaveFailedEvent e) => Show(SaveFailedText, AlarmColor);
+
+        /// <summary>STEP 109: the save could not be loaded when the app started (a new game started).</summary>
+        private void OnLoadFailed(SaveLoadFailedEvent e) => Show(LoadFailedText, AlarmColor);
+
+        /// <summary>The notice of a save that could not be loaded on start.</summary>
+        public const string LoadFailedText = "Save could not be loaded \u2014 new game started";
 
         /// <summary>The notice of a failed save.</summary>
         public const string SaveFailedText = "Save failed \u2014 previous save kept";

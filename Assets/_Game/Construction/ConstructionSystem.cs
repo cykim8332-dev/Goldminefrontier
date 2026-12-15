@@ -133,6 +133,54 @@ namespace GoldMineFrontier.Construction
 
         private void OnDemolished(BuildingDemolishedEvent e) => AfterChange("demolished " + e.DisplayName + " " + e.BuildingId);
 
+        // STEP 109: a save was loaded (or a new game started) — the building objects follow the restored list.
+        private void OnRestored(GameStateRestoredEvent e) => SyncObjects();
+
+        /// <summary>
+        /// Makes the building objects match the building list (STEP 109, after loading): objects of buildings no longer on the list go,
+        /// buildings without an object get one (a copy of the look of a building of the same card, like building), objects standing
+        /// elsewhere move; then the upgrade looks, the storages, the grid and the walkable map follow. Returns how many objects changed.
+        /// </summary>
+        public int SyncObjects()
+        {
+            if (Buildings == null)
+            {
+                return 0;
+            }
+            _placed.RemoveAll(p => p == null);
+            RefreshStorages();
+            int changed = 0;
+            // new objects first: a copy needs a building of the same card to copy the look from
+            foreach (BuildingState building in Buildings.Buildings)
+            {
+                PlacedBuilding placed = FindPlaced(building.Id);
+                if (placed == null)
+                {
+                    if (SpawnBuilding(building))
+                    {
+                        changed++;
+                    }
+                }
+                else if (placed.OriginCell != building.Cell || placed.Rotation != building.Rotation)
+                {
+                    PlaceObject(placed, building, placed.transform.position.y);
+                    changed++;
+                }
+            }
+            foreach (PlacedBuilding placed in _placed.ToArray())
+            {
+                if (placed != null && placed.Id.IsValid && !Buildings.TryGet(placed.Id, out _) && RemoveObject(placed.Id))
+                {
+                    changed++;
+                }
+            }
+            ApplyAllLevels();
+            RebuildGrid();
+            AfterChange("loaded " + Buildings.Count + " buildings (" + changed + " objects changed)");
+            GameLog.Info(LogCategory, "Building objects follow the loaded list: " + changed + " changed.", this);
+            return changed;
+        }
+
         private void AfterChange(string reason)
         {
             EventBus events = GameBootstrap.Instance != null ? GameBootstrap.Instance.Events : null;
@@ -395,6 +443,8 @@ namespace GoldMineFrontier.Construction
             GameBootstrap.Instance.Events.Subscribe<BuildingMovedEvent>(OnMoved);
             GameBootstrap.Instance.Events.Unsubscribe<BuildingDemolishedEvent>(OnDemolished);
             GameBootstrap.Instance.Events.Subscribe<BuildingDemolishedEvent>(OnDemolished);
+            GameBootstrap.Instance.Events.Unsubscribe<GameStateRestoredEvent>(OnRestored);
+            GameBootstrap.Instance.Events.Subscribe<GameStateRestoredEvent>(OnRestored);
         }
 
         public void Shutdown()
@@ -403,6 +453,7 @@ namespace GoldMineFrontier.Construction
             GameBootstrap.Instance?.Events?.Unsubscribe<BuildingBuiltEvent>(OnBuilt);
             GameBootstrap.Instance?.Events?.Unsubscribe<BuildingMovedEvent>(OnMoved);
             GameBootstrap.Instance?.Events?.Unsubscribe<BuildingDemolishedEvent>(OnDemolished);
+            GameBootstrap.Instance?.Events?.Unsubscribe<GameStateRestoredEvent>(OnRestored);
             BuildingCostSource costs = InventorySystem.Current != null ? InventorySystem.Current.BuildingCosts : null;
             if (costs != null)
             {

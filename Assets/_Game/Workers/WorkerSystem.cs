@@ -218,14 +218,39 @@ namespace GoldMineFrontier.Workers
             }
             _events = bootstrap.Events;
             _events.Subscribe<GameDayStartedEvent>(OnDayStarted);
+            _events.Subscribe<GameStateRestoredEvent>(OnRestored);
             Current = this;
             GameLog.Info(LogCategory, "Workers ready: " + Roster.Count + " hired, " + _types.Count + " worker types, "
                 + Market.Count + " candidates (new list every " + Market.RefreshDays + " day(s)), up to " + Hiring.MaxWorkers + " workers.", this);
         }
 
+        // STEP 109: a save was loaded (or a new game started) — what is not saved is made again from what was loaded.
+        private void OnRestored(GameStateRestoredEvent e) => RebuildAfterLoad();
+
+        /// <summary>
+        /// After loading (STEP 109 — developer decision: the work and the loads carry on, the bodies start again at their start places):
+        /// vein jobs come back from the veins, every miner starts Idle and walks back to its job, fatigue and growth fractions start
+        /// clean, machine jobs and operators come back from the veins and the fleet, and the trucks start with no trip (a truck with ore
+        /// aboard drives it to the unloading spot). The work and the cargo themselves are in the save.
+        /// </summary>
+        public void RebuildAfterLoad()
+        {
+            Jobs?.ResetToVeins();
+            Activities?.ResetToRoster();
+            Fatigue?.ResetToRoster();
+            Growth?.ResetToRoster();
+            EquipmentJobs?.ResetToVeins();
+            Operators?.ResetToRoster();
+            TruckDrives?.Reset();
+            TruckHauling?.Reset();
+            Traffic?.Reset();
+            GameLog.Info(LogCategory, "Work made again after loading: " + (Roster != null ? Roster.Count : 0) + " workers.", this);
+        }
+
         public void Shutdown()
         {
             _events?.Unsubscribe<GameDayStartedEvent>(OnDayStarted);
+            _events?.Unsubscribe<GameStateRestoredEvent>(OnRestored);
             _events = null;
             Growth?.Dispose();
             Growth = null;

@@ -23,7 +23,27 @@ namespace GoldMineFrontier.Save
         [Tooltip("Save automatically (off only for tests).")]
         [SerializeField] private bool _autoSave = true;
 
+        [Tooltip("Load the save when the app starts (STEP 109).")]
+        [SerializeField] private bool _loadOnStart = true;
+
         private bool _saving;
+        private SaveFileStore _defaultStore;
+
+        /// <summary>
+        /// Set by the play mode tests: no loading on start, no automatic saves, and the save folder is a temporary one — the tests never
+        /// touch the player's save. Cleared when Play starts.
+        /// </summary>
+        public static bool UnderTest { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            UnderTest = false;
+            Current = null;
+        }
+
+        /// <summary>What happened to the save when the app started.</summary>
+        public StartLoadResult StartLoad { get; private set; }
 
         public static SaveSystem Current { get; private set; }
 
@@ -59,10 +79,18 @@ namespace GoldMineFrontier.Save
         public void Initialize()
         {
             Current = this;
-            if (Store == null)
+            if (UnderTest)
             {
-                Store = new SaveFileStore(Application.persistentDataPath);
+                _autoSave = false;
+                _loadOnStart = false;
+                _defaultStore = new SaveFileStore(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gmf_test_saves"));
             }
+            else
+            {
+                _defaultStore = new SaveFileStore(Application.persistentDataPath);
+            }
+            Store = _defaultStore;
+            StartLoad = StartLoadResult.NotYet;
             SinceLastSave = 0f;
             GameLog.Info(LogCategory, "Save file: " + Store.MainPath + " (every " + _autoSaveSeconds + " s and when the app goes away).", this);
         }
@@ -78,11 +106,17 @@ namespace GoldMineFrontier.Save
         /// <summary>Saves to another place from now on (tests use a temporary folder).</summary>
         public void UseStore(SaveFileStore store)
         {
-            Store = store ?? new SaveFileStore(Application.persistentDataPath);
+            Store = store ?? _defaultStore;
         }
 
         private void Update()
         {
+            if (StartLoad == StartLoadResult.NotYet)
+            {
+                // the first frame: every system and scene object has started, so the save can go back in now
+                LoadOnStart();
+                return;
+            }
             SinceLastSave += Time.unscaledDeltaTime;
             if (_autoSave && SinceLastSave >= _autoSaveSeconds)
             {
@@ -92,7 +126,7 @@ namespace GoldMineFrontier.Save
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused && _autoSave)
+            if (paused && _autoSave && StartLoad != StartLoadResult.NotYet)
             {
                 SaveNow("pause");
             }
@@ -100,7 +134,7 @@ namespace GoldMineFrontier.Save
 
         private void OnApplicationQuit()
         {
-            if (_autoSave)
+            if (_autoSave && StartLoad != StartLoadResult.NotYet)
             {
                 SaveNow("quit");
             }
@@ -180,6 +214,69 @@ namespace GoldMineFrontier.Save
             }
             error = mainError + " " + error;
             return false;
+        }
+
+        /// <summary>
+        /// Loads the save the way the app does when it starts (STEP 109 — developer decision: carry on at once): the save file, or the
+        /// backup when it is broken; no save means a new game; when both are broken a new game starts, a red notice shows and the broken
+        /// files are kept aside. Public for tests; the game calls it once on the first frame.
+        /// </summary>
+        public StartLoadResult LoadOnStart()
+        {
+            if (!_loadOnStart && StartLoad == StartLoadResult.NotYet)
+            {
+                StartLoad = StartLoadResult.Skipped;
+                return StartLoad;
+            }
+            SinceLastSave = 0f;
+            if (!Store.HasSave)
+            {
+                StartLoad = StartLoadResult.NoSave;
+                GameLog.Info(LogCategory, "No save yet: a new game.", this);
+                return StartLoad;
+            }
+            var notes = new List<string>();
+            if (TryLoadFile(out SaveReadSource source, out string error, notes))
+            {
+                StartLoad = source == SaveReadSource.Backup ? StartLoadResult.FromBackup : StartLoadResult.Loaded;
+                foreach (string note in notes)
+                {
+                    GameLog.Info(LogCategory, note, this);
+                }
+                GameLog.Info(LogCategory, "Carried on from the " + (source == SaveReadSource.Backup ? "backup" : "save file") + ".", this);
+                return StartLoad;
+            }
+            StartLoad = StartLoadResult.Failed;
+            Store.TryKeepBrokenAside(out string asideError);
+            GameLog.Warning(LogCategory, "The save could not be loaded (" + error + "); a new game started. "
+                + (asideError ?? "The broken files are kept as " + SaveFileStore.BrokenName + " and " + SaveFileStore.BrokenBackupName + "."), this);
+            GameBootstrap.Instance?.Events.Publish(new SaveLoadFailedEvent(error));
+            return StartLoad;
+        }
+
+        /// <summary>
+        /// Starts a new game (STEP 109, development button): every part of the game goes back to its start, the scene follows, and the
+        /// new game is saved at once.
+        /// </summary>
+        public bool StartNewGame()
+        {
+            GameBootstrap bootstrap = GameBootstrap.Instance;
+            if (bootstrap == null)
+            {
+                return false;
+            }
+            foreach (ISaveable part in bootstrap.Saves.All)
+            {
+                // the id counter keeps counting: the scene's starting buildings keep their ids, so a new number must never repeat one
+                if (!ReferenceEquals(part, bootstrap.Ids))
+                {
+                    part.ResetToNewGame();
+                }
+            }
+            bootstrap.Events.Publish(new GameStateRestoredEvent());
+            GameLog.Info(LogCategory, "New game started.", this);
+            SaveNow("new game");
+            return true;
         }
 
         /// <summary>Loads a save text (all or nothing). False with the reason when nothing changed.</summary>

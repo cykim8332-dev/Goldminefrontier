@@ -59,7 +59,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             if (SaveSystem.Current != null)
             {
                 SaveSystem.Current.UseStore(null);
-                SaveSystem.Current.AutoSave = true;
+                SaveSystem.Current.AutoSave = false; // test mode (STEP 109)
             }
             if (_folder != null && System.IO.Directory.Exists(_folder))
             {
