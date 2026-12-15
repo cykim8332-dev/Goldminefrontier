@@ -516,6 +516,25 @@ namespace GoldMineFrontier.Economy
             return true;
         }
 
+        /// <summary>
+        /// Changes how much of <paramref name="type"/> a storage can hold (STEP 097 upgrades). False (nothing changed) if the storage is
+        /// unknown, does not hold the type, the capacity is invalid, or it would be less than what is stored now.
+        /// </summary>
+        public bool TrySetCapacity(GameId storageId, ResourceType type, long capacity)
+        {
+            if (!_byId.TryGetValue(storageId, out Storage storage) || !storage.Capacity.ContainsKey(type) || capacity <= 0
+                || !ResourceUnits.IsValidAmount(capacity) || capacity < storage.Amount[type])
+            {
+                return false;
+            }
+            if (storage.Capacity[type] != capacity)
+            {
+                GameLog.Info(LogCategory, storage.Name + " can now hold " + capacity + " " + ResourceUnits.Key(type) + " (was " + storage.Capacity[type] + ").");
+                storage.Capacity[type] = capacity;
+            }
+            return true;
+        }
+
         private static long GetGold(Storage storage, ResourceType type) => storage.Gold.TryGetValue(type, out long g) ? g : 0;
 
         private InventoryResult ReportTransfer(InventoryResult result, GameId transactionId, GameId fromStorageId, GameId toStorageId,

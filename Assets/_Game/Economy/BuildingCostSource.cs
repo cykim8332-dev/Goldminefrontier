@@ -26,11 +26,21 @@ namespace GoldMineFrontier.Economy
         /// </summary>
         public Func<IEnumerable<BuildingDefinition>> Buildings { get; set; }
 
+        /// <summary>
+        /// The whole day's building cost worked out elsewhere (STEP 097: the construction system adds each building's cost at its
+        /// upgrade level). Empty = the sum of <see cref="Buildings"/>' card costs.
+        /// </summary>
+        public Func<long> DailyCost { get; set; }
+
         /// <summary>All buildings' operating cost for one day, dollars.</summary>
         public long CostPerDay
         {
             get
             {
+                if (DailyCost != null)
+                {
+                    return DailyCost();
+                }
                 long total = 0;
                 foreach (BuildingDefinition building in (Buildings ?? _buildings)())
                 {

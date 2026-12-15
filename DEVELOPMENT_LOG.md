@@ -1201,3 +1201,21 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 앞 항목과 같음(EditMode 586/586, PlayMode 203/209 통과·6 건너뜀·실패 0, 실기기 통과)
 - 커밋: 285d4e1(구현), 이 기록 커밋
 - 다음 작업: STEP 097 시설 업그레이드 및 건설 통합 테스트 사전 분석·질문
+
+## STEP 097 — 시설 업그레이드 및 건설 통합 테스트 (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 업그레이드로 확장하고 새 건물이 일하게 하는 것은 뒤로(STEP 109 이후) / 건물 3단계, 비용은 지은 값×단계 / 장비 업그레이드도 넣음(3단계) / 업그레이드는 즉시 완료. 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: 건물 카드에 업그레이드 단계 칸(용량·속도 보너스)과 건물 상태의 단계 값은 있었지만, 값을 내고 단계를 올려 실제 용량·속도·운영비에 반영하는 곳이 없었음. 장비는 단계 값만 있고 효과 없음. 새로 지은 건물은 아직 저장소·일이 없어 업그레이드 대상은 처음부터 있던 건물(금 처리장·금고·쇄석기·연료 탱크·광석 저장소)
+- 변경 내용:
+  - Data: BuildingUpgradeLevel에 운영비 보너스(%), BuildingDefinition.UpgradeAt/OperatingCostAt/StorageCapacityAt/SpeedBonusAt. 카드 5개(쇄석기·연료 탱크·금 처리장·금고·광석 저장소)를 3단계로: 비용 = 지은 값×단계, 저장 공간 +50%/단계, 쇄석기·금 처리장 속도 +25%/단계, 운영비 +25%/단계(경비 초소는 업그레이드 없음)
+  - Economy: Inventory.TrySetCapacity(저장 공간 바꾸기 — 지금 든 양보다 작게는 거절), BuildingCostSource.DailyCost(단계별 운영비 합)
+  - Processing: CrusherWork·GoldPlantWork에 SpeedBonus(분당 처리량 = 기본×(100+보너스)/100, 매번 물어봄)
+  - Construction: BuildingUpgrades(업그레이드의 유일한 곳 — 검사 → 새 거래 번호로 결제 → 단계 올림 → 용량 반영 → 알림, 실패하면 단계·용량을 되돌리고 환불, 바쁨 표시로 중복 요청 거절), BuildingUpgradeResult, BuildingUpgradedEvent, BuildingRegistry.TrySetLevel, ConstructionSystem.CanUpgrade/TryUpgrade/ApplyAllLevels(장면을 다시 불러도 단계 효과 유지)
+  - Vehicles: EquipmentUpgrades(장비 3단계, 값 = 산 값의 50%×다음 단계, 단계마다 굴착 속도·트럭 적재량 +20%), EquipmentUpgradeResult, EquipmentUpgradedEvent. Workers: 장비 작업량에 단계 보너스
+  - UI: 금 처리장·금고·쇄석기·연료 탱크·새 건물·장비 창에 "Upgrades 1 / 3 (+50% space, +25% speed)" 줄과 "Upgrade $2,000" 버튼(최고 단계 "Max level", 새 건물 "Not working yet"), BuildNotice에 "Upgraded … to level N (-$…)", 창 높이는 내용에 맞게 자동
+  - 테스트(새): BuildingUpgradesTests 7개(EditMode), UpgradeSceneTests 6개(PlayMode — 금고 창 업그레이드, 쇄석기·금 처리장 속도, 새 건물 잠김, 트럭 적재량, 짓기·옮기기·허물기 8번 반복해도 목록·칸·운영비·모양·도로 연결 그대로)
+  - 문서: GAME_DESIGN(업그레이드), PROJECT_STRUCTURE, DEVELOPMENT_RULES 33(업그레이드는 TryUpgrade만), KNOWN_ISSUES KI-030 갱신, ROADMAP 계획 변경 기록(새 건물 일하기·그 업그레이드·시작 건물 이동·철거는 STEP 109 이후)
+- 휴대폰에서 찾은 문제와 해결: 첫 빌드(step097_dev.apk)에서 쇄석기 창이 "1 / 3 (+50% space)"만 보여 속도 보너스가 안 보임 → 두 보너스를 함께 쓰도록 바꾸고 글자 테스트 추가 → step097b_dev.apk에서 쇄석기 창 "1 / 3 (+50% space, +25% speed)"가 잘리지 않고 보임($10,000 → $7,000)
+- 테스트 결과: 컴파일 오류 0 / EditMode 593/593 통과 / PlayMode 전체 209/215 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s, step097_dev.apk): 금고 창 "Upgrades 0 / 3"·"Upgrade $1,000" → 누름 → $10,000 → $9,000, 용량 5,000 g → 7,500 g, "1 / 3 (+50% space)", "Upgrade $2,000", 알림 "Upgraded Basic Gold Vault to level 1 (-$1,000)" → 쇄석기 업그레이드 $9,000 → $6,000, 호퍼 30 t, 알림 — 통과. 트럭 업그레이드는 PlayMode 테스트로만 확인
+- 커밋: STEP 097 커밋(`git log --grep "STEP 097"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 098 전투 데이터 및 진영

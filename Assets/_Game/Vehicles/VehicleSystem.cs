@@ -61,6 +61,9 @@ namespace GoldMineFrontier.Vehicles
         /// <summary>Buying equipment (STEP 070, valid after start; the only way to buy).</summary>
         public EquipmentPurchase Purchase { get; private set; }
 
+        /// <summary>Upgrading machines (STEP 097; null before start).</summary>
+        public EquipmentUpgrades Upgrades { get; private set; }
+
         /// <summary>Fuel, wear and repair (STEP 075, valid after start; the only place that refuels and repairs).</summary>
         public EquipmentService Service { get; private set; }
 
@@ -139,6 +142,7 @@ namespace GoldMineFrontier.Vehicles
             Models = models;
             Fleet = new EquipmentFleet(bootstrap.Events, models, InventorySystem.Current.Inventory, () => bootstrap.Ids.Next(EntityKind.Equipment));
             Purchase = new EquipmentPurchase(Fleet, models, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, _parkingSpots, bootstrap.Events);
+            Upgrades = new EquipmentUpgrades(Fleet, InventorySystem.Current.Inventory, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId, bootstrap.Events);
             Service = new EquipmentService(Fleet, InventorySystem.Current.Inventory, EconomySystem.Current.Wallet, EconomySystem.Current.NewTransactionId,
                 InventorySystem.Current.NewTransactionId, _parkingSpots, rules, new GameRandom(unchecked((ulong)_breakdownSeed)), bootstrap.Events);
             Upkeep = new EquipmentUpkeepSource(Fleet);
@@ -162,6 +166,7 @@ namespace GoldMineFrontier.Vehicles
             Models = null;
             Fleet = null;
             Purchase = null;
+            Upgrades = null;
         }
     }
 }

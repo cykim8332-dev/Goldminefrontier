@@ -19,6 +19,18 @@ MonoBehaviour:
   _footprintCells: {x: 4, y: 3}
   _operatingCostPerDay: 15
   _storageCapacity: 0
-  _maxUpgradeLevel: 0
+  _maxUpgradeLevel: 3
   _entranceCell: {x: 2, y: -1}
-  _upgradeLevels: []
+  _upgradeLevels:
+  - _cost: 4000
+    _capacityBonusPercent: 0
+    _speedBonusPercent: 25
+    _upkeepBonusPercent: 25
+  - _cost: 8000
+    _capacityBonusPercent: 0
+    _speedBonusPercent: 50
+    _upkeepBonusPercent: 50
+  - _cost: 12000
+    _capacityBonusPercent: 0
+    _speedBonusPercent: 75
+    _upkeepBonusPercent: 75

@@ -24,7 +24,7 @@ namespace GoldMineFrontier.Vehicles
         /// <summary>Fine durability units per point (durability goes down by small steps every game minute, STEP 075).</summary>
         public const long DurabilityScale = 10_000;
 
-        /// <summary>Highest upgrade level (STEP 097 adds what it does; temporary).</summary>
+        /// <summary>Highest upgrade level (STEP 097: see <see cref="EquipmentUpgrades"/>).</summary>
         public const int MaxUpgradeLevel = 3;
 
         /// <summary>Most machines one mine can own.</summary>

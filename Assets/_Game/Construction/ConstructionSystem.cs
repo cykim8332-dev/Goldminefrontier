@@ -5,6 +5,7 @@ using GoldMineFrontier.Data;
 using GoldMineFrontier.Economy;
 using GoldMineFrontier.Logistics;
 using GoldMineFrontier.Mining;
+using GoldMineFrontier.Processing;
 using GoldMineFrontier.Vehicles;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -195,6 +196,96 @@ namespace GoldMineFrontier.Construction
             return Changes != null ? Changes.TryDemolish(id, out refund) : BuildingChangeResult.NotReady;
         }
 
+        /// <summary>Upgrading buildings (STEP 097; null before start or without a wallet).</summary>
+        public BuildingUpgrades Upgrades { get; private set; }
+
+        /// <summary>May this building be upgraded now (STEP 097)? See <see cref="BuildingUpgrades.CanUpgrade"/>.</summary>
+        public BuildingUpgradeResult CanUpgrade(GameId id) => Upgrades != null ? Upgrades.CanUpgrade(id) : BuildingUpgradeResult.NotReady;
+
+        /// <summary>Upgrades a building one level (STEP 097) — or nothing at all. See <see cref="BuildingUpgrades"/>.</summary>
+        public BuildingUpgradeResult TryUpgrade(GameId id, out long cost)
+        {
+            cost = 0;
+            return Upgrades != null ? Upgrades.TryUpgrade(id, out cost) : BuildingUpgradeResult.NotReady;
+        }
+
+        /// <summary>
+        /// Applies every building's upgrade level (STEP 097): storage capacities and the crusher's and gold plant's speed. Called at start,
+        /// after a scene load, and by anything that put the list back (a new game, a loaded save). False when one could not be applied.
+        /// </summary>
+        public bool ApplyAllLevels()
+        {
+            if (Buildings == null)
+            {
+                return false;
+            }
+            bool ok = true;
+            foreach (BuildingState b in Buildings.Buildings)
+            {
+                ok &= ApplyLevel(b);
+            }
+            return ok;
+        }
+
+        // STEP 097: a building's level → its storage capacity (each stored resource: the card's capacity + the level's bonus). Speed
+        // needs nothing here: the crusher and the plant ask SpeedBonusOf each minute.
+        private bool ApplyLevel(BuildingState building)
+        {
+            if (!building.StorageId.IsValid || building.Card.StoredResources.Count == 0)
+            {
+                return true;
+            }
+            Inventory stock = InventorySystem.Current != null ? InventorySystem.Current.Inventory : null;
+            if (stock == null || !stock.HasStorage(building.StorageId))
+            {
+                return true; // nothing to change (a test without the inventory, a storage not made yet)
+            }
+            long capacity = building.Card.StorageCapacityAt(building.UpgradeLevel);
+            foreach (ResourceType type in building.Card.StoredResources)
+            {
+                if (stock.Holds(building.StorageId, type) && !stock.TrySetCapacity(building.StorageId, type, capacity))
+                {
+                    GameLog.Warning(LogCategory, "Could not give " + building.Card.DisplayName + " room for " + capacity + " " + type + ".", this);
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // STEP 097: the extra work speed of the working (starting) building of this kind, %.
+        private int SpeedBonusOf(BuildingCategory category)
+        {
+            if (Buildings == null)
+            {
+                return 0;
+            }
+            foreach (BuildingState b in Buildings.Buildings)
+            {
+                if (b.Card.Category == category && Buildings.IsStarting(b.Id))
+                {
+                    return b.Card.SpeedBonusAt(b.UpgradeLevel);
+                }
+            }
+            return 0;
+        }
+
+        // STEP 097: the whole day's building cost, each building at its upgrade level.
+        private long DailyBuildingCost()
+        {
+            long total = 0;
+            if (Buildings != null)
+            {
+                foreach (BuildingState b in Buildings.Buildings)
+                {
+                    if (Money.TryAdd(total, b.Card.OperatingCostAt(b.UpgradeLevel), out long sum))
+                    {
+                        total = sum;
+                    }
+                }
+            }
+            return total;
+        }
+
         /// <summary>The known building cards by definition id.</summary>
         public IReadOnlyDictionary<string, BuildingDefinition> Cards => _cardsById;
 
@@ -264,6 +355,7 @@ namespace GoldMineFrontier.Construction
             if (costs != null)
             {
                 costs.Buildings = () => Buildings.Cards;
+                costs.DailyCost = DailyBuildingCost; // STEP 097: each building at its upgrade level
             }
             Current = this;
             GameLog.Info(LogCategory, Buildings.Count + " buildings registered (" + string.Join(", ", names) + "); building costs $"
@@ -277,6 +369,19 @@ namespace GoldMineFrontier.Construction
                 ? new BuildingConstruction(CheckPlacement, wallet, Buildings, Grid, EconomySystem.Current.NewTransactionId,
                     () => ids.Next(EntityKind.Building), SpawnBuilding, GameBootstrap.Instance.Events)
                 : null;
+            Upgrades = wallet != null
+                ? new BuildingUpgrades(Buildings, wallet, EconomySystem.Current.NewTransactionId, ApplyLevel, GameBootstrap.Instance.Events)
+                : null;
+            ProcessingSystem processing = ProcessingSystem.Current;
+            if (processing != null && processing.Crusher != null)
+            {
+                processing.Crusher.SpeedBonus = () => SpeedBonusOf(BuildingCategory.Crusher);
+            }
+            if (processing != null && processing.GoldPlant != null)
+            {
+                processing.GoldPlant.SpeedBonus = () => SpeedBonusOf(BuildingCategory.GoldProcessing);
+            }
+            ApplyAllLevels();
             Changes = wallet != null
                 ? new BuildingChanges(Buildings, Grid, wallet, EconomySystem.Current.NewTransactionId, IsOccupied, HasStock,
                     MoveObject, RemoveObject, GameBootstrap.Instance.Events)
@@ -301,7 +406,18 @@ namespace GoldMineFrontier.Construction
             if (costs != null)
             {
                 costs.Buildings = null; // back to the starting storages' cards
+                costs.DailyCost = null;
             }
+            ProcessingSystem processing = ProcessingSystem.Current;
+            if (processing != null && processing.Crusher != null)
+            {
+                processing.Crusher.SpeedBonus = null;
+            }
+            if (processing != null && processing.GoldPlant != null)
+            {
+                processing.GoldPlant.SpeedBonus = null;
+            }
+            Upgrades = null;
             if (Current == this)
             {
                 Current = null;
@@ -417,6 +533,7 @@ namespace GoldMineFrontier.Construction
             {
                 RebuildGrid(); // the persistent system sees the new scene's veins, spots, road and test space
             }
+            ApplyAllLevels();
         }
 
         /// <summary>Cells per kind, e.g. "building 54, vein 30, …, free 600".</summary>

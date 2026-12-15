@@ -31,7 +31,7 @@ namespace GoldMineFrontier.Processing
             {
                 throw new ArgumentOutOfRangeException(nameof(kilogramsPerMinute), "The crusher must crush some ore each minute.");
             }
-            KilogramsPerMinute = kilogramsPerMinute;
+            BaseKilogramsPerMinute = kilogramsPerMinute;
         }
 
         public string SaveKey => "processing.crusher";
@@ -39,7 +39,23 @@ namespace GoldMineFrontier.Processing
         public int SaveDataVersion => 1;
 
         /// <summary>Raw ore crushed per game minute at most, kg.</summary>
-        public long KilogramsPerMinute { get; }
+        public long KilogramsPerMinute => SpeedBonusPercent > 0 ? BaseKilogramsPerMinute * (100 + SpeedBonusPercent) / 100 : BaseKilogramsPerMinute;
+
+        /// <summary>The speed without upgrades, kg per game minute.</summary>
+        public long BaseKilogramsPerMinute { get; }
+
+        /// <summary>Extra speed from upgrades, % (STEP 097; asked each time, 0..1000).</summary>
+        public int SpeedBonusPercent
+        {
+            get
+            {
+                int bonus = SpeedBonus != null ? SpeedBonus() : 0;
+                return bonus < 0 ? 0 : bonus > 1000 ? 1000 : bonus;
+            }
+        }
+
+        /// <summary>Tells the extra speed from upgrades, % (set by the construction system from the building's level; empty = none).</summary>
+        public Func<int> SpeedBonus { get; set; }
 
         /// <summary>Whether the crusher is switched on (new game: on).</summary>
         public bool IsOn { get; private set; } = true;

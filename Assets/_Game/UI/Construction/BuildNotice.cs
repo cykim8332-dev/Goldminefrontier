@@ -1,5 +1,6 @@
 using GoldMineFrontier.Construction;
 using GoldMineFrontier.Core;
+using GoldMineFrontier.Vehicles;
 using TMPro;
 using UnityEngine;
 
@@ -7,7 +8,7 @@ namespace GoldMineFrontier.UI
 {
     /// <summary>
     /// The notice after building (STEP 094, developer decision): "Built Basic Gold Plant (-$4,000)" for a few real seconds when a
-    /// <see cref="BuildingBuiltEvent"/> comes; STEP 096 adds "Moved …" and "Demolished … (+$2,000)". (건설 완료 알림: 몇 초 동안)
+    /// <see cref="BuildingBuiltEvent"/> comes; STEP 096 adds "Moved …" and "Demolished … (+$2,000)", STEP 097 "Upgraded … to level 2 (-$2,000)". (건설 완료 알림: 몇 초 동안)
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BuildNotice : MonoBehaviour
@@ -33,6 +34,8 @@ namespace GoldMineFrontier.UI
             _events?.Subscribe<BuildingBuiltEvent>(Show);
             _events?.Subscribe<BuildingMovedEvent>(OnMoved);
             _events?.Subscribe<BuildingDemolishedEvent>(OnDemolished);
+            _events?.Subscribe<BuildingUpgradedEvent>(OnUpgraded);
+            _events?.Subscribe<EquipmentUpgradedEvent>(OnMachineUpgraded);
         }
 
         private void OnDestroy()
@@ -40,6 +43,8 @@ namespace GoldMineFrontier.UI
             _events?.Unsubscribe<BuildingBuiltEvent>(Show);
             _events?.Unsubscribe<BuildingMovedEvent>(OnMoved);
             _events?.Unsubscribe<BuildingDemolishedEvent>(OnDemolished);
+            _events?.Unsubscribe<BuildingUpgradedEvent>(OnUpgraded);
+            _events?.Unsubscribe<EquipmentUpgradedEvent>(OnMachineUpgraded);
             _events = null;
         }
 
@@ -57,6 +62,10 @@ namespace GoldMineFrontier.UI
         private void OnMoved(BuildingMovedEvent e) => Show(BuildFormat.MovedText(e));
 
         private void OnDemolished(BuildingDemolishedEvent e) => Show(BuildFormat.DemolishedText(e));
+
+        private void OnUpgraded(BuildingUpgradedEvent e) => Show(UpgradeFormat.UpgradedText(e.DisplayName, e.Level, e.Cost));
+
+        private void OnMachineUpgraded(EquipmentUpgradedEvent e) => Show(UpgradeFormat.UpgradedText(e.DisplayName, e.Level, e.Cost));
 
         /// <summary>Shows a notice line for a few seconds (public for tests).</summary>
         public void Show(string message)

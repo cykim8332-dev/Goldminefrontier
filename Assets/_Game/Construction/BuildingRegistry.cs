@@ -146,6 +146,21 @@ namespace GoldMineFrontier.Construction
             return BuildingResult.Success;
         }
 
+        /// <summary>Sets a building's upgrade level, 0..its card's max (STEP 097 upgrades). Refused requests change nothing.</summary>
+        public BuildingResult TrySetLevel(GameId id, int level)
+        {
+            if (!_byId.TryGetValue(id, out BuildingState building))
+            {
+                return BuildingResult.NotFound;
+            }
+            if (level < 0 || level > building.Card.MaxUpgradeLevel)
+            {
+                return BuildingResult.InvalidLevel;
+            }
+            building.UpgradeLevel = level;
+            return BuildingResult.Success;
+        }
+
         /// <summary>
         /// True for a building the mine starts with (on the new-game list, STEP 096, developer decision: only buildings built in the game
         /// may be moved or demolished).

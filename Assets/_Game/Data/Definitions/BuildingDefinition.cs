@@ -54,6 +54,27 @@ namespace GoldMineFrontier.Data
         /// <summary>STEP 090: upgrade levels 1..<see cref="MaxUpgradeLevel"/> (index 0 = level 1; values in STEP 097).</summary>
         public IReadOnlyList<BuildingUpgradeLevel> UpgradeLevels => _upgradeLevels;
 
+        /// <summary>The values of upgrade <paramref name="level"/> (1..max), or null for level 0 or a level without values (STEP 097).</summary>
+        public BuildingUpgradeLevel UpgradeAt(int level) => level >= 1 && level <= _upgradeLevels.Count ? _upgradeLevels[level - 1] : null;
+
+        /// <summary>Daily operating cost at an upgrade level, dollars (STEP 097: + the level's upkeep bonus %, rounded down).</summary>
+        public long OperatingCostAt(int level)
+        {
+            BuildingUpgradeLevel up = UpgradeAt(level);
+            return up == null ? _operatingCostPerDay : _operatingCostPerDay * (100 + up.UpkeepBonusPercent) / 100;
+        }
+
+        /// <summary>Storage capacity per stored resource at an upgrade level, base units (STEP 097: + the level's capacity bonus %).</summary>
+        public long StorageCapacityAt(int level)
+        {
+            BuildingUpgradeLevel up = UpgradeAt(level);
+            long baseUnits = StorageCapacityBaseUnits;
+            return up == null ? baseUnits : baseUnits / 100 * (100 + up.CapacityBonusPercent) + baseUnits % 100 * (100 + up.CapacityBonusPercent) / 100;
+        }
+
+        /// <summary>Work speed bonus at an upgrade level, % (STEP 097; 0 at level 0).</summary>
+        public int SpeedBonusAt(int level) => UpgradeAt(level)?.SpeedBonusPercent ?? 0;
+
         /// <summary>True when <paramref name="entrance"/> touches one side of a <paramref name="footprint"/> from outside (not a corner).</summary>
         public static bool IsValidEntrance(Vector2Int footprint, Vector2Int entrance)
         {
@@ -120,6 +141,7 @@ namespace GoldMineFrontier.Data
                 DefinitionChecks.MoneyAmount(errors, "Upgrade level " + (i + 1) + " cost", level.Cost);
                 DefinitionChecks.InRange(errors, "Upgrade level " + (i + 1) + " capacity bonus %", level.CapacityBonusPercent, 0, 1000);
                 DefinitionChecks.InRange(errors, "Upgrade level " + (i + 1) + " speed bonus %", level.SpeedBonusPercent, 0, 1000);
+                DefinitionChecks.InRange(errors, "Upgrade level " + (i + 1) + " upkeep bonus %", level.UpkeepBonusPercent, 0, 1000);
             }
         }
     }

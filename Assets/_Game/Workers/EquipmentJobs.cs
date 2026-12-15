@@ -180,7 +180,8 @@ namespace GoldMineFrontier.Workers
                 return 0;
             }
             int permille = OperatorPermille != null ? OperatorPermille(equipmentId) : EquipmentStats.FullPermille;
-            return permille <= 0 ? 0 : stats.WorkKilogramsPerHour * permille / EquipmentStats.FullPermille;
+            // STEP 097: each upgrade level digs 20% more.
+            return permille <= 0 ? 0 : EquipmentUpgrades.Boosted(stats.WorkKilogramsPerHour, e.UpgradeLevel) * permille / EquipmentStats.FullPermille;
         }
 
         /// <summary>
