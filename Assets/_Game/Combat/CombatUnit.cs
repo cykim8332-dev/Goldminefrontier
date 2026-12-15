@@ -34,6 +34,18 @@ namespace GoldMineFrontier.Combat
 
         public bool IsDown => State == CombatState.Down;
 
+        /// <summary>Down and never getting up (a caught thief, STEP 099).</summary>
+        public bool IsCaught => IsDown && !Card.RecoversWhenDown;
+
+        /// <summary>Combat-clock second from which it may attack again (STEP 099; 0 = ready at once).</summary>
+        public double NextAttackTime { get; internal set; }
+
+        /// <summary>Key of the last attack it landed (STEP 099; keys must grow, so an attack is never applied twice).</summary>
+        public long LastAttackKey { get; internal set; }
+
+        /// <summary>Game minute it went down (STEP 099; meaningful only while down).</summary>
+        public long DownSinceMinute { get; internal set; }
+
         /// <summary>True when the other character is on the other side (never for itself or null).</summary>
         public bool IsEnemyOf(CombatUnit other) =>
             other != null && other != this && CombatSides.AreEnemies(Faction, other.Faction);

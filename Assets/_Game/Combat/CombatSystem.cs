@@ -9,8 +9,9 @@ namespace GoldMineFrontier.Combat
     /// <summary>
     /// Combat system (STEP 098). Put it on a child of GameBootstrap; it starts with the domains (InitOrder Domains + 30).
     /// Checks the guard and thief cards set in the Inspector at game start (a missing or invalid card, or a card on the wrong
-    /// side, stops the game with an error) and keeps every combat character in <see cref="Roster"/>. Fighting is STEP 099,
-    /// hiring guards STEP 100, thieves STEP 102.
+    /// side, stops the game with an error) and keeps every combat character in <see cref="Roster"/>. STEP 099: attacks through
+    /// <see cref="Resolver"/>, whose clock follows the game speed each frame and which stands down guards up every game minute.
+    /// Hiring guards is STEP 100, thieves STEP 102.
     /// (전투 시스템: 게임 시작 때 경비원·도둑 카드를 검사하고 전투 명단을 제공)
     /// </summary>
     [DisallowMultipleComponent]
@@ -35,6 +36,11 @@ namespace GoldMineFrontier.Combat
 
         /// <summary>Every combat character in play (valid after start).</summary>
         public CombatRoster Roster { get; private set; }
+
+        /// <summary>Attacks, damage, going down and getting up (STEP 099, valid after start; the only place that decides attacks).</summary>
+        public CombatResolver Resolver { get; private set; }
+
+        private EventBus _events;
 
         public string SystemName => "Combat";
 
@@ -82,6 +88,9 @@ namespace GoldMineFrontier.Combat
                 throw new InvalidOperationException("Combat setup is invalid: " + string.Join(" ", errors));
             }
             Roster = new CombatRoster(bootstrap.Ids.Next);
+            Resolver = new CombatResolver(Roster, bootstrap.Events, NowMinutes);
+            _events = bootstrap.Events;
+            _events.Subscribe<GameMinutePassedEvent>(OnMinute);
             Current = this;
             GameLog.Info(LogCategory, "Combat ready: " + _guard.DisplayName + " (health " + _guard.MaxHealth + ", attack " + _guard.AttackDamage
                 + ") vs " + _thief.DisplayName + " (health " + _thief.MaxHealth + ", attack " + _thief.AttackDamage + ").", this);
@@ -93,7 +102,37 @@ namespace GoldMineFrontier.Combat
             {
                 Current = null;
             }
+            _events?.Unsubscribe<GameMinutePassedEvent>(OnMinute);
+            _events = null;
+            Resolver = null;
             Roster = null;
+        }
+
+        /// <summary>A new game: no combat characters and the combat clock back at 0.</summary>
+        public void ResetToNewGame()
+        {
+            Roster?.ResetToNewGame();
+            Resolver?.ResetToNewGame();
+        }
+
+        private void Update()
+        {
+            GameTimeSystem time = GameTimeSystem.Current;
+            if (Resolver != null && time != null)
+            {
+                Resolver.Advance(time.SimulationDeltaTime);
+            }
+        }
+
+        private void OnMinute(GameMinutePassedEvent e)
+        {
+            Resolver?.OnGameMinute(e.TotalMinutes);
+        }
+
+        private static long NowMinutes()
+        {
+            GameTimeSystem time = GameTimeSystem.Current;
+            return time != null && time.Clock != null ? time.Clock.TotalMinutes : 0;
         }
     }
 }

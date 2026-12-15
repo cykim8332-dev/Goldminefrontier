@@ -1247,3 +1247,16 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 앞 항목과 같음(EditMode 602/602, PlayMode 211/217 통과·6 건너뜀·실패 0, 휴대폰 빌드 미실행 — 화면 변화 없음)
 - 커밋: 32a11d9(구현), 이 기록 커밋
 - 다음 작업: STEP 099 공격·피해·제압 처리 사전 분석·질문
+
+## STEP 099 — 공격·피해·제압 처리 (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 항상 명중, 피해 고정 / 공격 거리에 들어오면 바로 첫 공격 / 경비원 회복까지 이번 단계에(도둑은 붙잡힘 표시만, 맵에서 없애기·금 회수는 STEP 102·105). 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: STEP 098의 전투 캐릭터(체력·상태)와 명단만 있고 공격 판정이 없었음. 게임 속도를 따르는 시간은 GameTimeSystem.SimulationDeltaTime, 회복 시간은 게임 1분 알림(GameMinutePassedEvent)으로 셈
+- 변경 내용:
+  - Combat: CombatResolver(전투 판정의 유일한 곳 — 전투 시계·거리·주기·진영·쓰러짐 검사, 공격 번호로 같은 공격 두 번 방지, 고정 피해, 체력 0이면 쓰러짐 알림 한 번, 게임 1분마다 회복 시간이 지난 경비원을 체력 50·대기로), AttackResult, CombatUnitDownEvent, CombatUnitRecoveredEvent, CombatUnit에 IsCaught·다음 공격 시각·마지막 공격 번호·쓰러진 시각, CombatSystem.Resolver(매 프레임 게임 속도 시간으로 전투 시계 진행, 게임 분 알림 연결)·ResetToNewGame
+  - 반올림 여유: 1.2초 같은 값이 컴퓨터에서 정확히 표현되지 않아 주기 검사에 0.00001초, 거리 검사에 0.001 m 여유
+  - 테스트(새): CombatResolverTests 10개(EditMode), CombatSystemTests에 1개 추가(PlayMode — 일시정지 중 전투 시계 멈춤, 게임 분 알림으로 경비원 회복)
+  - 문서: GAME_DESIGN(공격 계산), PROJECT_STRUCTURE
+- 테스트 결과: 컴파일 오류 0 / EditMode 612/612 통과 / PlayMode 전체 212/218 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 화면 변화가 없어 휴대폰 빌드는 하지 않음(미실행)
+- 커밋: STEP 099 커밋(`git log --grep "STEP 099"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 100 경비원 채용 및 배치

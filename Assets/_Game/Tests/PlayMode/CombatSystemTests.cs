@@ -24,13 +24,13 @@ namespace GoldMineFrontier.Tests.PlayMode
             yield return null;
             _system = CombatSystem.Current;
             Assert.IsNotNull(_system, "Combat started");
-            _system.Roster.ResetToNewGame(); // the system outlives scene loads; start every test from a new game
+            _system.ResetToNewGame(); // the system outlives scene loads; start every test from a new game
         }
 
         [TearDown]
         public void TearDown()
         {
-            CombatSystem.Current?.Roster.ResetToNewGame();
+            CombatSystem.Current?.ResetToNewGame();
         }
 
         [Test]
@@ -58,6 +58,44 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsTrue(guard.IsEnemyOf(thief));
             Assert.AreEqual(100, guard.Health);
             Assert.AreEqual(60, thief.Health);
+        }
+
+        [UnityTest]
+        public IEnumerator Resolver_FollowsGameTime_AndMinutesStandTheGuardUp()
+        {
+            GameTimeSystem time = GameTimeSystem.Current;
+            Assert.IsTrue(_system.Roster.TryAdd(_system.Guard, out CombatUnit guard));
+            Assert.IsTrue(_system.Roster.TryAdd(_system.Thief, out CombatUnit thief));
+            try
+            {
+                time.Pause();
+                double before = _system.Resolver.Now;
+                for (int i = 0; i < 5; i++)
+                {
+                    yield return null;
+                }
+                Assert.AreEqual(before, _system.Resolver.Now, 1e-9, "the combat clock stands still while paused");
+                time.Resume();
+                for (int i = 0; i < 5; i++)
+                {
+                    yield return null;
+                }
+                Assert.Greater(_system.Resolver.Now, before, "and runs with the game");
+
+                guard.SetHealth(6);
+                Assert.AreEqual(AttackResult.Success, _system.Resolver.TryAttack(thief.Id, guard.Id, 1f, 1, out _));
+                Assert.IsTrue(guard.IsDown);
+                long down = guard.DownSinceMinute;
+                GameBootstrap.Instance.Events.Publish(new GameMinutePassedEvent(down + 59));
+                Assert.IsTrue(guard.IsDown, "59 minutes");
+                GameBootstrap.Instance.Events.Publish(new GameMinutePassedEvent(down + 60));
+                Assert.IsFalse(guard.IsDown, "the system passes game minutes to the resolver");
+                Assert.AreEqual(50, guard.Health);
+            }
+            finally
+            {
+                time.Resume();
+            }
         }
     }
 }
