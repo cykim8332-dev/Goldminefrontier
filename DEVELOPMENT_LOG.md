@@ -1352,3 +1352,9 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 656/656 통과 / PlayMode 전체 229/235 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0 — 글자 수정 뒤 관련 23개 다시 통과) / 실기기(Galaxy A52s, step103_dev2.apk): 경비원 2명 고용 → Move 누르면 창이 닫히고 안내 띠, 땅을 누르니 둘이 그곳으로 가서 "Holding spot" / Dev 도둑 + Focus → 둘 다 "Chasing" → 도둑 제압 → 저절로 Auto / Defend vault → 둘이 창고 앞 "Vault guard", Dev 도둑이 들어와 창고 앞에서 잡힘 / Retreat → 초소로 돌아가 "Withdrawn". 오류 0 — 통과
 - 커밋: STEP 103 커밋(`git log --grep "STEP 103"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 104 금 탈취 거래
+
+## STEP 103 — 자동 전투 및 전략 명령 (COMPLETED)
+- 날짜: 2026-12-15
+- 변경 내용: 없음(완료 기록만) — 개발자가 실기기 스크린샷(Move 땅 고르기·자리 지킴, Focus 추적, 창고 방어, Retreat 복귀)을 보고 "확인완료"
+- 테스트 결과: TEST_PENDING 기록과 같음(EditMode 656/656, PlayMode 229/235 통과·6 건너뜀·실패 0, 실기기 통과)
+- 다음 작업: STEP 104 금 탈취 거래 사전 분석·질문
