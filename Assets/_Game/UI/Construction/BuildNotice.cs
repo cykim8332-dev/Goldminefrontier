@@ -1,6 +1,7 @@
 using GoldMineFrontier.Construction;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Vehicles;
+using GoldMineFrontier.Workers;
 using TMPro;
 using UnityEngine;
 
@@ -8,7 +9,7 @@ namespace GoldMineFrontier.UI
 {
     /// <summary>
     /// The notice after building (STEP 094, developer decision): "Built Basic Gold Plant (-$4,000)" for a few real seconds when a
-    /// <see cref="BuildingBuiltEvent"/> comes; STEP 096 adds "Moved …" and "Demolished … (+$2,000)", STEP 097 "Upgraded … to level 2 (-$2,000)". (건설 완료 알림: 몇 초 동안)
+    /// <see cref="BuildingBuiltEvent"/> comes; STEP 096 adds "Moved …" and "Demolished … (+$2,000)", STEP 097 "Upgraded … to level 2 (-$2,000)", STEP 100 "Hired guard … (-$500)" and "Fired guard …". (건설 완료 알림: 몇 초 동안)
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BuildNotice : MonoBehaviour
@@ -36,6 +37,8 @@ namespace GoldMineFrontier.UI
             _events?.Subscribe<BuildingDemolishedEvent>(OnDemolished);
             _events?.Subscribe<BuildingUpgradedEvent>(OnUpgraded);
             _events?.Subscribe<EquipmentUpgradedEvent>(OnMachineUpgraded);
+            _events?.Subscribe<GuardHiredEvent>(OnGuardHired);
+            _events?.Subscribe<GuardFiredEvent>(OnGuardFired);
         }
 
         private void OnDestroy()
@@ -45,6 +48,8 @@ namespace GoldMineFrontier.UI
             _events?.Unsubscribe<BuildingDemolishedEvent>(OnDemolished);
             _events?.Unsubscribe<BuildingUpgradedEvent>(OnUpgraded);
             _events?.Unsubscribe<EquipmentUpgradedEvent>(OnMachineUpgraded);
+            _events?.Unsubscribe<GuardHiredEvent>(OnGuardHired);
+            _events?.Unsubscribe<GuardFiredEvent>(OnGuardFired);
             _events = null;
         }
 
@@ -66,6 +71,10 @@ namespace GoldMineFrontier.UI
         private void OnUpgraded(BuildingUpgradedEvent e) => Show(UpgradeFormat.UpgradedText(e.DisplayName, e.Level, e.Cost));
 
         private void OnMachineUpgraded(EquipmentUpgradedEvent e) => Show(UpgradeFormat.UpgradedText(e.DisplayName, e.Level, e.Cost));
+
+        private void OnGuardHired(GuardHiredEvent e) => Show(GuardFormat.HiredText(e.Name, e.Cost));
+
+        private void OnGuardFired(GuardFiredEvent e) => Show(GuardFormat.FiredText(e.Name));
 
         /// <summary>Shows a notice line for a few seconds (public for tests).</summary>
         public void Show(string message)

@@ -1267,3 +1267,19 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 앞 항목과 같음(EditMode 612/612, PlayMode 212/218 통과·6 건너뜀·실패 0, 휴대폰 빌드 미실행 — 화면 변화 없음)
 - 커밋: 96a6d99(구현), 이 기록 커밋
 - 다음 작업: STEP 100 경비원 채용 및 배치 사전 분석·질문
+
+## STEP 100 — 경비원 채용 및 배치 (TEST_PENDING)
+- 날짜: 2026-12-15
+- 개발자 결정: 경비 초소 창에서 고용·해고 / 고용비 $500·하루 급여 $120·최대 4명(테스트 수치, STEP 106에서 조정) / 경비 구역은 초소 반지름 15 m 동그라미. 계획은 개발자 답 "확인완료"를 승인으로 받아 진행
+- 사전 분석: 광부 고용(채용비·8명)·자정 급여(Unpaid)·무료 해고가 있고, 경비 초소 건물은 맵에 있지만 하는 일이 없었음. 경비원 전투 데이터는 STEP 098~099. 돈을 다루는 고용은 Economy를 쓸 수 있는 Workers 모듈에 두고, Workers가 Combat을 참조하도록 함(PROJECT_STRUCTURE 4.2에 이미 "Combat은 Workers가 사용" — 표·asmdef·구조 테스트 갱신)
+- 변경 내용:
+  - Workers: GuardHiring(경비원 고용·해고의 유일한 곳 — 자리·돈 검사 → "hire.guard" $500 한 번 → 전투 명단에 Guard#n → 이름·급여·첫 빈자리 → 알림, 실패하면 환불, 알림 안에서 또 고용 거절, 해고는 무료·전투 캐릭터도 뺌), GuardPayroll(광부와 같은 규칙, "wage.guard"·"wage.guard.backpay"), GuardRecord, GuardRules, GuardResult, GuardHiredEvent, GuardFiredEvent, GuardSystem(DependentDomains + 10 — 광부 급여 다음 자정에 지급), GuardSpawner(초소 앞 줄에 경비원 모습, 경비 구역 동그라미), GuardView
+  - 프리팹·재질: Prefabs/Workers/Guard(광부와 같은 크기, 남색 몸 M_Temp_Guard + 짙은 남색 모자 M_Temp_GuardCap), 구역 선 M_Temp_GuardZone(파랑)
+  - UI: GuardPostPanel(경비 초소 창 — Guards 1 / 4, Zone 15 m around the post, Wage $120 / day each, "Hire guard $500"(잠기면 "All 4 places taken"/"Need $500"), 경비원 줄 4개(이름·100/100 · Idle 또는 Unpaid·Fire), "Fire …?" Fire/Keep, 열려 있는 동안 구역 표시), GuardRowView, GuardFormat, BuildNotice에 "Hired guard … (-$500)"·"Fired guard …", BuildingInfoPanel 자기 창 목록에 경비 초소 추가
+  - 장면 TestMine: GameBootstrap/Guards(GuardSystem), GuardSpawner(GuardPlaces 초소 북쪽 3.5 m, GuardZone 선), HUD/SafeArea/GuardPostPanel(건물 창 복사·변경), HUD에 GuardPostPanel
+  - 테스트(새): GuardEmploymentTests 9개(EditMode), GuardPostSceneTests 3개(PlayMode), BuildingChangeSceneTests 수정(잠긴 건물 창 2 → 1개, 경비 초소는 자기 창)
+  - 문서: GAME_DESIGN(경비원 채용), PROJECT_STRUCTURE(Workers 참조에 Combat, 경비원 줄), KNOWN_ISSUES KI-031(경비원은 아직 저장 안 됨 → STEP 107~109)
+- 휴대폰에서 찾은 문제와 해결: 첫 빌드(step100_dev.apk)에서 ① Fire 버튼이 줄보다 높아 Hire 버튼을 덮음 → 버튼 높이 52·줄 높이 64로 고정 ② 경비원이 카메라에서 보면 빨간 초소 뒤(북쪽)에 서서 거의 안 보임 → 경비원 줄을 초소 서쪽 5.5 m 빈 땅으로 옮김(장면 테스트 거리 기준 7 → 9 m) → step100b_dev.apk에서 둘 다 확인
+- 테스트 결과: 컴파일 오류 0 / EditMode 621/621 통과 / PlayMode 전체 215/221 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s, step100b_dev.apk): 경비 초소를 누르면 "Guard Post" 창(Guards 0 / 4, Zone 15 m around the post, Wage $120 / day each, "Hire guard $500")과 땅에 파란 경비 구역 동그라미 → 두 번 고용 $10,000 → $9,000, 줄 2개(이름·100/100 · Idle·Fire), 알림 "Hired guard … (-$500)", 남색 경비원 둘이 초소 서쪽에 섬 → Fire → "Fire Flora Fisher?" Fire/Keep → Fire → $9,000 그대로, Guards 1 / 4, "Fired guard Flora Fisher", 경비원 하나 사라짐. 로그 "Hired guard … as Guard#1 for $500", "Fired guard … Guard#2", 오류 0 — 통과
+- 커밋: STEP 100 커밋(`git log --grep "STEP 100"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 101 경비원 자동 행동 AI

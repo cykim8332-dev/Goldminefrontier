@@ -16,7 +16,7 @@ namespace GoldMineFrontier.Tests.PlayMode
     /// STEP 096 in the real scene: tapping a built gold plant opens the building window; Demolish asks once more, then pays back $2,000,
     /// frees the cells, takes the object away, opens the ground for walking and shows the notice (the spot can be built again); Move
     /// starts the preview at the building ("Move here"), moves cells and object for free and opens the old ground; starting buildings
-    /// show the window with both buttons locked, and the plant, vault, crusher and fuel tank keep their own windows.
+    /// show the window with both buttons locked, and the plant, vault, crusher, fuel tank and (STEP 100) guard post keep their own windows.
     /// (장면 이동·철거: 건물 창, 철거 확인·50% 환급·칸·모양·길, 이동 미리보기·무료, 시작 건물 잠김)
     /// </summary>
     public class BuildingChangeSceneTests
@@ -203,6 +203,8 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsFalse(window.IsOpen, "the crusher opens its own window");
             Select(Object.FindAnyObjectByType<FuelTankPanel>().FuelTank, window);
             Assert.IsFalse(window.IsOpen, "the fuel tank opens its own window (seen overlapping on the phone)");
+            Select(Object.FindAnyObjectByType<GuardPostPanel>().Post, window);
+            Assert.IsFalse(window.IsOpen, "the guard post opens its own window (STEP 100)");
 
             int locked = 0;
             foreach (PlacedBuilding placed in Object.FindObjectsByType<PlacedBuilding>(FindObjectsSortMode.None))
@@ -219,7 +221,7 @@ namespace GoldMineFrontier.Tests.PlayMode
                 Assert.AreEqual("starting buildings can't be moved", window.StatusText.text);
                 Assert.AreEqual(BuildingChangeResult.StartingBuilding, ConstructionSystem.Current.TryDemolish(placed.Id, out _));
             }
-            Assert.AreEqual(2, locked, "6 starting buildings, 4 with their own window (ore storage and guard post use this one)");
+            Assert.AreEqual(1, locked, "6 starting buildings, 5 with their own window (only the ore storage uses this one; the guard post has its own since STEP 100)");
         }
     }
 }

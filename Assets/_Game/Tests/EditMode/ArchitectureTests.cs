@@ -29,7 +29,7 @@ namespace GoldMineFrontier.Tests.EditMode
             { "Vehicles",     new[] { "Core", "Data", "AI", "Economy" } },
             { "Processing",   new[] { "Core", "Data", "Economy" } },
             { "Combat",       new[] { "Core", "Data", "AI" } },
-            { "Workers",      new[] { "Core", "Data", "AI", "Economy", "Mining", "Vehicles" } },
+            { "Workers",      new[] { "Core", "Data", "AI", "Economy", "Mining", "Vehicles", "Combat" } },
             { "Logistics",    new[] { "Core", "Data", "Economy", "Vehicles" } },
             { "Raid",         new[] { "Core", "Data", "AI", "Economy", "Combat" } },
             { "Construction", new[] { "Core", "Data", "Economy", "Mining", "Processing", "Logistics", "Vehicles" } },
