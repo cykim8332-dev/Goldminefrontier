@@ -1412,3 +1412,9 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 682/682 통과 / PlayMode 전체 239/245 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0 — 화면 수정 뒤 관련 8개 다시 통과) / 실기기(Galaxy A52s): 금 창고 Dev로 금 4,990 g → 경비 초소 창 "Raid" → 빨간 띠 "Raid incoming from the east!"·동쪽 가장자리 빨간 표시 → 도둑 3명이 동쪽(경비 구역 밖)에서 들어와 띠가 "Raid! Thieves from the east" → 첫 도둑 50 g 탈취·문 망가짐 → 셋 다 도주 → 결과 창 "Thieves: 3 (0 caught, 3 got away) / Stolen 150.00 g / Recovered 0.00 g / Lost 150.00 g" → 금 창고 창 빨간 "Door broken: thieves steal in 5 min"·Repair $200 → 누르니 $10,000 → $9,800·문 복구. 경비원 2명 + Defend vault 뒤 Raid → 결과 "Thieves: 2 (2 caught, 0 got away)"·도난 0 g. 오류 0 — 통과. 무작위 습격(3일 차부터 하루 20%)은 실기기에서 며칠을 기다려야 해서 에디터 테스트(확률·쉬는 날·도착 시각)로 확인
 - 커밋: STEP 106 커밋(`git log --grep "STEP 106"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 107 전체 저장 데이터 통합
+
+## STEP 106 — 랜덤 습격 및 방어 통합 (COMPLETED)
+- 날짜: 2026-12-15
+- 변경 내용: 없음(완료 기록만) — 개발자가 실기기 스크린샷(경고 띠·빨간 표시, 도둑 등장·탈취, 결과 창, 망가진 문·Repair, 경비원이 막은 습격)을 보고 "확인완료"
+- 테스트 결과: TEST_PENDING 기록과 같음(EditMode 682/682, PlayMode 239/245 통과·6 건너뜀·실패 0, 실기기 통과·오류 0)
+- 다음 작업: STEP 107 전체 저장 데이터 통합 사전 분석·질문
