@@ -1283,3 +1283,10 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 컴파일 오류 0 / EditMode 621/621 통과 / PlayMode 전체 215/221 통과(6개는 수동 실행 전용 밸런스 보고서라 건너뜀, 실패 0) / 실기기(Galaxy A52s, step100b_dev.apk): 경비 초소를 누르면 "Guard Post" 창(Guards 0 / 4, Zone 15 m around the post, Wage $120 / day each, "Hire guard $500")과 땅에 파란 경비 구역 동그라미 → 두 번 고용 $10,000 → $9,000, 줄 2개(이름·100/100 · Idle·Fire), 알림 "Hired guard … (-$500)", 남색 경비원 둘이 초소 서쪽에 섬 → Fire → "Fire Flora Fisher?" Fire/Keep → Fire → $9,000 그대로, Guards 1 / 4, "Fired guard Flora Fisher", 경비원 하나 사라짐. 로그 "Hired guard … as Guard#1 for $500", "Fired guard … Guard#2", 오류 0 — 통과
 - 커밋: STEP 100 커밋(`git log --grep "STEP 100"`), GitHub push
 - 다음 작업: 개발자 확인완료 후 STEP 101 경비원 자동 행동 AI
+
+## STEP 100 — 경비원 채용 및 배치 (COMPLETED)
+- 날짜: 2026-12-15
+- 변경 내용: 개발자가 실기기 스크린샷(경비 초소 창과 파란 경비 구역, 경비원 2명 고용 $10,000 → $9,000·초소 서쪽 남색 경비원, 해고 확인, 해고 후 1명)을 보고 "확인완료" → 완료 처리, ROADMAP·기록 갱신
+- 테스트 결과: 앞 항목과 같음(EditMode 621/621, PlayMode 215/221 통과·6 건너뜀·실패 0, 실기기 통과)
+- 커밋: 0464202(구현), 이 기록 커밋
+- 다음 작업: STEP 101 경비원 자동 행동 AI 사전 분석·질문
