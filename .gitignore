@@ -58,3 +58,7 @@ credentials*.json
 
 # ===== Claude Code personal settings =====
 .claude/settings.local.json
+
+# ===== Python / Blender leftovers (ArtSource) =====
+__pycache__/
+*.blend1

@@ -42,6 +42,7 @@
 ## 4. 에셋 (Assets 안의 서드파티)
 | 에셋 | 위치 | 용도 | 라이선스 |
 |---|---|---|---|
+| 금 창고 모델·건물 공용 텍스처(STEP 112) | Assets/_Game/Art/Models/Buildings (원본 ArtSource) | 게임 건물 | **자체 제작** — Blender 코드로 만들고 텍스처도 코드로 그림. 외부 그림·모델·생성 서비스를 쓰지 않음 |
 | Claude Code for Unity (DropBearGames) | Assets/DropBearGames/ClaudeCodeForUnity | 에디터 보조 도구(자체 MCP 서버 포함) | 출시 전 이용 조건 확인 |
 
 ## 5. 개발 도구
@@ -51,6 +52,7 @@
 | Git Credential Manager | 2.9.1 (Git for Windows 포함) | GitHub 로그인 정보를 Windows에 안전하게 저장 |
 | VS Code + C# Dev Kit 3.40 + C# 2.160 + Unity 확장(vstuc) 1.3.2 | — | Unity 기본 편집기 |
 | Visual Studio 2022 Community 17.12 | — | 설치되어 있으나 미사용(Unity 워크로드 없음) |
+| Blender | 5.2.2 LTS | 모델 제작·검사(화면 없이 실행). 무료(GPL) — 만든 결과물은 자유롭게 상업적 이용 가능 |
 | Claude Code CLI | 2.1.332 (자동 업데이트) | Pro 요금제 |
 | Unity MCP 서버 | mcpforunityserver==10.3.0 (uvx 실행) | .mcp.json |
 
