@@ -28,6 +28,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             yield return null;
             _cam = Camera.main;
             _rig = _cam.GetComponent<QuarterViewCamera>();
+            _rig.FitWholeArea(); // the game opens closer (STEP 111); these tests start from the whole-mine view
             _controller = _cam.GetComponent<QuarterViewCameraController>();
             _controller.enabled = false; // the test drives it; real mouse input must not interfere
         }

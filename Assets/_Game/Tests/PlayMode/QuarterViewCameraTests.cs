@@ -18,6 +18,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         {
             yield return SceneManager.LoadSceneAsync("TestMine", LoadSceneMode.Single);
             yield return null; // let LateUpdate run once
+            Rig().FitWholeArea(); // the game opens closer (STEP 111, see StartViewTests); these tests check the whole-mine view
         }
 
         private static QuarterViewCamera Rig()
@@ -37,7 +38,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(rig.VerticalFov, cam.fieldOfView, 0.01f);
             Assert.AreEqual(50f, cam.transform.eulerAngles.x, 0.01f);
             Assert.AreEqual(45f, cam.transform.eulerAngles.y, 0.01f);
-            Assert.AreEqual(rig.FitDistance, rig.Distance, 0.01f, "starts zoomed out to the whole mine");
+            Assert.AreEqual(rig.FitDistance, rig.Distance, 0.01f, "whole-mine view");
             Assert.Less(cam.nearClipPlane, 1f);
             Assert.Greater(cam.farClipPlane, rig.Distance + 60f);
         }

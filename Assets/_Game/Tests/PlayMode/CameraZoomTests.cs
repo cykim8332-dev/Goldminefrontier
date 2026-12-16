@@ -27,6 +27,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             yield return null;
             _cam = Camera.main;
             _rig = _cam.GetComponent<QuarterViewCamera>();
+            _rig.FitWholeArea(); // the game opens closer (STEP 111); these tests start from the whole-mine view
             _controller = _cam.GetComponent<QuarterViewCameraController>();
             _controller.enabled = false; // the test drives it; real mouse input must not interfere
         }
@@ -53,7 +54,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         }
 
         [Test]
-        public void StartsFullyZoomedOut_WithSensibleLimits()
+        public void WholeMineView_IsTheZoomOutLimit_WithSensibleLimits()
         {
             Assert.AreEqual(_rig.FitDistance, _rig.Distance, 0.01f);
             Assert.AreEqual(15f, _rig.MinDistance, 0.01f);

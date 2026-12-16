@@ -31,6 +31,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         {
             yield return SceneManager.LoadSceneAsync("TestMine", LoadSceneMode.Single);
             yield return null;
+            Camera.main.GetComponent<QuarterViewCamera>().FitWholeArea(); // the game opens closer (STEP 111); these tests use the whole-mine view
             ResetGame();
             _spawner = Object.FindAnyObjectByType<EquipmentSpawner>();
             _selection = Object.FindAnyObjectByType<SelectionController>();

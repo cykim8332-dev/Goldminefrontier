@@ -5,9 +5,10 @@ namespace GoldMineFrontier.UI
 {
     /// <summary>
     /// The game camera: perspective quarter view looking diagonally down at the mine (STEP 031, developer choice: perspective).
-    /// Starts showing the whole mine and refits when the screen shape changes (different phones, rotation).
+    /// Starts close to the middle of the mine so people are readable (STEP 111); zooming out still shows the whole mine.
+    /// Refits when the screen shape changes (different phones, rotation).
     /// Later steps change Focus (move, 033), Distance (zoom, 034) and Yaw (rotate, 035) through this component.
-    /// (게임 카메라: 비스듬히 내려다보는 원근 카메라. 시작 시 광산 전체가 화면에 들어오게 거리 자동 계산)
+    /// (게임 카메라: 비스듬히 내려다보는 원근 카메라. 시작은 사람이 보이게 가깝게, 축소하면 광산 전체가 화면에 들어옴)
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
@@ -42,6 +43,13 @@ namespace GoldMineFrontier.UI
         [Tooltip("Closest camera distance in meters (zoom-in limit). 15 m: a 1.75 m miner fills about a fifth of the screen height.")]
         [Range(5f, 60f)] [SerializeField] private float _minDistance = 15f;
 
+        [Header("Start view (STEP 111)")]
+        [Tooltip("Camera distance when the game opens, in meters. Kept between the zoom limits; 0 = start with the whole mine.")]
+        [Range(0f, 150f)] [SerializeField] private float _startDistance = 40f;
+
+        [Tooltip("Ground point in the middle of the screen when the game opens. Test mine: between vein A, the ore storage and the gold plant.")]
+        [SerializeField] private Vector3 _startFocus = new Vector3(-4f, 0f, 5f);
+
         private Camera _camera;
         private float _lastAspect = -1f;
 
@@ -57,6 +65,12 @@ namespace GoldMineFrontier.UI
         /// <summary>Zoom-in limit in meters (never more than <see cref="FitDistance"/>).</summary>
         public float MinDistance => Mathf.Min(_minDistance, FitDistance);
 
+        /// <summary>Distance the game opens with (before the zoom limits are applied; 0 = whole mine).</summary>
+        public float StartDistance => _startDistance;
+
+        /// <summary>Ground point the game opens on.</summary>
+        public Vector3 StartFocus => _startFocus;
+
         public float Yaw => _yaw;
 
         public float Pitch => _pitch;
@@ -69,7 +83,7 @@ namespace GoldMineFrontier.UI
 
         private void Awake()
         {
-            FitWholeArea();
+            ShowStartView();
         }
 
         private void LateUpdate()
@@ -129,6 +143,22 @@ namespace GoldMineFrontier.UI
             FitDistance = QuarterViewMath.DistanceToFit(_areaSize, QuarterViewMath.ViewRotation(_yaw, _pitch), _verticalFov, aspect, _fitMargin);
             Distance = wasFullyOut ? FitDistance : Mathf.Clamp(Distance, MinDistance, FitDistance);
             ApplyView();
+        }
+
+        /// <summary>
+        /// The view the game opens with: close enough to see people, on the working part of the mine (STEP 111).
+        /// On a screen or mine where the whole area already fits closer, the whole area is shown.
+        /// </summary>
+        [ContextMenu("Show Start View")]
+        public void ShowStartView()
+        {
+            FitWholeArea();
+            if (_startDistance <= 0f || _startDistance >= FitDistance)
+            {
+                return;
+            }
+            Focus = QuarterViewMath.ClampFocus(new Vector3(_startFocus.x, WorldScale.GroundHeight, _startFocus.z), _areaCenter, _areaSize);
+            SetDistance(_startDistance);
         }
 
         /// <summary>Looks at the area center from the distance that shows the whole area, then applies the view.</summary>
