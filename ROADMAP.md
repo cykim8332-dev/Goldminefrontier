@@ -4,7 +4,7 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 - 마지막 완료: STEP 111 (2026-12-16)
-- 진행 중: STEP 112 AI 3D 모델 제작 파이프라인 (IN_PROGRESS — 금 창고·검사 도구 완료, 신입 광부 Tripo 무료 시험 대기)
+- 진행 중: STEP 112 AI 3D 모델 제작 파이프라인 (IN_PROGRESS — 금 창고·검사 도구 완료, 무료 시험은 사진으로만 판단, 캐릭터 7명 설명문 개발자 확인 대기 → Pro 결제 여부 결정)
 - 다음 예정: STEP 112 AI 3D 모델 제작 파이프라인
 
 ## 승인된 계획 변경 기록

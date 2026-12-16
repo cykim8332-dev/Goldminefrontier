@@ -142,7 +142,7 @@ Blender 5.2 LTS를 화면 없이 실행한다(`blender -b --factory-startup --py
 - **이름 규칙:** 가까운 모양 `<이름>_LOD0`, 먼 모양 `<이름>_LOD1`(Unity가 거리별 교체를 자동으로 만듦), 움직이는 부분은 `<부분>Pivot` 아래에 둠
 
 ### 5.2 캐릭터 제작 순서 (AI 생성, STEP 112 시험 중)
-영어 설명문 → Tripo에서 생성(A자세·빈손) → GLB/FBX 저장 → `check_model.py <파일> character`로 검사 → Blender에서 크기·방향·삼각형 수 정리 → 다시 검사. 시험용 파일은 프로젝트 폴더 밖에 둔다.
+캐릭터 7명의 설명문은 `ArtSource/Characters/character_prompts.md`(느낌: 조금 더 사실적으로, 개발자 결정 2026-12-16). 영어 설명문 → Tripo에서 생성(A자세·빈손) → GLB/FBX 저장 → `check_model.py <파일> character`로 검사 → Blender에서 크기·방향·삼각형 수 정리 → 다시 검사. 시험용 파일은 프로젝트 폴더 밖에 둔다.
 - 바이너리 에셋(png, fbx, wav 등)은 Git LFS로 관리된다(.gitattributes).
 - **상업적 이용 조건**(AI 생성물·구매 에셋·사운드)을 에셋별로 DEPENDENCIES.md에 기록한다.
 - 모델과 게임 데이터·로직을 분리해 모델을 바꿔도 기능이 깨지지 않게 한다.
