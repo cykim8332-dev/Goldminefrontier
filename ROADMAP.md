@@ -4,7 +4,7 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 - 마지막 완료: STEP 111 (2026-12-16)
-- 진행 중: STEP 112 AI 3D 모델 제작 파이프라인 (IN_PROGRESS — 금 창고·검사 도구 완료, 개발자가 만든 신입 광부 모델 파일을 검사·정리해 12/12 통과, 이용 조건(유료 생성 여부·이미지 서비스) 확인 대기)
+- 진행 중: STEP 112 AI 3D 모델 제작 파이프라인 (TEST_PENDING — 개발자 확인 대기)
 - 다음 예정: STEP 112 AI 3D 모델 제작 파이프라인
 
 ## 승인된 계획 변경 기록
@@ -221,7 +221,7 @@
 | 단계 | 이름 | 상태 | 완료일 |
 |---|---|---|---|
 | 111 | 최종 아트 디렉션 확정 | COMPLETED | 2026-12-16 |
-| 112 | AI 3D 모델 제작 파이프라인 | IN_PROGRESS |  |
+| 112 | AI 3D 모델 제작 파이프라인 | TEST_PENDING |  |
 | 113 | Unity 모델 임포트 및 검증 | NOT_STARTED |  |
 | 114 | 광부 캐릭터 모델 적용 | NOT_STARTED |  |
 | 115 | 경비원 및 도둑 모델 적용 | NOT_STARTED |  |

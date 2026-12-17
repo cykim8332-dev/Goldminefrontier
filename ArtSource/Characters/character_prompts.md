@@ -3,7 +3,7 @@
 - **유료(Pro) 기간에 처음부터 새로 만든 것만** 게임에 쓴다(DEPENDENCIES.md 6.1). 무료로 만든 모델은 쓰지 않는다.
 - 구별 색은 ART_GUIDE.md 1.4절을 따른다. 7명 모두 같은 문장 틀을 써서 그림체를 맞춘다.
 - 경비봉·곡괭이·금 자루처럼 손에 드는 물건은 **따로 만든다**(손에 붙어 나오면 움직임을 넣기 어렵다). 도둑의 웅크린 자세도 애니메이션에서 만든다(STEP 116).
-- 신입 광부를 먼저 만들어 파일 검사를 통과한 뒤 나머지를 만든다.
+- **신입 광부는 완성됨(2026-12-17):** 아래 설명문 대신 개발자가 ChatGPT로 만든 이미지로 제작(`RookieMiner/`). 나머지 6명도 같은 그림체로 맞춘다. 아래 설명문은 이미지를 만들 때 참고용.
 
 ## 고를 값 (칸이 있을 때만)
 | 항목 | 값 |
@@ -34,9 +34,9 @@ Full body realistic game character with slightly simplified shapes, very muscula
 ```
 
 ## 3. 지구력형 광부 (Enduring)
-날씬하고 탄탄한 20대 후반. 초록 조끼, 목 수건, 허리 물통, 비니. 저장할 파일 이름: `Enduring.glb`
+날씬하고 탄탄한 20대 후반. 하늘색 조끼, 목 수건, 허리 물통, 비니. 저장할 파일 이름: `Enduring.glb`
 ```
-Full body realistic game character with slightly simplified shapes, lean athletic adult man, gold miner, 28 years old, long legs, natural adult human proportions, small head, body height 7.5 heads tall, realistic adult face with natural skin, small eyes, determined expression. Leaf green thin padded vest over a light grey long sleeve shirt, small cream towel around the neck, one metal water bottle fixed tightly on the side of the belt, beige work trousers, light brown hiking boots, dark green knitted beanie, brown work gloves. Standing in A-pose, arms away from the body, legs slightly apart, empty hands, facing forward. Clear silhouette, matte fabric, muted natural colors, no text, no logo, no tools, no base, no background.
+Full body realistic game character with slightly simplified shapes, lean athletic adult man, gold miner, 28 years old, long legs, natural adult human proportions, small head, body height 7.5 heads tall, realistic adult face with natural skin, small eyes, determined expression. Sky blue thin padded vest over a light grey long sleeve shirt, small cream towel around the neck, one metal water bottle fixed tightly on the side of the belt, beige work trousers, light brown hiking boots, dark blue knitted beanie, brown work gloves. Standing in A-pose, arms away from the body, legs slightly apart, empty hands, facing forward. Clear silhouette, matte fabric, muted natural colors, no text, no logo, no tools, no base, no background.
 ```
 
 ## 4. 베테랑 광부 (Veteran)

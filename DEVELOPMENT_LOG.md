@@ -1563,3 +1563,12 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 신입 광부 검사 12/12 통과 / 검사 도구 시험 12/12 통과(check_model 수정 뒤 다시 실행) / 걷기·팔 들기 자세 그림에서 큰 찢어짐 없음(Claude가 눈으로 확인) / Unity·폰: 미실행
 - 모델 파일은 프로젝트 밖(GoldmineTrial/rookie_game)에만 있음 — 유료 기간에 만든 것인지, 이미지 서비스의 이용 조건이 무엇인지 확인한 뒤 게임에 넣음
 - 다음 작업: 이용 조건 확인, 신입 색(형광 연두)·지구력형 색 결정 → STEP 112 확인 요청
+
+## STEP 112 — AI 3D 모델 제작 파이프라인 (TEST_PENDING)
+- 날짜: 2026-12-17
+- 개발자 결정·확인: Tripo Pro를 결제한 뒤 만든 모델 / 처음 이미지는 ChatGPT / 신입 = 형광 연두, 지구력형 = 하늘색
+- 변경 내용: 신입 광부 모델·텍스처·머티리얼을 Assets/_Game/Art/Models/Characters에, 이미지·받은 원본·.blend를 ArtSource/Characters/RookieMiner에 추가 / CharacterModelTests 5개 / ART_GUIDE 1.4 색·모습, DEPENDENCIES 이용 조건. **게임 속 광부는 아직 임시 캡슐 그대로**(STEP 114)
+- 고친 문제: 처음 저장한 파일이 Unity에서 뒤를 보고 몸이 돌아가 있음 → clean_character.py가 저장할 때 방향을 바로잡음
+- 테스트 결과: 모델 검사 12/12 통과 / 컴파일 오류 0 / EditMode 707/707 통과 / PlayMode: 이번에는 미실행(게임 코드·장면 변경 없음, 직전 260/267 통과·실패 0) / 게임 장면 빛에서 가까이·14 m·40 m 그림 확인(장면 변경 없음) / 폰: 미실행(게임 화면에 아직 나오지 않음)
+- 커밋: STEP 112 커밋(`git log --grep "STEP 112"`), GitHub push
+- 다음 작업: 개발자 확인완료 후 STEP 113 Unity 모델 임포트 및 검증

@@ -43,6 +43,7 @@
 | 에셋 | 위치 | 용도 | 라이선스 |
 |---|---|---|---|
 | 금 창고 모델·건물 공용 텍스처(STEP 112) | Assets/_Game/Art/Models/Buildings (원본 ArtSource) | 게임 건물 | **자체 제작** — Blender 코드로 만들고 텍스처도 코드로 그림. 외부 그림·모델·생성 서비스를 쓰지 않음 |
+| 신입 광부 모델·텍스처 RookieMiner(STEP 112) | Assets/_Game/Art/Models/Characters (원본 ArtSource/Characters/RookieMiner) | 게임 캐릭터 | **AI 생성** — 이미지: ChatGPT(개발자 제작), 3D: Tripo **Pro 결제 후** 생성(개발자 확인, 2026-12-17), 다듬기: 자체 도구. Tripo 유료 모델은 상업적 사용 가능(6.1), ChatGPT 결과물의 권리는 이용자에게 있고 상업적 사용 가능(OpenAI 이용약관·도움말을 검색 요약으로 확인, 원문 직접 확인은 못 함). 사람이 만든 것처럼 표시하지 않는다 |
 | Claude Code for Unity (DropBearGames) | Assets/DropBearGames/ClaudeCodeForUnity | 에디터 보조 도구(자체 MCP 서버 포함) | 출시 전 이용 조건 확인 |
 
 ## 5. 개발 도구
@@ -61,7 +62,7 @@
 |---|---|---|
 | Unity Personal 라이선스 | 사용 중 | 무료 (출시 전 조건 재확인 — KI-007) |
 | Claude Pro | 사용 중 | 월 정액. 추가 사용량(Extra usage)은 승인 없이 켜지 않음 |
-| 3D 모델 생성 Tripo AI | 무료로 시험 중(STEP 112, 결제 안 함). 품질이 괜찮으면 필요한 달만 유료. 결제는 따로 승인 | **미확인** — 공식 요금·약관 페이지가 자동 접속을 막아 읽지 못함(2026-12-16). 아래 6.1 확인 후 결정 |
+| 3D 모델 생성 Tripo AI | **Pro 사용 중**(개발자가 직접 결제, 2026-12-17). 캐릭터를 모두 받은 뒤 자동 결제 해지 예정 | 첫 달 17,820원, 이후 29,700원/월(세금 별도일 수 있음, 실제 결제액 미확인) |
 | 온라인 서비스(UGS/PlayFab) | 미정(STEP 134) | — |
 | 광고·결제 SDK | 미정(STEP 141~142) | — |
 | Google Play 개발자 계정 | 미가입(STEP 146) | 유료(가입 시 승인 필요) |

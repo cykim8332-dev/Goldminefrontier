@@ -208,5 +208,13 @@ for node in [n for n in mat.node_tree.nodes if n.type == "TEX_IMAGE" and n.image
     im.name = "T_%s_%s" % (name, kind)
 print("CLEAN triangles near %d, far %d, bones %d" % (count(body), count(far), len(arm.data.bones) if arm else 0))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, name + ".blend"))
+# Z-up to Y-up is done here, as in kit.export_fbx, so the model looks along +Z in Unity with rotation 0
+y_up = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
+for data in [body.data, far.data] + ([arm.data] if arm else []):
+    data.transform(y_up)
+for o in [arm] if arm else [body, far]:
+    o.matrix_basis = y_up.inverted()
+bpy.context.view_layer.update()
 bpy.ops.export_scene.fbx(filepath=os.path.join(out, name + ".fbx"), object_types={"ARMATURE", "MESH"}, add_leaf_bones=False,
-                         bake_anim=False, mesh_smooth_type="FACE", path_mode="STRIP", apply_scale_options="FBX_SCALE_ALL")
+                         bake_anim=False, mesh_smooth_type="FACE", path_mode="STRIP", apply_unit_scale=True,
+                         apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y", bake_space_transform=False)
