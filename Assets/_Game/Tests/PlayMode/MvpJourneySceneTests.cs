@@ -210,6 +210,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.GreaterOrEqual(Money, 0);
 
             long vaultBefore = MineSetup.VaultGold();
+            long madeBefore = plant.GoldMade; // the plant keeps working while the thieves are there
             long lostBefore = _thieves.Ledger.TotalLost;
             int raidsBefore = _director.RaidsEnded;
             Assert.IsTrue(GameTimeSystem.Current.SetSpeed(3f));
@@ -237,7 +238,9 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(0, _thieves.Ledger.TotalCarried, "no gold left in a sack");
             Assert.AreEqual(0, _thieves.Ledger.TotalReturning, "no gold waiting to go back");
             long goldLost = _thieves.Ledger.TotalLost - lostBefore;
-            Assert.AreEqual(vaultBefore - goldLost, MineSetup.VaultGold(), "the vault lost exactly what got away");
+            Assert.AreEqual(vaultBefore + (plant.GoldMade - madeBefore) - goldLost, MineSetup.VaultGold(),
+                "the vault lost exactly what got away (the plant made " + (plant.GoldMade - madeBefore) + " mg meanwhile)");
+            Debug.Log("[MvpJourney] raid: plant made " + (plant.GoldMade - madeBefore) + " mg, lost " + goldLost + " mg, caught " + raid.Caught + ", escaped " + raid.Escaped);
             AssertOreAndGoldAddUp(goldSold, goldLost, "after the raid");
             Object.FindAnyObjectByType<RaidResultPanel>()?.Close();
 

@@ -128,6 +128,9 @@
 ## 5. 제작·임포트 규칙
 - 제작 파이프라인(STEP 112): 콘셉트 이미지 → 정면·측면·후면 → AI 3D 생성(Tripo AI 등) → Blender 편집 → 토폴로지·UV·텍스처 검사 → FBX
 - 임포트 검사(STEP 113): 크기 · 방향 · 피벗 · 메시 · 재질 · 텍스처 · Collider · 임포트 설정 · 참조
+  - 새 모델을 넣은 뒤 Unity 메뉴 **Tools > Gold Mine Frontier > Set Up Model Import**(임포트 설정 자동 맞춤) → **Check All Models**(자동 검사, 문제 0이어야 함)
+  - 게임에서는 프리팹(`Prefabs/Buildings/<이름>Model`)을 건물의 자식 `Model`로 놓고, 임시 상자는 **보이는 것만** 끈다(충돌 상자·길찾기 영역은 그대로)
+  - **건물의 입구는 -Z 쪽(기본 카메라가 보는 쪽)인데 모델의 정면은 +Z라서, `Model`을 Y 180도 돌려 놓는다**
 - 저장 위치: `Assets/_Game/Art/` (모델·텍스처·머티리얼·애니메이션), 프리팹은 `Assets/_Game/Prefabs/`
 - **원본은 `ArtSource/`**(Assets 밖이라 앱 용량에 영향 없음, GitHub 백업): `Tools/` 제작·검사 도구, `Buildings/` 건물별 제작 코드와 .blend, `Reference/` 색상표 그림
 

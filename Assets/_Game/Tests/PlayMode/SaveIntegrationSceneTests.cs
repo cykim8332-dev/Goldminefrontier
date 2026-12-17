@@ -143,11 +143,17 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(g2.Name, guards.Hiring.Guards[1].Name);
             Assert.AreEqual(GuardCommandKind.DefendVault, guards.Tactics.Command.Kind);
             Assert.IsTrue(_vault.DoorBroken);
+            VaultDoorView door = _vault.GetComponentInChildren<VaultDoorView>(); // STEP 113: the model shows the loaded door
             Assert.AreEqual(0, thieves.Count, "thieves are not saved");
             Assert.AreEqual(RaidState.Planned, _director.State);
             Assert.AreEqual(plan.ArriveMinute, _director.Plan.ArriveMinute);
             Assert.AreEqual(plan.Thieves, _director.Plan.Thieves);
             yield return null;
+            for (float t = 0f; t < 3f && door.Angle < door.OpenAngle; t += Time.unscaledDeltaTime)
+            {
+                yield return null;
+            }
+            Assert.AreEqual(door.OpenAngle, door.Angle, 0.01f, "the loaded broken door stands open");
             yield return null;
             Assert.AreEqual(2, guardViews.Count, "guards stand again by the post");
             Assert.AreEqual(RaidState.Warning, _director.State, "the warning shows again at once");

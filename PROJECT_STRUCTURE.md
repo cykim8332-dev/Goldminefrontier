@@ -295,6 +295,10 @@ Assets/
 | 전투 데이터 (CombatFaction · CombatantDefinition · Data/Configs/Combat/Combatant_Guard·Combatant_Thief · CombatState · CombatSides · CombatUnit · CombatRoster · CombatSystem) | Assets/_Game/Data, Combat, 장면 GameBootstrap/Combat | STEP 098(개발자 결정: 경비원이 더 강함, 쓰러졌다 회복, 둘 다 근접). 카드: 진영·체력·공격력·공격 거리·공격 주기·이동 속도·쓰러진 뒤 회복(시간·체력 %). CombatUnit은 ID(아군 Guard#n, 적군 Thief#n)·카드·현재 체력(0~최대로 고정, 0이면 쓰러짐)·상태(체력 0이면 쓰러짐 말고는 못 바꿈). CombatRoster가 캐릭터를 만드는 유일한 곳(유효한 카드, 게임 ID 발급기, 같은 ID 거절), 진영별 목록·빼기·새 게임 초기화(저장은 STEP 107). CombatSystem(Domains + 30)이 시작 때 경비원·도둑 카드 검사(없음·잘못됨·진영 틀림이면 시작 중단) | STEP 098 |
 | GoldVaultModelTests (테스트) | Tests/EditMode | 금 창고 모델: 4×4 m 칸에 맞음·바닥·기준점, 회전 0·크기 1, 문이 정면(+Z)·경첩에 달림, 먼 모양 2단계·삼각형 예산, 텍스처 좌표가 비지 않음, 머티리얼 1개·텍스처 설정 | STEP 112 |
 | CharacterModelTests (테스트) | Tests/EditMode | 캐릭터 모델: 키·바닥·기준점, 정면 +Z·좌우, 뼈대 연결, 먼 모양·삼각형 예산, 머티리얼·텍스처 설정. 새 캐릭터는 이름만 추가 | STEP 112 |
+| IBuildingLook | Assets/_Game/Core | 건물의 보이는 부분에만 붙는 표시. 새 건물을 복제해 지을 때 ConstructionSystem이 지우지 않고 남김 | STEP 113 |
+| VaultDoorView | Assets/_Game/Raid | 금 창고 문 모습: RaidTarget.DoorBroken을 읽어 105도 열림/닫힘(0.8초, 게임 속도와 무관). 규칙은 바꾸지 않음. 프리팹 Prefabs/Buildings/GoldVaultModel의 DoorPivot에 붙음 | STEP 113 |
+| ModelKind · ModelAudit · ModelImportSetup | Assets/_Game/Editor | 모델 임포트 검사(메뉴 Check All Models)와 임포트 설정 자동 맞춤(메뉴 Set Up Model Import) | STEP 113 |
+| ModelAuditTests / GoldVaultModelSceneTests (테스트) | Tests/EditMode, Tests/PlayMode | 모든 모델·프리팹 검사 문제 0, 잘못된 것을 잡는지 / 게임 속 금 창고 모습·가까운·먼 모양, 문 열림·닫힘, 문이 입구(도둑이 서는 쪽·카메라 쪽)에 있음 | STEP 113 |
 | CombatDataTests / CombatSystemTests (테스트, STEP 098) | Tests/EditMode, Tests/PlayMode | 카드 값(경비원 100/10/1초/2.5 m/s·1시간 뒤 50%, 도둑 60/6/1.2초/3.0 m/s·붙잡힘, 둘 다 1.5 m, 1대1은 경비원 승), 잘못된 값 거절, 진영 판별, ID 종류·번호, 잘못된 카드·같은 ID·틀린 ID 종류 거절, 빼기, 체력 0~최대·0이면 쓰러짐·쓰러지면 못 싸움·일어나기, 상태 바꾸기, 새 게임 초기화, 시스템 카드 검사 / 장면: 전투 시스템 시작·카드·빈 명단·게임 ID 발급 | STEP 098 |
 | 공격 계산 (CombatResolver · AttackResult · CombatUnitDownEvent · CombatUnitRecoveredEvent · CombatUnit.IsCaught/NextAttackTime/LastAttackKey/DownSinceMinute · CombatSystem.Resolver/ResetToNewGame) | Assets/_Game/Combat | STEP 099(개발자 결정: 항상 명중·고정 피해, 바로 첫 공격, 경비원 회복까지). CombatResolver가 전투 판정의 유일한 곳: 전투 시계(게임 속도 초, CombatSystem.Update가 SimulationDeltaTime으로 진행) → 거리(공격 거리 + 0.001 m)·주기(+0.00001초 반올림 여유)·진영·쓰러짐 검사 → 공격 번호가 공격자의 마지막 번호보다 커야 함(같은 공격 두 번 방지) → 피해(체력 0 아래로 안 감) → 체력 0이면 쓰러짐 알림 한 번(도둑은 IsCaught). 게임 1분마다 OnGameMinute가 회복 시간이 지난 경비원을 회복 체력·대기로 일으키고 알림 | STEP 099 |
 | CombatResolverTests (테스트, STEP 099) | Tests/EditMode, Tests/PlayMode(CombatSystemTests) | 거리 안팎·딱 1.5 m·잘못된 거리, 바로 첫 공격·주기 전 거절·1초/1.2초, 일시정지·배속, 도둑 6번에 쓰러짐·알림 한 번·남은 체력만 깎임, 쓰러진 대상·쓰러진 공격자 거절, 같은 편·자기 자신·없는 캐릭터 거절, 같은/옛 공격 번호 거절, 경비원 59분 쓰러짐·60분 체력 50·한 번만·도둑은 그대로, 1대1 경비원 승·체력 70, 새 게임 시계 / 장면: 일시정지 중 전투 시계 멈춤, 게임 분 알림으로 경비원 회복 | STEP 099 |
@@ -542,6 +546,7 @@ TestMine                 ← 모두 Static(정적 배칭)
 │  ├─ GoldProcessing (-2, -15)  금 가공 시설 — STEP 084: Prefab(Prefabs/Processing/GoldPlant) 사본, 지붕 위 통(작동 중에만 돎), 누르면 금 가공 시설 창(상태·Feed·Recovery·Gold made·On/Off)
 │  ├─ GoldProcessing (-2, -15) 금 가공 4×3셀 = 8 x 6 x 4 m
 │  ├─ GoldVault (12, -18)      금 창고 2×2셀 = 4 x 4 x 4 m — STEP 085: 누르면 금 창고 창(Stored·Capacity·Filled·막대·Full), HUD/SafeArea/GoldVaultPanel(GoldPlantPanel 복제, 높이 414, Header에 개발용 DevFillButton). STEP 086: 창에 SellRow(SellSomeButton·SellAllButton, 높이 516)
+│  │                          STEP 113: 자식 Model(GoldVaultModel 프리팹, Y 180도)이 모습, Body는 충돌 상자만(그리기 끔), ThiefEntrance는 입구 쪽 (0, 0, -3)
 │  ├─ GuardPost (24, -24)      경비 초소 2×2셀 = 4 x 4 x 4 m
 │  └─ FuelTank (-10, 10)       연료 탱크 2×2셀 = 지름 4 x 높이 4 m(원기둥, M_Temp_FuelTank) — STEP 075, SelectableObject(Building "Fuel Tank"), 누르면 연료 탱크 창
 └─ ScaleReference        ← 크기 비교용(테스트 공간 안): 광부 캡슐 1.75 m × 2, 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m

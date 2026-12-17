@@ -722,7 +722,7 @@ namespace GoldMineFrontier.Construction
             var removed = new List<string>();
             foreach (MonoBehaviour part in copy.GetComponentsInChildren<MonoBehaviour>(true))
             {
-                if (part is PlacedBuilding || part is SelectableObject)
+                if (part is PlacedBuilding || part is SelectableObject || part is IBuildingLook)
                 {
                     continue;
                 }
