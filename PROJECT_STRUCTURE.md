@@ -13,7 +13,7 @@
 | `.claude/skills/` | 프로젝트 스킬(unity-mcp-recovery) | 추적 |
 | `.mcp.json` | Unity MCP 서버 설정(mcpforunityserver 10.3.0) | 추적 |
 | `*.md` (루트) | 프로젝트 문서 10개 + MASTER_PLAN_150.md | 추적 |
-| `ArtSource/` | 3D 모델 원본(STEP 112): `Tools/`(kit 조각 도구 · trim_sheet 공용 텍스처 · check_model 검사 · test_check_model 검사 도구 시험 · preview 그림) · `Buildings/`(건물별 제작 코드와 .blend) · `Characters/`(AI 생성 설명문) · `Reference/`(색상표). 앱에는 들어가지 않음 | 추적(.blend·png는 LFS) |
+| `ArtSource/` | 3D 모델 원본(STEP 112): `Tools/`(kit 조각 도구 · trim_sheet 공용 텍스처 · check_model 검사 · clean_character AI 캐릭터 다듬기 · test_check_model 검사 도구 시험 · preview 그림) · `Buildings/`(건물별 제작 코드와 .blend) · `Characters/`(AI 생성 설명문) · `Reference/`(색상표). 앱에는 들어가지 않음 | 추적(.blend·png는 LFS) |
 | `Library/`, `Temp/`, `Logs/`, `obj/`, `UserSettings/`, `.utmp/` | Unity 자동 생성 | 제외 |
 | `Builds/` | APK 등 빌드 결과 | 제외 |
 | `*.sln`, `*.csproj`, `.vscode/` | 편집기 자동 생성 | 제외 |

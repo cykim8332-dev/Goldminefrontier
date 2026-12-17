@@ -80,7 +80,9 @@ def main():
     bpy.context.view_layer.update()
     print("\nMODEL CHECK  %s  (%s)" % (os.path.basename(a.model), a.kind))
 
-    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    # Blender adds a small ball to draw bones with; it is not part of the model
+    bone_shapes = {b.custom_shape for o in bpy.data.objects if o.type == "ARMATURE" for b in o.pose.bones if b.custom_shape}
+    meshes = [o for o in bpy.data.objects if o.type == "MESH" and o not in bone_shapes]
     check("has a mesh", bool(meshes), "%d parts" % len(meshes))
     if not meshes:
         return
@@ -134,9 +136,9 @@ def main():
     check("no inside-out pieces", flipped == 0, "%d pieces" % flipped)
 
     folder = os.path.dirname(os.path.abspath(a.model))
-    files = [f for f in os.listdir(folder) if f.lower().endswith((".png", ".jpg", ".tga")) and f.startswith(a.textures)]
-    images = [bpy.data.images.load(os.path.join(folder, f)) for f in files] + \
-             [i for i in bpy.data.images if i.packed_file]
+    inside = [i for i in bpy.data.images if i.packed_file]      # textures stored in the model file itself
+    files = [] if inside else [f for f in os.listdir(folder) if f.lower().endswith((".png", ".jpg", ".tga")) and f.startswith(a.textures)]
+    images = [bpy.data.images.load(os.path.join(folder, f)) for f in files] + inside
     big = ["%s %dx%d" % (i.name, *i.size) for i in images if max(i.size) > pixels or any(s & (s - 1) for s in i.size)]
     check("textures", bool(images) and not big, "%d files, at most %d px" % (len(images), pixels) if not big else "; ".join(big))
 

@@ -143,6 +143,13 @@ Blender 5.2 LTS를 화면 없이 실행한다(`blender -b --factory-startup --py
 
 ### 5.2 캐릭터 제작 순서 (AI 생성, STEP 112 시험 중)
 캐릭터 7명의 설명문은 `ArtSource/Characters/character_prompts.md`(느낌: 조금 더 사실적으로, 개발자 결정 2026-12-16). 영어 설명문 → Tripo에서 생성(A자세·빈손) → GLB/FBX 저장 → `check_model.py <파일> character`로 검사 → Blender에서 크기·방향·삼각형 수 정리 → 다시 검사. 시험용 파일은 프로젝트 폴더 밖에 둔다.
+
+**이미지에서 만들기(2026-12-17 신입 광부로 시험, 가장 좋은 결과):**
+1. 앞·왼쪽·뒤·오른쪽이 같은 크기로 있는 그림(A자세·빈손·흰 배경) → 한 장에 한 방향씩 나눔
+2. Tripo에서 3D 생성 → GLB 저장(뼈대 포함이면 `mixamorig:` 이름의 뼈 53개)
+3. `blender -b --factory-startup --python ArtSource/Tools/clean_character.py -- <받은 파일> <결과 폴더> <이름> [키 m]` → 틈 메우기, 삼각형 8천 이하, 먼 모양 2천, 키 1.75 m, 텍스처 1024, FBX
+4. `check_model.py <이름>.fbx character` 12개 모두 PASS → 여러 방향·걷는 자세 그림으로 눈 확인 → Unity 확인(STEP 113)
+- 받은 원본 파일은 고치지 않고 그대로 보관한다.
 - 바이너리 에셋(png, fbx, wav 등)은 Git LFS로 관리된다(.gitattributes).
 - **상업적 이용 조건**(AI 생성물·구매 에셋·사운드)을 에셋별로 DEPENDENCIES.md에 기록한다.
 - 모델과 게임 데이터·로직을 분리해 모델을 바꿔도 기능이 깨지지 않게 한다.
