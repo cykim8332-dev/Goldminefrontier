@@ -98,14 +98,23 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(EntityKind.Worker, miner.Selectable.Kind);
             Assert.AreEqual(worker.Name, miner.Selectable.DisplayName);
             Assert.AreEqual(WorkerTypeColors.For(worker.DefinitionId), miner.BodyColor, "developer decision: type color");
+            Assert.IsNotNull(miner.Model, "a person, not the capsule (STEP 114)");
+            Assert.IsFalse(miner.Body.enabled, "the capsule is only the shape for taps");
             var block = new MaterialPropertyBlock();
-            miner.Body.GetPropertyBlock(block);
-            Color shown = block.GetColor("_BaseColor");
-            for (int c = 0; c < 4; c++)
+            foreach (Renderer part in miner.Model.GetComponentsInChildren<Renderer>())
             {
-                Assert.AreEqual(miner.BodyColor[c], shown[c], 0.01f, "the body really shows it (channel " + c + ")");
+                Assert.IsTrue(part.enabled, part.name);
+                part.GetPropertyBlock(block);
+                Color shown = block.GetColor("_HelmetColor");
+                for (int c = 0; c < 4; c++)
+                {
+                    Assert.AreEqual(miner.BodyColor[c], shown[c], 0.01f, part.name + " hard hat (channel " + c + ")");
+                }
             }
+            Assert.IsNotNull(_spawner.People.Find(worker.Person), "who it looks like is written down");
             Assert.IsTrue(miner.Mover.IsReady, "stands on the walkable map");
+            Vector3 towardsView = -Camera.main.transform.forward;
+            Assert.Less(Vector3.Angle(miner.transform.forward, new Vector3(towardsView.x, 0f, towardsView.z)), 10f, "its face is seen in the opening view");
             Assert.Less(Flat(miner.transform.position, _spawner.SpawnPoint.position), 4f, "next to the ore storage");
             Assert.AreEqual(0f, miner.transform.position.y, 0.15f, "on the ground");
 
@@ -170,6 +179,43 @@ namespace GoldMineFrontier.Tests.PlayMode
             yield return null;
             Assert.IsTrue(miner == null, "destroyed");
             Assert.IsTrue(selection.Current == null, "the selection no longer points at a miner");
+        }
+
+        [UnityTest]
+        public IEnumerator InAMachine_ThePersonIsHidden_AndBackAfterwards()
+        {
+            GameId id = HireOne();
+            Assert.IsTrue(_spawner.TryGetMiner(id, out MinerView miner));
+            yield return null;
+            Vector3 place = miner.transform.position;
+            Renderer[] parts = miner.GetComponentsInChildren<Renderer>(true);
+            miner.SetRiding(true, place);
+            foreach (Renderer part in parts) Assert.IsFalse(part.enabled, part.name + " while riding");
+            miner.SetRiding(false, place);
+            foreach (Renderer part in parts) Assert.AreEqual(part != miner.Body, part.enabled, part.name + " after getting out");
+        }
+
+        [UnityTest]
+        public IEnumerator AMinerWithoutAPersonYet_GetsOne_AndKeepsItsFaceAfterLoading()
+        {
+            GameId id = AddWorker(0);
+            Assert.AreEqual(WorkerResult.Success, _workers.Roster.TrySetPerson(id, MinerPeople.MaxNumber)); // a person that no longer exists
+            string json = _workers.Roster.CaptureJson();
+            _workers.Roster.ResetToNewGame();
+            yield return null;
+            _workers.Roster.RestoreJson(json, _workers.Roster.SaveDataVersion);
+            _spawner.Sync();
+            Assert.IsTrue(_workers.Roster.TryGet(id, out WorkerState worker));
+            int person = worker.Person;
+            Assert.IsNotNull(_spawner.People.Find(person));
+            Assert.IsTrue(_spawner.TryGetMiner(id, out MinerView miner));
+            Assert.IsNotNull(miner.Model);
+            json = _workers.Roster.CaptureJson();
+            _workers.Roster.RestoreJson(json, _workers.Roster.SaveDataVersion);
+            GameBootstrap.Instance.Events.Publish(new GameStateRestoredEvent());
+            yield return null;
+            Assert.IsTrue(_workers.Roster.TryGet(id, out worker));
+            Assert.AreEqual(person, worker.Person);
         }
 
         [UnityTest]

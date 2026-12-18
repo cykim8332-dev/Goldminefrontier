@@ -21,6 +21,9 @@ namespace GoldMineFrontier.Workers
         [Tooltip("The miner prefab (Prefabs/Workers/Miner).")]
         [SerializeField] private MinerView _prefab;
 
+        [Tooltip("Who the miners look like (STEP 114).")]
+        [SerializeField] private MinerPeople _people;
+
         [Tooltip("Center of the spot where new miners line up (next to the ore storage).")]
         [SerializeField] private Transform _spawnPoint;
 
@@ -32,6 +35,9 @@ namespace GoldMineFrontier.Workers
 
         [Tooltip("Meters between neighboring places.")]
         [SerializeField, Min(0.8f)] private float _spacing = 1.5f;
+
+        // New miners look towards the game's opening view (yaw 45 degrees), so their faces are seen (STEP 114).
+        private static readonly Quaternion FacingTheView = Quaternion.Euler(0f, 225f, 0f);
 
         private readonly Dictionary<GameId, MinerView> _views = new Dictionary<GameId, MinerView>();
         private readonly Dictionary<GameId, int> _places = new Dictionary<GameId, int>();
@@ -45,6 +51,8 @@ namespace GoldMineFrontier.Workers
         public int PlaceCount => _columns * _rows;
 
         public MinerView Prefab => _prefab;
+
+        public MinerPeople People => _people;
 
         public Transform SpawnPoint => _spawnPoint;
 
@@ -193,10 +201,31 @@ namespace GoldMineFrontier.Workers
             {
                 position = walkable;
             }
-            MinerView miner = Instantiate(_prefab, position, Quaternion.identity, transform);
-            miner.Bind(worker);
+            MinerView miner = Instantiate(_prefab, position, FacingTheView, transform);
+            miner.Bind(worker, ChoosePerson(roster, worker));
             _views.Add(workerId, miner);
             _places.Add(workerId, place);
+        }
+
+        // Nobody looks like another miner as long as there are enough people; the choice is kept in the roster (and its save).
+        private GameObject ChoosePerson(WorkerRoster roster, WorkerState worker)
+        {
+            if (_people == null)
+            {
+                return null;
+            }
+            var others = new List<int>();
+            foreach (GameId id in roster.WorkerIds)
+            {
+                if (id != worker.Id && roster.TryGet(id, out WorkerState other))
+                {
+                    others.Add(other.Person);
+                }
+            }
+            bool womenOnly = worker.Type != null && worker.Type.WomenOnly;
+            int person = _people.Choose(worker.Person, womenOnly, others, worker.Id.Value);
+            roster.TrySetPerson(worker.Id, person);
+            return _people.Find(person)?.Model;
         }
 
         private void Despawn(GameId workerId)

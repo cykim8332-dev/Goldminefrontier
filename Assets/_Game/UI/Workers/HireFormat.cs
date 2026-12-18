@@ -86,5 +86,8 @@ namespace GoldMineFrontier.UI
 
         /// <summary>Placeholder portrait color by worker type — the same color as the miner in the mine (STEP 062, <see cref="WorkerTypeColors"/>).</summary>
         public static Color TypeColor(string typeKey) => WorkerTypeColors.For(typeKey);
+
+        /// <summary>The type color made lighter, so its name can be read on the dark windows (STEP 114).</summary>
+        public static Color TypeTextColor(string typeKey) => Color.Lerp(WorkerTypeColors.For(typeKey), Color.white, 0.4f);
     }
 }

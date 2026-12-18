@@ -223,7 +223,6 @@ namespace GoldMineFrontier.Tests.EditMode
             string json = _roster.CaptureJson();
 
             var loaded = new WorkerRoster(new EventBus(), () => new GameId(EntityKind.Worker, ++_next), k => k == _type.DefinitionId ? _type : null);
-            Assert.AreEqual(2, loaded.SaveDataVersion);
             Assert.IsTrue(loaded.TryValidateJson(json, 2, out string error), error);
             loaded.RestoreJson(json, 2);
             Assert.IsTrue(loaded.TryGet(id, out WorkerState back));

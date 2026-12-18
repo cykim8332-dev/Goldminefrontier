@@ -39557,6 +39557,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GoldMineFrontier.Workers::GoldMineFrontier.Workers.MinerSpawner
   _prefab: {fileID: 1676790499119856215, guid: 16e33b66ee1f96f4aac8f583409394f5, type: 3}
+  _people: {fileID: 11400000, guid: cb8ab8638d9ed744c993640716066fa2, type: 2}
   _spawnPoint: {fileID: 1107518509}
   _columns: 4
   _rows: 2

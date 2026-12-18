@@ -17,6 +17,10 @@ namespace GoldMineFrontier.Editor
         public const string ModelFolder = "Assets/_Game/Art/Models";
         public const string PrefabFolder = "Assets/_Game/Prefabs";
         public const int MaxTextureSize = 1024;
+
+        /// <summary>URP Lit with a paintable hard hat (STEP 114).</summary>
+        public const string CharacterShader = "Gold Mine Frontier/Character";
+
         private const string MenuPath = "Tools/Gold Mine Frontier/Check All Models";
 
         public static List<string> FindModels() =>
@@ -168,13 +172,17 @@ namespace GoldMineFrontier.Editor
                     problems.Add("uses the built-in material " + m.name + " (run Set Up Model Import).");
                     continue;
                 }
-                if (!m.shader.name.StartsWith("Universal Render Pipeline/", StringComparison.Ordinal))
+                if (!m.shader.name.StartsWith("Universal Render Pipeline/", StringComparison.Ordinal) && m.shader.name != CharacterShader)
                 {
                     problems.Add(m.name + " does not use a URP shader (" + m.shader.name + ").");
                 }
                 if (m.mainTexture == null)
                 {
                     problems.Add(m.name + " has no colour texture.");
+                }
+                if (m.shader.name == CharacterShader && !HasAlpha(m.mainTexture))
+                {
+                    problems.Add(m.name + " would paint the whole body in the hard hat colour (its colour texture has no alpha; run split_helmet.py and Set Up Model Import).");
                 }
                 foreach (string property in m.GetTexturePropertyNames())
                 {
@@ -187,6 +195,10 @@ namespace GoldMineFrontier.Editor
             }
             return problems;
         }
+
+        private static bool HasAlpha(Texture t) =>
+            t != null && AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(t)) is TextureImporter importer
+            && importer.alphaSource == TextureImporterAlphaSource.FromInput && importer.DoesSourceTextureHaveAlpha();
 
         private static IEnumerable<string> CheckTexture(Texture t, TextureImporter importer, string property)
         {

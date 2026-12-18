@@ -299,6 +299,10 @@ Assets/
 | VaultDoorView | Assets/_Game/Raid | 금 창고 문 모습: RaidTarget.DoorBroken을 읽어 105도 열림/닫힘(0.8초, 게임 속도와 무관). 규칙은 바꾸지 않음. 프리팹 Prefabs/Buildings/GoldVaultModel의 DoorPivot에 붙음 | STEP 113 |
 | ModelKind · ModelAudit · ModelImportSetup | Assets/_Game/Editor | 모델 임포트 검사(메뉴 Check All Models)와 임포트 설정 자동 맞춤(메뉴 Set Up Model Import) | STEP 113 |
 | ModelAuditTests / GoldVaultModelSceneTests (테스트) | Tests/EditMode, Tests/PlayMode | 모든 모델·프리팹 검사 문제 0, 잘못된 것을 잡는지 / 게임 속 금 창고 모습·가까운·먼 모양, 문 열림·닫힘, 문이 입구(도둑이 서는 쪽·카메라 쪽)에 있음 | STEP 113 |
+| MinerPeople · MinerPerson | Assets/_Game/Workers | 광부 인물 목록(설정 카드 Data/Configs/Workers/MinerPeople_Default: 번호·모델·여성 여부)과 고르는 규칙 Choose(겹치지 않게, WomenOnly 유형은 여성만, 나머지는 남성부터). 고른 번호는 WorkerState.Person, 저장 workers.roster v3(v1·v2도 읽음) | STEP 114 |
+| Character 셰이더 | Assets/_Game/Art/Shaders | URP Lit + 안전모 색(_HelmetColor). 텍스처 알파 = 칠할 양 | STEP 114 |
+| CharacterPrefabMaker | Assets/_Game/Editor | 캐릭터 모델 → Prefabs/Characters/<이름>Model(팔 내린 자세, 먼 모양 거리). 메뉴 Make Character Prefabs | STEP 114 |
+| MinerPeopleTests (테스트) | Tests/EditMode | 8명이 모두 다른 인물·남성부터·장비 전문가는 여성, 안전모만 칠해짐, 팔 내린 자세 | STEP 114 |
 | CombatDataTests / CombatSystemTests (테스트, STEP 098) | Tests/EditMode, Tests/PlayMode | 카드 값(경비원 100/10/1초/2.5 m/s·1시간 뒤 50%, 도둑 60/6/1.2초/3.0 m/s·붙잡힘, 둘 다 1.5 m, 1대1은 경비원 승), 잘못된 값 거절, 진영 판별, ID 종류·번호, 잘못된 카드·같은 ID·틀린 ID 종류 거절, 빼기, 체력 0~최대·0이면 쓰러짐·쓰러지면 못 싸움·일어나기, 상태 바꾸기, 새 게임 초기화, 시스템 카드 검사 / 장면: 전투 시스템 시작·카드·빈 명단·게임 ID 발급 | STEP 098 |
 | 공격 계산 (CombatResolver · AttackResult · CombatUnitDownEvent · CombatUnitRecoveredEvent · CombatUnit.IsCaught/NextAttackTime/LastAttackKey/DownSinceMinute · CombatSystem.Resolver/ResetToNewGame) | Assets/_Game/Combat | STEP 099(개발자 결정: 항상 명중·고정 피해, 바로 첫 공격, 경비원 회복까지). CombatResolver가 전투 판정의 유일한 곳: 전투 시계(게임 속도 초, CombatSystem.Update가 SimulationDeltaTime으로 진행) → 거리(공격 거리 + 0.001 m)·주기(+0.00001초 반올림 여유)·진영·쓰러짐 검사 → 공격 번호가 공격자의 마지막 번호보다 커야 함(같은 공격 두 번 방지) → 피해(체력 0 아래로 안 감) → 체력 0이면 쓰러짐 알림 한 번(도둑은 IsCaught). 게임 1분마다 OnGameMinute가 회복 시간이 지난 경비원을 회복 체력·대기로 일으키고 알림 | STEP 099 |
 | CombatResolverTests (테스트, STEP 099) | Tests/EditMode, Tests/PlayMode(CombatSystemTests) | 거리 안팎·딱 1.5 m·잘못된 거리, 바로 첫 공격·주기 전 거절·1초/1.2초, 일시정지·배속, 도둑 6번에 쓰러짐·알림 한 번·남은 체력만 깎임, 쓰러진 대상·쓰러진 공격자 거절, 같은 편·자기 자신·없는 캐릭터 거절, 같은/옛 공격 번호 거절, 경비원 59분 쓰러짐·60분 체력 50·한 번만·도둑은 그대로, 1대1 경비원 승·체력 70, 새 게임 시계 / 장면: 일시정지 중 전투 시계 멈춤, 게임 분 알림으로 경비원 회복 | STEP 099 |
@@ -471,7 +475,7 @@ SaveFileData { formatVersion: 1, gameVersion: "0.1.0", savedAtUtc: "2026-…Z",
 | `economy.wallet` ✓ | 자금, 최근 처리한 거래 번호(4,096개)·잊은 번호 상한 | 040 |
 | `economy.inventory` ✓ | 저장소별 재고(저장소 ID·이름·자원별 용량·수량), 최근 처리한 거래 번호. 광석 더미의 금(gold mg, v2 — 050) | 042·050 |
 | `mining.veins` ✓ | 광맥별 자리 이름(047)·처음·남은 매장량·캔 양·멈춤·작업자 ID 목록(카드 키로 품위·경도·최대 인원을 다시 읽음). 작업 위치 예약은 064에서 추가 | 046(064에서 확장) |
-| `workers.roster` ✓ | 고용 광부(ID·이름·유형 키·능력치·급여·경험치·피로도 — 052). 배정·상태는 063~067에서 추가 | 052~067 |
+| `workers.roster` ✓ | 고용 광부(ID·이름·유형 키·능력치·급여·경험치·피로도 — 052). 배정·상태는 063~067에서 추가. v3(STEP 114)부터 인물 번호 포함, v1·v2도 읽음 | 052~067 |
 | `workers.recruitment` ✓ | 채용 후보 목록(ID·이름·유형 키·능력치·급여·채용비)·다음 갱신일·난수 상태 — 056 | 056 |
 | `vehicles.fleet` | 장비·트럭(연료·내구도·운전원 ID·적재·위치) | 069~080 |
 | `logistics.requests` | 운송 요청·예약 | 076 |

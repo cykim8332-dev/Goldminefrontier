@@ -240,6 +240,37 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(0, loaded.Count, "new game: no workers");
         }
 
+        [Test]
+        public void SaveVersion3_KeepsWhoTheWorkerLooksLike_OlderSavesStillLoad()
+        {
+            GameId a = Add("Jack Miller", Strong);
+            Assert.AreEqual(MinerPeople.None, Worker(a).Person, "chosen when it first stands in the mine");
+            Assert.AreEqual(WorkerResult.Success, _roster.TrySetPerson(a, 7));
+            Assert.AreEqual(WorkerResult.InvalidAmount, _roster.TrySetPerson(a, -1));
+            Assert.AreEqual(WorkerResult.InvalidAmount, _roster.TrySetPerson(a, MinerPeople.MaxNumber + 1));
+            Assert.AreEqual(WorkerResult.UnknownWorker, _roster.TrySetPerson(new GameId(EntityKind.Worker, 999), 1));
+            Assert.AreEqual(7, Worker(a).Person);
+            string json = _roster.CaptureJson();
+            Assert.AreEqual(3, _roster.SaveDataVersion);
+
+            WorkerRoster loaded = NewRoster(new EventBus());
+            loaded.RestoreJson(json, 3);
+            Assert.IsTrue(loaded.TryGet(a, out WorkerState back));
+            Assert.AreEqual(7, back.Person, "the same face after loading");
+            Assert.IsFalse(loaded.TryValidateJson(json.Replace("\"person\":7", "\"person\":-1"), 3, out _));
+            Assert.IsFalse(loaded.TryValidateJson(json, 4, out _), "a newer format is refused");
+            foreach (int old in new[] { 1, 2 })
+            {
+                string before = json.Replace(",\"person\":7", "");
+                Assert.AreNotEqual(json, before);
+                Assert.IsTrue(loaded.TryValidateJson(before, old, out string error), error);
+                loaded.RestoreJson(before, old);
+                Assert.IsTrue(loaded.TryGet(a, out back));
+                Assert.AreEqual(MinerPeople.None, back.Person, "version " + old);
+                Assert.AreEqual("Jack Miller", back.Name);
+            }
+        }
+
         [TestCase("{\"workers\":[{\"id\":0,\"name\":\"A\",\"typeId\":\"worker.rookie\"}]}", TestName = "Broken_IdZero")]
         [TestCase("{\"workers\":[{\"id\":1,\"name\":\"A\",\"typeId\":\"worker.rookie\"},{\"id\":1,\"name\":\"B\",\"typeId\":\"worker.rookie\"}]}", TestName = "Broken_IdTwice")]
         [TestCase("{\"workers\":[{\"id\":1,\"name\":\"\",\"typeId\":\"worker.rookie\"}]}", TestName = "Broken_EmptyName")]
@@ -266,7 +297,7 @@ namespace GoldMineFrontier.Tests.EditMode
             string json = _roster.CaptureJson();
             Assert.IsTrue(_roster.TryValidateJson(json, 1, out _));
             Assert.IsTrue(_roster.TryValidateJson(json, 2, out _), "STEP 067: version 2 is the current one");
-            Assert.IsFalse(_roster.TryValidateJson(json, 3, out string error));
+            Assert.IsFalse(_roster.TryValidateJson(json, 4, out string error));
             StringAssert.Contains("version", error);
         }
     }

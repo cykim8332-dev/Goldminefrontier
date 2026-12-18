@@ -14,7 +14,7 @@ namespace GoldMineFrontier.Workers
     public sealed class WorkerState : EntityState
     {
         internal WorkerState(GameId id, string name, WorkerTypeDefinition type, WorkerStats stats, long dailySalary,
-            long experience, int fatigue, int startSkill = -1, long minedKilograms = 0)
+            long experience, int fatigue, int startSkill = -1, long minedKilograms = 0, int person = MinerPeople.None)
             : base(id, type != null ? type.DefinitionId : null)
         {
             if (id.Kind != EntityKind.Worker)
@@ -29,6 +29,7 @@ namespace GoldMineFrontier.Workers
             Fatigue = fatigue;
             StartSkill = startSkill < 0 ? stats.Skill : startSkill;
             MinedKilograms = minedKilograms;
+            Person = person;
         }
 
         /// <summary>Display name (1..<see cref="WorkerRoster.MaxNameLength"/> characters).</summary>
@@ -54,6 +55,10 @@ namespace GoldMineFrontier.Workers
         /// <summary>Fatigue from <see cref="WorkerRoster.MinFatigue"/> (rested) to <see cref="WorkerRoster.MaxFatigue"/> (exhausted).</summary>
         public int Fatigue { get; private set; }
 
+        /// <summary>Number of the person this worker looks like (STEP 114, <see cref="MinerPeople"/>); 0 until it first stands in the mine.</summary>
+        public int Person { get; private set; }
+
+        internal void SetPerson(int person) => Person = person;
         internal void SetExperience(long experience) => Experience = experience;
 
         internal void SetFatigue(int fatigue) => Fatigue = fatigue;

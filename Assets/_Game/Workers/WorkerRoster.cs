@@ -46,7 +46,7 @@ namespace GoldMineFrontier.Workers
 
         public string SaveKey => "workers.roster";
 
-        public int SaveDataVersion => 2; // 2 (STEP 067): skill when hired and ore mined. Version 1 is still read.
+        public int SaveDataVersion => 3; // 3 (STEP 114): who the worker looks like. 2 (STEP 067): skill when hired and ore mined. Older versions are still read.
 
         // ---------- Queries ----------
 
@@ -222,6 +222,21 @@ namespace GoldMineFrontier.Workers
             return WorkerResult.Success;
         }
 
+        /// <summary>Sets who the worker looks like (STEP 114). No event: looks change nothing else.</summary>
+        public WorkerResult TrySetPerson(GameId workerId, int person)
+        {
+            if (!_workers.TryGet(workerId, out WorkerState worker))
+            {
+                return WorkerResult.UnknownWorker;
+            }
+            if (person < MinerPeople.None || person > MinerPeople.MaxNumber)
+            {
+                return WorkerResult.InvalidAmount;
+            }
+            worker.SetPerson(person);
+            return WorkerResult.Success;
+        }
+
         /// <summary>What <see cref="TryAddWorker"/> would answer for these values, without adding anyone (hiring checks first, STEP 057).</summary>
         public WorkerResult CanAddWorker(WorkerTypeDefinition type, string name, WorkerStats stats, long dailySalary)
         {
@@ -276,6 +291,7 @@ namespace GoldMineFrontier.Workers
                     fatigue = w.Fatigue,
                     startSkill = w.StartSkill,
                     minedKilograms = w.MinedKilograms,
+                    person = w.Person,
                 });
             }
             return JsonUtility.ToJson(data);
@@ -297,7 +313,8 @@ namespace GoldMineFrontier.Workers
             {
                 var worker = new WorkerState(new GameId(EntityKind.Worker, saved.id), saved.name, _findType(saved.typeId),
                     new WorkerStats(saved.strength, saved.endurance, saved.skill, saved.technique), saved.dailySalary,
-                    saved.experience, saved.fatigue, version >= 2 ? saved.startSkill : saved.skill, version >= 2 ? saved.minedKilograms : 0);
+                    saved.experience, saved.fatigue, version >= 2 ? saved.startSkill : saved.skill, version >= 2 ? saved.minedKilograms : 0,
+                    version >= 3 ? saved.person : MinerPeople.None);
                 _workers.TryAdd(worker, out _);
                 _ids.Add(worker.Id);
             }
@@ -318,7 +335,7 @@ namespace GoldMineFrontier.Workers
         private bool TryParse(string json, int version, out WorkerRosterSaveData data, out string error)
         {
             data = null;
-            if (version != SaveDataVersion && version != 1)
+            if (version < 1 || version > SaveDataVersion)
             {
                 error = "Unsupported worker data version " + version + " (this game reads " + SaveDataVersion + ").";
                 return false;
@@ -385,6 +402,11 @@ namespace GoldMineFrontier.Workers
                 if (version >= 2 && (w.startSkill < WorkerStats.Min || w.startSkill > w.skill || w.minedKilograms < 0 || w.minedKilograms > MaxMinedKilograms))
                 {
                     error = "Worker " + w.id + " skill when hired " + w.startSkill + " or mined " + w.minedKilograms + " kg is out of range.";
+                    return false;
+                }
+                if (version >= 3 && (w.person < MinerPeople.None || w.person > MinerPeople.MaxNumber))
+                {
+                    error = "Worker " + w.id + " person number " + w.person + " is out of range.";
                     return false;
                 }
             }

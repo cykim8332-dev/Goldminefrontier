@@ -68,8 +68,12 @@ namespace GoldMineFrontier.Editor
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
-                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                Put(material, "_BaseMap", Texture(folder, name, "BaseColor"));
+                Texture2D colour = Texture(folder, name, "BaseColor");
+                // alpha in a character's colour texture is the hard hat's paint (ArtSource/Tools/split_helmet.py)
+                bool helmet = folder.EndsWith("/Characters") && colour != null
+                    && ((TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(colour))).DoesSourceTextureHaveAlpha();
+                material = new Material(Shader.Find(helmet ? ModelAudit.CharacterShader : "Universal Render Pipeline/Lit"));
+                Put(material, "_BaseMap", colour);
                 if (Put(material, "_BumpMap", Texture(folder, name, "Normal"))) material.EnableKeyword("_NORMALMAP");
                 if (Put(material, "_MetallicGlossMap", Texture(folder, name, "MetallicSmoothness"))) material.EnableKeyword("_METALLICSPECGLOSSMAP");
                 else material.SetFloat("_Smoothness", 0.2f);       // cloth and leather
@@ -104,12 +108,14 @@ namespace GoldMineFrontier.Editor
                 bool normal = kind == "Normal", colour = kind == "BaseColor";
                 TextureImporterType type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
                 TextureImporterPlatformSettings android = importer.GetPlatformTextureSettings("Android");
-                if (importer.textureType == type && android.overridden && (normal || importer.sRGBTexture == colour))
+                if (importer.textureType == type && android.overridden && (normal || importer.sRGBTexture == colour)
+                    && importer.alphaSource == TextureImporterAlphaSource.FromInput)
                 {
                     continue;
                 }
                 importer.textureType = type;
                 importer.sRGBTexture = colour;
+                importer.alphaSource = TextureImporterAlphaSource.FromInput;   // the hard hat's paint, smoothness
                 importer.mipmapEnabled = true;
                 importer.maxTextureSize = ModelAudit.MaxTextureSize;
                 android.overridden = true;

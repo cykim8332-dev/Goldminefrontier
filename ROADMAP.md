@@ -4,8 +4,8 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 - 마지막 완료: STEP 113 Unity 모델 임포트 및 검증 (2026-12-18)
-- 진행 중: 없음 (STEP 114 사전 분석·질문 단계)
-- 다음 예정: STEP 114 광부 캐릭터 모델 적용
+- 진행 중: STEP 114 광부 캐릭터 모델 적용 (TEST_PENDING — 신입 인물 1명 적용·개발자 확인 대기, 나머지 광부 7명 모델을 받으면 추가 후 완료)
+- 다음 예정: STEP 115 경비원 및 도둑 모델 적용
 
 ## 승인된 계획 변경 기록
 
@@ -223,7 +223,7 @@
 | 111 | 최종 아트 디렉션 확정 | COMPLETED | 2026-12-16 |
 | 112 | AI 3D 모델 제작 파이프라인 | COMPLETED | 2026-12-17 |
 | 113 | Unity 모델 임포트 및 검증 | COMPLETED | 2026-12-18 |
-| 114 | 광부 캐릭터 모델 적용 | NOT_STARTED |  |
+| 114 | 광부 캐릭터 모델 적용 | TEST_PENDING |  |
 | 115 | 경비원 및 도둑 모델 적용 | NOT_STARTED |  |
 | 116 | 리깅 및 이동 애니메이션 | NOT_STARTED |  |
 | 117 | 작업 및 전투 애니메이션 | NOT_STARTED |  |

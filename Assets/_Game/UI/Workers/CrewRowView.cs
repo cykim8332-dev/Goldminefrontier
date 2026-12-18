@@ -77,7 +77,7 @@ namespace GoldMineFrontier.UI
             SetText(_typeText, worker.Type != null ? worker.Type.DisplayName : worker.DefinitionId);
             if (_typeText != null)
             {
-                _typeText.color = color;
+                _typeText.color = HireFormat.TypeTextColor(worker.DefinitionId);
             }
             IsUnpaid = unpaid;
             SetText(_miningText, unpaid ? CrewFormat.UnpaidMark : HireFormat.MiningText(miningPermille));

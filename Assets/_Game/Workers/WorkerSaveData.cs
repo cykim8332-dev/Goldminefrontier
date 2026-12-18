@@ -26,5 +26,8 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>Ore mined since hired, kg (version 2, STEP 067).</summary>
         public long minedKilograms;
+
+        /// <summary>Who the worker looks like (version 3, STEP 114); 0 = not chosen yet.</summary>
+        public int person;
     }
 }

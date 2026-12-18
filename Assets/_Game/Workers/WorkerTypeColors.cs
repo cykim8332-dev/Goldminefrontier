@@ -3,9 +3,9 @@ using UnityEngine;
 namespace GoldMineFrontier.Workers
 {
     /// <summary>
-    /// Temporary color of each worker type (STEP 058 portraits, STEP 062 miner bodies in the mine — developer decision: the miner
-    /// has its type's color). Real characters and portraits come with the art steps.
-    /// (광부 유형별 임시 색: 채용 화면 초상화와 광산의 광부 몸통이 같은 색)
+    /// Color of each worker type: portraits (STEP 058) and, in the mine, the hard hat (STEP 114, developer decision: blue, yellow,
+    /// khaki, red, purple — miners of one type are different people with the same hard hat color).
+    /// (광부 유형별 색: 채용 화면 초상화와 광산의 안전모가 같은 색)
     /// </summary>
     public static class WorkerTypeColors
     {
@@ -16,11 +16,11 @@ namespace GoldMineFrontier.Workers
         {
             switch (typeKey)
             {
-                case "worker.rookie": return new Color(0.45f, 0.65f, 0.85f, 1f);
-                case "worker.strong": return new Color(0.85f, 0.40f, 0.30f, 1f);
-                case "worker.enduring": return new Color(0.40f, 0.75f, 0.45f, 1f);
-                case "worker.veteran": return new Color(0.90f, 0.70f, 0.20f, 1f);
-                case "worker.technician": return new Color(0.65f, 0.50f, 0.85f, 1f);
+                case "worker.rookie": return new Color(0.16f, 0.40f, 0.86f, 1f);
+                case "worker.strong": return new Color(0.96f, 0.77f, 0.10f, 1f);
+                case "worker.enduring": return new Color(0.49f, 0.50f, 0.24f, 1f);
+                case "worker.veteran": return new Color(0.80f, 0.17f, 0.14f, 1f);
+                case "worker.technician": return new Color(0.54f, 0.31f, 0.76f, 1f);
                 default: return Unknown;
             }
         }

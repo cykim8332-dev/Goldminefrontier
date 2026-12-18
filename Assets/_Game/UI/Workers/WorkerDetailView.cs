@@ -78,7 +78,7 @@ namespace GoldMineFrontier.UI
             SetText(_typeText, worker.Type != null ? worker.Type.DisplayName : worker.DefinitionId);
             if (_typeText != null)
             {
-                _typeText.color = color;
+                _typeText.color = HireFormat.TypeTextColor(worker.DefinitionId);
             }
             int[] stats = { worker.Stats.Strength, worker.Stats.Endurance, worker.Stats.Skill, worker.Stats.Technique };
             for (int i = 0; i < stats.Length; i++)

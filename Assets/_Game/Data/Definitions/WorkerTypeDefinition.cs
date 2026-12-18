@@ -36,6 +36,10 @@ namespace GoldMineFrontier.Data
         [Tooltip("Short strengths / weaknesses line shown on the candidate card (English for now: the UI font has no Korean).")]
         [SerializeField] private string _summary = "Average at everything.";
 
+        [Header("Looks")]
+        [Tooltip("Miners of this type are always women (STEP 114, technician). Looks only.")]
+        [SerializeField] private bool _womenOnly;
+
         public IntRange Strength => _strength;
         public IntRange Endurance => _endurance;
         public IntRange Skill => _skill;
@@ -45,6 +49,9 @@ namespace GoldMineFrontier.Data
 
         /// <summary>Relative chance to appear as a hiring candidate (STEP 055).</summary>
         public int CandidateWeight => _candidateWeight;
+
+        /// <summary>True when miners of this type always look like women (STEP 114).</summary>
+        public bool WomenOnly => _womenOnly;
 
         protected override void ValidateValues(List<string> errors)
         {

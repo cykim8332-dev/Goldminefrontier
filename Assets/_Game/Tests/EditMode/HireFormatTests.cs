@@ -8,6 +8,8 @@ namespace GoldMineFrontier.Tests.EditMode
     /// <summary>STEP 058: hiring screen texts and placeholder colors. (채용 화면 글자·임시 색)</summary>
     public class HireFormatTests
     {
+        private static float Luminance(Color c) => 0.2126f * c.linear.r + 0.7152f * c.linear.g + 0.0722f * c.linear.b;
+
         [Test]
         public void Texts()
         {
@@ -52,6 +54,10 @@ namespace GoldMineFrontier.Tests.EditMode
                 }
             }
             Assert.AreEqual(new Color(0.55f, 0.55f, 0.55f, 1f), HireFormat.TypeColor("worker.ghost"));
+            foreach (string key in keys)
+            {
+                Assert.Greater(Luminance(HireFormat.TypeTextColor(key)) + 0.05f, 4.5f * (Luminance(new Color(0.16f, 0.17f, 0.19f)) + 0.05f), key + " can be read on a dark window");
+            }
         }
     }
 }
