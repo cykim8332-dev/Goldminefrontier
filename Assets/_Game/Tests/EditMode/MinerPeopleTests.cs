@@ -54,12 +54,12 @@ namespace GoldMineFrontier.Tests.EditMode
             var used = new List<int>();
             for (int i = 0; i < 8; i++)
             {
-                int person = people.Choose(MinerPeople.None, false, used, 100 + i);
+                int person = people.Choose(MinerPeople.None, null, used, 100 + i);
                 Assert.IsFalse(used.Contains(person), "nobody twice");
                 Assert.AreEqual(i >= 5, people.Find(person).IsWoman, "men first");
                 used.Add(person);
             }
-            Assert.IsNotNull(people.Find(people.Choose(MinerPeople.None, false, used, 1)), "a ninth miner still looks like somebody");
+            Assert.IsNotNull(people.Find(people.Choose(MinerPeople.None, null, used, 1)), "a ninth miner still looks like somebody");
         }
 
         [Test]
@@ -77,6 +77,30 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.IsTrue(people.Find(people.Choose(1, true, used, 0)).IsWoman, "a man's face from before there were women is replaced");
             Assert.AreEqual(7, people.Choose(7, true, new[] { 7 }, 0), "a fitting face is kept");
             Assert.AreEqual(2, people.Choose(2, false, new[] { 2 }, 0), "a fitting face is kept");
+        }
+
+        [Test]
+        public void TheFace_FitsTheName()
+        {
+            MinerPeople people = People(5, 3);
+            var used = new List<int>();
+            for (int i = 0; i < 6; i++)
+            {
+                int person = people.Choose(MinerPeople.None, false, used, i);
+                Assert.IsFalse(people.Find(person).IsWoman, "a man's name");
+                Assert.AreEqual(i < 5, !used.Contains(person), "repeats only when every man is taken");
+                used.Add(person);
+            }
+            Assert.IsFalse(people.Find(people.Choose(7, false, used, 0)).IsWoman, "a woman's face does not stay with a man's name");
+            Assert.AreEqual(1, People(0, 1).Choose(MinerPeople.None, false, new int[0], 0), "a woman stands in while there is no man");
+
+            var names = AssetDatabase.LoadAssetAtPath<WorkerNamesDefinition>(Configs + "WorkerNames_English.asset");
+            Assert.AreEqual(true, names.IsWomansName("Ella Miller"));
+            Assert.AreEqual(false, names.IsWomansName("Jack Miller"));
+            Assert.IsNull(names.IsWomansName("Somebody Else"));
+            Assert.IsNull(names.IsWomansName(null));
+            Assert.AreEqual(15, names.FirstNamesOf(true).Count);
+            Assert.AreEqual(15, names.FirstNamesOf(false).Count);
         }
 
         [Test]

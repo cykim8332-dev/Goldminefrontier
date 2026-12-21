@@ -45,6 +45,23 @@ MonoBehaviour:
   - Edna
   - Roy
   - Opal
+  _womensNames:
+  - Rosa
+  - Ella
+  - Mabel
+  - Ruby
+  - June
+  - Hazel
+  - Iris
+  - Nell
+  - Cora
+  - Ada
+  - Lottie
+  - Daisy
+  - Flora
+  - Edna
+  - Opal
+  _womenPercent: 25
   _lastNames:
   - Miller
   - Diaz

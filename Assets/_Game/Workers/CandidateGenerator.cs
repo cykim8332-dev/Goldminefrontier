@@ -9,7 +9,7 @@ namespace GoldMineFrontier.Workers
     /// Makes hiring candidates (STEP 055). With the same random seed it always makes the same candidates (tests, saves).
     /// For each candidate: a type picked by the type cards' candidate weights (developer decision: rookie 35, strong 20,
     /// enduring 20, technician 15, veteran 10), each stat a whole number anywhere in the type's range (all values equally likely),
-    /// a name from the name lists (first + last), daily salary from the stats (STEP 053) and the type's hire cost.
+    /// a name from the name lists (first + last; a woman's for women-only types, otherwise by the lists' share of women), daily salary from the stats (STEP 053) and the type's hire cost.
     /// The id is given by the caller (EntityKind.Candidate). The market (list size, refresh, no duplicates) is STEP 056.
     /// (채용 후보 생성: 유형 빈도·유형 범위 안의 능력치·이름 목록·능력치 급여·채용비, 같은 시드 = 같은 후보)
     /// </summary>
@@ -80,7 +80,13 @@ namespace GoldMineFrontier.Workers
             }
             WorkerTypeDefinition type = _types[random.PickWeighted(_weights)];
             var stats = new WorkerStats(Roll(random, type.Strength), Roll(random, type.Endurance), Roll(random, type.Skill), Roll(random, type.Technique));
-            string name = _names.FirstNames[random.Range(0, _names.FirstNames.Count - 1)] + " "
+            bool woman = type.WomenOnly || random.Range(0, 99) < _names.WomenPercent;
+            IReadOnlyList<string> firstNames = _names.FirstNamesOf(woman);
+            if (firstNames.Count == 0)
+            {
+                firstNames = _names.FirstNames;
+            }
+            string name = firstNames[random.Range(0, firstNames.Count - 1)] + " "
                 + _names.LastNames[random.Range(0, _names.LastNames.Count - 1)];
             if (!WorkerAbility.TryDailySalary(_rules, stats, out long salary))
             {

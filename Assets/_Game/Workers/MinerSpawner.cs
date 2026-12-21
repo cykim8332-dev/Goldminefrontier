@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GoldMineFrontier.AI;
 using GoldMineFrontier.Core;
+using GoldMineFrontier.Data;
 using UnityEngine;
 
 namespace GoldMineFrontier.Workers
@@ -222,8 +223,9 @@ namespace GoldMineFrontier.Workers
                     others.Add(other.Person);
                 }
             }
-            bool womenOnly = worker.Type != null && worker.Type.WomenOnly;
-            int person = _people.Choose(worker.Person, womenOnly, others, worker.Id.Value);
+            WorkerNamesDefinition names = WorkerSystem.Current != null ? WorkerSystem.Current.Names : null;
+            bool? woman = worker.Type != null && worker.Type.WomenOnly ? true : names != null ? names.IsWomansName(worker.Name) : null;
+            int person = _people.Choose(worker.Person, woman, others, worker.Id.Value);
             roster.TrySetPerson(worker.Id, person);
             return _people.Find(person)?.Model;
         }

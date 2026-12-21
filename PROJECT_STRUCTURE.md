@@ -47,7 +47,7 @@ Assets/
 │  ├─ Art/           모델, 텍스처, 머티리얼, 애니메이션
 │  │  └─ Materials/Temp/  임시 단색 머티리얼(M_Temp_*, URP Lit) — MVP용, 정식 아트(STEP 111~) 때 교체
 │  │  └─ Models/Buildings/  건물 모델(GoldVault.fbx) · 건물 공용 텍스처 T_BuildingTrim_* · 머티리얼 M_BuildingTrim (STEP 112)
-│  │  └─ Models/Characters/ 캐릭터 모델(RookieMiner.fbx, 뼈대 포함) · T_RookieMiner_* · M_RookieMiner (STEP 112, 게임 적용은 STEP 114)
+│  │  └─ Models/Characters/ 캐릭터 모델(RookieMiner.fbx · Miner02.fbx, 뼈대 포함) · T_RookieMiner_* · M_RookieMiner (STEP 112, 게임 적용은 STEP 114)
 │  ├─ Audio/         음악, 효과음
 │  ├─ Prefabs/       재사용 프리팹 — Mining/OreVein(광맥, STEP 047) · Workers/Miner(광부, STEP 062) · Vehicles/Excavator·DumpTruck(임시 장비, STEP 071) · Processing/Crusher(쇄석기·분쇄 롤러, STEP 083) · Processing/GoldPlant(금 가공 시설·도는 통, STEP 084)
 │  ├─ Scenes/        게임 장면 (현재 TestMine — 빌드 목록 유일 장면, STEP 029에서 SampleScene 이름 변경)
@@ -127,7 +127,7 @@ Assets/
 | WorkerRules | Assets/_Game/Workers | 광부 규칙의 정수 값(STEP 053, 읽기 전용): 효율 ‰(500~1500)·가중치 %·급여 기준 $, TryFrom(카드), default는 무효 → 모든 계산 0 | STEP 053 |
 | WorkerAbility | Assets/_Game/Workers | 능력치 → 숫자(STEP 053, 정수만 — 같은 능력치 = 같은 결과): TryMiningScore(가중 평균, 1/100 단위 0~10000), TryMiningEfficiency·MiningEfficiency(최저~최고 직선, 내림, 상한), CapEfficiency(나중 보너스(067)도 50~150% 안으로), AverageStatHundredths, TryDailySalary(기본 + 평균 × 1점당, 내림). **0~100 밖 능력치나 규칙 없음은 계산에 쓰지 않음**(Try는 false, 일반 함수는 0 = 일 안 함·급여 없음). 채용(055)·실제 채굴(065)에서 사용 | STEP 053 |
 | WorkerCandidate | Assets/_Game/Workers | 채용 후보(STEP 055, 읽기 전용): Candidate ID·이름·유형 카드·능력치·하루 급여(능력치 계산)·채용비(유형 카드), IsValid(광부로 추가 가능한 값인지). 채용(057) 시 새 Worker ID로 광부가 됨 | STEP 055 |
-| CandidateGenerator | Assets/_Game/Workers | 채용 후보 생성(STEP 055): 유형 카드 가중치로 유형 선택 → 유형 범위 안에서 능력치 4개(고른 분포) → 이름 목록에서 이름 + 성 → 급여(WorkerAbility)·채용비. **같은 시드 = 같은 후보**. ID는 호출하는 쪽이 줌(Candidate 종류만). 설정(규칙·유형·이름·가중치 합) 잘못이면 모든 문제를 담아 거부. 목록 크기·갱신·중복 방지는 056 | STEP 055 |
+| CandidateGenerator | Assets/_Game/Workers | 채용 후보 생성(STEP 055): 유형 카드 가중치로 유형 선택 → 유형 범위 안에서 능력치 4개(고른 분포) → 이름 목록에서 이름 + 성(STEP 114: 여성 전용 유형은 여성 이름, 나머지는 여성 비율대로) → 급여(WorkerAbility)·채용비. **같은 시드 = 같은 후보**. ID는 호출하는 쪽이 줌(Candidate 종류만). 설정(규칙·유형·이름·가중치 합) 잘못이면 모든 문제를 담아 거부. 목록 크기·갱신·중복 방지는 056 | STEP 055 |
 | RecruitmentMarket | Assets/_Game/Workers | 채용 시장(STEP 056, ISaveable `workers.recruitment` v1, 개발자 결정): 후보 Size명(4), 새 게임은 꽉 찬 목록, OnDayStarted(day) — day ≥ NextRefreshDay면 **목록 전체 교체**(시간을 건너뛰어도 한 번), NextRefreshDay = day + RefreshDays(1). TryRemoveCandidate(채용 057 — 자리는 다음 목록까지 빈칸), TryGet, Candidates. 중복 방지: 후보마다 새 Candidate ID, 목록 안·고용 광부와 이름 겹치면 다시 만듦(자리당 50번). 난수 상태 저장 → 불러와도 다음 목록 동일. RecruitmentChangedEvent(Refreshed·CandidateRemoved·Restored). 손상 데이터(버전, 갱신일 0, 후보 수 초과, ID 0·중복, 이름 빈칸·중복, 모르는 유형, 능력치·급여·채용비) 거부 | STEP 056 |
 | RecruitmentChange · RecruitmentChangedEvent · RecruitmentSaveData · CandidateSaveData | Assets/_Game/Workers | 채용 시장 변경 종류·알림(후보 ID·남은 수·다음 갱신일)·저장 데이터(난수 상태·다음 갱신일·후보 목록) | STEP 056 |
 | WorkerHiring | Assets/_Game/Workers | 광부 채용 거래(STEP 057, 유일한 채용 장소): TryHire(후보 ID) — 검사(목록에 있음·값 유효(Roster.CanAddWorker)·MaxWorkers(8) 미만·자금) → 새 Transaction ID로 채용비 한 번 지급(`hire.worker`) → Roster.TryAddWorker(후보 값 그대로) → Market.TryRemoveCandidate → WorkerHiredEvent. 실패면 아무것도 안 바뀜. 연속 클릭: 두 번째는 후보가 없어 CandidateNotAvailable, 채용 이벤트 안에서 또 채용하면 Busy. 등록 실패 시(검사 후라 원래 없음) 환불 `hire.refund`. CheckHire(버튼 회색 표시용), HasFreePlace | STEP 057 |
@@ -255,7 +255,7 @@ Assets/
 | EconomyDefinition | Assets/_Game/Data/Definitions | 시작 자금·최대 자금·금 g당 가격·금 회수율(0~1) | STEP 025 (상세 039·086) |
 | MiningDefinition | Assets/_Game/Data/Definitions | 기본 채굴 설정(STEP 049, 개발자 결정): 광부 1명·경도 1 기준 시간당 채굴량(t, 0.5 t → 500 kg), 가장 무른 암석 효율 %(100)·가장 단단한 암석 효율 %(40), 단단한 쪽 ≤ 무른 쪽 검사. 카드 Configs/Mining/Mining_Default(mining.default). STEP 065: 근력 경감 % (_strengthReliefPercent 50, 0~100 검사) | STEP 049·065 |
 | WorkerRulesDefinition | Assets/_Game/Data/Definitions | 광부 능력치 규칙(STEP 053, 개발자 결정): 채굴 효율 범위(능력치 0 → 50%, 100 → 150%, 최고값이 상한, 설정 한계 300%), 채굴 가중치(근력 50·지구력 0·숙련 30·기술 20 %, 합 100이어야 함), 하루 급여($50 + 평균 능력치 × $1). STEP 056: 채용 시장(후보 수 4(1~10), 갱신 주기 1일(1~30)). STEP 057: 고용 상한 8명(1~100). 카드 Configs/Workers/WorkerRules_Default(worker.rules). STEP 066: 피로 — 휴식 80%·복귀 20%·지구력 50 작업 240분·휴식 60분·50%부터 감소·100%에서 −30% (검사: 복귀 < 휴식, 시간 1분~7일). STEP 067: 성장 — 1t당 XP 100·숙련도 1점당 1,000 XP·최대 +20·베테랑 숙련도 70 이상·신입 50 미만·신입 경험치 200% | STEP 053·056·057·066·067 |
-| WorkerNamesDefinition | Assets/_Game/Data/Definitions | 채용 후보 이름 목록(STEP 055, 개발자 결정: 영어 이름): 이름(11자 이내)·성(12자 이내) 목록 → "이름 성"(24자 이내), 글자·-·' 만, 중복·빈 목록 검사, CombinationCount. 카드 Configs/Workers/WorkerNames_English(worker.names_english, 30 × 30 = 900가지) | STEP 055 |
+| WorkerNamesDefinition | Assets/_Game/Data/Definitions | 채용 후보 이름 목록(STEP 055, 개발자 결정: 영어 이름): 이름(11자 이내)·성(12자 이내) 목록 → "이름 성"(24자 이내), 글자·-·' 만, 중복·빈 목록 검사, CombinationCount. 카드 Configs/Workers/WorkerNames_English(worker.names_english, 30 × 30 = 900가지). STEP 114: 여성 이름 표시(_womensNames)·여성 비율(_womenPercent 25), FirstNamesOf · IsWomansName | STEP 055 |
 | DefinitionAudit | Assets/_Game/Editor | 메뉴 Tools > Gold Mine Frontier > Validate All Definitions: 전체 카드 값 검사 + 고유 키 중복 검사 | STEP 025 |
 | ProjectSetupTests (테스트) | Assets/_Game/Tests/EditMode | 패키지명·IL2CPP/ARM64·SDK 36/25·가로 전용·빌드 장면·Input System 전용 설정 감시 | STEP 019 |
 | PlayModeSmokeTests (테스트) | Assets/_Game/Tests/PlayMode | 프레임 진행, 메인 장면 로드·카메라·조명 존재 확인 | STEP 019 |
@@ -299,7 +299,7 @@ Assets/
 | VaultDoorView | Assets/_Game/Raid | 금 창고 문 모습: RaidTarget.DoorBroken을 읽어 105도 열림/닫힘(0.8초, 게임 속도와 무관). 규칙은 바꾸지 않음. 프리팹 Prefabs/Buildings/GoldVaultModel의 DoorPivot에 붙음 | STEP 113 |
 | ModelKind · ModelAudit · ModelImportSetup | Assets/_Game/Editor | 모델 임포트 검사(메뉴 Check All Models)와 임포트 설정 자동 맞춤(메뉴 Set Up Model Import) | STEP 113 |
 | ModelAuditTests / GoldVaultModelSceneTests (테스트) | Tests/EditMode, Tests/PlayMode | 모든 모델·프리팹 검사 문제 0, 잘못된 것을 잡는지 / 게임 속 금 창고 모습·가까운·먼 모양, 문 열림·닫힘, 문이 입구(도둑이 서는 쪽·카메라 쪽)에 있음 | STEP 113 |
-| MinerPeople · MinerPerson | Assets/_Game/Workers | 광부 인물 목록(설정 카드 Data/Configs/Workers/MinerPeople_Default: 번호·모델·여성 여부)과 고르는 규칙 Choose(겹치지 않게, WomenOnly 유형은 여성만, 나머지는 남성부터). 고른 번호는 WorkerState.Person, 저장 workers.roster v3(v1·v2도 읽음) | STEP 114 |
+| MinerPeople · MinerPerson | Assets/_Game/Workers | 광부 인물 목록(설정 카드 Data/Configs/Workers/MinerPeople_Default: 번호·모델·여성 여부)과 고르는 규칙 Choose(겹치지 않게, WomenOnly 유형은 여성만, 나머지는 이름의 성별대로 — 모르는 이름이면 남성부터). 고른 번호는 WorkerState.Person, 저장 workers.roster v3(v1·v2도 읽음) | STEP 114 |
 | Character 셰이더 | Assets/_Game/Art/Shaders | URP Lit + 안전모 색(_HelmetColor). 텍스처 알파 = 칠할 양 | STEP 114 |
 | CharacterPrefabMaker | Assets/_Game/Editor | 캐릭터 모델 → Prefabs/Characters/<이름>Model(팔 내린 자세, 먼 모양 거리). 메뉴 Make Character Prefabs | STEP 114 |
 | MinerPeopleTests (테스트) | Tests/EditMode | 8명이 모두 다른 인물·남성부터·장비 전문가는 여성, 안전모만 칠해짐, 팔 내린 자세 | STEP 114 |

@@ -112,6 +112,7 @@ namespace GoldMineFrontier.Tests.PlayMode
                 }
             }
             Assert.IsNotNull(_spawner.People.Find(worker.Person), "who it looks like is written down");
+            Assert.AreEqual(_workers.Names.IsWomansName(worker.Name), _spawner.People.Find(worker.Person).IsWoman, "the face fits the name");
             Assert.IsTrue(miner.Mover.IsReady, "stands on the walkable map");
             Vector3 towardsView = -Camera.main.transform.forward;
             Assert.Less(Vector3.Angle(miner.transform.forward, new Vector3(towardsView.x, 0f, towardsView.z)), 10f, "its face is seen in the opening view");

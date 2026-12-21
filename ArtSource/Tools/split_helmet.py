@@ -2,7 +2,8 @@
 (안전모의 파란색만 떼어 내 알파 채널에 담는다. 게임이 그 자리에 유형 색을 더함)
 
 Every miner is made with a BLUE hard hat and no other blue clothes. Colour = texture + alpha x helmet colour, so dirt, shine
-and the lamp stay as they are. Only the part of the texture used by the head is looked at.
+and the lamp stay as they are. Only the part of the texture used by the head is looked at, and the spare border around it (seen from
+far away, when the game uses smaller versions of the texture).
 
 Run:  blender -b <Name>.blend --python ArtSource/Tools/split_helmet.py -- <T_Name_BaseColor.png> <output.png> [test picture folder]
 """
@@ -28,15 +29,15 @@ def to_srgb(c):
     return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
 
 
-def head_area(size):
-    """The texture pixels used by faces that hang on the head."""
+def used_area(size, head, margin):
+    """The texture pixels used by faces that hang on the head (head=True) or by all the others, and a margin in pixels around them."""
     area = np.zeros((size, size), bool)
     for ob in [o for o in bpy.data.objects if o.type == "MESH" and o.name.endswith(("_LOD0", "_LOD1"))]:
         heads = {g.index for g in ob.vertex_groups if "head" in g.name.lower()}
         on_head = [sum(g.weight for g in v.groups if g.group in heads) > 0.5 for v in ob.data.vertices]
         uv = ob.data.uv_layers.active.data
         for p in ob.data.polygons:
-            if not any(on_head[v] for v in p.vertices):
+            if any(on_head[v] for v in p.vertices) != head:
                 continue
             c = np.array([uv[i].uv for i in p.loop_indices][:3]) * size
             lo, hi = np.floor(c.min(0)).astype(int) - 3, np.ceil(c.max(0)).astype(int) + 3
@@ -46,9 +47,17 @@ def head_area(size):
                 continue
             a = ((c[1, 1] - c[2, 1]) * (xs + .5 - c[2, 0]) + (c[2, 0] - c[1, 0]) * (ys + .5 - c[2, 1])) / d
             b = ((c[2, 1] - c[0, 1]) * (xs + .5 - c[2, 0]) + (c[0, 0] - c[2, 0]) * (ys + .5 - c[2, 1])) / d
-            edge = 3 * max(np.ptp(c[:, 0]), np.ptp(c[:, 1]), 1) / abs(d)      # about three pixels around the face
+            edge = margin * max(np.ptp(c[:, 0]), np.ptp(c[:, 1]), 1) / abs(d)
             inside = (a > -edge) & (b > -edge) & (1 - a - b > -edge)
             area[ys[inside] % size, xs[inside] % size] = True
+    return area
+
+
+def with_border(area, free, steps=48):
+    """The area grown step by step into the free pixels next to it."""
+    for _ in range(steps):
+        near = area | np.roll(area, 1, 0) | np.roll(area, -1, 0) | np.roll(area, 1, 1) | np.roll(area, -1, 1)
+        area = area | (near & free)
     return area
 
 
@@ -63,7 +72,8 @@ colour = to_linear(pixels[..., :3])
 r, g, b = (colour[..., i] for i in range(3))
 blueness = np.where(b > 1e-4, (b - np.maximum(r, g * 0.9)) / np.maximum(b, 1e-4), 0)
 gate = np.clip((blueness - 0.25) / 0.25, 0, 1)
-head = head_area(size)
+head = used_area(size, True, 3)
+head = with_border(head, (gate > 0.1) & ~used_area(size, False, 1))
 outside = (gate > 0.9) & (b > 0.15) & ~head
 gate = gate * head
 strong = gate > 0.9

@@ -33,6 +33,8 @@ namespace GoldMineFrontier.Workers
         [Tooltip("Name lists for hiring candidates (STEP 055).")]
         [SerializeField] private WorkerNamesDefinition _names;
 
+        public WorkerNamesDefinition Names => _names;
+
         private readonly Dictionary<string, WorkerTypeDefinition> _types = new Dictionary<string, WorkerTypeDefinition>(StringComparer.Ordinal);
         private readonly List<WorkerTypeDefinition> _typeOrder = new List<WorkerTypeDefinition>();
         private EventBus _events;

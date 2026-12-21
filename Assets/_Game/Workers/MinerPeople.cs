@@ -6,7 +6,7 @@ namespace GoldMineFrontier.Workers
     /// <summary>
     /// The people miners can look like (STEP 114, developer decision: miners of one type are different people and only share the hard
     /// hat colour; technicians are always women). Any person can be any type. Looks only — no effect on stats or wages.
-    /// (광부 인물 목록과 고르는 규칙: 겹치지 않게, 장비 전문가는 여성, 다른 유형은 남성부터)
+    /// (광부 인물 목록과 고르는 규칙: 겹치지 않게, 장비 전문가는 여성, 다른 유형은 이름의 성별대로)
     /// </summary>
     [CreateAssetMenu(menuName = "Gold Mine Frontier/Miner People", fileName = "MinerPeople_New")]
     public sealed class MinerPeople : ScriptableObject
@@ -36,11 +36,11 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>
         /// The person a miner should look like. Keeps <paramref name="current"/> when it still fits. Otherwise somebody nobody else
-        /// looks like, or the least used person when all are taken. <paramref name="womenOnly"/> takes women only (anybody while there
-        /// is no woman yet); other types take men first. <paramref name="seed"/> varies who comes first.
+        /// looks like, or the least used person when all are taken. <paramref name="woman"/>: true takes women only, false men only
+        /// (the other ones while there is nobody of that kind yet), null anybody, men first. <paramref name="seed"/> varies who comes first.
         /// </summary>
         /// <param name="others">Person numbers of the other miners, one entry a miner.</param>
-        public int Choose(int current, bool womenOnly, IReadOnlyCollection<int> others, long seed)
+        public int Choose(int current, bool? woman, IReadOnlyCollection<int> others, long seed)
         {
             var women = new List<MinerPerson>();
             var men = new List<MinerPerson>();
@@ -51,13 +51,17 @@ namespace GoldMineFrontier.Workers
                     (person.IsWoman ? women : men).Add(person);
                 }
             }
+            List<MinerPerson> first = woman == true ? women : men;
+            List<MinerPerson> second = woman == true ? men : women;
+            if (woman != null && first.Count > 0)
+            {
+                second = null;
+            }
             MinerPerson now = Find(current);
-            if (now != null && (!womenOnly || now.IsWoman || women.Count == 0))
+            if (now != null && (second != null || now.IsWoman == woman))
             {
                 return current;
             }
-            List<MinerPerson> first = womenOnly ? women : men;
-            List<MinerPerson> second = womenOnly && women.Count > 0 ? null : womenOnly ? men : women;
             int best = None, bestUses = int.MaxValue;
             foreach (List<MinerPerson> group in new[] { first, second })
             {

@@ -86,12 +86,12 @@ namespace GoldMineFrontier.Tests.EditMode
         [Test]
         public void FirstCandidates_ForAFixedSeed_NeverChange()
         {
-            // Regression guard: if the rules, cards or random numbers change, these change too (update them on purpose only).
+            // Regression guard: if the rules, cards or random numbers change, these change too (update them on purpose only; last in STEP 114: names fit the person).
             CollectionAssert.AreEqual(new[]
             {
-                "Gus Brooks|worker.rookie|STR 39 / END 26 / SKL 20 / TEC 17|75|100",
-                "Flora Vance|worker.rookie|STR 42 / END 29 / SKL 25 / TEC 16|78|100",
-                "Opal Barlow|worker.enduring|STR 40 / END 78 / SKL 37 / TEC 32|96|250",
+                "June Hale|worker.rookie|STR 39 / END 26 / SKL 20 / TEC 17|75|100",
+                "Eli Miller|worker.veteran|STR 59 / END 70 / SKL 86 / TEC 50|116|600",
+                "Otis Young|worker.strong|STR 87 / END 57 / SKL 37 / TEC 18|99|300",
             }, Make(55, 3).Select(Describe).ToList());
         }
 
@@ -143,6 +143,15 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.That(counts["worker.enduring"], Is.InRange(3_700, 4_300), "enduring about 20%");
             Assert.That(counts["worker.technician"], Is.InRange(2_700, 3_300), "technician about 15%");
             Assert.That(counts["worker.veteran"], Is.InRange(1_700, 2_300), "veteran about 10%");
+        }
+
+        [Test]
+        public void Technicians_HaveWomensNames_AndAQuarterOfTheOthers()
+        {
+            List<WorkerCandidate> all = Make(13, 20_000);
+            Assert.IsTrue(all.Where(c => c.Type.WomenOnly).All(c => _names.IsWomansName(c.Name) == true), "technicians are women");
+            List<WorkerCandidate> others = all.Where(c => !c.Type.WomenOnly).ToList();
+            Assert.That(others.Count(c => _names.IsWomansName(c.Name) == true) / (double)others.Count, Is.InRange(0.23, 0.27));
         }
 
         [Test]

@@ -156,6 +156,13 @@ if arm:
     for o in shapes:
         bpy.data.objects.remove(o)
 body = max((o for o in bpy.data.objects if o.type == "MESH"), key=count)
+if arm:                                                           # end bones that move nothing only cost time in the game
+    moving = {body.vertex_groups[g.group].name for v in body.data.vertices for g in v.groups if g.weight > 0}
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    for b in [b for b in arm.data.edit_bones if not b.children and b.name not in moving]:
+        arm.data.edit_bones.remove(b)
+    bpy.ops.object.mode_set(mode="OBJECT")
 bpy.context.view_layer.update()
 
 # real height, feet on the ground, middle at 0
