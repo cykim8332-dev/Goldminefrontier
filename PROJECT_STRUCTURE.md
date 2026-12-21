@@ -47,7 +47,7 @@ Assets/
 │  ├─ Art/           모델, 텍스처, 머티리얼, 애니메이션
 │  │  └─ Materials/Temp/  임시 단색 머티리얼(M_Temp_*, URP Lit) — MVP용, 정식 아트(STEP 111~) 때 교체
 │  │  └─ Models/Buildings/  건물 모델(GoldVault.fbx) · 건물 공용 텍스처 T_BuildingTrim_* · 머티리얼 M_BuildingTrim (STEP 112)
-│  │  └─ Models/Characters/ 캐릭터 모델(RookieMiner.fbx · Miner02.fbx, 뼈대 포함) · T_RookieMiner_* · M_RookieMiner (STEP 112, 게임 적용은 STEP 114)
+│  │  └─ Models/Characters/ 캐릭터 모델(RookieMiner.fbx · Miner02.fbx · Miner03.fbx, 뼈대 포함) · T_RookieMiner_* · M_RookieMiner (STEP 112, 게임 적용은 STEP 114)
 │  ├─ Audio/         음악, 효과음
 │  ├─ Prefabs/       재사용 프리팹 — Mining/OreVein(광맥, STEP 047) · Workers/Miner(광부, STEP 062) · Vehicles/Excavator·DumpTruck(임시 장비, STEP 071) · Processing/Crusher(쇄석기·분쇄 롤러, STEP 083) · Processing/GoldPlant(금 가공 시설·도는 통, STEP 084)
 │  ├─ Scenes/        게임 장면 (현재 TestMine — 빌드 목록 유일 장면, STEP 029에서 SampleScene 이름 변경)

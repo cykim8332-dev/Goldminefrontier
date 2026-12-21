@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WorkerType_Strong
   m_EditorClassIdentifier: GoldMineFrontier.Data::GoldMineFrontier.Data.WorkerTypeDefinition
   _definitionId: worker.strong
-  _displayName: Strongman
+  _displayName: Powerhouse
   _strength:
     _min: 70
     _max: 90
