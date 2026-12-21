@@ -9,7 +9,7 @@ import sys
 
 import bmesh
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform, closest_point_on_tri
 
@@ -41,6 +41,11 @@ def pieces(bm, sheets=False):
                         seen.add(g)
                         stack.append(g)
         yield piece
+
+
+def closed_sheets(bm):
+    sheets = [set(p) for p in pieces(bm, True)]
+    return [p for p in sheets if all(sum(f in p for f in e.link_faces) % 2 == 0 for g in p for e in g.edges)]
 
 
 def open_edges(bm):
@@ -89,6 +94,38 @@ def fill(bm, original):
     return len(new)
 
 
+def cap(bm, original):
+    """Closes the rings fill() cannot (they run along an edge that already has faces, e.g. inside a helmet) with a fan of triangles."""
+    uv, weights = bm.loops.layers.uv.active, bm.verts.layers.deform.active
+    rest, made = {e for e in bm.edges if len(e.link_faces) % 2}, 0
+    while rest:
+        first = next((e for e in rest if len(e.link_faces) == 1), None)
+        if not first:
+            break
+        rest.discard(first)
+        there = first.link_loops[0]
+        ring = [there.link_loop_next.vert, there.vert]            # against the neighbour's direction, so both face the same way
+        while ring[-1] is not ring[0]:
+            step = next((e for e in ring[-1].link_edges if e in rest), None)
+            if not step:
+                break
+            rest.discard(step)
+            ring.append(step.other_vert(ring[-1]))
+        if ring[-1] is not ring[0] or len(ring) < 4:
+            continue
+        middle = bm.verts.new(sum((v.co for v in ring[1:]), Vector()) / (len(ring) - 1))
+        if weights:
+            for group, weight in ring[0][weights].items():
+                middle[weights][group] = weight
+        for a, b in zip(ring, ring[1:]):
+            face = bm.faces.new((a, b, middle))
+            face.material_index = there.face.material_index
+            face.normal_update()
+            original.paint(face, uv)
+            made += 1
+    return made
+
+
 def drop_flaps(bm):
     """Removes loose flaps: faces that hang on an edge which already has its two proper faces, and are open on another side."""
     for _ in range(20):
@@ -121,11 +158,14 @@ def repair(ob, original):
         if rest:                                                  # what cannot be filled is pulled together
             bmesh.ops.collapse(bm, edges=[min(rest, key=lambda e: e.calc_length())], uvs=False)
         bmesh.ops.dissolve_degenerate(bm, dist=1e-6, edges=bm.edges)
+    filled += cap(bm, original)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
     for piece in [p for p in pieces(bm) if len(p) < 12]:
         bmesh.ops.delete(bm, geom=piece, context="FACES")
     # the generator already points every face outwards; recalculating turns some the wrong way at touching parts
-    for piece in list(pieces(bm)):
+    # (whole parts first, then closed parts that only touch another one along an edge)
+    for piece in list(pieces(bm)) + closed_sheets(bm):
+        piece = list(piece)
         centre = piece[0].verts[0].co.copy()
         if sum((f.verts[0].co - centre).dot((f.verts[1].co - centre).cross(f.verts[2].co - centre)) for f in piece) < 0:
             bmesh.ops.reverse_faces(bm, faces=piece)

@@ -77,10 +77,13 @@ head = with_border(head, (gate > 0.1) & ~used_area(size, False, 1))
 outside = (gate > 0.9) & (b > 0.15) & ~head
 gate = gate * head
 strong = gate > 0.9
+# pale reflections on the hard hat are only a little blue; they count when they touch its clear blue (eyes do not)
+pale = np.clip((blueness - 0.06) / 0.14, 0, 1) * with_border(strong, head & (blueness > 0.06), 160)
 blue = np.median(colour[strong & (b > np.percentile(b[strong], 50))], axis=0)
 blue = blue / blue.max() * np.percentile(b[strong], 97)
-share = np.clip((b - r) / (blue[2] - blue[0]), 0, 1) * gate
+share = np.clip((b - r) / (blue[2] - blue[0]), 0, 1) * np.maximum(gate, pale)
 left = np.clip(colour - share[..., None] * blue, 0, 1)
+gate = np.maximum(gate, pale)
 # what is left over must be plain shine, not a blue glow
 grey = np.minimum(left.min(axis=2) + 0.02, left.max(axis=2))[..., None]
 left = left * (1 - gate[..., None]) + grey * gate[..., None]

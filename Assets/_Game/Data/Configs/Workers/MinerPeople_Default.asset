@@ -22,3 +22,6 @@ MonoBehaviour:
   - _number: 3
     _model: {fileID: 1113442624777620401, guid: 32bbf5d64fe6ef7438d85fc76d5ce891, type: 3}
     _isWoman: 0
+  - _number: 4
+    _model: {fileID: 6637572006327643814, guid: 3daccb95507fbb54bb6147ca8d3b8796, type: 3}
+    _isWoman: 0
