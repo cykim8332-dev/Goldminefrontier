@@ -25,3 +25,12 @@ MonoBehaviour:
   - _number: 4
     _model: {fileID: 6637572006327643814, guid: 3daccb95507fbb54bb6147ca8d3b8796, type: 3}
     _isWoman: 0
+  - _number: 5
+    _model: {fileID: 3664501335844513035, guid: 51d771183b3747f47b0e9683d03e6e19, type: 3}
+    _isWoman: 0
+  - _number: 6
+    _model: {fileID: 4066959418446783199, guid: 25e0bfef8230b8742bd0c9827c626283, type: 3}
+    _isWoman: 0
+  - _number: 7
+    _model: {fileID: 420654110002710459, guid: 468cd16e73a492f41a7ba6896d431976, type: 3}
+    _isWoman: 1

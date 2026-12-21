@@ -9,6 +9,7 @@ import sys
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform, closest_point_on_tri
@@ -70,6 +71,62 @@ class Original:
         for l in face.loops:
             on = closest_point_on_tri(l.vert.co, a, b, c)
             l[uv].uv = barycentric_transform(on, a, b, c, *(k[self.uv].uv.to_3d() for k in loops)).to_2d()
+
+
+    def uv_at(self, point):
+        place, _, index, _ = self.tree.find_nearest(point)
+        loops = self.bm.faces[index].loops
+        return barycentric_transform(place, *(l.vert.co for l in loops), *(l[self.uv].uv.to_3d() for l in loops)).to_2d()
+
+
+# 28 places spread over a triangle up to its corners
+SAMPLES = [((i + .1) / 6.3, (j + .1) / 6.3, (6 - i - j + .1) / 6.3) for i in range(7) for j in range(7 - i)]
+
+
+def recolour(ob, original, picture):
+    """Reducing leaves some faces pointing at the wrong part of the texture (spots). Finds them by comparing with the original's
+    colours and gives them the best fitting place."""
+    size = picture.shape[0]
+
+    def colour(uv):
+        return picture[int(uv[1] * size) % size, int(uv[0] * size) % size]
+
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    layer, wrong, better, before, after = bm.loops.layers.uv.active, 0, 0, 0.0, 0.0
+    for f in bm.faces:
+        corners = [l.vert.co for l in f.loops]
+        points = [sum((c * w for c, w in zip(corners, s)), Vector()) for s in SAMPLES]
+        want = [colour(original.uv_at(p)) for p in points]
+
+        def error(uvs):
+            return float(np.mean([np.abs(colour(sum((u * w for u, w in zip(uvs, s)), Vector((0, 0)))) - t).mean() for s, t in zip(SAMPLES, want)]))
+
+        now = [l[layer].uv.copy() for l in f.loops]
+        best, least = now, error(now)
+        if least < 0.03:
+            continue
+        wrong += 1
+        before += least
+        for start in points[::3] + [points[-1]]:
+            loops = original.bm.faces[original.tree.find_nearest(start)[2]].loops
+            a, b, c = (l.vert.co for l in loops)
+            texture = [l[original.uv].uv.to_3d() for l in loops]
+            for on in ([closest_point_on_tri(k, a, b, c) for k in corners], corners):
+                uvs = [barycentric_transform(k, a, b, c, *texture).to_2d() for k in on]
+                e = error(uvs)
+                if e < least * 0.8:
+                    best, least = uvs, e
+        after += least
+        if best is not now:
+            better += 1
+            for l, u in zip(f.loops, best):
+                l[layer].uv = u
+    bm.to_mesh(ob.data)
+    bm.free()
+    print("CLEAN %s: %d faces looked different from the original (error %.3f), %d corrected (error %.3f)"
+          % (ob.name, wrong, before / max(wrong, 1), better, after / max(wrong, 1)))
 
 
 def fill(bm, original):
@@ -174,16 +231,40 @@ def repair(ob, original):
     bm.free()
 
 
-def reduce_to(ob, triangles):
+def keep_seams(ob):
+    """Marks the points on the borders of the texture parts; a face across such a border would show a piece of something else."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    uv, seams = bm.loops.layers.uv.active, set()
+    for e in bm.edges:
+        if len(e.link_loops) != 2:
+            seams.update(v.index for v in e.verts)
+            continue
+        a, b = e.link_loops
+        ends = [{l.vert: l[uv].uv for l in (k, k.link_loop_next)} for k in (a, b)]
+        if any((ends[0][v] - ends[1][v]).length > 1e-4 for v in e.verts):
+            seams.update(v.index for v in e.verts)
+    print("CLEAN %s: %d of %d points are on texture borders" % (ob.name, len(seams), len(bm.verts)))
+    bm.free()
+    ob.vertex_groups.new(name="keep").add(list(seams), 1.0, "REPLACE")
+
+
+def reduce_to(ob, triangles, seams=False):
     bpy.context.view_layer.objects.active = ob
+    if seams:
+        keep_seams(ob)
     for _ in range(3):
         if count(ob) <= triangles:
             break
         mod = ob.modifiers.new("less", "DECIMATE")
         mod.ratio = triangles / count(ob) * 0.995
         mod.use_collapse_triangulate = True
+        if seams:
+            mod.vertex_group, mod.invert_vertex_group, mod.vertex_group_factor = "keep", True, 1000
         bpy.ops.object.modifier_move_to_index(modifier="less", index=0)
         bpy.ops.object.modifier_apply(modifier="less")
+    if seams:
+        ob.vertex_groups.remove(ob.vertex_groups["keep"])
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -227,14 +308,22 @@ body.name = body.data.name = name + "_LOD0"
 print("CLEAN triangles at the start", count(body))
 original = Original(body)
 repair(body, original)
-reduce_to(body, NEAR)
+reduce_to(body, NEAR, seams=True)
 repair(body, original)                                    # reducing can open a small crack again
+base = next(n.image for n in body.data.materials[0].node_tree.nodes if n.type == "TEX_IMAGE" and n.image and "color" in n.image.name.lower()).copy()
+base.scale(PIXELS, PIXELS)
+picture = np.empty(PIXELS * PIXELS * 4, np.float32)
+base.pixels.foreach_get(picture)
+picture = picture.reshape(PIXELS, PIXELS, 4)[..., :3]
+bpy.data.images.remove(base)
+recolour(body, original, picture)
 far = body.copy()
 far.data = body.data.copy()
 far.name = far.data.name = name + "_LOD1"
 bpy.context.scene.collection.objects.link(far)
 reduce_to(far, FAR)
 repair(far, original)
+recolour(far, original, picture)
 for o in (body, far):
     o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
     if arm:

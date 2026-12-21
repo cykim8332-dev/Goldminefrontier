@@ -173,10 +173,11 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual("Plant: Off", _panel.SwitchText.text);
             Assert.AreEqual("Off", _panel.StatusText.text);
             long vault = Vault;
+            long crushed = Crushed; // a game minute may have passed just before the switch
             long minute = GameTimeSystem.Current.Clock.TotalMinutes;
             yield return WaitFor(() => GameTimeSystem.Current.Clock.TotalMinutes >= minute + 3, 10f);
             Assert.GreaterOrEqual(GameTimeSystem.Current.Clock.TotalMinutes, minute + 3);
-            Assert.AreEqual(5_000, Crushed, "nothing processed while off");
+            Assert.AreEqual(crushed, Crushed, "nothing processed while off");
             Assert.AreEqual(vault, Vault);
             Assert.IsFalse(_view.IsTurning);
             _panel.SwitchButton.onClick.Invoke();
