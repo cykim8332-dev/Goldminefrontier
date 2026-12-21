@@ -34,3 +34,6 @@ MonoBehaviour:
   - _number: 7
     _model: {fileID: 420654110002710459, guid: 468cd16e73a492f41a7ba6896d431976, type: 3}
     _isWoman: 1
+  - _number: 8
+    _model: {fileID: 7091064780062905868, guid: b76f12164c4972142a2654de5829c5a0, type: 3}
+    _isWoman: 1
