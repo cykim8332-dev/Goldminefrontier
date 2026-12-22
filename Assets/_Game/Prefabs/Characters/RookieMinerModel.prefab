@@ -50,19 +50,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -6440170048565268206, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9511631
+      value: 0.9511632
       objectReference: {fileID: 0}
     - target: {fileID: -6440170048565268206, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.30239567
+      value: 0.3023957
       objectReference: {fileID: 0}
     - target: {fileID: -6440170048565268206, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.062011257
+      value: 0.06201126
       objectReference: {fileID: 0}
     - target: {fileID: -6440170048565268206, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.00041055674
+      value: -0.00041055676
       objectReference: {fileID: 0}
     - target: {fileID: -3713199763024616794, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
       propertyPath: m_LocalRotation.w
@@ -79,6 +79,14 @@ PrefabInstance:
     - target: {fileID: -3713199763024616794, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0.12661782
+      objectReference: {fileID: 0}
+    - target: {fileID: -231224786743474275, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.1117175
+      objectReference: {fileID: 0}
+    - target: {fileID: -231224786743474275, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.005350819
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
       propertyPath: m_Name
@@ -108,6 +116,14 @@ PrefabInstance:
       propertyPath: m_LODs.Array.data[1].screenRelativeHeight
       value: 0.002
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 8675046ec9ecead4aa1b20b8bd08384b, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7195439980852343907, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.9529591
@@ -127,5 +143,27 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 144043011421112935}
   m_SourcePrefab: {fileID: 100100000, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
+--- !u!1 &4924591946976374937 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 46fb531c6928d5d4d8d6da1877c46c72, type: 3}
+  m_PrefabInstance: {fileID: 5230583080666500552}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &144043011421112935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4924591946976374937}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 219ed1ac8d45e7247b2c83a0d10a3869, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.AI::GoldMineFrontier.AI.CharacterMotion
+  _runSpeed: 5.016735
+  _smoothing: 0.12

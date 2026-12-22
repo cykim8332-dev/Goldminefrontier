@@ -42,6 +42,13 @@ namespace GoldMineFrontier.Editor
                 importer.importAnimation = importer.defaultClipAnimations.Length > 0;
                 changed.Add(Path.GetFileName(modelPath) + " import settings");
             }
+            // people share one set of animations through Unity's human skeleton (STEP 116)
+            if (ModelAudit.KindOf(modelPath) == ModelKind.Character && importer.animationType != ModelImporterAnimationType.Human)
+            {
+                importer.animationType = ModelImporterAnimationType.Human;
+                importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                changed.Add(Path.GetFileName(modelPath) + " human skeleton");
+            }
             if (changed.Count > 0)
             {
                 importer.SaveAndReimport();

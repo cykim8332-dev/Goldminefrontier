@@ -8,7 +8,7 @@ namespace GoldMineFrontier.Editor
 {
     /// <summary>
     /// Makes Prefabs/Characters/&lt;Name&gt;Model from a character model (STEP 114): arms lowered from the model's spread pose into a calm
-    /// standing pose (until the animations of STEP 116) and the distances for the far version.
+    /// standing pose, the distances for the far version and, once AC_Character exists, the animations of STEP 116.
     /// Menu: Tools > Gold Mine Frontier > Make Character Prefabs (existing prefabs are kept).
     /// (캐릭터 모델로 게임용 프리팹을 만듦: 팔을 내린 선 자세, 먼 모양 거리)
     /// </summary>
@@ -26,6 +26,7 @@ namespace GoldMineFrontier.Editor
             try
             {
                 StandCalmly(made);
+                CharacterAnimationSetup.AttachIfReady(made, modelPath);
                 LODGroup group = made.GetComponent<LODGroup>();
                 LOD[] lods = group.GetLODs();
                 lods[0].screenRelativeTransitionHeight = 0.05f;

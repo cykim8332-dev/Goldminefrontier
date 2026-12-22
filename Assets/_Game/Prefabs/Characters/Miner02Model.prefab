@@ -64,6 +64,14 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0.30276743
       objectReference: {fileID: 0}
+    - target: {fileID: -4402470579878387457, guid: 98c6a2eea9c64bc47b4e42284a07637b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.12489542
+      objectReference: {fileID: 0}
+    - target: {fileID: -4402470579878387457, guid: 98c6a2eea9c64bc47b4e42284a07637b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.07232306
+      objectReference: {fileID: 0}
     - target: {fileID: -3485576934508684596, guid: 98c6a2eea9c64bc47b4e42284a07637b, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.9871603
@@ -79,6 +87,14 @@ PrefabInstance:
     - target: {fileID: -3485576934508684596, guid: 98c6a2eea9c64bc47b4e42284a07637b, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0.1316612
+      objectReference: {fileID: 0}
+    - target: {fileID: -772584731835684690, guid: 98c6a2eea9c64bc47b4e42284a07637b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.035082616
+      objectReference: {fileID: 0}
+    - target: {fileID: -772584731835684690, guid: 98c6a2eea9c64bc47b4e42284a07637b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.097947724
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 98c6a2eea9c64bc47b4e42284a07637b, type: 3}
       propertyPath: m_Name
@@ -124,8 +140,38 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0.05159691
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 98c6a2eea9c64bc47b4e42284a07637b, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 8675046ec9ecead4aa1b20b8bd08384b, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 98c6a2eea9c64bc47b4e42284a07637b, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 98c6a2eea9c64bc47b4e42284a07637b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 601089174160731926}
   m_SourcePrefab: {fileID: 100100000, guid: 98c6a2eea9c64bc47b4e42284a07637b, type: 3}
+--- !u!1 &7305778446086412417 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 98c6a2eea9c64bc47b4e42284a07637b, type: 3}
+  m_PrefabInstance: {fileID: 7611715692968191440}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &601089174160731926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7305778446086412417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 219ed1ac8d45e7247b2c83a0d10a3869, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.AI::GoldMineFrontier.AI.CharacterMotion
+  _runSpeed: 5.016735
+  _smoothing: 0.12

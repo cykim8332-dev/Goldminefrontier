@@ -158,6 +158,12 @@ Blender 5.2 LTS를 화면 없이 실행한다(`blender -b --factory-startup --py
 3. `blender -b --factory-startup --python ArtSource/Tools/clean_character.py -- <받은 파일> <결과 폴더> <이름> [키 m]` → 틈 메우기, 삼각형 8천 이하, 먼 모양 2천, 키 1.75 m, 텍스처 1024, FBX
 4. `check_model.py <이름>.fbx character` 12개 모두 PASS → 여러 방향·걷는 자세 그림으로 눈 확인 → Unity 확인(STEP 113)
 5. 광부만: `split_helmet.py`로 안전모 색 분리(시험 그림 5색 확인) → Unity 메뉴 **Set Up Model Import** → **Make Character Prefabs**(팔 내린 자세) → `MinerPeople_Default`에 번호·모델·여성 여부 추가 → **Check All Models**. 저장에 쓰이므로 **번호는 바꾸거나 다시 쓰지 않는다**
+6. 사람 뼈대(Humanoid) 설정은 **Set Up Model Import**가 캐릭터 모델에 자동으로 함. **Make Character Prefabs**가 새 프리팹에 동작도 붙임
+
+### 5.3 사람 동작 (STEP 116, 개발자 결정)
+- 동작 파일: Mixamo의 Breathing Idle·Walking·Running(남녀 공용) → `Assets/_Game/Art/Animations/Characters/A_Idle·A_Walk·A_Run.fbx`. 받을 때 FBX for Unity · **Without Skin** · 30 fps · **In Place** 체크
+- Unity 메뉴 **Tools > Gold Mine Frontier > Set Up Character Animation**: 클립을 사람 뼈대의 제자리 반복 동작으로 설정 → 신입 광부 몸에서 발이 땅을 지나가는 속도를 잼(걷기 약 1.8, 달리기 약 5.0 m/s) → `AC_Character`(속도로 대기·걷기·달리기를 섞음) → 모든 캐릭터 프리팹에 Animator·CharacterMotion
+- 루트 모션은 쓰지 않음: 위치는 게임 계산이 정하고 동작은 겉모습만. 동작을 새로 받으면 같은 메뉴를 다시 누르면 속도가 다시 재어짐
 - 받은 원본 파일은 고치지 않고 그대로 보관한다.
 - 바이너리 에셋(png, fbx, wav 등)은 Git LFS로 관리된다(.gitattributes).
 - **상업적 이용 조건**(AI 생성물·구매 에셋·사운드)을 에셋별로 DEPENDENCIES.md에 기록한다.

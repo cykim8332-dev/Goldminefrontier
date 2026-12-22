@@ -1707,3 +1707,18 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 변경 내용: 없음(완료 기록만) — 경비원 고용·도둑과의 구분을 봐 달라는 안내에 개발자가 "확인완료"로 답함
 - 테스트 결과: TEST_PENDING 기록과 같음. "확인완료"로 받음(항목별 답은 없음). 도둑 여러 명이 들어오는 습격의 실기기 화면은 Claude가 보지 못함
 - 다음 작업: STEP 116 리깅 및 이동 애니메이션 사전 분석·질문
+
+## STEP 116 — 리깅 및 이동 애니메이션 (TEST_PENDING)
+- 날짜: 2026-12-22
+- 개발자 결정: Mixamo 동작 3개(Breathing Idle·Walking·Running)를 남녀 공용으로 / 루트 모션 사용 안 함. 달리기는 "가볍게 뛰는 것" 추천을 따름 — 받은 Running은 사람 몸에서 초당 약 5.0 m라 걷기(약 1.8 m)와 섞어 씀
+- 변경 내용:
+  - 동작 파일 A_Idle·A_Walk·A_Run(Art/Animations/Characters): 사람 뼈대(Humanoid) 제자리 반복, 재질 없음
+  - 사람 11명 모델을 사람 뼈대로 바꿈(모두 정상). ModelImportSetup이 새 캐릭터에도 자동으로 함
+  - AC_Character: 한 상태 Move에서 속도로 대기(0)·걷기(1.82)·달리기(5.02 m/s)를 섞음 — 기준 속도는 신입 광부 몸에서 땅에 닿은 발이 뒤로 가는 속도를 재어 정함(남녀 차이 20% 안), 달리기보다 빠르면 걸음 재생을 빠르게(Pace)
+  - CharacterMotion(AI): 모델이 실제로 움직인 거리로 속도를 재어 동작에 알림(부드럽게, 초당 10 m 넘는 순간 이동은 걷기가 아님), 화면 밖에서는 계산을 쉼. 광부·경비원·도둑 코드는 바꾸지 않음. 일시정지·배속은 Time.timeScale로 동작도 따라감
+  - CharacterAnimationSetup(메뉴 Set Up Character Animation): 클립 설정·속도 측정·AC_Character·프리팹 11개 연결을 한 번에. Make Character Prefabs도 새 프리팹에 동작을 붙임
+  - 새 테스트 CharacterAnimationTests 8개(EditMode)·CharacterAnimationSceneTests 6개(PlayMode: 서 있으면 대기, 광부 속도로 움직이면 그 속도와 발걸음, 일시정지에 멈춤, 2배속에도 맞음, 순간 이동은 걷기가 아님, 고용된 광부·경비원·도둑 모두 동작 있음)
+- 테스트 결과: 컴파일 오류 0 / 모델 검사 문제 0 / EditMode 732/732 통과 / PlayMode 전체 283개 중 276 통과 · 실패 0 · 건너뜀 7(원래 수동 전용) / Android 빌드 step116a.apk 오류 0 / 실기기 Galaxy A52s(개발자 저장 그대로 열어 확인): 채굴 중인 광부는 서서 대기 동작, 광맥에서 뺀 광부(June Webb)가 팔다리를 흔들며 걸어감(연속 화면으로 확인), 약 30 FPS(30.1), 오류 0. 개발자의 원래 저장은 되돌리고 파일 비교로 확인. 미확인: 도둑이 뛰는 모습, 2·3배속의 실기기 화면
+- 참고: 금 자루는 몸이 아니라 도둑 위치에 붙어 있어 걸을 때 흔들리지 않음. 채굴·전투 동작은 STEP 117. TestMine.unity에 Unity가 HUD 글자 위치 20개를 0으로 다시 쓴 변경이 생겼으나(레이아웃이 실행 중 다시 정하는 값) 이 단계와 무관해 커밋하지 않음
+- 커밋: STEP 116 커밋(`git log --grep "STEP 116"`), GitHub push
+- 다음 작업: 개발자 확인 후 STEP 116 완료 → STEP 117 사전 분석

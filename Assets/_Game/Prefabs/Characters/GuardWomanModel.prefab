@@ -50,7 +50,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -780393607015706213, guid: 899ecea0245fc88489117e585cc9269d, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.8578786
+      value: 0.8578787
       objectReference: {fileID: 0}
     - target: {fileID: -780393607015706213, guid: 899ecea0245fc88489117e585cc9269d, type: 3}
       propertyPath: m_LocalRotation.x
@@ -58,7 +58,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -780393607015706213, guid: 899ecea0245fc88489117e585cc9269d, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.061849777
+      value: -0.06184978
       objectReference: {fileID: 0}
     - target: {fileID: -780393607015706213, guid: 899ecea0245fc88489117e585cc9269d, type: 3}
       propertyPath: m_LocalRotation.z
@@ -108,6 +108,14 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0.08685871
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 899ecea0245fc88489117e585cc9269d, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 8675046ec9ecead4aa1b20b8bd08384b, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 899ecea0245fc88489117e585cc9269d, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8595879427572070279, guid: 899ecea0245fc88489117e585cc9269d, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.9791845
@@ -127,5 +135,27 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 899ecea0245fc88489117e585cc9269d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7234383801523554396}
   m_SourcePrefab: {fileID: 100100000, guid: 899ecea0245fc88489117e585cc9269d, type: 3}
+--- !u!1 &8930858669788614978 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 899ecea0245fc88489117e585cc9269d, type: 3}
+  m_PrefabInstance: {fileID: 8588823490738187283}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7234383801523554396
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8930858669788614978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 219ed1ac8d45e7247b2c83a0d10a3869, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.AI::GoldMineFrontier.AI.CharacterMotion
+  _runSpeed: 5.016735
+  _smoothing: 0.12
