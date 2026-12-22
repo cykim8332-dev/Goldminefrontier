@@ -17,7 +17,7 @@ MonoBehaviour:
   _faction: 2
   _maxHealth: 60
   _attackDamage: 6
-  _attackRange: 1.5
+  _attackRange: 8
   _attackIntervalSeconds: 1.2
   _moveSpeed: 3
   _recoversWhenDown: 0

@@ -54,7 +54,7 @@
 | 남성 경비원 모델·텍스처 GuardMan(STEP 115) | Assets/_Game/Art/Models/Characters (원본 ArtSource/Characters/GuardMan) | 게임 캐릭터 | **AI 생성** — 3D: Tripo, 2026-12-22에 받음(Pro 이용 기간), 노멀맵 있음, 이미지: ChatGPT(개발자 확인, 2026-12-22, 그림 파일은 받지 않음), 다듬기: 자체 도구. 조건은 신입 광부와 같음 |
 | 여성 경비원 모델·텍스처 GuardWoman(STEP 115) | Assets/_Game/Art/Models/Characters (원본 ArtSource/Characters/GuardWoman) | 게임 캐릭터 | **AI 생성** — 3D: Tripo, 2026-12-22에 받음(Pro 이용 기간), 노멀맵 있음, 이미지: ChatGPT(개발자 확인, 2026-12-22, 그림 파일은 받지 않음), 다듬기: 자체 도구. 조건은 신입 광부와 같음 |
 | 도둑 모델·텍스처 Thief(STEP 115) | Assets/_Game/Art/Models/Characters (원본 ArtSource/Characters/Thief) | 게임 캐릭터 | **AI 생성** — 3D: Tripo, 2026-12-22에 받음(Pro 이용 기간), 노멀맵 있음, 이미지: ChatGPT(개발자 확인, 2026-12-22, 그림 파일은 받지 않음), 다듬기: 자체 도구. 조건은 신입 광부와 같음 |
-| 사람 동작 A_Idle·A_Walk·A_Run(STEP 116) | Assets/_Game/Art/Animations/Characters | 대기·걷기·달리기 애니메이션(사람 11명 공용) | **Mixamo**(Adobe) — Breathing Idle·Walking·Running, 개발자가 2026-12-22에 받음(FBX for Unity, Without Skin, 30 fps, In Place). Mixamo 캐릭터·애니메이션은 개인·상업 프로젝트에 무료(로열티 없음)로 쓸 수 있고, 애니메이션 파일만 따로 재배포·판매하는 것은 안 됨. 출시 전 Adobe 이용 조건 다시 확인 |
+| 사람 동작 A_Idle·A_Walk·A_Run(STEP 116), A_Mine·A_Rest·A_ShootRifle·A_ShootPistol·A_Hit·A_Fall(STEP 117) | Assets/_Game/Art/Animations/Characters | 대기·걷기·달리기, 채굴·휴식·소총 사격·권총 사격·맞기·쓰러짐 애니메이션(사람 11명 공용) | **Mixamo**(Adobe) — Breathing Idle·Walking·Running, Digging·Idle·Firing Rifle·Shooting·Big Hit To Head·Falling Back Death, 개발자가 2026-12-22에 받음(FBX for Unity, Without Skin, 30 fps, In Place). Mixamo 캐릭터·애니메이션은 개인·상업 프로젝트에 무료(로열티 없음)로 쓸 수 있고, 애니메이션 파일만 따로 재배포·판매하는 것은 안 됨. 출시 전 Adobe 이용 조건 다시 확인 |
 | Claude Code for Unity (DropBearGames) | Assets/DropBearGames/ClaudeCodeForUnity | 에디터 보조 도구(자체 MCP 서버 포함) | 출시 전 이용 조건 확인 |
 
 ## 5. 개발 도구

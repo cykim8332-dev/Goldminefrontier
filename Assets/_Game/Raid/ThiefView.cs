@@ -31,13 +31,19 @@ namespace GoldMineFrontier.Raid
         private CharacterMover _mover;
         private CombatPositions _positions;
         private LyingBody _lying;
+        private CharacterMotion _motion;
+        private bool _lyingDown;
+        private readonly CombatLook _look = new CombatLook(CharacterAction.ShootPistol);
         private float _speed;
 
         public GameId UnitId { get; private set; }
 
         public CharacterMover Mover => _mover != null ? _mover : (_mover = GetComponent<CharacterMover>());
 
-        public bool IsLyingDown => _lying != null && _lying.IsLying;
+        public bool IsLyingDown => _motion != null ? _lyingDown : _lying != null && _lying.IsLying;
+
+        /// <summary>The model's animation (STEP 117), or null for the plain shapes.</summary>
+        public CharacterMotion Motion => _motion;
 
         public bool IsWounded { get; private set; }
 
@@ -57,6 +63,7 @@ namespace GoldMineFrontier.Raid
             {
                 _model = Instantiate(_modelPrefab, transform);
                 _model.name = "Model";
+                _motion = _model.GetComponent<CharacterMotion>();
             }
             foreach (Renderer part in _plainParts)
             {
@@ -104,9 +111,35 @@ namespace GoldMineFrontier.Raid
             Mover.SetSpeed(wounded ? woundedSpeed : _speed);
         }
 
+        /// <summary>Lays the body down (a model falls through its animation, STEP 117; the plain shapes are tilted) or stands it up.</summary>
         public void SetLyingDown(bool lying)
         {
+            if (_motion != null)
+            {
+                _lyingDown = lying;
+                if (lying || _motion.Action == CharacterAction.Down)
+                {
+                    _motion.SetAction(lying ? CharacterAction.Down : CharacterAction.Move); // called every frame: only a change
+                }
+                return;
+            }
             (_lying ?? (_lying = new LyingBody(transform, _model != null ? LyingBody.ModelLift : LyingBody.Lift))).Set(lying);
+        }
+
+        // the look follows the combat data: lying, shooting its revolver, flinching when hurt (STEP 117)
+        private void LateUpdate()
+        {
+            if (_motion == null)
+            {
+                return;
+            }
+            CombatSystem combat = CombatSystem.Current;
+            CombatUnit unit = null;
+            if (combat != null && combat.Roster != null && UnitId.IsValid)
+            {
+                combat.Roster.TryGet(UnitId, out unit);
+            }
+            _look.Show(_motion, unit, _lyingDown);
         }
 
         private void OnDestroy()

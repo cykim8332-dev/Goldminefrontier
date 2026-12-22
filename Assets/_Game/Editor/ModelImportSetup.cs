@@ -16,6 +16,9 @@ namespace GoldMineFrontier.Editor
     {
         private const string MenuPath = "Tools/Gold Mine Frontier/Set Up Model Import";
 
+        /// <summary>Where the buildings' shared trim material lives (a prop without textures of its own uses it).</summary>
+        public const string SharedFolder = ModelAudit.ModelFolder + "/Buildings";
+
         /// <summary>Sets up one model; returns what was changed (empty when all was right already).</summary>
         public static List<string> Apply(string modelPath)
         {
@@ -73,6 +76,11 @@ namespace GoldMineFrontier.Editor
             string path = folder + "/" + id.name + ".mat";
             SetUpTextures(folder, name, changed);
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null && Texture(folder, name, "BaseColor") == null)
+            {
+                // a small prop on the buildings' shared trim sheet (STEP 117: hand tools) uses that same material
+                material = AssetDatabase.LoadAssetAtPath<Material>(SharedFolder + "/" + id.name + ".mat");
+            }
             if (material == null)
             {
                 Texture2D colour = Texture(folder, name, "BaseColor");

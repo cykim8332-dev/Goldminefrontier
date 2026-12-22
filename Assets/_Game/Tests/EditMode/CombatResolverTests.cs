@@ -71,11 +71,12 @@ namespace GoldMineFrontier.Tests.EditMode
         [Test]
         public void Reach_OnlyWithinTheAttackRange()
         {
-            Assert.AreEqual(AttackResult.OutOfRange, _resolver.CanAttack(_guard.Id, _thief.Id, 1.6f));
-            Assert.AreEqual(AttackResult.OutOfRange, Hit(_guard, _thief, 5f));
+            float reach = _guardCard.AttackRange; // STEP 117: a rifle, 12 m
+            Assert.AreEqual(AttackResult.OutOfRange, _resolver.CanAttack(_guard.Id, _thief.Id, reach + 0.1f));
+            Assert.AreEqual(AttackResult.OutOfRange, Hit(_guard, _thief, reach + 3.5f));
             Assert.AreEqual(60, _thief.Health, "no damage from afar");
-            Assert.AreEqual(AttackResult.Success, _resolver.CanAttack(_guard.Id, _thief.Id, 1.5f), "exactly at the reach is fine");
-            Assert.AreEqual(AttackResult.Success, Hit(_guard, _thief, 1.5f));
+            Assert.AreEqual(AttackResult.Success, _resolver.CanAttack(_guard.Id, _thief.Id, reach), "exactly at the reach is fine");
+            Assert.AreEqual(AttackResult.Success, Hit(_guard, _thief, reach));
             Assert.AreEqual(AttackResult.Invalid, _resolver.CanAttack(_thief.Id, _guard.Id, -1f));
             Assert.AreEqual(AttackResult.Invalid, _resolver.CanAttack(_thief.Id, _guard.Id, float.NaN));
         }

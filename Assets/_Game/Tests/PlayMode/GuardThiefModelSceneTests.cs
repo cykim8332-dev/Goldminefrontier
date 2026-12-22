@@ -1,4 +1,5 @@
 using System.Collections;
+using GoldMineFrontier.AI;
 using GoldMineFrontier.Combat;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Data;
@@ -15,7 +16,8 @@ namespace GoldMineFrontier.Tests.PlayMode
     /// <summary>
     /// STEP 115: guards and thieves look like people (developer decision: a man and a woman guard in navy, one thief in black).
     /// A guard gets the model that fits its name, the plain shapes hide, the tap collider stays, and a caught body lies on the
-    /// ground; the thief's gold sack sits on its back.
+    /// ground; the thief's gold sack sits on its back. STEP 117: a model falls on its back through its animation (where it stood)
+    /// and gets up again; the plain shapes are still tilted.
     /// (경비원·도둑 모델: 이름의 성별대로, 도형 숨김, 누운 모습, 금 자루)
     /// </summary>
     public class GuardThiefModelSceneTests
@@ -62,6 +64,40 @@ namespace GoldMineFrontier.Tests.PlayMode
             return b;
         }
 
+        // the game stays paused (nobody walks off), so the person's own animation runs on real time and on screen or not
+        private static CharacterMotion Animate(GameObject model)
+        {
+            var motion = model.GetComponent<CharacterMotion>();
+            Assert.IsNotNull(motion, model.name + " is animated");
+            motion.Animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+            motion.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            return motion;
+        }
+
+        private static IEnumerator RealSeconds(float seconds)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < end)
+            {
+                yield return null;
+            }
+        }
+
+        private static float Height(CharacterMotion motion, HumanBodyBones bone, Transform ground) =>
+            motion.Animator.GetBoneTransform(bone).position.y - ground.position.y;
+
+        // fell on its back where it stood: hips and head low, the body close to its place
+        private static void AssertLying(CharacterMotion motion, Transform place, string who)
+        {
+            Assert.AreEqual(CharacterAction.Down, motion.Action, who);
+            Assert.Less(Height(motion, HumanBodyBones.Hips, place), 0.4f, who + " hips on the ground");
+            Assert.Less(Height(motion, HumanBodyBones.Head, place), 0.45f, who + " head on the ground");
+            Assert.Greater(Height(motion, HumanBodyBones.Head, place), -0.1f, who + " not sunk into the ground");
+            Vector3 hips = motion.Animator.GetBoneTransform(HumanBodyBones.Hips).position;
+            Assert.Less(Vector2.Distance(new Vector2(hips.x, hips.z), new Vector2(place.position.x, place.position.z)), 0.9f,
+                who + " lies where it stood");
+        }
+
         [Test]
         public void GuardModel_FollowsTheSexOfTheName()
         {
@@ -94,6 +130,8 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsNotNull(view.GetComponentInChildren<Collider>(), "still tappable");
             Bounds standing = BoundsOf(view.Model);
             Assert.Greater(standing.size.y, 1.5f, "stands upright");
+            CharacterMotion motion = Animate(view.Model);
+            Assert.AreSame(motion, view.Motion);
 
             // knocked out in the combat data: the guard behaviour lays the body down (it stands bodies up that are not down)
             Assert.IsTrue(CombatSystem.Current.Roster.TryGet(guard.Id, out CombatUnit unit));
@@ -103,12 +141,17 @@ namespace GoldMineFrontier.Tests.PlayMode
                 yield return null;
             }
             Assert.IsTrue(view.IsLyingDown, "a guard with no health lies down");
-            Bounds lying = BoundsOf(view.Model);
-            Assert.Less(lying.size.y, 0.9f, "lies flat");
-            Assert.Greater(lying.size.z + lying.size.x, 1.5f, "the body lies along the ground");
-            Assert.Less(Mathf.Abs(lying.min.y - view.transform.position.y), 0.15f, "rests on the ground, not floating or sunk");
-            view.SetLyingDown(false);
-            Assert.AreEqual(standing.size.y, BoundsOf(view.Model).size.y, 0.05f, "stands up again");
+            Assert.AreEqual(Quaternion.identity, view.Model.transform.localRotation, "the model is not tilted: it falls");
+            yield return RealSeconds(3f);   // the fall takes about 2.6 s
+            AssertLying(motion, view.transform, "guard");
+
+            // healed: the guard behaviour stands bodies up that are not down
+            unit.SetHealth(unit.MaxHealth);
+            Assert.IsTrue(unit.TrySetState(CombatState.Idle));
+            yield return RealSeconds(1.5f);
+            Assert.IsFalse(view.IsLyingDown);
+            Assert.AreEqual(CharacterAction.Move, motion.Action, "gets up");
+            Assert.Greater(Height(motion, HumanBodyBones.Head, view.transform), 1.4f, "stands up again");
         }
 
         [UnityTest]
@@ -135,11 +178,11 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsTrue(body.Intersects(thief.GoldSack.GetComponent<Renderer>().bounds) || sack.z > -0.6f, "close to the body");
 
             thief.SetCarryingGold(false);
+            CharacterMotion motion = Animate(thief.Model);
             thief.SetLyingDown(true);
-            yield return null;
-            Bounds lying = BoundsOf(thief.Model);
-            Assert.Less(lying.size.y, 0.9f, "lies flat when caught");
-            Assert.Less(Mathf.Abs(lying.min.y - thief.transform.position.y), 0.15f, "rests on the ground");
+            Assert.IsTrue(thief.IsLyingDown);
+            yield return RealSeconds(3f);
+            AssertLying(motion, thief.transform, "caught thief");
         }
     }
 }

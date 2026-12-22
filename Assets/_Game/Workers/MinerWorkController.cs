@@ -150,6 +150,9 @@ namespace GoldMineFrontier.Workers
                             GiveUp(miner, "cannot reach its work spot (" + mover.Failure + ")", activities, jobs);
                         }
                         break;
+                    case MinerActivity.Mining:
+                        FaceVein(miner, veinId); // STEP 117: digs into the vein, not the way it walked in (only the look)
+                        break;
                 }
                 return;
             }
@@ -355,6 +358,22 @@ namespace GoldMineFrontier.Workers
         private static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
         private static bool IsNear(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).sqrMagnitude <= HomeRadius * HomeRadius;
+
+        /// <summary>Turns a miner at its work spot towards the middle of its vein (STEP 117: the digging faces the rock).</summary>
+        public void FaceVein(MinerView miner, GameId veinId)
+        {
+            OreVeinView vein = FindVeinView(veinId);
+            if (miner == null || vein == null)
+            {
+                return;
+            }
+            Vector3 towards = vein.transform.position - miner.transform.position;
+            towards.y = 0f;
+            if (towards.sqrMagnitude > 0.01f)
+            {
+                miner.transform.rotation = Quaternion.LookRotation(towards);
+            }
+        }
 
         private OreVeinView FindVeinView(GameId veinId)
         {

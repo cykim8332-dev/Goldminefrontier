@@ -70,7 +70,7 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(CombatFaction.Ally, _guard.Faction);
             Assert.AreEqual(100, _guard.MaxHealth);
             Assert.AreEqual(10, _guard.AttackDamage);
-            Assert.AreEqual(1.5f, _guard.AttackRange, 1e-4f, "close combat only");
+            Assert.AreEqual(12f, _guard.AttackRange, 1e-4f, "STEP 117: shoots a rifle from 12 m");
             Assert.AreEqual(1f, _guard.AttackIntervalSeconds, 1e-4f);
             Assert.AreEqual(2.5f, _guard.MoveSpeed, 1e-4f, "same as the miners");
             Assert.IsTrue(_guard.RecoversWhenDown);
@@ -81,7 +81,7 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(CombatFaction.Enemy, _thief.Faction);
             Assert.AreEqual(60, _thief.MaxHealth);
             Assert.AreEqual(6, _thief.AttackDamage);
-            Assert.AreEqual(1.5f, _thief.AttackRange, 1e-4f, "close combat only");
+            Assert.AreEqual(8f, _thief.AttackRange, 1e-4f, "STEP 117: shoots a pistol from 8 m, the guard reaches further");
             Assert.AreEqual(1.2f, _thief.AttackIntervalSeconds, 1e-4f);
             Assert.AreEqual(3f, _thief.MoveSpeed, 1e-4f, "faster, so it can run away");
             Assert.IsFalse(_thief.RecoversWhenDown, "a thief is caught");

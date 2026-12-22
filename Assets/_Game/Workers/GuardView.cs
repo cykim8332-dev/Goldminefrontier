@@ -24,6 +24,9 @@ namespace GoldMineFrontier.Workers
         private SelectableObject _selectable;
         private CharacterMover _mover;
         private LyingBody _lying;
+        private CharacterMotion _motion;
+        private bool _lyingDown;
+        private readonly CombatLook _look = new CombatLook(CharacterAction.ShootRifle);
         private CombatPositions _positions;
 
         public GameId GuardId => Selectable.Id;
@@ -32,7 +35,10 @@ namespace GoldMineFrontier.Workers
 
         public CharacterMover Mover => _mover != null ? _mover : (_mover = GetComponent<CharacterMover>());
 
-        public bool IsLyingDown => _lying != null && _lying.IsLying;
+        public bool IsLyingDown => _motion != null ? _lyingDown : _lying != null && _lying.IsLying;
+
+        /// <summary>The model's animation (STEP 117), or null for the plain shapes.</summary>
+        public CharacterMotion Motion => _motion;
 
         /// <summary>The guard model shown, or null while the plain shapes are (STEP 115).</summary>
         public GameObject Model => _model;
@@ -53,6 +59,7 @@ namespace GoldMineFrontier.Workers
             {
                 _model = Instantiate(model, transform);
                 _model.name = "Model";
+                _motion = _model.GetComponent<CharacterMotion>();
             }
             foreach (Renderer part in _plainParts)
             {
@@ -68,15 +75,43 @@ namespace GoldMineFrontier.Workers
             _positions?.Register(guard.Id, transform);
         }
 
+        // the look follows the combat data: lying, shooting its rifle, flinching when hurt (STEP 117)
+        private void LateUpdate()
+        {
+            if (_motion == null)
+            {
+                return;
+            }
+            CombatSystem combat = CombatSystem.Current;
+            CombatUnit unit = null;
+            if (combat != null && combat.Roster != null && GuardId.IsValid)
+            {
+                combat.Roster.TryGet(GuardId, out unit);
+            }
+            _look.Show(_motion, unit, _lyingDown);
+        }
+
         private void OnDestroy()
         {
             _positions?.Unregister(GuardId, transform);
             _positions = null;
         }
 
-        /// <summary>Lays the body on its back on the ground (true) or stands it up again (false).</summary>
+        /// <summary>
+        /// Lays the body on its back on the ground (true) or stands it up again (false). A model falls and gets up through its
+        /// animation (STEP 117); the plain shapes are tilted.
+        /// </summary>
         public void SetLyingDown(bool lying)
         {
+            if (_motion != null)
+            {
+                _lyingDown = lying;
+                if (lying || _motion.Action == CharacterAction.Down)
+                {
+                    _motion.SetAction(lying ? CharacterAction.Down : CharacterAction.Move); // called every frame: only a change
+                }
+                return;
+            }
             (_lying ?? (_lying = new LyingBody(transform, _model != null ? LyingBody.ModelLift : LyingBody.Lift))).Set(lying);
         }
     }

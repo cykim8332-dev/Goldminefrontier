@@ -164,6 +164,8 @@ Blender 5.2 LTS를 화면 없이 실행한다(`blender -b --factory-startup --py
 - 동작 파일: Mixamo의 Breathing Idle·Walking·Running(남녀 공용) → `Assets/_Game/Art/Animations/Characters/A_Idle·A_Walk·A_Run.fbx`. 받을 때 FBX for Unity · **Without Skin** · 30 fps · **In Place** 체크
 - Unity 메뉴 **Tools > Gold Mine Frontier > Set Up Character Animation**: 클립을 사람 뼈대의 제자리 반복 동작으로 설정 → 신입 광부 몸에서 발이 땅을 지나가는 속도를 잼(걷기 약 1.8, 달리기 약 5.0 m/s) → `AC_Character`(속도로 대기·걷기·달리기를 섞음) → 모든 캐릭터 프리팹에 Animator·CharacterMotion
 - 루트 모션은 쓰지 않음: 위치는 게임 계산이 정하고 동작은 겉모습만. 동작을 새로 받으면 같은 메뉴를 다시 누르면 속도가 다시 재어짐
+- STEP 117 작업·전투 동작(개발자 결정, Mixamo): Digging → `A_Mine`(채굴), Idle → `A_Rest`(서서 숨 고르기), Firing Rifle → `A_ShootRifle`(경비원 소총 사격), Shooting → `A_ShootPistol`(도둑 권총 사격) — 처음 받은 경비봉·주먹 동작은 총격으로 바꾸며 뺌, Big Hit To Head → `A_Hit`(맞기, 한 번), Falling Back Death → `A_Fall`(쓰러짐, 한 번, 뒤로 밀리는 거리는 버리고 그 자리에 누움). 같은 메뉴가 `AC_Character`에 상태를 만들고 Action 값(0 이동·1 채굴·2 휴식·3 소총 사격·4 권총 사격·5 쓰러짐)과 Hit 신호로 고름
+- 손 도구(Claude가 Blender로, `ArtSource/Props/hand_tools.py` → `Art/Models/Props/Pickaxe·Rifle·Pistol.fbx`): 곡괭이(삼각형 124)·소총(100)·권총(76), 건물 공용 재질 `M_BuildingTrim`(판자·나무·강철 줄)을 같이 씀. 총에는 따로 `MuzzleFlash` 조각(빛 칸)이 있어 공격이 들어갈 때 0.08초 보임. Unity가 FBX를 불러올 때 X를 뒤집으므로 권총의 총구는 Unity에서 -X. 같은 메뉴가 오른손 뼈 아래 `Tool`로 붙임(주먹 안, 손가락 뼈로 방향 계산). 곡괭이는 채굴 중에만 보이고 자루가 매 순간 왼손 쪽을 향함(삽질 동작이 두 손으로 잡기 때문), 소총은 늘 들고 총열이 왼손 쪽을 향함, 권총은 늘 들고 총구가 팔뚝 방향을 따름
 - 받은 원본 파일은 고치지 않고 그대로 보관한다.
 - 바이너리 에셋(png, fbx, wav 등)은 Git LFS로 관리된다(.gitattributes).
 - **상업적 이용 조건**(AI 생성물·구매 에셋·사운드)을 에셋별로 DEPENDENCIES.md에 기록한다.

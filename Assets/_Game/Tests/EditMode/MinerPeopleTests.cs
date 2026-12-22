@@ -123,7 +123,7 @@ namespace GoldMineFrontier.Tests.EditMode
             {
                 Assert.That(person.Number, Is.InRange(1, MinerPeople.MaxNumber));
                 Assert.IsNotNull(person.Model);
-                foreach (Renderer r in person.Model.GetComponentsInChildren<Renderer>(true))
+                foreach (Renderer r in person.Model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) // the body; a hand tool (STEP 117) is on the shared trim
                 {
                     Assert.AreEqual(ModelAudit.CharacterShader, r.sharedMaterial.shader.name, person.Model.name);
                 }
