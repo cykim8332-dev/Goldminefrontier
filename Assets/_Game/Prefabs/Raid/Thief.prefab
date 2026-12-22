@@ -197,6 +197,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GoldMineFrontier.Raid::GoldMineFrontier.Raid.ThiefView
   _goldSack: {fileID: 2153001999078113882}
+  _modelPrefab: {fileID: 969294215074730117, guid: bcb3db04ce7aa62438816363d6640a7b, type: 3}
+  _plainParts:
+  - {fileID: 2061030958603615441}
+  - {fileID: 2859887236401759904}
+  - {fileID: 4736471796330930786}
 --- !u!1 &2153001999078113882
 GameObject:
   m_ObjectHideFlags: 0

@@ -55160,7 +55160,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
+  m_fontSize: 40
   m_fontSizeBase: 40
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -85019,6 +85019,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GoldMineFrontier.Workers::GoldMineFrontier.Workers.GuardSpawner
   _prefab: {fileID: 5612704876382816968, guid: fa8d0d9ecbdad5f45bf4c5f1f9c74aba, type: 3}
+  _manModel: {fileID: 6165794983397379664, guid: a401840b3072a3844a2750f20268ff72, type: 3}
+  _womanModel: {fileID: 8930858669788614978, guid: 0a2f86146c1ef614295d6f4b396a8bff, type: 3}
   _post: {fileID: 311013828}
   _placesCenter: {fileID: 357759699}
   _spacing: 1.5

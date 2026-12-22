@@ -1,4 +1,4 @@
-# 캐릭터 설명문 — 광부 8명 · 경비원 · 도둑 (STEP 112 준비, STEP 114에서 바꿈)
+# 캐릭터 설명문 — 광부 8명 · 경비원 · 도둑 (STEP 112 준비, STEP 114·115에서 바꿈)
 
 - **유료(Pro) 기간에 만든 것만** 게임에 쓴다(DEPENDENCIES.md 6.1). 무료로 만든 모델은 쓰지 않는다.
 - **광부 8명은 서로 다른 사람**이고 어느 유형에나 쓰인다(STEP 114 개발자 결정). 유형은 안전모 색으로만 구별한다: 신입 파랑, 근력형 노랑, 지구력형 카키, 베테랑 빨강, 장비 전문가 보라(여성만). 남성 5명(신입 포함), 여성 3명.
@@ -71,17 +71,34 @@
 옷: 짙은 빨강 누빔 점퍼, 은색 반사 띠 한 줄, 짙은 회색 바지, 검은 작업화, 갈색 장갑.
 ```
 
-# 경비원 · 도둑 (게임 적용은 STEP 115)
-안전모를 쓰지 않는다. 광부와 같은 그림체가 되도록 ChatGPT에 신입 그림을 함께 첨부하고 "첨부한 그림과 같은 그림체와 비율로"라고 적는다.
+# 경비원 2명 · 도둑 1명 (STEP 115)
+개발자 결정(2026-12-22): 경비원은 남성 1명·여성 1명, 도둑은 1명 / 경비원 남색 제복과 챙 모자, 도둑 검은 후드와 빨간 두건 / 빈손(경비봉은 STEP 117).
+- 안전모를 쓰지 않는다. 경비원은 파란색(남색)을 써도 된다(색을 칠하는 부분이 없음).
+- 인물 문장은 참고용이다. 지켜야 할 것은 경비원 남색 제복·챙 모자, 도둑 어두운 옷·빨간 두건, 빈손, 뼈대뿐이다.
+- 만드는 순서는 광부와 같다(신입 그림 첨부 → 공통 문장 + 인물 문장 → Tripo → 뼈대 → GLB).
+- 받은 모습(2026-12-22): 경비원 둘은 연회색 셔츠·남색 바지·남색 모자(SECURITY 글자), 도둑은 온몸 검은 작업복과 검은 모자, 두건 없이 얼굴이 보임. 개발자 디자인으로 그대로 씀
 
-## 경비원 (Guard)
-곧은 자세 40대. 남색 제복, 챙 모자, 어깨 무전기. 저장할 파일 이름: `Guard.glb`
+## 공통 문장 (세 명 모두 맨 앞에)
 ```
-Full body realistic game character with slightly simplified shapes, fit adult man, security guard, 40 years old, upright posture, natural adult human proportions, small head, body height 7.5 heads tall, realistic adult face with natural skin, small eyes, clean shaven, serious alert expression. Navy blue uniform jacket with two chest pockets, small black radio on the left shoulder, black duty belt, dark navy trousers, polished black boots, navy blue peaked cap, black gloves. Standing in A-pose, arms away from the body, legs slightly apart, empty hands, facing forward. Clear silhouette, matte fabric, muted natural colors, no text, no logo, no tools, no base, no background.
+첨부한 그림의 인물과 완전히 같은 그림체, 같은 비율, 같은 구도로 새로운 인물 한 명을 그려줘. 옷과 모자는 첨부 그림과 다르게, 아래 설명대로.
+흰 배경에 같은 인물의 앞, 왼쪽, 뒤, 오른쪽 전신 모습을 나란히. 다리는 조금 벌리고, 팔은 몸에서 떨어지게 비스듬히 내린 자세, 손은 빈손.
+안전모와 헤드램프는 쓰지 않음. 글자, 로고, 들고 있는 도구나 무기, 가방, 망토는 넣지 마.
 ```
 
-## 도둑 (Thief)
-마른 체형. 온몸이 검고 얼굴을 빨강 두건으로 가림. 저장할 파일 이름: `Thief.glb`
+## 남성 경비원 — `GuardMan`
 ```
-Full body realistic game character with slightly simplified shapes, slim adult man, thief character for a mining game, 30 years old, natural adult human proportions, small head, body height 7.5 heads tall, small suspicious eyes. Black hooded jacket with the hood up, dark red bandana covering the nose and mouth, black trousers, soft black boots, black gloves, everything dark except the red bandana. Standing in A-pose, arms away from the body, legs slightly apart, empty hands, facing forward. Clear silhouette, matte fabric, muted natural colors, no text, no logo, no tools, no base, no background.
+인물: 40대 남성 경비원, 탄탄한 체형, 곧은 자세, 깔끔하게 면도한 얼굴, 진지하고 믿음직한 표정.
+옷: 남색 챙 모자, 주머니가 두 개 달린 남색 제복 재킷, 왼쪽 어깨에 작은 검은 무전기, 검은 허리띠, 짙은 남색 바지, 검은 부츠, 검은 장갑.
+```
+
+## 여성 경비원 — `GuardWoman`
+```
+인물: 30대 여성 경비원, 탄탄한 체형, 곧은 자세, 머리는 목 뒤로 짧게 묶음, 침착하고 단호한 표정.
+옷: 남색 챙 모자, 주머니가 두 개 달린 남색 제복 재킷, 왼쪽 어깨에 작은 검은 무전기, 검은 허리띠, 짙은 남색 바지, 검은 부츠, 검은 장갑.
+```
+
+## 도둑 — `Thief`
+```
+인물: 마른 체형의 도둑, 의심 많은 눈빛, 코와 입은 두건으로 가려서 눈만 보임.
+옷: 모자를 뒤집어쓴 검은 후드 재킷, 코와 입을 가린 선명한 빨간 두건, 검은 바지, 검은 장갑, 부드러운 검은 신발. 빨간 두건 말고는 모두 검은색이나 짙은 회색. 파란색과 노란색은 쓰지 마.
 ```

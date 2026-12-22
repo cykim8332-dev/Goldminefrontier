@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GoldMineFrontier.AI;
 using GoldMineFrontier.Core;
+using GoldMineFrontier.Data;
 using UnityEngine;
 
 namespace GoldMineFrontier.Workers
@@ -22,6 +23,12 @@ namespace GoldMineFrontier.Workers
         [Tooltip("The Guard prefab.")]
         [SerializeField] private GuardView _prefab;
 
+        [Tooltip("Model of a guard with a man's name (STEP 115).")]
+        [SerializeField] private GameObject _manModel;
+
+        [Tooltip("Model of a guard with a woman's name (STEP 115).")]
+        [SerializeField] private GameObject _womanModel;
+
         [Tooltip("The guard post building: center of the guard zone.")]
         [SerializeField] private Transform _post;
 
@@ -42,6 +49,18 @@ namespace GoldMineFrontier.Workers
         public int Count => _views.Count;
 
         public Transform Post => _post;
+
+        public GameObject ManModel => _manModel;
+
+        public GameObject WomanModel => _womanModel;
+
+        /// <summary>The model for a guard: the woman's when the name is a woman's, otherwise the man's (STEP 115; nothing is saved).</summary>
+        public GameObject ModelFor(string guardName)
+        {
+            WorkerNamesDefinition names = GuardSystem.Current != null ? GuardSystem.Current.Names : null;
+            bool woman = names != null && names.IsWomansName(guardName) == true;
+            return woman && _womanModel != null ? _womanModel : _manModel;
+        }
 
         /// <summary>Center of the guard zone (the guard post).</summary>
         public Vector3 ZoneCenter => _post != null ? _post.position : transform.position;
@@ -197,7 +216,7 @@ namespace GoldMineFrontier.Workers
             look.y = 0f;
             Quaternion facing = look.sqrMagnitude > 0.01f ? Quaternion.LookRotation(-look) : Quaternion.identity; // back to the post
             GuardView view = Instantiate(_prefab, position, facing, transform);
-            view.Bind(guard);
+            view.Bind(guard, ModelFor(guard.Name));
             _views.Add(guard.Id, view);
         }
 

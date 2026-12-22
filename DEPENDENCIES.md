@@ -51,6 +51,9 @@
 | 빨간 셔츠 남성 광부 모델·텍스처 Miner06(STEP 114) | Assets/_Game/Art/Models/Characters (원본 ArtSource/Characters/Miner06) | 게임 캐릭터 | **AI 생성** — 3D: Tripo, 2026-12-22에 받음(Pro 이용 기간), 노멀맵 없음, 이미지: ChatGPT(개발자 확인, 2026-12-22, 그림 파일은 받지 않음), 다듬기: 자체 도구. 조건은 신입 광부와 같음 |
 | 검은 단발 여성 광부 모델·텍스처 Miner07(STEP 114) | Assets/_Game/Art/Models/Characters (원본 ArtSource/Characters/Miner07) | 게임 캐릭터 | **AI 생성** — 3D: Tripo, 2026-12-22에 받음(Pro 이용 기간), 노멀맵 있음, 이미지: ChatGPT(개발자 확인, 2026-12-22, 그림 파일은 받지 않음), 다듬기: 자체 도구. 조건은 신입 광부와 같음 |
 | 회색 후드 여성 광부 모델·텍스처 Miner08(STEP 114) | Assets/_Game/Art/Models/Characters (원본 ArtSource/Characters/Miner08) | 게임 캐릭터 | **AI 생성** — 3D: Tripo, 2026-12-22에 받음(Pro 이용 기간), 노멀맵 있음, 이미지: ChatGPT(개발자 확인, 2026-12-22, 그림 파일은 받지 않음), 다듬기: 자체 도구. 조건은 신입 광부와 같음 |
+| 남성 경비원 모델·텍스처 GuardMan(STEP 115) | Assets/_Game/Art/Models/Characters (원본 ArtSource/Characters/GuardMan) | 게임 캐릭터 | **AI 생성** — 3D: Tripo, 2026-12-22에 받음(Pro 이용 기간), 노멀맵 있음, 이미지: ChatGPT(개발자 확인, 2026-12-22, 그림 파일은 받지 않음), 다듬기: 자체 도구. 조건은 신입 광부와 같음 |
+| 여성 경비원 모델·텍스처 GuardWoman(STEP 115) | Assets/_Game/Art/Models/Characters (원본 ArtSource/Characters/GuardWoman) | 게임 캐릭터 | **AI 생성** — 3D: Tripo, 2026-12-22에 받음(Pro 이용 기간), 노멀맵 있음, 이미지: ChatGPT(개발자 확인, 2026-12-22, 그림 파일은 받지 않음), 다듬기: 자체 도구. 조건은 신입 광부와 같음 |
+| 도둑 모델·텍스처 Thief(STEP 115) | Assets/_Game/Art/Models/Characters (원본 ArtSource/Characters/Thief) | 게임 캐릭터 | **AI 생성** — 3D: Tripo, 2026-12-22에 받음(Pro 이용 기간), 노멀맵 있음, 이미지: ChatGPT(개발자 확인, 2026-12-22, 그림 파일은 받지 않음), 다듬기: 자체 도구. 조건은 신입 광부와 같음 |
 | Claude Code for Unity (DropBearGames) | Assets/DropBearGames/ClaudeCodeForUnity | 에디터 보조 도구(자체 MCP 서버 포함) | 출시 전 이용 조건 확인 |
 
 ## 5. 개발 도구

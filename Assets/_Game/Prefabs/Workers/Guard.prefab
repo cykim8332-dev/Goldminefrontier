@@ -414,3 +414,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfa99cbbb692ce748b17a113c0a7934b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GoldMineFrontier.Workers::GoldMineFrontier.Workers.GuardView
+  _plainParts:
+  - {fileID: 6775493459701906460}
+  - {fileID: 1703353556861288689}
+  - {fileID: 8115979680099049257}

@@ -231,6 +231,36 @@ def repair(ob, original):
     bm.free()
 
 
+def point_outwards(ob):
+    """Reducing can turn a small closed part (a moustache) inside out; turns every closed part outwards again, the way
+    check_model.py looks at them (a part ends where an edge does not have exactly two faces)."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    seen, turned = set(), 0
+    for start in bm.faces:
+        if start in seen:
+            continue
+        piece, stack = [], [start]
+        seen.add(start)
+        while stack:
+            f = stack.pop()
+            piece.append(f)
+            for e in f.edges:
+                for g in e.link_faces if len(e.link_faces) == 2 else ():
+                    if g not in seen:
+                        seen.add(g)
+                        stack.append(g)
+        centre = piece[0].verts[0].co.copy()
+        if sum((f.verts[0].co - centre).dot((f.verts[i].co - centre).cross(f.verts[i + 1].co - centre))
+               for f in piece for i in range(1, len(f.verts) - 1)) < -1e-9:
+            bmesh.ops.reverse_faces(bm, faces=piece)
+            turned += 1
+    if turned:
+        print("CLEAN %s: turned %d inside-out parts outwards" % (ob.name, turned))
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
 def keep_seams(ob):
     """Marks the points on the borders of the texture parts; a face across such a border would show a piece of something else."""
     bm = bmesh.new()
@@ -325,6 +355,7 @@ reduce_to(far, FAR)
 repair(far, original)
 recolour(far, original, picture)
 for o in (body, far):
+    point_outwards(o)
     o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
     if arm:
         o.parent = arm

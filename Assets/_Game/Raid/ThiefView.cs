@@ -9,8 +9,9 @@ namespace GoldMineFrontier.Raid
     /// A thief in the mine (STEP 102): the Thief prefab — dark grey clothes and a red bandana (temporary look). Linked to its combat
     /// character by <see cref="Bind"/>: registers where it stands, walks at the thief card's speed (slower while running away hurt),
     /// lies on the ground when caught. Its combat character is taken out when the body goes. STEP 104: a yellow gold sack on its
-    /// back while it carries stolen gold.
-    /// (광산의 도둑 모습: 짙은 회색 옷·빨간 두건, 위치 등록, 다치면 느려짐, 잡히면 누움, 훔친 금 자루)
+    /// back while it carries stolen gold. STEP 115: shows the thief model (dressed all in black) and hides the plain shapes, which
+    /// stay only as the fallback look.
+    /// (광산의 도둑 모습: 검은 옷의 도둑 모델, 위치 등록, 다치면 느려짐, 잡히면 누움, 훔친 금 자루)
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterMover))]
@@ -18,6 +19,14 @@ namespace GoldMineFrontier.Raid
     {
         [Tooltip("Shown while the thief carries stolen gold (STEP 104).")]
         [SerializeField] private GameObject _goldSack;
+
+        [Tooltip("The thief model (STEP 115); the plain shapes are shown when it is missing.")]
+        [SerializeField] private GameObject _modelPrefab;
+
+        [Tooltip("The plain shapes (body, bandana) shown only when there is no thief model.")]
+        [SerializeField] private Renderer[] _plainParts = System.Array.Empty<Renderer>();
+
+        private GameObject _model;
 
         private CharacterMover _mover;
         private CombatPositions _positions;
@@ -36,6 +45,27 @@ namespace GoldMineFrontier.Raid
         public bool IsCarryingGold => _goldSack != null && _goldSack.activeSelf;
 
         public GameObject GoldSack => _goldSack;
+
+        /// <summary>The thief model shown, or null while the plain shapes are (STEP 115).</summary>
+        public GameObject Model => _model;
+
+        public System.Collections.Generic.IReadOnlyList<Renderer> PlainParts => _plainParts;
+
+        private void Awake()
+        {
+            if (_modelPrefab != null)
+            {
+                _model = Instantiate(_modelPrefab, transform);
+                _model.name = "Model";
+            }
+            foreach (Renderer part in _plainParts)
+            {
+                if (part != null)
+                {
+                    part.enabled = _model == null;
+                }
+            }
+        }
 
         public void SetCarryingGold(bool carrying)
         {
@@ -76,7 +106,7 @@ namespace GoldMineFrontier.Raid
 
         public void SetLyingDown(bool lying)
         {
-            (_lying ?? (_lying = new LyingBody(transform))).Set(lying);
+            (_lying ?? (_lying = new LyingBody(transform, _model != null ? LyingBody.ModelLift : LyingBody.Lift))).Set(lying);
         }
 
         private void OnDestroy()

@@ -13,14 +13,20 @@ namespace GoldMineFrontier.Combat
         /// <summary>How high the lying body is lifted so it rests on the ground, metres.</summary>
         public const float Lift = 0.3f;
 
+        /// <summary>How high a character model is raised when lying (STEP 115): its back is about 20 cm behind its middle.</summary>
+        public const float ModelLift = 0.2f;
+
+        private readonly float _lift;
+
         private readonly Transform _root;
         private readonly List<Transform> _parts = new List<Transform>();
         private readonly List<Vector3> _standPositions = new List<Vector3>();
         private readonly List<Quaternion> _standRotations = new List<Quaternion>();
 
-        public LyingBody(Transform root)
+        public LyingBody(Transform root, float lift = Lift)
         {
             _root = root;
+            _lift = lift;
         }
 
         public bool IsLying { get; private set; }
@@ -47,7 +53,7 @@ namespace GoldMineFrontier.Combat
                 {
                     continue;
                 }
-                _parts[i].localPosition = lying ? tilt * _standPositions[i] + Vector3.up * Lift : _standPositions[i];
+                _parts[i].localPosition = lying ? tilt * _standPositions[i] + Vector3.up * _lift : _standPositions[i];
                 _parts[i].localRotation = lying ? tilt * _standRotations[i] : _standRotations[i];
             }
             IsLying = lying;

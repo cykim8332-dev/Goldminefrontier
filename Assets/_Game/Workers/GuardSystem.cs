@@ -56,6 +56,9 @@ namespace GoldMineFrontier.Workers
         /// <summary>The running guard system (set after start, cleared at shutdown).</summary>
         public static GuardSystem Current { get; private set; }
 
+        /// <summary>The names guards get; also tells whether a guard's name is a woman's (STEP 115: which model the guard has).</summary>
+        public WorkerNamesDefinition Names => _names;
+
         public GuardRules Rules { get; private set; }
 
         /// <summary>Hiring and firing guards, the guard list (valid after start; the only place guards are hired or fired).</summary>
