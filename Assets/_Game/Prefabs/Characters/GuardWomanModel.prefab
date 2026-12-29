@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &7833199293759222607
+--- !u!1001 &332179540937258103
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -61,15 +61,15 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c3cf849d2b1ca9a49aa9b9d7db55c967, type: 3}
---- !u!1 &6950308289101352478 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c3cf849d2b1ca9a49aa9b9d7db55c967, type: 3}
-  m_PrefabInstance: {fileID: 7833199293759222607}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &7728076063496377508 stripped
+--- !u!4 &222535609423156124 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c3cf849d2b1ca9a49aa9b9d7db55c967, type: 3}
-  m_PrefabInstance: {fileID: 7833199293759222607}
+  m_PrefabInstance: {fileID: 332179540937258103}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &602719674324125990 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c3cf849d2b1ca9a49aa9b9d7db55c967, type: 3}
+  m_PrefabInstance: {fileID: 332179540937258103}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8588823490738187283
 PrefabInstance:
@@ -211,7 +211,7 @@ PrefabInstance:
       addedObject: {fileID: 8834398148582255793}
     - targetCorrespondingSourceObject: {fileID: -7777112093122077113, guid: 899ecea0245fc88489117e585cc9269d, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7728076063496377508}
+      addedObject: {fileID: 222535609423156124}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 899ecea0245fc88489117e585cc9269d, type: 3}
       insertIndex: -1
@@ -246,7 +246,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.AI::GoldMineFrontier.AI.CharacterMotion
   _runSpeed: 5.016735
   _smoothing: 0.12
-  _tool: {fileID: 6950308289101352478}
+  _tool: {fileID: 602719674324125990}
   _toolAlways: 1
   _otherHand: {fileID: 6977081391809031341}
   _forearm: {fileID: 0}

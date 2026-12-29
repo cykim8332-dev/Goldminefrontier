@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &5732140479303751347
+--- !u!1001 &5987964059786991360
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -61,15 +61,15 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c3cf849d2b1ca9a49aa9b9d7db55c967, type: 3}
---- !u!1 &4849759649114926050 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c3cf849d2b1ca9a49aa9b9d7db55c967, type: 3}
-  m_PrefabInstance: {fileID: 5732140479303751347}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &5189868709844676952 stripped
+--- !u!4 &6094281702016135403 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c3cf849d2b1ca9a49aa9b9d7db55c967, type: 3}
-  m_PrefabInstance: {fileID: 5732140479303751347}
+  m_PrefabInstance: {fileID: 5987964059786991360}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &6906529821806160465 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c3cf849d2b1ca9a49aa9b9d7db55c967, type: 3}
+  m_PrefabInstance: {fileID: 5987964059786991360}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6435683516423631617
 PrefabInstance:
@@ -211,7 +211,7 @@ PrefabInstance:
       addedObject: {fileID: 9130695526568954784}
     - targetCorrespondingSourceObject: {fileID: 1646447350689904927, guid: 7886cf22da0fa2542bbcd297411f83a8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 5189868709844676952}
+      addedObject: {fileID: 6094281702016135403}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7886cf22da0fa2542bbcd297411f83a8, type: 3}
       insertIndex: -1
@@ -246,7 +246,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.AI::GoldMineFrontier.AI.CharacterMotion
   _runSpeed: 5.016735
   _smoothing: 0.12
-  _tool: {fileID: 4849759649114926050}
+  _tool: {fileID: 6906529821806160465}
   _toolAlways: 1
   _otherHand: {fileID: 370638278854097077}
   _forearm: {fileID: 0}

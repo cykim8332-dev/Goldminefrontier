@@ -19,6 +19,8 @@ namespace GoldMineFrontier.Vehicles
     {
         private CharacterMover _mover;
         private SelectableObject _selectable;
+        private EquipmentMotion _motion;
+        private bool _lookedForMotion;
 
         /// <summary>The machine this object shows, or None before <see cref="Bind"/>.</summary>
         public GameId EquipmentId { get; private set; }
@@ -27,6 +29,20 @@ namespace GoldMineFrontier.Vehicles
         public EquipmentState State { get; private set; }
 
         public CharacterMover Mover => _mover != null ? _mover : (_mover = GetComponent<CharacterMover>());
+
+        /// <summary>STEP 118: the model's moving parts (wheels, bed, arm), or null for a model without them.</summary>
+        public EquipmentMotion Motion
+        {
+            get
+            {
+                if (!_lookedForMotion)
+                {
+                    _motion = GetComponentInChildren<EquipmentMotion>(true);
+                    _lookedForMotion = true;
+                }
+                return _motion;
+            }
+        }
 
         /// <summary>STEP 073: the tap target (kind Equipment, the machine id) — developer decision: trucks and excavators can be selected.</summary>
         public SelectableObject Selectable => _selectable != null ? _selectable : (_selectable = GetComponent<SelectableObject>());

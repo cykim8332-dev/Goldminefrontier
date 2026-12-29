@@ -137,7 +137,7 @@ PrefabInstance:
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 3935667424484996622, guid: 825e2c0f3e8925d4c876569bffa883b9, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 6381351890510466470}
+      addedObject: {fileID: 6552023031008405852}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 825e2c0f3e8925d4c876569bffa883b9, type: 3}
       insertIndex: -1
@@ -167,7 +167,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.AI::GoldMineFrontier.AI.CharacterMotion
   _runSpeed: 5.016735
   _smoothing: 0.12
-  _tool: {fileID: 6036174871704409884}
+  _tool: {fileID: 5883573130976261094}
   _toolAlways: 0
   _otherHand: {fileID: 4788712352408913985}
   _forearm: {fileID: 0}
@@ -176,7 +176,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8966501785810374683, guid: 825e2c0f3e8925d4c876569bffa883b9, type: 3}
   m_PrefabInstance: {fileID: 4475317290643609690}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &6847059959236635213
+--- !u!1001 &6730576071807356599
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -237,13 +237,13 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 676fcc3042420ca489aab3d7cd29a218, type: 3}
---- !u!1 &6036174871704409884 stripped
+--- !u!1 &5883573130976261094 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 676fcc3042420ca489aab3d7cd29a218, type: 3}
-  m_PrefabInstance: {fileID: 6847059959236635213}
+  m_PrefabInstance: {fileID: 6730576071807356599}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &6381351890510466470 stripped
+--- !u!4 &6552023031008405852 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 676fcc3042420ca489aab3d7cd29a218, type: 3}
-  m_PrefabInstance: {fileID: 6847059959236635213}
+  m_PrefabInstance: {fileID: 6730576071807356599}
   m_PrefabAsset: {fileID: 0}

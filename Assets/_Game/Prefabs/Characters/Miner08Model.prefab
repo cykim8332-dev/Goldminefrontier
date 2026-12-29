@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &7286378015508466840
+--- !u!1001 &4199536154039161202
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -61,15 +61,15 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 676fcc3042420ca489aab3d7cd29a218, type: 3}
---- !u!4 &7103534845290376051 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 676fcc3042420ca489aab3d7cd29a218, type: 3}
-  m_PrefabInstance: {fileID: 7286378015508466840}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &7628820565764354505 stripped
+--- !u!1 &3929063227361012771 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 676fcc3042420ca489aab3d7cd29a218, type: 3}
-  m_PrefabInstance: {fileID: 7286378015508466840}
+  m_PrefabInstance: {fileID: 4199536154039161202}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4453222876649584281 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 676fcc3042420ca489aab3d7cd29a218, type: 3}
+  m_PrefabInstance: {fileID: 4199536154039161202}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7974164138817743709
 PrefabInstance:
@@ -208,7 +208,7 @@ PrefabInstance:
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 2590571623417053618, guid: fe13008838e823f46b54177053a4ecf1, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7103534845290376051}
+      addedObject: {fileID: 4453222876649584281}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: fe13008838e823f46b54177053a4ecf1, type: 3}
       insertIndex: -1
@@ -243,7 +243,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.AI::GoldMineFrontier.AI.CharacterMotion
   _runSpeed: 5.016735
   _smoothing: 0.12
-  _tool: {fileID: 7628820565764354505}
+  _tool: {fileID: 3929063227361012771}
   _toolAlways: 0
   _otherHand: {fileID: 6935032501272132098}
   _forearm: {fileID: 0}

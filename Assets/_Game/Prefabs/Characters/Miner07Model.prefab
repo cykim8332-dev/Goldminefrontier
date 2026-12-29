@@ -145,7 +145,7 @@ PrefabInstance:
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: -1859560537713777908, guid: 958390216392dcc40b14a57906bcb979, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2266148527831891474}
+      addedObject: {fileID: 5822259302005163203}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 958390216392dcc40b14a57906bcb979, type: 3}
       insertIndex: -1
@@ -170,7 +170,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.AI::GoldMineFrontier.AI.CharacterMotion
   _runSpeed: 5.016735
   _smoothing: 0.12
-  _tool: {fileID: 1457242927465096360}
+  _tool: {fileID: 6595241623834795641}
   _toolAlways: 0
   _otherHand: {fileID: 5334357460323825263}
   _forearm: {fileID: 0}
@@ -184,7 +184,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -1859560537713777908, guid: 958390216392dcc40b14a57906bcb979, type: 3}
   m_PrefabInstance: {fileID: 655026900389346026}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1799262170040293881
+--- !u!1001 &6288828835891127080
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -245,13 +245,13 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 676fcc3042420ca489aab3d7cd29a218, type: 3}
---- !u!1 &1457242927465096360 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 676fcc3042420ca489aab3d7cd29a218, type: 3}
-  m_PrefabInstance: {fileID: 1799262170040293881}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &2266148527831891474 stripped
+--- !u!4 &5822259302005163203 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 676fcc3042420ca489aab3d7cd29a218, type: 3}
-  m_PrefabInstance: {fileID: 1799262170040293881}
+  m_PrefabInstance: {fileID: 6288828835891127080}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &6595241623834795641 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 676fcc3042420ca489aab3d7cd29a218, type: 3}
+  m_PrefabInstance: {fileID: 6288828835891127080}
   m_PrefabAsset: {fileID: 0}

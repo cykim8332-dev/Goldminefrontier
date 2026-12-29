@@ -181,6 +181,15 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.Greater(MiningSystem.Current.Production.EquipmentRate(VeinB), 0);
             Assert.Less(Flat(minerView.transform.position, view.transform.position), 0.5f, "the operator rode along");
 
+            // STEP 118: the excavator model digs while it works
+            EquipmentMotion motion = view.Motion;
+            Assert.IsNotNull(motion, "the excavator model moves its parts");
+            Assert.IsTrue(motion.IsExcavator);
+            Quaternion boomBefore = motion.Boom.localRotation;
+            yield return new WaitForSeconds(1f);
+            Assert.IsTrue(motion.Digging, "digs while working");
+            Assert.AreNotEqual(boomBefore, motion.Boom.localRotation, "the boom moved");
+
             yield return WaitFor(() => MiningSystem.Current.Production.MinedKilograms > oreBefore + 50, 20f);
             Assert.Greater(MiningSystem.Current.Production.MinedKilograms, oreBefore + 50, "done criterion: the excavator produces ore");
             Assert.AreEqual(VeinB.ProducedKilograms, MiningSystem.Current.Production.MinedKilograms - oreBefore, "all of it from vein B");
@@ -198,6 +207,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.Less(Flat(view.transform.position, new Vector3(Machine(ex).X, 0f, Machine(ex).Z)), 0.5f, "at its parking spot");
             Assert.AreEqual(9f, Machine(ex).Z, 0.01f, "a parking spot (row z = 9)");
             Assert.AreEqual(dug, VeinB.ProducedKilograms, "no digging after the recall");
+            Assert.IsFalse(motion.Digging, "the arm rests when parked");
             yield return WaitFor(() => !workers.Operators.OperatorOf(ex).IsValid, 5f);
             Assert.IsFalse(workers.Operators.OperatorOf(ex).IsValid, "back home, the operator gets out");
             yield return null;

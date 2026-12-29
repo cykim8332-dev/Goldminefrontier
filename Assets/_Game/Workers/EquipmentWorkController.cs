@@ -102,6 +102,11 @@ namespace GoldMineFrontier.Workers
                 {
                     StepMachine(view, vehicles, workers.EquipmentJobs);
                 }
+                if (view != null && view.Motion != null)
+                {
+                    // STEP 118: the truck model tips its bed while the haul says it is unloading (the model only shows it)
+                    view.Motion.Tipping = workers.TruckHauling != null && workers.TruckHauling.StateOf(view.EquipmentId) == HaulState.Unloading;
+                }
             }
             StepTraffic(vehicles.Fleet, workers); // STEP 081: gaps between trucks and long jams
         }

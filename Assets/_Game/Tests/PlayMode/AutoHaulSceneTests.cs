@@ -155,6 +155,15 @@ namespace GoldMineFrontier.Tests.PlayMode
             long totalGold = stock.TotalOreGold(ResourceType.RawOre);
             bool sawToLoading = false, sawUnloading = false, sawInProgress = false, sawWaitingText = false;
             int bothOnTrips = 0;
+            // STEP 118: the model shows the trip — wheels roll, the ore heap rides in the bed, the bed tips while unloading
+            EquipmentMotion motion = viewA.Motion;
+            Assert.IsNotNull(motion, "the truck model moves its parts");
+            Assert.IsTrue(motion.IsTruck);
+            Assert.AreEqual(4, motion.Wheels.Length, "four wheels");
+            Assert.IsFalse(motion.Load.gameObject.activeSelf, "an empty bed at first");
+            Quaternion wheelBefore = motion.Wheels[0].localRotation;
+            bool sawLoadShown = false, sawTipWhileDriving = false;
+            float mostTip = 0f;
             float end = Time.realtimeSinceStartup + 150f;
             while (Time.realtimeSinceStartup < end)
             {
@@ -171,6 +180,13 @@ namespace GoldMineFrontier.Tests.PlayMode
                 {
                     bothOnTrips++;
                 }
+                HaulState stateA = hauling.StateOf(trucks[0]);
+                sawLoadShown |= motion.Load.gameObject.activeSelf && _fleet.LoadKilograms(trucks[0]) > 0;
+                if (stateA == HaulState.Unloading)
+                {
+                    mostTip = Mathf.Max(mostTip, motion.BedAngle);
+                }
+                sawTipWhileDriving |= stateA == HaulState.ToUnloading && motion.BedAngle > 1f;
                 if (HopperKg() >= 20_000 && LogisticsSystem.Current.Requests.Count == 0
                     && hauling.StateOf(trucks[0]) == HaulState.WaitingForWork && hauling.StateOf(trucks[1]) == HaulState.WaitingForWork)
                 {
@@ -185,9 +201,15 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(20_000, HopperKg(), "two loads fill the 20 t hopper (done criterion: they repeated the job by themselves)");
             Assert.AreEqual(0, LogisticsSystem.Current.Requests.Count, "every request delivered, no new one while the hopper is full");
             Assert.IsTrue(sawToLoading && sawUnloading, "the window followed the trip");
+            Assert.IsTrue(sawLoadShown, "the ore heap shows while the truck carries ore");
+            Assert.Greater(mostTip, 10f, "the bed tipped up while unloading");
+            Assert.IsFalse(sawTipWhileDriving, "the bed stays down on the way");
+            Assert.AreNotEqual(wheelBefore, motion.Wheels[0].localRotation, "the wheels rolled");
             Assert.IsTrue(sawInProgress, "requests were taken by trucks");
             Assert.Greater(bothOnTrips, 0, "both trucks hauled at the same time");
             Assert.IsTrue(sawWaitingText, "nothing to do: \"Waiting for work\"");
+            Assert.IsFalse(motion.Load.gameObject.activeSelf, "no heap in the empty bed");
+            Assert.Less(motion.BedAngle, 1f, "the bed is down again");
             foreach (GameId t in trucks)
             {
                 Assert.AreEqual(0, _fleet.LoadKilograms(t), "empty again");

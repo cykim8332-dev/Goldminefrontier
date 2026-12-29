@@ -106,7 +106,9 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(850, Plant.RecoveryPermille, "developer decision: 85 %");
             Assert.IsTrue(VaultId.IsValid, "the gold vault exists");
             Assert.IsNotNull(_view, "the gold plant prefab carries the view");
-            Assert.IsNotNull(_view.Drum);
+            Assert.IsNotNull(_view.Furnace, "STEP 118: the furnace that tilts");
+            Assert.IsNotNull(_view.Molten, "and the molten metal");
+            Assert.IsFalse(_view.Molten.activeSelf, "dark while nothing is processed");
             Assert.IsNotNull(_panel, "gold plant window in the HUD");
             Assert.IsNotNull(_panel.Plant);
             Assert.AreSame(_panel.Plant.gameObject, _view.gameObject, "the window opens for the gold plant");
@@ -116,9 +118,10 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsNotNull(prefab, "gold plant prefab asset");
             GoldPlantView prefabView = prefab.GetComponent<GoldPlantView>();
             Assert.IsNotNull(prefabView, "the prefab carries the view");
-            Assert.IsNotNull(prefabView.Drum, "and its drum");
+            Assert.IsNotNull(prefabView.Furnace, "and its furnace");
+            Assert.IsNotNull(prefabView.Molten, "and its molten metal");
             Assert.IsNotNull(prefab.GetComponent<SelectableObject>(), "the prefab can be selected");
-            Assert.AreEqual(0, prefabView.Drum.GetComponentsInChildren<Collider>(true).Length, "the drum does not block taps");
+            Assert.AreEqual(0, prefabView.Furnace.GetComponentsInChildren<Collider>(true).Length, "the furnace does not block taps");
 #endif
         }
 
@@ -133,15 +136,17 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual("Recovery", _panel.RecoveryText.transform.parent.Find("Label").GetComponent<TMPro.TMP_Text>().text);
             Assert.AreEqual("85%", _panel.RecoveryText.text);
             Assert.AreEqual("Plant: On", _panel.SwitchText.text);
-            Quaternion before = _view.Drum.localRotation;
-            bool sawProcessing = false, sawTurning = false;
+            bool sawProcessing = false, sawWorking = false, sawMolten = false;
+            float mostTilt = 0f;
             float end = Time.realtimeSinceStartup + 40f;
             while (Plant.OreProcessed < 3_000 && Time.realtimeSinceStartup < end)
             {
                 long oreGold = Stock.GetOreGold(CrusherStorageId, ResourceType.RawOre) + Stock.GetOreGold(CrusherStorageId, ResourceType.CrushedOre);
                 Assert.AreEqual((30_000 - oreGold) * 850, (Vault - vaultBefore) * 1000 + Plant.Carry, "85 % of the processed gold, no more");
                 sawProcessing |= _panel.StatusText.text == "Processing 1.00 t/min";
-                sawTurning |= _view.IsTurning;
+                sawWorking |= _view.IsWorking;
+                sawMolten |= _view.Molten.activeSelf;
+                mostTilt = Mathf.Max(mostTilt, _view.PourAngle);
                 yield return null;
             }
             Assert.AreEqual(3_000, Plant.OreProcessed, "3 t processed by itself");
@@ -149,15 +154,17 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(0, Crushed);
             Assert.AreEqual(25_500, Vault - vaultBefore, "3 t x 10 g/t x 85 % = 25.50 g");
             Assert.IsTrue(sawProcessing, "status line while processing");
-            Assert.IsTrue(sawTurning, "the drum turns while processing");
-            Assert.AreNotEqual(before, _view.Drum.localRotation, "it really turned");
+            Assert.IsTrue(sawWorking, "the plant shows it works while processing");
+            Assert.IsTrue(sawMolten, "the molten metal glows while processing");
+            Assert.Greater(mostTilt, 1f, "the furnace really tilted to pour");
             long minute = GameTimeSystem.Current.Clock.TotalMinutes;
             yield return WaitFor(() => GameTimeSystem.Current.Clock.TotalMinutes >= minute + 1, 10f);
             yield return null;
             Assert.AreEqual("Waiting: no crushed ore", _panel.StatusText.text, "a minute with nothing to do");
             Assert.AreEqual("0.00 t", _panel.FeedText.text);
             Assert.AreEqual("25.50 g", _panel.MadeText.text);
-            Assert.IsFalse(_view.IsTurning);
+            Assert.IsFalse(_view.IsWorking);
+            Assert.IsFalse(_view.Molten.activeSelf, "dark again with nothing to do");
         }
 
         [UnityTest]
@@ -179,7 +186,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.GreaterOrEqual(GameTimeSystem.Current.Clock.TotalMinutes, minute + 3);
             Assert.AreEqual(crushed, Crushed, "nothing processed while off");
             Assert.AreEqual(vault, Vault);
-            Assert.IsFalse(_view.IsTurning);
+            Assert.IsFalse(_view.IsWorking);
             _panel.SwitchButton.onClick.Invoke();
             Assert.IsTrue(Plant.IsOn);
             yield return WaitFor(() => Vault > vault, 10f);

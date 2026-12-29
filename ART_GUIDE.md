@@ -119,6 +119,7 @@
 |---|---|---|---|---|
 | 광부·경비원·도둑 | 5천~8천 | 약 2천 | 1024 한 세트 | 1 |
 | 굴착기·덤프트럭 | 1만~1만 5천 | 약 4천 | 1024 한 세트 | 1~2 |
+| 쇄석기·금 가공 시설(STEP 118) | 1만 5천 이하(쇄석기만 1만 7천 이하 — 얇은 판이 많은 CAD 모델이라 더 줄이면 판이 깨짐, 실제는 16,699) | 약 4천 | 건물 공용 텍스처 | 1 |
 | 건물 | 5천~1만 | 약 2천 | 1024 한 세트 | 1~2 |
 | 광맥 | 1천5백~3천 | 약 5백 | 1024 한 세트 | 1 |
 | 나무(한 그루) | 3백~8백 | 약 1백 | 512, 나무끼리 함께 사용 | 1 |
@@ -149,6 +150,14 @@ Blender 5.2 LTS를 화면 없이 실행한다(`blender -b --factory-startup --py
 - **공용 텍스처(`T_BuildingTrim`):** 건물은 모두 1024 한 세트와 머티리얼 하나(`M_BuildingTrim`)를 함께 쓴다. 가로줄마다 재질(통나무·판자·지붕·리벳 강철·강철·금·돌)이 있고 좌우로 이어진다. 메모리와 그리기 횟수를 줄인다
 - **이름 규칙:** 가까운 모양 `<이름>_LOD0`, 먼 모양 `<이름>_LOD1`(Unity가 거리별 교체를 자동으로 만듦), 움직이는 부분은 `<부분>Pivot` 아래에 둠
 
+### 5.1.1 구매한 장비 모델 (STEP 118, 개발자 결정)
+- 덤프트럭·굴착기(TurboSquid)·쇄석기·금 가공 시설(CGTrader)은 개발자가 산 모델을 Claude가 Blender로 다듬는다. **원본은 `D:\user\GoldmineTrial`에만 두고, AI 서비스에 올리지 않는다**(DEPENDENCIES.md 4절)
+- 제작 코드: `ArtSource/Vehicles/equipment_models.py`(트럭·굴착기), `ArtSource/Processing/processing_models.py`(금 가공 시설·쇄석기). 쇄석기는 IGES라 먼저 FreeCAD로 OBJ로 바꿈(`ArtSource/Processing/iges_to_obj.py`)
+- 모두 공용 재질 `M_BuildingTrim` 하나로 다시 칠함(원래 재질 이름으로 노랑·강철·어두운 칸·빛 칸을 고름). 노란 색은 그대로, 운전원은 보이지 않음
+- 움직이는 부분(빈 물체가 경첩·축 자리에 있음): 트럭 `Body`·`Bed`(뒤쪽 경첩으로 앞이 들림, 안에 광석 더미 `Load`)·`WheelFL/FR/RL/RR`(X축으로 구름) / 굴착기 `Tracks`·`Upper`(Y축 회전) > `Boom` > `Stick` > `Bucket`(X축으로 굽힘) / 쇄석기 `Body`·`Flywheels`(X축) / 금 가공 시설 `Deck`·`Furnace`(Z축으로 기울어 -X 쪽 주둥이로 쏟음) > `Molten`(쇳물, 작동 중에만 보임)
+- 크기: 트럭 3.20 × 5.26 m(4 m 길 안), 굴착기 높이 3.6 m, 쇄석기 6 × 6 × 5 m, 금 가공 시설 8 × 6 m
+- Unity: 메뉴 **Set Up Model Import** → **Tools > Gold Mine Frontier > Set Up Equipment Models**(프리팹의 임시 모양을 모델로 바꾸고 움직임을 연결, 충돌 상자·길찾기는 그대로, 다시 눌러도 바뀌는 것 없음) → **Check All Models**
+
 ### 5.2 캐릭터 제작 순서 (AI 생성, STEP 112 시험 중)
 캐릭터 7명의 설명문은 `ArtSource/Characters/character_prompts.md`(느낌: 조금 더 사실적으로, 개발자 결정 2026-12-16). 영어 설명문 → Tripo에서 생성(A자세·빈손) → GLB/FBX 저장 → `check_model.py <파일> character`로 검사 → Blender에서 크기·방향·삼각형 수 정리 → 다시 검사. 시험용 파일은 프로젝트 폴더 밖에 둔다.
 
@@ -164,7 +173,7 @@ Blender 5.2 LTS를 화면 없이 실행한다(`blender -b --factory-startup --py
 - 동작 파일: Mixamo의 Breathing Idle·Walking·Running(남녀 공용) → `Assets/_Game/Art/Animations/Characters/A_Idle·A_Walk·A_Run.fbx`. 받을 때 FBX for Unity · **Without Skin** · 30 fps · **In Place** 체크
 - Unity 메뉴 **Tools > Gold Mine Frontier > Set Up Character Animation**: 클립을 사람 뼈대의 제자리 반복 동작으로 설정 → 신입 광부 몸에서 발이 땅을 지나가는 속도를 잼(걷기 약 1.8, 달리기 약 5.0 m/s) → `AC_Character`(속도로 대기·걷기·달리기를 섞음) → 모든 캐릭터 프리팹에 Animator·CharacterMotion
 - 루트 모션은 쓰지 않음: 위치는 게임 계산이 정하고 동작은 겉모습만. 동작을 새로 받으면 같은 메뉴를 다시 누르면 속도가 다시 재어짐
-- STEP 117 작업·전투 동작(개발자 결정, Mixamo): Digging → `A_Mine`(채굴), Idle → `A_Rest`(서서 숨 고르기), Firing Rifle → `A_ShootRifle`(경비원 소총 사격), Shooting → `A_ShootPistol`(도둑 권총 사격) — 처음 받은 경비봉·주먹 동작은 총격으로 바꾸며 뺌, Big Hit To Head → `A_Hit`(맞기, 한 번), Falling Back Death → `A_Fall`(쓰러짐, 한 번, 뒤로 밀리는 거리는 버리고 그 자리에 누움). 같은 메뉴가 `AC_Character`에 상태를 만들고 Action 값(0 이동·1 채굴·2 휴식·3 소총 사격·4 권총 사격·5 쓰러짐)과 Hit 신호로 고름
+- STEP 117 작업·전투 동작(개발자 결정, Mixamo): Digging → `A_Mine`(채굴, **STEP 118에서 개발자 요청으로 Great Sword Slash로 바꿈** — 곡괭이질이 어색해서. 두 손으로 머리 뒤로 들었다가 앞으로 내려찍는 1.27초 반복, 곡괭이 머리는 왼손 너머 그대로), Idle → `A_Rest`(서서 숨 고르기), Firing Rifle → `A_ShootRifle`(경비원 소총 사격), Shooting → `A_ShootPistol`(도둑 권총 사격) — 처음 받은 경비봉·주먹 동작은 총격으로 바꾸며 뺌, Big Hit To Head → `A_Hit`(맞기, 한 번), Falling Back Death → `A_Fall`(쓰러짐, 한 번, 뒤로 밀리는 거리는 버리고 그 자리에 누움). 같은 메뉴가 `AC_Character`에 상태를 만들고 Action 값(0 이동·1 채굴·2 휴식·3 소총 사격·4 권총 사격·5 쓰러짐)과 Hit 신호로 고름
 - 손 도구(Claude가 Blender로, `ArtSource/Props/hand_tools.py` → `Art/Models/Props/Pickaxe·Rifle·Pistol.fbx`): 곡괭이(삼각형 124)·소총(100)·권총(76), 건물 공용 재질 `M_BuildingTrim`(판자·나무·강철 줄)을 같이 씀. 총에는 따로 `MuzzleFlash` 조각(빛 칸)이 있어 공격이 들어갈 때 0.08초 보임. Unity가 FBX를 불러올 때 X를 뒤집으므로 권총의 총구는 Unity에서 -X. 같은 메뉴가 오른손 뼈 아래 `Tool`로 붙임(주먹 안, 손가락 뼈로 방향 계산). 곡괭이는 채굴 중에만 보이고 자루가 매 순간 왼손 쪽을 향함(삽질 동작이 두 손으로 잡기 때문), 소총은 늘 들고 총열이 왼손 쪽을 향함, 권총은 늘 들고 총구가 팔뚝 방향을 따름
 - 받은 원본 파일은 고치지 않고 그대로 보관한다.
 - 바이너리 에셋(png, fbx, wav 등)은 Git LFS로 관리된다(.gitattributes).
@@ -182,7 +191,7 @@ Blender 5.2 LTS를 화면 없이 실행한다(`blender -b --factory-startup --py
 | 4 | 경비원·도둑 | A자세, 빈손 | 115 |
 | 5 | 굴착기 | 몸체(회전)·무한궤도·큰 팔·작은 팔·버킷 | 118 |
 | 6 | 덤프트럭 | 차체·적재함·바퀴 | 118 |
-| 7 | 쇄석기 / 금 가공 시설 | 롤러 / 드럼 | 118·119 |
+| 7 | 쇄석기 / 금 가공 시설 | 플라이휠 / 기울어지는 노·쇳물 (STEP 118 구매 모델로 바꿈) | 118 |
 | 8 | 광석 저장소·경비 초소·연료 탱크 | — | 119 |
 | 9 | 광맥(일반·금 많은 광석은 재질만 다름) | — | 119 |
 

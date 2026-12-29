@@ -105,9 +105,10 @@ namespace GoldMineFrontier.Tests.EditMode
                 if (first) { bounds = r.bounds; first = false; }
                 else bounds.Encapsulate(r.bounds);
             }
-            Assert.AreEqual(size.x, bounds.size.x, 0.05f, path + " width");
-            Assert.AreEqual(size.z, bounds.size.z, 0.05f, path + " length");
-            Assert.AreEqual(size.y, bounds.max.y, 0.05f, path + " height");
+            // STEP 118: the drawn model is the bought one (its size: MachineModelTests); it stays inside a 4 m lane and under 4 m high
+            Assert.LessOrEqual(bounds.size.x, 3.3f, path + " width fits a 4 m lane");
+            Assert.LessOrEqual(bounds.max.y, 4f, path + " height");
+            Assert.AreEqual(0f, bounds.min.y, 0.05f, path + " stands on the ground");
         }
     }
 }
