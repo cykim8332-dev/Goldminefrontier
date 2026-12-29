@@ -13,7 +13,7 @@
 | `.claude/skills/` | 프로젝트 스킬(unity-mcp-recovery) | 추적 |
 | `.mcp.json` | Unity MCP 서버 설정(mcpforunityserver 10.3.0) | 추적 |
 | `*.md` (루트) | 프로젝트 문서 10개 + MASTER_PLAN_150.md | 추적 |
-| `ArtSource/` | 3D 모델 원본(STEP 112): `Tools/`(kit 조각 도구 · trim_sheet 공용 텍스처 · check_model 검사 · clean_character AI 캐릭터 다듬기 · test_check_model 검사 도구 시험 · preview 그림) · `Buildings/`(건물별 제작 코드와 .blend) · `Vehicles/`(구매한 트럭·굴착기 다듬기 코드, STEP 118) · `Processing/`(구매한 쇄석기·금 가공 시설 다듬기 코드와 FreeCAD 변환 코드, STEP 118 — 원본 모델은 넣지 않음) · `Characters/`(AI 생성 설명문) · `Reference/`(색상표). 앱에는 들어가지 않음 | 추적(.blend·png는 LFS) |
+| `ArtSource/` | 3D 모델 원본(STEP 112): `Tools/`(kit 조각 도구 · trim_sheet 공용 텍스처 · check_model 검사 · clean_character AI 캐릭터 다듬기 · test_check_model 검사 도구 시험 · preview 그림) · `Buildings/`(건물별 제작 코드와 .blend, STEP 119-A: site_buildings.py — 광석 저장소·경비 초소·연료 탱크·광맥) · `Vehicles/`(구매한 트럭·굴착기 다듬기 코드, STEP 118) · `Processing/`(구매한 쇄석기·금 가공 시설 다듬기 코드와 FreeCAD 변환 코드, STEP 118 — 원본 모델은 넣지 않음) · `Characters/`(AI 생성 설명문) · `Reference/`(색상표). 앱에는 들어가지 않음 | 추적(.blend·png는 LFS) |
 | `Library/`, `Temp/`, `Logs/`, `obj/`, `UserSettings/`, `.utmp/` | Unity 자동 생성 | 제외 |
 | `Builds/` | APK 등 빌드 결과 | 제외 |
 | `*.sln`, `*.csproj`, `.vscode/` | 편집기 자동 생성 | 제외 |
@@ -46,7 +46,7 @@ Assets/
 │  │  └─ Vehicles/     장비 상점(ShopPanel, EquipmentCardView, ShopFormat — STEP 070) · 광맥 창 굴착기 줄(VeinExcavatorView, ExcavatorFormat — STEP 071) · 운전원 줄(VeinOperatorView, OperatorFormat — STEP 072) · 장비 정보 창(EquipmentInfoPanel, EquipmentInfoFormat — STEP 073)
 │  ├─ Art/           모델, 텍스처, 머티리얼, 애니메이션
 │  │  └─ Materials/Temp/  임시 단색 머티리얼(M_Temp_*, URP Lit) — MVP용, 정식 아트(STEP 111~) 때 교체
-│  │  └─ Models/Buildings/  건물 모델(GoldVault.fbx) · 건물 공용 텍스처 T_BuildingTrim_* · 머티리얼 M_BuildingTrim (STEP 112)
+│  │  └─ Models/Buildings/  건물 모델(GoldVault.fbx, STEP 119-A: OreStorage·GuardPost·FuelTank.fbx) · 건물 공용 텍스처 T_BuildingTrim_* · 머티리얼 M_BuildingTrim (STEP 112) · Models/Mining/OreVein.fbx(광맥, STEP 119-A)
 │  │  └─ Models/Characters/ 캐릭터 모델(RookieMiner.fbx · Miner02~08.fbx, 뼈대 포함) · T_RookieMiner_* · M_RookieMiner (STEP 112, 게임 적용은 STEP 114)
 │  ├─ Audio/         음악, 효과음
 │  ├─ Prefabs/       재사용 프리팹 — Mining/OreVein(광맥, STEP 047) · Workers/Miner(광부, STEP 062) · Vehicles/Excavator·DumpTruck(임시 장비, STEP 071) · Processing/Crusher(쇄석기·분쇄 롤러, STEP 083) · Processing/GoldPlant(금 가공 시설·도는 통, STEP 084). STEP 118: 네 장비 프리팹의 임시 모양을 구매 모델(Art/Models/Vehicles·Processing)로 바꿈
@@ -300,6 +300,8 @@ Assets/
 | VaultDoorView | Assets/_Game/Raid | 금 창고 문 모습: RaidTarget.DoorBroken을 읽어 105도 열림/닫힘(0.8초, 게임 속도와 무관). 규칙은 바꾸지 않음. 프리팹 Prefabs/Buildings/GoldVaultModel의 DoorPivot에 붙음 | STEP 113 |
 | ModelKind · ModelAudit · ModelImportSetup | Assets/_Game/Editor | 모델 임포트 검사(메뉴 Check All Models)와 임포트 설정 자동 맞춤(메뉴 Set Up Model Import) | STEP 113 |
 | EquipmentModelSetup | Assets/_Game/Editor | 구매한 장비 모델을 프리팹에 넣음(STEP 118, 메뉴 Set Up Equipment Models): 트럭·굴착기는 Model 아래 임시 모양을 지우고 모델 + EquipmentMotion, 쇄석기·금 가공 시설은 Rotor·Drum을 지우고 Body 그림만 끈 뒤 모델을 놓고 CrusherView._rotor = Flywheels, GoldPlantView._furnace·_molten 연결. 충돌체·길찾기·게임 부품은 그대로, 다시 실행하면 바뀌는 것 없음 | STEP 118 |
+| SiteModelSetup | Assets/_Game/Editor | 현장 모델을 넣음(STEP 119-A, 메뉴 Set Up Site Models, TestMine을 연 채): OreStorage·GuardPost·FuelTank는 Body 그림만 끄고 Model(Y 180도)을 놓음, 광맥 프리팹과 장면 광맥은 Rock 그림만 끄고 Model을 Rock 크기에 맞춤(Fit), 금이 많은 광맥(8 g/t 이상)만 금 줄무늬. 충돌체·길찾기·Rock 크기(건설 칸)·게임 부품은 그대로, 다시 실행하면 바뀌는 것 없음. 새로 지은 건물은 장면 건물을 복사하므로 같은 모습 | STEP 119-A |
+| SiteModelTests / SiteModelSceneTests (테스트) | Tests/EditMode, Tests/PlayMode | 세 건물 모델이 칸에 맞음·땅 위·가운데·삼각형 예산·LOD 하나·충돌체 없음·재질 하나, 광맥 모델 예산·금 줄무늬 부품, 광맥 프리팹 연결(Rock은 숨지만 누르기·크기 그대로) / 장면: 건물은 모델만 그려지고 Body가 누르기, 광맥은 금이 많은 B만 줄무늬·칸은 그대로 광맥, 새로 지은 경비 초소·연료 탱크도 같은 모습 | STEP 119-A |
 | MachineModelTests (테스트) | Tests/EditMode | 장비 모델 4개의 크기·땅 위·삼각형 예산·LOD 하나·충돌체 없음, 바퀴·짐칸·광석 더미·팔 경첩, 프리팹 연결(충돌 상자 그대로), 굴착·쏟기 시간표. PlayMode는 AutoHaulSceneTests(바퀴·광석 더미·하역 때 짐칸)·EquipmentWorkTests(작업 중 굴착)·GoldPlantSceneTests(쇳물·기울기)·CrusherSceneTests(플라이휠)에 더함 | STEP 118 |
 | ModelAuditTests / GoldVaultModelSceneTests (테스트) | Tests/EditMode, Tests/PlayMode | 모든 모델·프리팹 검사 문제 0, 잘못된 것을 잡는지 / 게임 속 금 창고 모습·가까운·먼 모양, 문 열림·닫힘, 문이 입구(도둑이 서는 쪽·카메라 쪽)에 있음 | STEP 113 |
 | MinerPeople · MinerPerson | Assets/_Game/Workers | 광부 인물 목록(설정 카드 Data/Configs/Workers/MinerPeople_Default: 번호·모델·여성 여부)과 고르는 규칙 Choose(겹치지 않게, WomenOnly 유형은 여성만, 나머지는 이름의 성별대로 — 모르는 이름이면 남성부터). 고른 번호는 WorkerState.Person, 저장 workers.roster v3(v1·v2도 읽음) | STEP 114 |
@@ -547,17 +549,17 @@ TestMine                 ← 모두 Static(정적 배칭)
 │  ├─ Boundary           ← 광산 경계 60 x 60 m(중심 원점), 노란 벽 4개(높이 1 m)
 │  └─ TestSpace          ← 테스트 공간 16 x 12 m, 중심 (18, 2) — 광부·트럭 시험 배치용
 ├─ OreVeins              ← 광맥 Prefab(Prefabs/Mining/OreVein, STEP 047) 사본. 자리 이름(test_a·test_b)으로 광맥 상태 ID와 연결. 작업 위치(초록 원, 카드 최대 인원만큼)·광석 내려놓는 위치(초록 네모, 광석 저장소 쪽)는 선택했을 때만 보임
-│  ├─ Vein_TestA (-15, 18)  회색 암석 8 x 7 m
-│  └─ Vein_TestB (12, 20)   금빛 암석 6 x 5 m (고품위)
+│  ├─ Vein_TestA (-15, 18)  회색 암석 8 x 7 m — STEP 119-A: Model(OreVein.fbx, Rock 크기에 맞춤), Rock은 그리지 않음(누르기·칸 표시용)
+│  └─ Vein_TestB (12, 20)   금빛 암석 6 x 5 m (고품위) — STEP 119-A: 같은 바위 모델 + 금 줄무늬
 ├─ Buildings             ← 생산 흐름 순서로 북→남 배치, 각 Body(Cube) + Collider
-│  ├─ OreStorage (-2, 1)       광석 저장소 4×3셀 = 8 x 6 x 3 m
+│  ├─ OreStorage (-2, 1)       광석 저장소 4×3셀 = 8 x 6 x 3 m — STEP 119-A: 자식 Model(OreStorage.fbx, Y 180도), Body는 충돌 상자만
 │  ├─ Crusher (-15, -11)       쇄석기 3×3셀 = 6 x 6 x 5 m — STEP 076: 누르면 쇄석기 창(투입구·운송 요청 목록) · STEP 083: Prefab(Prefabs/Processing/Crusher) 사본, 위에 분쇄 롤러(작동 중에만 돎), 창에 쇄석기 상태·출구·On/Off
 │  ├─ GoldProcessing (-2, -15)  금 가공 시설 — STEP 084: Prefab(Prefabs/Processing/GoldPlant) 사본, 지붕 위 통(작동 중에만 돎), 누르면 금 가공 시설 창(상태·Feed·Recovery·Gold made·On/Off)
 │  ├─ GoldProcessing (-2, -15) 금 가공 4×3셀 = 8 x 6 x 4 m
 │  ├─ GoldVault (12, -18)      금 창고 2×2셀 = 4 x 4 x 4 m — STEP 085: 누르면 금 창고 창(Stored·Capacity·Filled·막대·Full), HUD/SafeArea/GoldVaultPanel(GoldPlantPanel 복제, 높이 414, Header에 개발용 DevFillButton). STEP 086: 창에 SellRow(SellSomeButton·SellAllButton, 높이 516)
 │  │                          STEP 113: 자식 Model(GoldVaultModel 프리팹, Y 180도)이 모습, Body는 충돌 상자만(그리기 끔), ThiefEntrance는 입구 쪽 (0, 0, -3)
-│  ├─ GuardPost (24, -24)      경비 초소 2×2셀 = 4 x 4 x 4 m
-│  └─ FuelTank (-10, 10)       연료 탱크 2×2셀 = 지름 4 x 높이 4 m(원기둥, M_Temp_FuelTank) — STEP 075, SelectableObject(Building "Fuel Tank"), 누르면 연료 탱크 창
+│  ├─ GuardPost (24, -24)      경비 초소 2×2셀 = 4 x 4 x 4 m — STEP 119-A: 자식 Model(GuardPost.fbx, Y 180도), Body는 충돌 상자만
+│  └─ FuelTank (-10, 10)       연료 탱크 2×2셀 = 지름 4 x 높이 4 m(원기둥, M_Temp_FuelTank) — STEP 075, SelectableObject(Building "Fuel Tank"), 누르면 연료 탱크 창 — STEP 119-A: 자식 Model(FuelTank.fbx, Y 180도), Body(캡슐)는 충돌만
 └─ ScaleReference        ← 크기 비교용(테스트 공간 안): 광부 캡슐 1.75 m × 2, 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m
 ```
 - **선택 가능(STEP 036)**: 건물 5개(Building)·광맥 2개(OreVein)·광부 캡슐 2개(Worker)·트럭·굴착기(Equipment)에 SelectableObject, 그 충돌체는 Selectable 레이어. 땅·경계·테스트 공간은 Default(선택 안 됨).
