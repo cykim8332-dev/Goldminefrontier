@@ -22,6 +22,9 @@ namespace GoldMineFrontier.UI
         /// <summary>"Gold 1,234.56 g".</summary>
         public static string GoldText(long goldMilligrams) => "Gold " + ResourceUnits.Format(ResourceType.Gold, goldMilligrams);
 
+        /// <summary>"+12.30 g today" — gold the plant put in the vault since midnight (STEP 121 production in the top bar).</summary>
+        public static string TodayGoldText(long goldMilligrams) => "+" + ResourceUnits.Format(ResourceType.Gold, goldMilligrams) + " today";
+
         /// <summary>
         /// "Ore 12.35 / 200 t" — raw ore in all storages and their total capacity (developer decision).
         /// Capacity drops trailing zeros ("200", "12.5").

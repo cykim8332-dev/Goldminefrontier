@@ -21,6 +21,15 @@ namespace GoldMineFrontier.Tests.EditMode
         }
 
         [Test]
+        public void TodayGold_ShowsGoldMadeSinceMidnight()
+        {
+            // STEP 121: production in the top bar
+            Assert.AreEqual("+0.00 g today", HudFormat.TodayGoldText(0));
+            Assert.AreEqual("+12.30 g today", HudFormat.TodayGoldText(12_300));
+            Assert.AreEqual("+1,234.56 g today", HudFormat.TodayGoldText(1_234_567));
+        }
+
+        [Test]
         public void Ore_ShowsAmountOverCapacity_RoundedDown()
         {
             Assert.AreEqual("Ore 0.00 / 200 t", HudFormat.OreText(0, 200_000));

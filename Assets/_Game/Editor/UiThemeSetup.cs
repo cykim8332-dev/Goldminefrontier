@@ -31,6 +31,20 @@ namespace GoldMineFrontier.Editor
         public const string AccentLineName = "ThemeAccentLine";
         public const float AccentLineHeight = 4f;
         public const float TopBarIconWidth = 56f;
+        public const float TodayTextWidth = 220f;
+        public const float MenuIconWidth = 64f;
+
+        /// <summary>The menu buttons along the bottom and their icons (STEP 121).</summary>
+        public static readonly (string Name, UiIcon Icon)[] MenuButtons =
+        {
+            ("HireButton", UiIcon.Hire),
+            ("CrewButton", UiIcon.Crew),
+            ("ShopButton", UiIcon.Shop),
+            ("StatsButton", UiIcon.Stats),
+            ("BuildButton", UiIcon.Build)
+        };
+
+        private static readonly string[] Notices = { "PayrollNotice", "CostsNotice", "BuildNotice" };
 
         /// <summary>English letters, numbers and the signs the game writes (all font assets have them from the start).</summary>
         public static readonly string Latin = new string(Enumerable.Range(32, 95).Select(c => (char)c).ToArray()) + "·×°–—…•"; // arrows and the rest come from Noto Sans KR (fallback)
@@ -59,7 +73,8 @@ namespace GoldMineFrontier.Editor
                 throw new InvalidOperationException("Open " + SiteModelSetup.ScenePath + " first.");
             }
             var changes = new List<string>();
-            TMP_FontAsset body = FontAsset(BodyFontPath, FontFolder + "/NotoSansKR-Variable.ttf", 48, 5, 1024, true, Latin, false, changes);
+            // dynamic: letters are made on the phone when needed; the build empties its atlas (Clear Dynamic Data on Build), so nothing is pre-filled
+            TMP_FontAsset body = FontAsset(BodyFontPath, FontFolder + "/NotoSansKR-Variable.ttf", 48, 5, 1024, true, "", false, changes);
             TMP_FontAsset heading = FontAsset(HeadingFontPath, FontFolder + "/Oswald-SemiBold.ttf", 64, 6, 1024, false, Latin, true, changes);
             string icons = string.Concat(Enum.GetValues(typeof(UiIcon)).Cast<UiIcon>().Select(UiTheme.Glyph));
             TMP_FontAsset icon = FontAsset(IconFontPath, FontFolder + "/MaterialSymbolsOutlined-Variable.ttf", 64, 6, 512, false, icons, true, changes);
@@ -82,6 +97,8 @@ namespace GoldMineFrontier.Editor
                 ?? throw new InvalidOperationException("HUD/SafeArea is missing");
             sceneChanged |= DressTopBar(safe.Find("TopBar"), theme, changes);
             sceneChanged |= DressFuelTankPanel(safe, theme, changes);
+            sceneChanged |= DressMenuButtons(safe, theme, changes);
+            sceneChanged |= DressNoticesAndBanners(safe, theme, changes);
             sceneChanged |= Reapply(safe, theme, changes);
             if (sceneChanged)
             {
@@ -111,7 +128,7 @@ namespace GoldMineFrontier.Editor
                 AssetDatabase.AddObjectToAsset(asset.material, asset);
                 changes.Add(name + " made");
             }
-            if (!asset.HasCharacters(characters, out List<char> _))
+            if (characters.Length > 0 && !asset.HasCharacters(characters, out List<char> _))
             {
                 if (asset.atlasPopulationMode == AtlasPopulationMode.Static)
                 {
@@ -197,9 +214,11 @@ namespace GoldMineFrontier.Editor
                     changed |= Icon(bar.Find(iconName), theme, icon, color);
                 }
             }
+            changed |= TodayField(bar, theme, changes);
             Transform spacer = bar.Find("Spacer");
             var spacerLayout = spacer != null ? spacer.GetComponent<LayoutElement>() : null;
-            float spacerWidth = 512f - TopBarIconWidth * TopBarIcons.Length; // the icons take their room from the gap in the middle
+            // the icons and today's gold take their room from the gap in the middle
+            float spacerWidth = 512f - TopBarIconWidth * (TopBarIcons.Length + 1) - TodayTextWidth;
             if (spacerLayout != null && !Mathf.Approximately(spacerLayout.preferredWidth, spacerWidth))
             {
                 spacerLayout.preferredWidth = spacerWidth;
@@ -211,7 +230,9 @@ namespace GoldMineFrontier.Editor
             if (hud != null)
             {
                 var so = new SerializedObject(hud);
-                if (SetRef(so, "_theme", theme))
+                bool set = SetRef(so, "_theme", theme);
+                set |= SetRef(so, "_todayText", bar.Find("TodayText").GetComponent<TMP_Text>());
+                if (set)
                 {
                     so.ApplyModifiedPropertiesWithoutUndo();
                     changed = true;
@@ -234,6 +255,109 @@ namespace GoldMineFrontier.Editor
             if (changed)
             {
                 changes.Add("TopBar");
+            }
+            return changed;
+        }
+
+        /// <summary>Today's gold (STEP 121): a factory icon and "+12.30 g today" right after the gold total.</summary>
+        private static bool TodayField(Transform bar, UiTheme theme, List<string> changes)
+        {
+            bool changed = false;
+            Transform gold = bar.Find("GoldText");
+            Transform today = bar.Find("TodayText");
+            if (today == null)
+            {
+                GameObject copy = UnityEngine.Object.Instantiate(gold.gameObject, bar);
+                copy.name = "TodayText";
+                copy.transform.SetSiblingIndex(gold.GetSiblingIndex() + 1);
+                copy.GetComponent<TMP_Text>().text = "-";
+                var layout = copy.GetComponent<LayoutElement>();
+                layout.preferredWidth = TodayTextWidth;
+                layout.minWidth = 0f;
+                today = copy.transform;
+                changed = true;
+                changes.Add("TopBar TodayText");
+            }
+            changed |= Text(today, theme, TextRole.Number, UiColorRole.TextMuted);
+            if (bar.Find("TodayIcon") == null)
+            {
+                var go = new GameObject("TodayIcon", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement), typeof(ThemedIcon));
+                go.layer = bar.gameObject.layer;
+                go.transform.SetParent(bar, false);
+                go.transform.SetSiblingIndex(today.GetSiblingIndex());
+                var layout = go.GetComponent<LayoutElement>();
+                layout.preferredWidth = TopBarIconWidth;
+                layout.minWidth = TopBarIconWidth;
+                go.GetComponent<ThemedIcon>().Set(theme, UiIcon.Factory, UiColorRole.TextMuted);
+                changed = true;
+                changes.Add("TopBar TodayIcon");
+            }
+            return changed;
+        }
+
+        // ------------------------------------------------------------------ menu buttons and notices (STEP 121)
+
+        private static bool DressMenuButtons(Transform safe, UiTheme theme, List<string> changes)
+        {
+            bool changed = false;
+            foreach ((string name, UiIcon icon) in MenuButtons)
+            {
+                Transform button = safe.Find(name) ?? throw new InvalidOperationException(name + " is missing");
+                changed |= Button(button, theme, ButtonRole.Secondary);
+                if (button.Find("Icon") == null)
+                {
+                    var go = new GameObject("Icon", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(ThemedIcon));
+                    go.layer = button.gameObject.layer;
+                    go.transform.SetParent(button, false);
+                    var rt = (RectTransform)go.transform;
+                    rt.anchorMin = new Vector2(0f, 0f);
+                    rt.anchorMax = new Vector2(0f, 1f);
+                    rt.pivot = new Vector2(0f, 0.5f);
+                    rt.sizeDelta = new Vector2(MenuIconWidth, 0f);
+                    rt.anchoredPosition = new Vector2(16f, 0f);
+                    go.GetComponent<ThemedIcon>().Set(theme, icon, UiColorRole.Text);
+                    var label = (RectTransform)button.Find("Label");
+                    label.offsetMin = new Vector2(16f + MenuIconWidth, label.offsetMin.y); // the word moves right of the icon
+                    EditorUtility.SetDirty(label);
+                    changed = true;
+                    changes.Add(name + " icon");
+                }
+            }
+            return changed;
+        }
+
+        private static bool DressNoticesAndBanners(Transform safe, UiTheme theme, List<string> changes)
+        {
+            bool changed = false;
+            foreach (string name in Notices)
+            {
+                Transform notice = safe.Find(name) ?? throw new InvalidOperationException(name + " is missing");
+                changed |= Image(notice, theme, UiColorRole.Panel);
+                changed |= Text(notice.Find("Text"), theme, TextRole.Heading, UiColorRole.Text, false); // green / red stays the screen's choice
+            }
+            Transform raid = safe.Find("RaidBanner") ?? throw new InvalidOperationException("RaidBanner is missing");
+            changed |= Image(raid, theme, UiColorRole.Danger);
+            changed |= Text(raid.Find("HintText"), theme, TextRole.Heading, UiColorRole.Text);
+            if (raid.Find("WarningIcon") == null)
+            {
+                var go = new GameObject("WarningIcon", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement), typeof(ThemedIcon));
+                go.layer = raid.gameObject.layer;
+                go.transform.SetParent(raid, false);
+                go.transform.SetSiblingIndex(0);
+                var layout = go.GetComponent<LayoutElement>();
+                layout.preferredWidth = TopBarIconWidth;
+                layout.minWidth = TopBarIconWidth;
+                go.GetComponent<ThemedIcon>().Set(theme, UiIcon.Warning, UiColorRole.Text);
+                changed = true;
+                changes.Add("RaidBanner icon");
+            }
+            Transform move = safe.Find("GuardMoveBanner") ?? throw new InvalidOperationException("GuardMoveBanner is missing");
+            changed |= Image(move, theme, UiColorRole.Panel);
+            changed |= Text(move.Find("HintText"), theme, TextRole.Heading, UiColorRole.Text);
+            changed |= Button(move.Find("CancelButton"), theme, ButtonRole.Secondary);
+            if (changed)
+            {
+                changes.Add("notices and banners");
             }
             return changed;
         }
@@ -308,18 +432,18 @@ namespace GoldMineFrontier.Editor
 
         // ------------------------------------------------------------------ parts
 
-        private static bool Text(Transform t, UiTheme theme, TextRole role, UiColorRole color)
+        private static bool Text(Transform t, UiTheme theme, TextRole role, UiColorRole color, bool setColor = true)
         {
             if (t == null || t.GetComponent<TMP_Text>() == null)
             {
                 throw new InvalidOperationException("text missing: " + (t == null ? "?" : t.name));
             }
             var part = t.GetComponent<ThemedText>() ?? t.gameObject.AddComponent<ThemedText>();
-            if (part.Theme == theme && part.Role == role && part.ColorRole == color)
+            if (part.Theme == theme && part.Role == role && part.ColorRole == color && part.SetsColor == setColor)
             {
                 return false;
             }
-            part.Set(theme, role, color);
+            part.Set(theme, role, color, setColor);
             Dirty(part);
             return true;
         }

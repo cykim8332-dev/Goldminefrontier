@@ -2,6 +2,7 @@ using System;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Economy;
 using GoldMineFrontier.Logistics;
+using GoldMineFrontier.Stats;
 using GoldMineFrontier.Vehicles;
 using TMPro;
 using UnityEngine;
@@ -26,6 +27,8 @@ namespace GoldMineFrontier.UI
         [SerializeField] private TMP_Text _timeText;
         [SerializeField] private TMP_Text _goldText;
         [SerializeField] private TMP_Text _oreText;
+        [Tooltip("Gold made today (STEP 121): gold the plant put in the vault since midnight.")]
+        [SerializeField] private TMP_Text _todayText;
 
         [Header("Buttons")]
         [SerializeField] private Button _pauseButton;
@@ -45,6 +48,7 @@ namespace GoldMineFrontier.UI
         private long? _money;
         private long? _minutes;
         private long? _gold;
+        private long? _today;
         private long? _ore;
         private long? _oreCapacity;
         private Func<GameId, bool> _skipMachines;
@@ -55,6 +59,7 @@ namespace GoldMineFrontier.UI
         public TMP_Text TimeText => _timeText;
         public TMP_Text GoldText => _goldText;
         public TMP_Text OreText => _oreText;
+        public TMP_Text TodayText => _todayText;
         public Button PauseButton => _pauseButton;
         public Button[] SpeedButtons => (Button[])_speedButtons.Clone();
 
@@ -98,6 +103,9 @@ namespace GoldMineFrontier.UI
             Inventory inventory = InventorySystem.Current != null ? InventorySystem.Current.Inventory : null;
             SetIfChanged(ref _gold, inventory != null ? inventory.TotalAmount(ResourceType.Gold) : (long?)null, _goldText,
                 v => HudFormat.GoldText(v));
+            StatsBook book = StatsSystem.Current != null ? StatsSystem.Current.Book : null;
+            SetIfChanged(ref _today, book != null && book.Today != null ? book.Today.goldMg : (long?)null, _todayText,
+                v => HudFormat.TodayGoldText(v));
             // STEP 073 (developer decision, KI-022): ore storages only — truck beds and machine tanks are left out.
             // STEP 076: the crusher hopper is left out too (the top bar stays at the ore storage size).
             Func<GameId, bool> skip = _skipMachines ?? (_skipMachines = id => (VehicleSystem.Current != null && VehicleSystem.Current.Fleet != null && VehicleSystem.Current.Fleet.IsMachineStorage(id))

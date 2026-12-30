@@ -34,7 +34,8 @@
 | KI-036 | 연료 탱크 창은 100 L씩만 살 수 있어 2,000 L를 채우려면 20번 눌러야 함 | UI/Vehicles/FuelTankPanel | 낮음 | UI 정리 단계 | 미해결 |
 | KI-037 | 광맥 창의 맨 아래 Assign 버튼 왼쪽이 개발용 Load 버튼에 조금 가려짐(개발용 빌드에서만, 누르는 데는 지장 없음) | UI/Hud/DevSaveButtons · UI/Veins/VeinInfoPanel | 낮음 | 개발용 버튼 정리 시 | 미해결 |
 | KI-039 | 한글 글꼴(Noto Sans KR) 파일이 통째로 앱에 들어가 앱이 약 5.5 MB 커짐(73.1 → 78.6 MB). 한글을 그때그때 그림판에 만드는 방식이라 필요함 | Art/Fonts/NotoSansKR SDF | 낮음 | STEP 126(한국어): 자주 쓰는 한글만 미리 만든 고정 그림판으로 바꿀지 결정 | 미해결 |
-| KI-040 | 테마는 아직 상단 바와 연료 탱크 창에만 적용됨 — 나머지 창·아래 버튼(Hire·Crew·Shop·Stats·Build)은 예전 모습이라 섞여 보임. 일시정지 아이콘은 속이 빈 두 막대(Outlined 모양) | UI 전체 | 낮음 | STEP 121~123에서 화면별로 적용 | 미해결 |
+| KI-040 | 테마는 상단 바·연료 탱크 창(STEP 120)과 메뉴 버튼·알림·경고 띠(STEP 121)에 적용됨 — 큰 창(채용·목록·상점·통계·건설)과 정보 창 안쪽은 아직 예전 모습(초록 버튼·기본 글꼴)이라 섞여 보임. 일시정지 아이콘은 속이 빈 두 막대(Outlined 모양) | UI 전체 | 낮음 | STEP 121~123에서 화면별로 적용 | 미해결 |
+| KI-041 | Unity MCP로 PlayMode 테스트를 돌리면 ProjectSettings/EditorSettings.asset의 플레이 모드 옵션(EnterPlayModeOptions)이 0 → 1로 바뀌어 남음(STEP 120·121에서 2번). 게임 기능에는 영향 없음, 매번 원래 값(None)으로 되돌리고 커밋하지 않음 | ProjectSettings/EditorSettings.asset | 낮음 | 테스트 후 git status 확인 — 바뀌었으면 되돌림 | 미해결 |
 | KI-038 | 금 창고 문을 화면에 보이는 입구 쪽으로 맞추면서(STEP 113) 도둑이 서는 자리가 반대쪽으로 옮겨짐 → 훔친 뒤 남쪽 가장자리까지 도망 거리가 직선 약 13.5 m → 7.5 m로 짧아짐(약 2.5초). 대신 경비 초소와는 15 m → 12.4 m로 가까워짐. 경비가 잡는 비율의 변화는 재지 않음 | Scenes/TestMine GoldVault/ThiefEntrance | 중간 | 밸런스 조정 단계(창고 위치·훔치는 시간으로 조절 가능) | 미해결 |
 | KI-039 | 광부의 이름과 인물의 성별이 맞지 않을 수 있음(예: Ella인데 남성 모습, 장비 전문가인데 Frank 같은 남성 이름). 이름은 채용 후보가 만들어질 때, 인물은 고용 뒤에 따로 정해짐 | Workers/MinerPeople · CandidateGenerator | 낮음 | 개발자 결정(2026-12-18): 이름을 인물의 성별에 맞춤 — 2026-12-21 수정. 경비원은 STEP 115에서 이름의 성별에 맞는 모델(남·여)로 보이게 함 | 해결(STEP 114 광부 · STEP 115 경비원) |
 | KI-040 | 게임을 켰을 때 가까운 시작 화면 대신 광산 전체 화면이 한 번 나옴(STEP 114 첫 설치 직후 1회, 이후 6번은 정상). 원인 미확인 — 화면에 손이 닿아 축소됐을 가능성도 있음 | UI/Camera/QuarterViewCamera | 낮음 | 다시 나타나면 조사 | 관찰 중 |

@@ -76,7 +76,6 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.IsNotNull(theme.BodyFont, "body font");
             Assert.IsNotNull(theme.IconFont, "icon font");
             Assert.IsTrue(theme.HeadingFont.HasCharacters(UiThemeSetup.Latin, out uint[] missing), "Oswald letters: " + Missing(missing));
-            Assert.IsTrue(theme.BodyFont.HasCharacters(UiThemeSetup.Latin, out missing), "Noto letters: " + Missing(missing));
             string icons = string.Concat(Enum.GetValues(typeof(UiIcon)).Cast<UiIcon>().Select(UiTheme.Glyph));
             Assert.IsTrue(theme.IconFont.HasCharacters(icons, out missing), "icons: " + Missing(missing));
             CollectionAssert.Contains(theme.HeadingFont.fallbackFontAssetTable, theme.BodyFont, "Korean in a title falls back to Noto Sans KR");
@@ -86,12 +85,12 @@ namespace GoldMineFrontier.Tests.EditMode
         }
 
         [Test]
-        public void BodyFontFile_HasKorean()
+        public void BodyFontFile_HasEnglishAndKorean()
         {
             var font = AssetDatabase.LoadAssetAtPath<Font>(UiThemeSetup.FontFolder + "/NotoSansKR-Variable.ttf");
             Assert.IsNotNull(font);
             Assert.AreEqual(FontEngineError.Success, FontEngine.LoadFontFace(font));
-            foreach (char c in "광부 금 채굴 경비 도둑")
+            foreach (char c in UiThemeSetup.Latin + "광부 금 채굴 경비 도둑")
             {
                 if (c != ' ')
                 {

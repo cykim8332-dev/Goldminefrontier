@@ -5,7 +5,8 @@ namespace GoldMineFrontier.UI
 {
     /// <summary>
     /// Gives a text its font, size and colour from the <see cref="UiTheme"/> (STEP 120). Auto-sized texts keep auto size: the theme
-    /// size becomes the largest size and they may shrink to <see cref="UiTheme.AutoSizeMinimum"/> of it.
+    /// size becomes the largest size and they may shrink to <see cref="UiTheme.AutoSizeMinimum"/> of it. Texts whose colour is chosen
+    /// by their screen (green paid / red owed notices, STEP 121) switch <c>_setColor</c> off and keep it.
     /// (글자에 테마의 글꼴·크기·색을 줌)
     /// </summary>
     [DisallowMultipleComponent]
@@ -15,17 +16,21 @@ namespace GoldMineFrontier.UI
         [SerializeField] private UiTheme _theme;
         [SerializeField] private TextRole _role = TextRole.Body;
         [SerializeField] private UiColorRole _color = UiColorRole.Text;
+        [Tooltip("Off = the screen code chooses the colour (only font and size come from the theme).")]
+        [SerializeField] private bool _setColor = true;
 
         public UiTheme Theme => _theme;
         public TextRole Role => _role;
         public UiColorRole ColorRole => _color;
+        public bool SetsColor => _setColor;
 
         /// <summary>Sets the parts (the setup menu calls this) and applies them.</summary>
-        public void Set(UiTheme theme, TextRole role, UiColorRole color)
+        public void Set(UiTheme theme, TextRole role, UiColorRole color, bool setColor = true)
         {
             _theme = theme;
             _role = role;
             _color = color;
+            _setColor = setColor;
             Apply();
         }
 
@@ -60,7 +65,10 @@ namespace GoldMineFrontier.UI
             {
                 text.fontSize = size;
             }
-            text.color = _theme.ColorOf(_color);
+            if (_setColor)
+            {
+                text.color = _theme.ColorOf(_color);
+            }
         }
     }
 }
