@@ -28,6 +28,10 @@ namespace GoldMineFrontier.UI
         [SerializeField] private TMP_Text _stagesText;
         [SerializeField] private TMP_Text _summaryText;
 
+        [Header("STEP 124-A: effect quality (High → Low → Off)")]
+        [SerializeField] private Button _effectsButton;
+        [SerializeField] private TMP_Text _effectsText;
+
         private float _nextRefresh;
 
         public bool IsOpen => _panel != null && _panel.activeSelf;
@@ -36,6 +40,8 @@ namespace GoldMineFrontier.UI
         public TMP_Text TableText => _tableText;
         public TMP_Text StagesText => _stagesText;
         public TMP_Text SummaryText => _summaryText;
+        public Button EffectsButton => _effectsButton;
+        public TMP_Text EffectsText => _effectsText;
 
         private void Awake()
         {
@@ -46,6 +52,10 @@ namespace GoldMineFrontier.UI
             if (_closeButton != null)
             {
                 _closeButton.onClick.AddListener(Close);
+            }
+            if (_effectsButton != null)
+            {
+                _effectsButton.onClick.AddListener(OnEffectsClicked);
             }
             SetOpen(false);
         }
@@ -59,6 +69,10 @@ namespace GoldMineFrontier.UI
             if (_closeButton != null)
             {
                 _closeButton.onClick.RemoveListener(Close);
+            }
+            if (_effectsButton != null)
+            {
+                _effectsButton.onClick.RemoveListener(OnEffectsClicked);
             }
         }
 
@@ -81,10 +95,18 @@ namespace GoldMineFrontier.UI
             SetOpen(false);
         }
 
+        /// <summary>The Effects button: High → Low → Off → High, remembered on the phone (STEP 124-A).</summary>
+        public void OnEffectsClicked()
+        {
+            EffectSettings.Set(EffectRules.Next(EffectSettings.Quality));
+            SetText(_effectsText, EffectRules.Label(EffectSettings.Quality));
+        }
+
         /// <summary>Writes the numbers from the statistics system (public for tests).</summary>
         public void Refresh()
         {
             _nextRefresh = Time.unscaledTime + RefreshSeconds;
+            SetText(_effectsText, EffectRules.Label(EffectSettings.Quality));
             StatsSystem stats = StatsSystem.Current;
             if (stats == null || stats.Book == null)
             {

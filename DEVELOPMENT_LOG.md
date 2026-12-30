@@ -1973,3 +1973,21 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 개발자 실제 작동 확인 통과(자동 테스트는 위 TEST_PENDING 기록 그대로)
 - 커밋: 2c180be(구현), 이 기록 커밋
 - 다음 작업: STEP 124 게임 시각 효과 — 사전 분석 후 개발자 승인 대기
+
+## STEP 124-A — 효과 풀·품질 옵션·생산 효과 (TEST_PENDING)
+- 날짜: 2026-12-30
+- 개발자 결정("추천대로", 계획 "시작해"): STEP 124를 124-A(공통 장치 + 생산 효과)·124-B(금 판매·건설·전투 효과)로 나눔(ROADMAP 계획 변경 기록), 효과는 Unity 기본 입자 기능(Particle System)으로 직접 만듦, 품질 버튼은 통계 창 아래
+- 변경 내용:
+  - 효과 4종(프리팹 `Prefabs/Effects/FX_*`, 재질 `Art/Materials/Effects/M_EffectParticle`): 채굴 먼지(광맥을 캐는 동안 계속, 밝은 흙색), 원광석 조각(트럭이 싣기·내리기를 시작할 때 한 번 약 20개), 분쇄 먼지(분쇄기가 돌아가는 동안 계속, 회색), 금 반짝임(금이 만들어질 때 한 번 약 15개)
+  - GameEffects(장면의 "Effects" 물체): 게임 상태를 읽기만 함(생산량·속도·가격·저장 파일 그대로). 게임이 멈추면 효과도 멈추고 2배·3배 속도면 빨라짐
+  - 효과 풀 EffectPool: 종류마다 최대 8개를 만들어 다시 씀, 모두 쓰는 중이면 가장 오래된 것을 다시 씀
+  - 품질 High / Low / Off(EffectQuality·EffectRules·EffectSettings): 기기 설정(PlayerPrefs)에 저장, 저장 파일과는 별개, 처음은 High. Low는 터지는 효과 개수 절반·계속 나오는 먼지 끔, Off는 생산 효과 없음
+  - 통계 창 오른쪽 아래 "Effects: High" 버튼(회색, 높이 96): 누를 때마다 High → Low → Off → High
+  - EffectsSetup(메뉴 Tools/Gold Mine Frontier/Set Up Effects, 다시 실행하면 바뀌는 것 0)
+  - 테스트: EffectsTests(EditMode 새 5개: 개수 High/Low/Off, 먼지는 High만, 버튼 순서와 글, 선택 기억·처음 High, 풀 재사용·최대·가장 오래된 것), EffectsSceneTests(PlayMode 새 6개: 장면 연결·아무것도 안 할 때 효과 없음, 광부가 캐면 먼지, 분쇄기 따라 먼지, 트럭 적재 시작에 조각, 금 생산에 반짝임·Low 절반·Off 없음, 통계 버튼 순서·기억)
+  - ART_GUIDE 2.1 시각 효과 규칙, PROJECT_STRUCTURE
+- 테스트 결과: 컴파일 오류 0 / EditMode 801/801 통과 / PlayMode 전체 335개 중 328 통과 · 실패 0 · 건너뜀 7(원래 수동 전용) / Android 빌드 step124a.apk 오류 0(79.3 MB) / 실기기 Galaxy A52s(개발자 저장 백업 → 확인 → 되돌리고 파일 비교로 같음): 휴대폰 저장은 원광석 저장소가 가득(200/200)이라 처음엔 아무것도 돌지 않아 효과 없음(맞는 동작). 확인을 위해 덤프트럭을 사고 일꾼 1명을 고용해 운전·자동 운반을 켬 → 광맥 채굴 먼지, 분쇄 먼지, 금 공장 금 반짝임이 보임. 통계 창 버튼 High → Low → Off → High. Off에서 같은 장면(트럭 내림·금 생산)에 효과 없음. FPS High 30.1/30.0/30.1, Off 30.0/30.1/30.0. 오류 로그 0. 효과 설정은 High로 되돌려 둠
+- 미실행: 휴대폰 사진으로 원광석 조각 장면 잡기(조각이 1초 안에 사라지고 사진 간격이 약 1.6초라 못 찍음 — 에디터 화면과 장면 테스트로 확인)
+- 알려진 점: 분쇄기는 10 t씩 빨리 처리하고 다음 트럭을 기다려서 분쇄 먼지가 잠깐씩만 보임(실제 작동 시간과 같음)
+- 커밋: STEP 124-A 커밋(`git log --grep "STEP 124-A"`), GitHub push
+- 다음 작업: 개발자 확인 후 STEP 124-B 금 판매·건설·전투 효과
