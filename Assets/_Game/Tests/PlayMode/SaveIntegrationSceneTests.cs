@@ -89,11 +89,12 @@ namespace GoldMineFrontier.Tests.PlayMode
                 "construction.buildings", "core.time", "core.ids", "economy.inventory", "economy.operating_costs", "economy.wallet",
                 "logistics.requests", "logistics.hauls", "mining.veins", "processing.crusher", "processing.gold_plant", "processing.power",
                 "stats.daily", "vehicles.fleet", "workers.payroll", "workers.recruitment", "workers.roster", "workers.guards", "raid.state",
+                "tutorial.progress", // STEP 126-A
             })
             {
                 Assert.IsTrue(saves.Contains(key), key + " is saved");
             }
-            Assert.AreEqual(19, saves.Count);
+            Assert.AreEqual(20, saves.Count);
             Assert.IsTrue(_buttons.SaveButton.gameObject.activeSelf, "development buttons show in the editor");
             Assert.IsTrue(_buttons.LoadButton.gameObject.activeSelf);
             yield return null;

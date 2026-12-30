@@ -38,6 +38,10 @@ namespace GoldMineFrontier.UI
         [SerializeField] private Button _musicButton;
         [SerializeField] private TMP_Text _musicText;
 
+        [Header("STEP 126-A: tutorial on / off")]
+        [SerializeField] private Button _tutorialButton;
+        [SerializeField] private TMP_Text _tutorialText;
+
         private float _nextRefresh;
 
         public bool IsOpen => _panel != null && _panel.activeSelf;
@@ -52,6 +56,8 @@ namespace GoldMineFrontier.UI
         public TMP_Text SoundText => _soundText;
         public Button MusicButton => _musicButton;
         public TMP_Text MusicText => _musicText;
+        public Button TutorialButton => _tutorialButton;
+        public TMP_Text TutorialText => _tutorialText;
 
         private void Awake()
         {
@@ -74,6 +80,10 @@ namespace GoldMineFrontier.UI
             if (_musicButton != null)
             {
                 _musicButton.onClick.AddListener(OnMusicClicked);
+            }
+            if (_tutorialButton != null)
+            {
+                _tutorialButton.onClick.AddListener(OnTutorialClicked);
             }
             SetOpen(false);
         }
@@ -99,6 +109,10 @@ namespace GoldMineFrontier.UI
             if (_musicButton != null)
             {
                 _musicButton.onClick.RemoveListener(OnMusicClicked);
+            }
+            if (_tutorialButton != null)
+            {
+                _tutorialButton.onClick.RemoveListener(OnTutorialClicked);
             }
         }
 
@@ -142,6 +156,19 @@ namespace GoldMineFrontier.UI
             SetText(_musicText, AudioRules.MusicLabel(SoundSettings.MusicLevel));
         }
 
+        /// <summary>The Tutorial button: turns the tutorial guide on or off (STEP 126-A).</summary>
+        public void OnTutorialClicked()
+        {
+            TutorialGuide.Current?.Toggle();
+            RefreshTutorialLabel();
+        }
+
+        private void RefreshTutorialLabel()
+        {
+            TutorialGuide guide = TutorialGuide.Current;
+            SetText(_tutorialText, guide != null ? TutorialRules.ButtonLabel(guide.Progress.Done, guide.Progress.Closed) : TutorialRules.ButtonLabel(0, true));
+        }
+
         /// <summary>Writes the numbers from the statistics system (public for tests).</summary>
         public void Refresh()
         {
@@ -149,6 +176,7 @@ namespace GoldMineFrontier.UI
             SetText(_effectsText, EffectRules.Label(EffectSettings.Quality));
             SetText(_soundText, AudioRules.SoundLabel(SoundSettings.SoundLevel));
             SetText(_musicText, AudioRules.MusicLabel(SoundSettings.MusicLevel));
+            RefreshTutorialLabel();
             StatsSystem stats = StatsSystem.Current;
             if (stats == null || stats.Book == null)
             {
