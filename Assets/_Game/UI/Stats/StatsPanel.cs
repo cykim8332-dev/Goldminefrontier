@@ -32,6 +32,12 @@ namespace GoldMineFrontier.UI
         [SerializeField] private Button _effectsButton;
         [SerializeField] private TMP_Text _effectsText;
 
+        [Header("STEP 125-A: Sound and Music volume (100% → 50% → 0%)")]
+        [SerializeField] private Button _soundButton;
+        [SerializeField] private TMP_Text _soundText;
+        [SerializeField] private Button _musicButton;
+        [SerializeField] private TMP_Text _musicText;
+
         private float _nextRefresh;
 
         public bool IsOpen => _panel != null && _panel.activeSelf;
@@ -42,6 +48,10 @@ namespace GoldMineFrontier.UI
         public TMP_Text SummaryText => _summaryText;
         public Button EffectsButton => _effectsButton;
         public TMP_Text EffectsText => _effectsText;
+        public Button SoundButton => _soundButton;
+        public TMP_Text SoundText => _soundText;
+        public Button MusicButton => _musicButton;
+        public TMP_Text MusicText => _musicText;
 
         private void Awake()
         {
@@ -56,6 +66,14 @@ namespace GoldMineFrontier.UI
             if (_effectsButton != null)
             {
                 _effectsButton.onClick.AddListener(OnEffectsClicked);
+            }
+            if (_soundButton != null)
+            {
+                _soundButton.onClick.AddListener(OnSoundClicked);
+            }
+            if (_musicButton != null)
+            {
+                _musicButton.onClick.AddListener(OnMusicClicked);
             }
             SetOpen(false);
         }
@@ -73,6 +91,14 @@ namespace GoldMineFrontier.UI
             if (_effectsButton != null)
             {
                 _effectsButton.onClick.RemoveListener(OnEffectsClicked);
+            }
+            if (_soundButton != null)
+            {
+                _soundButton.onClick.RemoveListener(OnSoundClicked);
+            }
+            if (_musicButton != null)
+            {
+                _musicButton.onClick.RemoveListener(OnMusicClicked);
             }
         }
 
@@ -102,11 +128,27 @@ namespace GoldMineFrontier.UI
             SetText(_effectsText, EffectRules.Label(EffectSettings.Quality));
         }
 
+        /// <summary>The Sound button: 100% → 50% → 0% → 100%, remembered on the phone (STEP 125-A).</summary>
+        public void OnSoundClicked()
+        {
+            SoundSettings.SetSound(AudioRules.Next(SoundSettings.SoundLevel));
+            SetText(_soundText, AudioRules.SoundLabel(SoundSettings.SoundLevel));
+        }
+
+        /// <summary>The Music button: 100% → 50% → 0% → 100%, remembered on the phone (STEP 125-A).</summary>
+        public void OnMusicClicked()
+        {
+            SoundSettings.SetMusic(AudioRules.Next(SoundSettings.MusicLevel));
+            SetText(_musicText, AudioRules.MusicLabel(SoundSettings.MusicLevel));
+        }
+
         /// <summary>Writes the numbers from the statistics system (public for tests).</summary>
         public void Refresh()
         {
             _nextRefresh = Time.unscaledTime + RefreshSeconds;
             SetText(_effectsText, EffectRules.Label(EffectSettings.Quality));
+            SetText(_soundText, AudioRules.SoundLabel(SoundSettings.SoundLevel));
+            SetText(_musicText, AudioRules.MusicLabel(SoundSettings.MusicLevel));
             StatsSystem stats = StatsSystem.Current;
             if (stats == null || stats.Book == null)
             {

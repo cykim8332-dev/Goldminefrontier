@@ -2041,6 +2041,7 @@ GameObject:
   - component: {fileID: 33071701}
   - component: {fileID: 33071698}
   - component: {fileID: 33071702}
+  - component: {fileID: 33071703}
   m_Layer: 5
   m_Name: CancelButton
   m_TagString: Untagged
@@ -2184,6 +2185,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &33071703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 33071696}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &34688020
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2283,6 +2296,7 @@ GameObject:
   - component: {fileID: 39932563}
   - component: {fileID: 39932565}
   - component: {fileID: 39932566}
+  - component: {fileID: 39932567}
   m_Layer: 5
   m_Name: CancelButton
   m_TagString: Untagged
@@ -2406,6 +2420,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &39932567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39932561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &40575042
 GameObject:
   m_ObjectHideFlags: 0
@@ -2419,6 +2445,7 @@ GameObject:
   - component: {fileID: 40575044}
   - component: {fileID: 40575043}
   - component: {fileID: 40575045}
+  - component: {fileID: 40575048}
   m_Layer: 5
   m_Name: Speed3
   m_TagString: Untagged
@@ -2548,6 +2575,18 @@ RectTransform:
   m_AnchoredPosition: {x: 360, y: -45}
   m_SizeDelta: {x: 96, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &40575048
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 40575042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &42076295
 GameObject:
   m_ObjectHideFlags: 0
@@ -2715,6 +2754,7 @@ GameObject:
   - component: {fileID: 42742146}
   - component: {fileID: 42742148}
   - component: {fileID: 42742149}
+  - component: {fileID: 42742150}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -2838,6 +2878,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &42742150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 42742144}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &43499280
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2938,6 +2990,7 @@ GameObject:
   - component: {fileID: 44174586}
   - component: {fileID: 44174585}
   - component: {fileID: 44174589}
+  - component: {fileID: 44174590}
   m_Layer: 5
   m_Name: MoveButton
   m_TagString: Untagged
@@ -3081,6 +3134,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &44174590
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 44174583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &51772985
 GameObject:
   m_ObjectHideFlags: 0
@@ -5246,6 +5311,7 @@ GameObject:
   - component: {fileID: 86891728}
   - component: {fileID: 86891725}
   - component: {fileID: 86891729}
+  - component: {fileID: 86891730}
   m_Layer: 5
   m_Name: DevThiefButton
   m_TagString: Untagged
@@ -5389,6 +5455,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &86891730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 86891723}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &87912483
 GameObject:
   m_ObjectHideFlags: 0
@@ -6692,6 +6770,7 @@ GameObject:
   - component: {fileID: 102415825}
   - component: {fileID: 102415824}
   - component: {fileID: 102415828}
+  - component: {fileID: 102415829}
   m_Layer: 5
   m_Name: NoButton
   m_TagString: Untagged
@@ -6815,6 +6894,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &102415829
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 102415823}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &107923645
 GameObject:
   m_ObjectHideFlags: 0
@@ -8545,6 +8636,7 @@ GameObject:
   - component: {fileID: 126037852}
   - component: {fileID: 126037854}
   - component: {fileID: 126037855}
+  - component: {fileID: 126037856}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -8668,6 +8760,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &126037856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 126037850}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &126653166
 GameObject:
   m_ObjectHideFlags: 0
@@ -8756,6 +8860,7 @@ GameObject:
   - component: {fileID: 128311759}
   - component: {fileID: 128311758}
   - component: {fileID: 128311757}
+  - component: {fileID: 128311761}
   m_Layer: 5
   m_Name: Row6
   m_TagString: Untagged
@@ -8893,6 +8998,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 128311755}
   m_CullTransparentMesh: 1
+--- !u!114 &128311761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 128311755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &131246859
 GameObject:
   m_ObjectHideFlags: 0
@@ -9246,6 +9363,7 @@ GameObject:
   - component: {fileID: 134652368}
   - component: {fileID: 134652365}
   - component: {fileID: 134652369}
+  - component: {fileID: 134652370}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -9389,6 +9507,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &134652370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 134652363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &135702954
 GameObject:
   m_ObjectHideFlags: 0
@@ -11653,6 +11783,7 @@ GameObject:
   - component: {fileID: 162771849}
   - component: {fileID: 162771848}
   - component: {fileID: 162771847}
+  - component: {fileID: 162771851}
   m_Layer: 5
   m_Name: Row1
   m_TagString: Untagged
@@ -11790,6 +11921,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 162771845}
   m_CullTransparentMesh: 1
+--- !u!114 &162771851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 162771845}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &166883850
 GameObject:
   m_ObjectHideFlags: 0
@@ -11958,6 +12101,7 @@ GameObject:
   - component: {fileID: 167167195}
   - component: {fileID: 167167194}
   - component: {fileID: 167167198}
+  - component: {fileID: 167167199}
   m_Layer: 5
   m_Name: FocusButton
   m_TagString: Untagged
@@ -12101,6 +12245,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &167167199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 167167192}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &168555369
 GameObject:
   m_ObjectHideFlags: 0
@@ -13001,6 +13157,7 @@ GameObject:
   - component: {fileID: 179878577}
   - component: {fileID: 179878576}
   - component: {fileID: 179878579}
+  - component: {fileID: 179878580}
   m_Layer: 5
   m_Name: Row5
   m_TagString: Untagged
@@ -13151,6 +13308,18 @@ MonoBehaviour:
   - {fileID: 1713784041}
   - {fileID: 506068108}
   _fatigueBar: {fileID: 1276022694}
+--- !u!114 &179878580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 179878574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &180556647
 GameObject:
   m_ObjectHideFlags: 0
@@ -13753,6 +13922,7 @@ GameObject:
   - component: {fileID: 184846009}
   - component: {fileID: 184846008}
   - component: {fileID: 184846010}
+  - component: {fileID: 184846011}
   m_Layer: 5
   m_Name: DevNewGameButton
   m_TagString: Untagged
@@ -13862,6 +14032,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &184846011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 184846006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &185657041
 GameObject:
   m_ObjectHideFlags: 0
@@ -15410,6 +15592,7 @@ GameObject:
   - component: {fileID: 214279879}
   - component: {fileID: 214279876}
   - component: {fileID: 214279880}
+  - component: {fileID: 214279881}
   m_Layer: 5
   m_Name: SwitchButton
   m_TagString: Untagged
@@ -15553,6 +15736,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &214279881
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214279874}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &215075738
 GameObject:
   m_ObjectHideFlags: 0
@@ -16300,6 +16495,7 @@ GameObject:
   - component: {fileID: 233180976}
   - component: {fileID: 233180975}
   - component: {fileID: 233180979}
+  - component: {fileID: 233180980}
   m_Layer: 5
   m_Name: RemoveButton
   m_TagString: Untagged
@@ -16443,6 +16639,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &233180980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 233180973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &234679960
 GameObject:
   m_ObjectHideFlags: 0
@@ -17904,6 +18112,7 @@ GameObject:
   - component: {fileID: 255673240}
   - component: {fileID: 255673239}
   - component: {fileID: 255673242}
+  - component: {fileID: 255673243}
   m_Layer: 5
   m_Name: HireButton
   m_TagString: Untagged
@@ -18027,6 +18236,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &255673243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 255673237}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &255834118
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -19599,6 +19820,7 @@ GameObject:
   - component: {fileID: 269931179}
   - component: {fileID: 269931181}
   - component: {fileID: 269931184}
+  - component: {fileID: 269931185}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -19742,6 +19964,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &269931185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 269931178}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &271919337
 GameObject:
   m_ObjectHideFlags: 0
@@ -20264,6 +20498,7 @@ GameObject:
   - component: {fileID: 281817245}
   - component: {fileID: 281817244}
   - component: {fileID: 281817247}
+  - component: {fileID: 281817248}
   m_Layer: 5
   m_Name: Row8
   m_TagString: Untagged
@@ -20414,6 +20649,18 @@ MonoBehaviour:
   - {fileID: 2080257243}
   - {fileID: 689302666}
   _fatigueBar: {fileID: 1465120069}
+--- !u!114 &281817248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 281817242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &285068401
 GameObject:
   m_ObjectHideFlags: 0
@@ -23035,6 +23282,7 @@ GameObject:
   - component: {fileID: 336322285}
   - component: {fileID: 336322287}
   - component: {fileID: 336322290}
+  - component: {fileID: 336322291}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -23178,6 +23426,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &336322291
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 336322284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &338727824
 GameObject:
   m_ObjectHideFlags: 0
@@ -23694,6 +23954,7 @@ GameObject:
   - component: {fileID: 341881076}
   - component: {fileID: 341881075}
   - component: {fileID: 341881079}
+  - component: {fileID: 341881080}
   m_Layer: 5
   m_Name: RemoveButton
   m_TagString: Untagged
@@ -23837,6 +24098,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &341881080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 341881073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &342026779
 GameObject:
   m_ObjectHideFlags: 0
@@ -24563,6 +24836,7 @@ GameObject:
   - component: {fileID: 353354838}
   - component: {fileID: 353354835}
   - component: {fileID: 353354839}
+  - component: {fileID: 353354840}
   m_Layer: 5
   m_Name: PriorityButton
   m_TagString: Untagged
@@ -24706,6 +24980,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &353354840
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 353354833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &353778998
 GameObject:
   m_ObjectHideFlags: 0
@@ -24719,6 +25005,7 @@ GameObject:
   - component: {fileID: 353779000}
   - component: {fileID: 353779002}
   - component: {fileID: 353779003}
+  - component: {fileID: 353779004}
   m_Layer: 5
   m_Name: HireButton
   m_TagString: Untagged
@@ -24842,6 +25129,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &353779004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 353778998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &354995161
 GameObject:
   m_ObjectHideFlags: 0
@@ -26855,6 +27154,7 @@ GameObject:
   - component: {fileID: 397013851}
   - component: {fileID: 397013850}
   - component: {fileID: 397013854}
+  - component: {fileID: 397013855}
   m_Layer: 5
   m_Name: FireButton
   m_TagString: Untagged
@@ -26998,6 +27298,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 1
+--- !u!114 &397013855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 397013848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &398022979
 GameObject:
   m_ObjectHideFlags: 0
@@ -28329,6 +28641,7 @@ GameObject:
   - component: {fileID: 411336619}
   - component: {fileID: 411336618}
   - component: {fileID: 411336622}
+  - component: {fileID: 411336623}
   m_Layer: 5
   m_Name: RefuelButton
   m_TagString: Untagged
@@ -28472,6 +28785,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &411336623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 411336616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &412215016
 GameObject:
   m_ObjectHideFlags: 0
@@ -28777,6 +29102,7 @@ GameObject:
   - component: {fileID: 412724674}
   - component: {fileID: 412724671}
   - component: {fileID: 412724675}
+  - component: {fileID: 412724676}
   m_Layer: 5
   m_Name: CancelButton
   m_TagString: Untagged
@@ -28920,6 +29246,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &412724676
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 412724669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &415801380
 GameObject:
   m_ObjectHideFlags: 0
@@ -29344,6 +29682,7 @@ GameObject:
   - component: {fileID: 423398151}
   - component: {fileID: 423398150}
   - component: {fileID: 423398154}
+  - component: {fileID: 423398155}
   m_Layer: 5
   m_Name: AutoButton
   m_TagString: Untagged
@@ -29487,6 +29826,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &423398155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 423398148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &424089892
 GameObject:
   m_ObjectHideFlags: 0
@@ -31366,6 +31717,7 @@ GameObject:
   - component: {fileID: 458519392}
   - component: {fileID: 458519389}
   - component: {fileID: 458519393}
+  - component: {fileID: 458519394}
   m_Layer: 5
   m_Name: ActionButton
   m_TagString: Untagged
@@ -31509,6 +31861,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &458519394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 458519387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &459619846
 GameObject:
   m_ObjectHideFlags: 0
@@ -31522,6 +31886,7 @@ GameObject:
   - component: {fileID: 459619850}
   - component: {fileID: 459619849}
   - component: {fileID: 459619848}
+  - component: {fileID: 459619852}
   m_Layer: 5
   m_Name: Row2
   m_TagString: Untagged
@@ -31659,6 +32024,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 459619846}
   m_CullTransparentMesh: 1
+--- !u!114 &459619852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 459619846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &460028892
 GameObject:
   m_ObjectHideFlags: 0
@@ -31673,6 +32050,7 @@ GameObject:
   - component: {fileID: 460028894}
   - component: {fileID: 460028897}
   - component: {fileID: 460028898}
+  - component: {fileID: 460028899}
   m_Layer: 5
   m_Name: DemolishButton
   m_TagString: Untagged
@@ -31816,6 +32194,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 1
+--- !u!114 &460028899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 460028892}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &460673577
 GameObject:
   m_ObjectHideFlags: 0
@@ -32101,6 +32491,7 @@ GameObject:
   - component: {fileID: 464949736}
   - component: {fileID: 464949735}
   - component: {fileID: 464949738}
+  - component: {fileID: 464949739}
   m_Layer: 5
   m_Name: Row1
   m_TagString: Untagged
@@ -32251,6 +32642,18 @@ MonoBehaviour:
   - {fileID: 1541300892}
   - {fileID: 825516230}
   _fatigueBar: {fileID: 445781185}
+--- !u!114 &464949739
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 464949733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &465665342
 GameObject:
   m_ObjectHideFlags: 0
@@ -32555,6 +32958,7 @@ GameObject:
   - component: {fileID: 467733972}
   - component: {fileID: 467733971}
   - component: {fileID: 467733970}
+  - component: {fileID: 467733974}
   m_Layer: 5
   m_Name: EffectsButton
   m_TagString: Untagged
@@ -32678,6 +33082,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 467733968}
   m_CullTransparentMesh: 1
+--- !u!114 &467733974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 467733968}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &468039289
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -34131,6 +34547,7 @@ GameObject:
   - component: {fileID: 490286403}
   - component: {fileID: 490286405}
   - component: {fileID: 490286408}
+  - component: {fileID: 490286409}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -34274,6 +34691,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &490286409
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 490286402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &490394873
 GameObject:
   m_ObjectHideFlags: 0
@@ -35905,6 +36334,7 @@ GameObject:
   - component: {fileID: 507350278}
   - component: {fileID: 507350275}
   - component: {fileID: 507350279}
+  - component: {fileID: 507350280}
   m_Layer: 5
   m_Name: PriorityButton
   m_TagString: Untagged
@@ -36048,6 +36478,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &507350280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 507350273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &509576236
 GameObject:
   m_ObjectHideFlags: 0
@@ -36753,6 +37195,7 @@ GameObject:
   - component: {fileID: 521423425}
   - component: {fileID: 521423423}
   - component: {fileID: 521423428}
+  - component: {fileID: 521423429}
   m_Layer: 5
   m_Name: KeepButton
   m_TagString: Untagged
@@ -36896,6 +37339,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &521423429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 521423422}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &521543519
 GameObject:
   m_ObjectHideFlags: 0
@@ -37580,6 +38035,7 @@ GameObject:
   - component: {fileID: 527444976}
   - component: {fileID: 527444975}
   - component: {fileID: 527444979}
+  - component: {fileID: 527444980}
   m_Layer: 5
   m_Name: DevRaidButton
   m_TagString: Untagged
@@ -37723,6 +38179,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &527444980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 527444973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &530091256
 GameObject:
   m_ObjectHideFlags: 0
@@ -38806,6 +39274,7 @@ GameObject:
   - component: {fileID: 547435290}
   - component: {fileID: 547435289}
   - component: {fileID: 547435292}
+  - component: {fileID: 547435293}
   m_Layer: 5
   m_Name: FireButton
   m_TagString: Untagged
@@ -38929,6 +39398,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 1
+--- !u!114 &547435293
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 547435287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &549740733
 GameObject:
   m_ObjectHideFlags: 0
@@ -39017,6 +39498,7 @@ GameObject:
   - component: {fileID: 549839102}
   - component: {fileID: 549839101}
   - component: {fileID: 549839103}
+  - component: {fileID: 549839104}
   m_Layer: 5
   m_Name: DevSaveButton
   m_TagString: Untagged
@@ -39126,6 +39608,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &549839104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 549839099}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &551925480
 GameObject:
   m_ObjectHideFlags: 0
@@ -41193,6 +41687,7 @@ GameObject:
   - component: {fileID: 575443064}
   - component: {fileID: 575443063}
   - component: {fileID: 575443066}
+  - component: {fileID: 575443067}
   m_Layer: 5
   m_Name: Row3
   m_TagString: Untagged
@@ -41343,6 +41838,18 @@ MonoBehaviour:
   - {fileID: 1724252159}
   - {fileID: 260819728}
   _fatigueBar: {fileID: 422931088}
+--- !u!114 &575443067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 575443061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &578327167
 GameObject:
   m_ObjectHideFlags: 0
@@ -46224,6 +46731,7 @@ GameObject:
   - component: {fileID: 632514689}
   - component: {fileID: 632514686}
   - component: {fileID: 632514690}
+  - component: {fileID: 632514691}
   m_Layer: 5
   m_Name: AutoButton
   m_TagString: Untagged
@@ -46367,6 +46875,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &632514691
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 632514684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &635482451
 GameObject:
   m_ObjectHideFlags: 0
@@ -53015,6 +53535,7 @@ GameObject:
   - component: {fileID: 701805627}
   - component: {fileID: 701805629}
   - component: {fileID: 701805630}
+  - component: {fileID: 701805631}
   m_Layer: 5
   m_Name: YesButton
   m_TagString: Untagged
@@ -53138,6 +53659,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 1
+--- !u!114 &701805631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 701805625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &706677287
 GameObject:
   m_ObjectHideFlags: 0
@@ -54143,6 +54676,143 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 26d7a4d67244ece469048d944a19f270, type: 3}
   m_PrefabInstance: {fileID: 713547268}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &713702067
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 713702068}
+  - component: {fileID: 713702070}
+  - component: {fileID: 713702069}
+  m_Layer: 5
+  m_Name: Label
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &713702068
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 713702067}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876070479}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &713702069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 713702067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 'Music: 100%'
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 327e10a02b4272846998ad4a687fbc9b, type: 2}
+  m_sharedMaterial: {fileID: -3068671610332115363, guid: 327e10a02b4272846998ad4a687fbc9b, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 36
+  m_fontSizeBase: 36
+  m_fontWeight: 400
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 19
+  m_fontSizeMax: 32
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 0
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &713702070
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 713702067}
+  m_CullTransparentMesh: 1
 --- !u!1 &714328443
 GameObject:
   m_ObjectHideFlags: 0
@@ -54785,6 +55455,7 @@ GameObject:
   - component: {fileID: 719012457}
   - component: {fileID: 719012456}
   - component: {fileID: 719012459}
+  - component: {fileID: 719012460}
   m_Layer: 5
   m_Name: ChooseButton
   m_TagString: Untagged
@@ -54908,6 +55579,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &719012460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 719012454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &720138079
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -55007,6 +55690,7 @@ GameObject:
   - component: {fileID: 723830303}
   - component: {fileID: 723830302}
   - component: {fileID: 723830305}
+  - component: {fileID: 723830306}
   m_Layer: 5
   m_Name: HireButton
   m_TagString: Untagged
@@ -55130,6 +55814,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &723830306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 723830300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &724953040
 GameObject:
   m_ObjectHideFlags: 0
@@ -58211,6 +58907,7 @@ GameObject:
   - component: {fileID: 766778052}
   - component: {fileID: 766778051}
   - component: {fileID: 766778050}
+  - component: {fileID: 766778054}
   m_Layer: 5
   m_Name: Row4
   m_TagString: Untagged
@@ -58348,6 +59045,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 766778048}
   m_CullTransparentMesh: 1
+--- !u!114 &766778054
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 766778048}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &769285600
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -58447,6 +59156,7 @@ GameObject:
   - component: {fileID: 772420311}
   - component: {fileID: 772420310}
   - component: {fileID: 772420309}
+  - component: {fileID: 772420313}
   m_Layer: 5
   m_Name: Row5
   m_TagString: Untagged
@@ -58584,6 +59294,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 772420307}
   m_CullTransparentMesh: 1
+--- !u!114 &772420313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 772420307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &772496436
 GameObject:
   m_ObjectHideFlags: 0
@@ -58691,6 +59413,7 @@ GameObject:
   - component: {fileID: 772975633}
   - component: {fileID: 772975632}
   - component: {fileID: 772975635}
+  - component: {fileID: 772975636}
   m_Layer: 5
   m_Name: HireButton
   m_TagString: Untagged
@@ -58814,6 +59537,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &772975636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 772975630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &773119583
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -60307,6 +61042,7 @@ GameObject:
   - component: {fileID: 795906394}
   - component: {fileID: 795906393}
   - component: {fileID: 795906396}
+  - component: {fileID: 795906397}
   m_Layer: 5
   m_Name: ChooseButton
   m_TagString: Untagged
@@ -60430,6 +61166,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &795906397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 795906391}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &797362222
 GameObject:
   m_ObjectHideFlags: 0
@@ -60778,6 +61526,7 @@ GameObject:
   - component: {fileID: 808917724}
   - component: {fileID: 808917723}
   - component: {fileID: 808917726}
+  - component: {fileID: 808917727}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -60901,6 +61650,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &808917727
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 808917721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &813501051
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -61436,6 +62197,7 @@ GameObject:
   - component: {fileID: 820734729}
   - component: {fileID: 820734728}
   - component: {fileID: 820734731}
+  - component: {fileID: 820734732}
   m_Layer: 5
   m_Name: Row6
   m_TagString: Untagged
@@ -61586,6 +62348,18 @@ MonoBehaviour:
   - {fileID: 932813473}
   - {fileID: 1646097332}
   _fatigueBar: {fileID: 1412617302}
+--- !u!114 &820734732
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 820734726}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &821123474
 GameObject:
   m_ObjectHideFlags: 0
@@ -61951,6 +62725,7 @@ GameObject:
   - component: {fileID: 824649912}
   - component: {fileID: 824649911}
   - component: {fileID: 824649914}
+  - component: {fileID: 824649915}
   m_Layer: 5
   m_Name: Row2
   m_TagString: Untagged
@@ -62101,6 +62876,18 @@ MonoBehaviour:
   - {fileID: 2018696760}
   - {fileID: 491502770}
   _fatigueBar: {fileID: 369286215}
+--- !u!114 &824649915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 824649909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &825516228
 GameObject:
   m_ObjectHideFlags: 0
@@ -62703,6 +63490,7 @@ GameObject:
   - component: {fileID: 830081577}
   - component: {fileID: 830081579}
   - component: {fileID: 830081582}
+  - component: {fileID: 830081583}
   m_Layer: 5
   m_Name: DevFillButton
   m_TagString: Untagged
@@ -62846,6 +63634,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &830081583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 830081576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &830259301
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -63178,6 +63978,7 @@ GameObject:
   - component: {fileID: 832361805}
   - component: {fileID: 832361804}
   - component: {fileID: 832361807}
+  - component: {fileID: 832361808}
   m_Layer: 5
   m_Name: ChooseButton
   m_TagString: Untagged
@@ -63301,6 +64102,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &832361808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 832361802}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -65964,6 +66777,155 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!1 &876070478
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 876070479}
+  - component: {fileID: 876070484}
+  - component: {fileID: 876070483}
+  - component: {fileID: 876070482}
+  - component: {fileID: 876070481}
+  - component: {fileID: 876070480}
+  m_Layer: 5
+  m_Name: MusicButton
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &876070479
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876070478}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 713702068}
+  m_Father: {fileID: 1554041695}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: -744, y: 24}
+  m_SizeDelta: {x: 340, y: 96}
+  m_Pivot: {x: 1, y: 0}
+--- !u!114 &876070480
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876070478}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
+--- !u!114 &876070481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876070478}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 115c82e77cf100c4ab969d2135d3229b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
+  _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
+  _role: 2
+--- !u!114 &876070482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876070478}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_PressedColor: {r: 0.78, g: 0.78, b: 0.78, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_DisabledColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.75}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.05
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 876070483}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &876070483
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876070478}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.22745098, g: 0.2509804, b: 0.28235295, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &876070484
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876070478}
+  m_CullTransparentMesh: 1
 --- !u!1 &876592070
 GameObject:
   m_ObjectHideFlags: 0
@@ -66615,6 +67577,7 @@ GameObject:
   - component: {fileID: 887595922}
   - component: {fileID: 887595921}
   - component: {fileID: 887595925}
+  - component: {fileID: 887595926}
   m_Layer: 5
   m_Name: RepairButton
   m_TagString: Untagged
@@ -66758,6 +67721,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &887595926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 887595919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &888252688
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -68441,6 +69416,7 @@ GameObject:
   - component: {fileID: 918715443}
   - component: {fileID: 918715440}
   - component: {fileID: 918715444}
+  - component: {fileID: 918715445}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -68584,6 +69560,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &918715445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918715438}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &918748170
 GameObject:
   m_ObjectHideFlags: 0
@@ -69437,6 +70425,7 @@ GameObject:
   - component: {fileID: 926674438}
   - component: {fileID: 926674441}
   - component: {fileID: 926674442}
+  - component: {fileID: 926674443}
   m_Layer: 5
   m_Name: MoveButton
   m_TagString: Untagged
@@ -69580,6 +70569,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &926674443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 926674436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &927316852
 GameObject:
   m_ObjectHideFlags: 0
@@ -69593,6 +70594,7 @@ GameObject:
   - component: {fileID: 927316855}
   - component: {fileID: 927316854}
   - component: {fileID: 927316857}
+  - component: {fileID: 927316858}
   m_Layer: 5
   m_Name: ChooseButton
   m_TagString: Untagged
@@ -69716,6 +70718,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &927316858
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 927316852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &927435664
 GameObject:
   m_ObjectHideFlags: 0
@@ -70062,6 +71076,7 @@ GameObject:
   - component: {fileID: 933146971}
   - component: {fileID: 933146970}
   - component: {fileID: 933146973}
+  - component: {fileID: 933146974}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -70185,6 +71200,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &933146974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 933146968}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &934947077
 GameObject:
   m_ObjectHideFlags: 0
@@ -72430,6 +73457,7 @@ GameObject:
   - component: {fileID: 961419835}
   - component: {fileID: 961419832}
   - component: {fileID: 961419836}
+  - component: {fileID: 961419837}
   m_Layer: 5
   m_Name: SellSomeButton
   m_TagString: Untagged
@@ -72573,6 +73601,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &961419837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961419830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &961544882
 GameObject:
   m_ObjectHideFlags: 0
@@ -74576,6 +75616,7 @@ GameObject:
   - component: {fileID: 999258121}
   - component: {fileID: 999258118}
   - component: {fileID: 999258122}
+  - component: {fileID: 999258123}
   m_Layer: 5
   m_Name: StopButton
   m_TagString: Untagged
@@ -74719,6 +75760,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &999258123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999258116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &999328089
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -74818,6 +75871,7 @@ GameObject:
   - component: {fileID: 999337739}
   - component: {fileID: 999337741}
   - component: {fileID: 999337742}
+  - component: {fileID: 999337743}
   m_Layer: 5
   m_Name: StatsButton
   m_TagString: Untagged
@@ -74943,6 +75997,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &999337743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999337737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1000706867
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -75042,6 +76108,7 @@ GameObject:
   - component: {fileID: 1001994758}
   - component: {fileID: 1001994757}
   - component: {fileID: 1001994760}
+  - component: {fileID: 1001994761}
   m_Layer: 5
   m_Name: BuildButton
   m_TagString: Untagged
@@ -75166,6 +76233,167 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1001994761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1001994755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
+--- !u!1 &1002957235
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1002957236}
+  - component: {fileID: 1002957241}
+  - component: {fileID: 1002957240}
+  - component: {fileID: 1002957239}
+  - component: {fileID: 1002957238}
+  - component: {fileID: 1002957237}
+  m_Layer: 5
+  m_Name: SoundButton
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1002957236
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002957235}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1384198631}
+  m_Father: {fileID: 1554041695}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: -388, y: 24}
+  m_SizeDelta: {x: 340, y: 96}
+  m_Pivot: {x: 1, y: 0}
+--- !u!114 &1002957237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002957235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
+--- !u!114 &1002957238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002957235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 115c82e77cf100c4ab969d2135d3229b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
+  _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
+  _role: 2
+--- !u!114 &1002957239
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002957235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_PressedColor: {r: 0.78, g: 0.78, b: 0.78, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_DisabledColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.75}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.05
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 1002957240}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &1002957240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002957235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.22745098, g: 0.2509804, b: 0.28235295, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1002957241
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002957235}
+  m_CullTransparentMesh: 1
 --- !u!1 &1006444800
 GameObject:
   m_ObjectHideFlags: 0
@@ -75508,6 +76736,7 @@ GameObject:
   - component: {fileID: 1011085758}
   - component: {fileID: 1011085757}
   - component: {fileID: 1011085756}
+  - component: {fileID: 1011085760}
   m_Layer: 5
   m_Name: Row3
   m_TagString: Untagged
@@ -75645,6 +76874,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1011085754}
   m_CullTransparentMesh: 1
+--- !u!114 &1011085760
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1011085754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1011562930
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -76097,6 +77338,7 @@ GameObject:
   - component: {fileID: 1023634396}
   - component: {fileID: 1023634395}
   - component: {fileID: 1023634394}
+  - component: {fileID: 1023634399}
   m_Layer: 5
   m_Name: SortFatigueButton
   m_TagString: Untagged
@@ -76240,6 +77482,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1023634392}
   m_CullTransparentMesh: 1
+--- !u!114 &1023634399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1023634392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1027445115
 GameObject:
   m_ObjectHideFlags: 0
@@ -77107,6 +78361,7 @@ GameObject:
   - component: {fileID: 1039844934}
   - component: {fileID: 1039844936}
   - component: {fileID: 1039844937}
+  - component: {fileID: 1039844938}
   m_Layer: 5
   m_Name: RotateButton
   m_TagString: Untagged
@@ -77230,6 +78485,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1039844938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1039844932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1040781575
 GameObject:
   m_ObjectHideFlags: 0
@@ -78859,6 +80126,7 @@ GameObject:
   - component: {fileID: 1051770816}
   - component: {fileID: 1051770818}
   - component: {fileID: 1051770819}
+  - component: {fileID: 1051770820}
   m_Layer: 5
   m_Name: BuildButton
   m_TagString: Untagged
@@ -78982,6 +80250,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1051770820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1051770814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1051831808
 GameObject:
   m_ObjectHideFlags: 0
@@ -78995,6 +80275,7 @@ GameObject:
   - component: {fileID: 1051831810}
   - component: {fileID: 1051831812}
   - component: {fileID: 1051831813}
+  - component: {fileID: 1051831814}
   m_Layer: 5
   m_Name: HireButton
   m_TagString: Untagged
@@ -79119,6 +80400,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1051831814
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1051831808}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1052006761
 GameObject:
   m_ObjectHideFlags: 0
@@ -80692,6 +81985,7 @@ GameObject:
   - component: {fileID: 1076673895}
   - component: {fileID: 1076673898}
   - component: {fileID: 1076673899}
+  - component: {fileID: 1076673900}
   m_Layer: 5
   m_Name: ConfirmButton
   m_TagString: Untagged
@@ -80835,6 +82129,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 1
+--- !u!114 &1076673900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1076673893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1076975738
 GameObject:
   m_ObjectHideFlags: 0
@@ -83414,6 +84720,7 @@ GameObject:
   - component: {fileID: 1105078139}
   - component: {fileID: 1105078138}
   - component: {fileID: 1105078142}
+  - component: {fileID: 1105078143}
   m_Layer: 5
   m_Name: UpgradeButton
   m_TagString: Untagged
@@ -83557,6 +84864,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1105078143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1105078136}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1106178921
 GameObject:
   m_ObjectHideFlags: 0
@@ -88332,6 +89651,7 @@ GameObject:
   - component: {fileID: 1170061040}
   - component: {fileID: 1170061042}
   - component: {fileID: 1170061043}
+  - component: {fileID: 1170061044}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -88455,6 +89775,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &1170061044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1170061038}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1172095190
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -88691,6 +90023,7 @@ GameObject:
   - component: {fileID: 1174394864}
   - component: {fileID: 1174394863}
   - component: {fileID: 1174394866}
+  - component: {fileID: 1174394867}
   m_Layer: 5
   m_Name: ChooseButton
   m_TagString: Untagged
@@ -88814,6 +90147,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1174394867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174394861}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1180948486
 GameObject:
   m_ObjectHideFlags: 0
@@ -91772,6 +93117,7 @@ GameObject:
   - component: {fileID: 1225442630}
   - component: {fileID: 1225442632}
   - component: {fileID: 1225442633}
+  - component: {fileID: 1225442634}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -91895,6 +93241,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &1225442634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225442628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1229326571
 GameObject:
   m_ObjectHideFlags: 0
@@ -91909,6 +93267,7 @@ GameObject:
   - component: {fileID: 1229326574}
   - component: {fileID: 1229326573}
   - component: {fileID: 1229326577}
+  - component: {fileID: 1229326578}
   m_Layer: 5
   m_Name: FireButton
   m_TagString: Untagged
@@ -92052,6 +93411,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 1
+--- !u!114 &1229326578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1229326571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1232941590
 GameObject:
   m_ObjectHideFlags: 0
@@ -92523,6 +93894,7 @@ GameObject:
   - component: {fileID: 1246349400}
   - component: {fileID: 1246349397}
   - component: {fileID: 1246349401}
+  - component: {fileID: 1246349402}
   m_Layer: 5
   m_Name: PickButton
   m_TagString: Untagged
@@ -92666,6 +94038,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1246349402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1246349395}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1247042885
 GameObject:
   m_ObjectHideFlags: 0
@@ -93095,6 +94479,7 @@ GameObject:
   - component: {fileID: 1254806992}
   - component: {fileID: 1254806995}
   - component: {fileID: 1254806996}
+  - component: {fileID: 1254806997}
   m_Layer: 5
   m_Name: HireButton
   m_TagString: Untagged
@@ -93238,6 +94623,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1254806997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1254806990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1254921131
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -93449,6 +94846,7 @@ GameObject:
   - component: {fileID: 1259792561}
   - component: {fileID: 1259792560}
   - component: {fileID: 1259792564}
+  - component: {fileID: 1259792565}
   m_Layer: 5
   m_Name: RetreatButton
   m_TagString: Untagged
@@ -93592,6 +94990,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1259792565
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1259792558}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1262613632
 GameObject:
   m_ObjectHideFlags: 0
@@ -95941,6 +97351,7 @@ GameObject:
   - component: {fileID: 1299331436}
   - component: {fileID: 1299331435}
   - component: {fileID: 1299331439}
+  - component: {fileID: 1299331440}
   m_Layer: 5
   m_Name: UpgradeButton
   m_TagString: Untagged
@@ -96084,6 +97495,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1299331440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1299331433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1299760661
 GameObject:
   m_ObjectHideFlags: 0
@@ -97109,6 +98532,7 @@ GameObject:
   - component: {fileID: 1312564809}
   - component: {fileID: 1312564808}
   - component: {fileID: 1312564812}
+  - component: {fileID: 1312564813}
   m_Layer: 5
   m_Name: UpgradeButton
   m_TagString: Untagged
@@ -97252,6 +98676,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1312564813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1312564806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1313301754
 GameObject:
   m_ObjectHideFlags: 0
@@ -98126,6 +99562,7 @@ GameObject:
   - component: {fileID: 1321247747}
   - component: {fileID: 1321247749}
   - component: {fileID: 1321247752}
+  - component: {fileID: 1321247753}
   m_Layer: 5
   m_Name: AssignButton
   m_TagString: Untagged
@@ -98269,6 +99706,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1321247753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1321247746}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1322412588
 GameObject:
   m_ObjectHideFlags: 0
@@ -99895,6 +101344,7 @@ GameObject:
   - component: {fileID: 1355063905}
   - component: {fileID: 1355063904}
   - component: {fileID: 1355063907}
+  - component: {fileID: 1355063908}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -100018,6 +101468,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1355063908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1355063902}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1361106186
 GameObject:
   m_ObjectHideFlags: 0
@@ -101503,6 +102965,143 @@ MonoBehaviour:
   _role: 3
   _color: 7
   _setColor: 0
+--- !u!1 &1384198630
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1384198631}
+  - component: {fileID: 1384198633}
+  - component: {fileID: 1384198632}
+  m_Layer: 5
+  m_Name: Label
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1384198631
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1384198630}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1002957236}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1384198632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1384198630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 'Sound: 100%'
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 327e10a02b4272846998ad4a687fbc9b, type: 2}
+  m_sharedMaterial: {fileID: -3068671610332115363, guid: 327e10a02b4272846998ad4a687fbc9b, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 36
+  m_fontSizeBase: 36
+  m_fontWeight: 400
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 19
+  m_fontSizeMax: 32
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 0
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &1384198633
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1384198630}
+  m_CullTransparentMesh: 1
 --- !u!1 &1388091593
 GameObject:
   m_ObjectHideFlags: 0
@@ -104360,6 +105959,7 @@ GameObject:
   - component: {fileID: 1425623402}
   - component: {fileID: 1425623399}
   - component: {fileID: 1425623403}
+  - component: {fileID: 1425623404}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -104503,6 +106103,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1425623404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1425623397}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1429665589
 GameObject:
   m_ObjectHideFlags: 0
@@ -104517,6 +106129,7 @@ GameObject:
   - component: {fileID: 1429665592}
   - component: {fileID: 1429665591}
   - component: {fileID: 1429665595}
+  - component: {fileID: 1429665596}
   m_Layer: 5
   m_Name: RepairButton
   m_TagString: Untagged
@@ -104660,6 +106273,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1429665596
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1429665589}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1430047687
 GameObject:
   m_ObjectHideFlags: 0
@@ -105233,6 +106858,7 @@ GameObject:
   - component: {fileID: 1435052553}
   - component: {fileID: 1435052552}
   - component: {fileID: 1435052556}
+  - component: {fileID: 1435052557}
   m_Layer: 5
   m_Name: UpgradeButton
   m_TagString: Untagged
@@ -105376,6 +107002,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1435052557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435052550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1435624125
 GameObject:
   m_ObjectHideFlags: 0
@@ -105892,6 +107530,7 @@ GameObject:
   - component: {fileID: 1441085610}
   - component: {fileID: 1441085612}
   - component: {fileID: 1441085613}
+  - component: {fileID: 1441085614}
   m_Layer: 5
   m_Name: ShopButton
   m_TagString: Untagged
@@ -106016,6 +107655,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1441085614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1441085608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1441779933
 GameObject:
   m_ObjectHideFlags: 0
@@ -109513,6 +111164,7 @@ GameObject:
   - component: {fileID: 1503745652}
   - component: {fileID: 1503745654}
   - component: {fileID: 1503745655}
+  - component: {fileID: 1503745656}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -109636,6 +111288,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &1503745656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1503745650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1505907641
 GameObject:
   m_ObjectHideFlags: 0
@@ -111025,6 +112689,7 @@ GameObject:
   - component: {fileID: 1523847031}
   - component: {fileID: 1523847030}
   - component: {fileID: 1523847029}
+  - component: {fileID: 1523847033}
   m_Layer: 5
   m_Name: AlertNotice
   m_TagString: Untagged
@@ -111148,6 +112813,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1523847027}
   m_CullTransparentMesh: 1
+--- !u!114 &1523847033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1523847027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1525511376
 GameObject:
   m_ObjectHideFlags: 0
@@ -111527,6 +113204,7 @@ GameObject:
   - component: {fileID: 1530988022}
   - component: {fileID: 1530988021}
   - component: {fileID: 1530988020}
+  - component: {fileID: 1530988024}
   m_Layer: 5
   m_Name: DevGridButton
   m_TagString: Untagged
@@ -111636,6 +113314,18 @@ RectTransform:
   m_AnchoredPosition: {x: 1204, y: 24}
   m_SizeDelta: {x: 220, y: 110}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1530988024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1530988019}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1533479868
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -112461,6 +114151,7 @@ GameObject:
   - component: {fileID: 1550947958}
   - component: {fileID: 1550947957}
   - component: {fileID: 1550947961}
+  - component: {fileID: 1550947962}
   m_Layer: 5
   m_Name: RemoveButton
   m_TagString: Untagged
@@ -112604,6 +114295,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1550947962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1550947955}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1553467689
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -112866,6 +114569,8 @@ RectTransform:
   - {fileID: 485010886}
   - {fileID: 962406224}
   - {fileID: 467733969}
+  - {fileID: 1002957236}
+  - {fileID: 876070479}
   m_Father: {fileID: 310407158}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -113768,6 +115473,7 @@ GameObject:
   - component: {fileID: 1576718695}
   - component: {fileID: 1576718694}
   - component: {fileID: 1576718698}
+  - component: {fileID: 1576718699}
   m_Layer: 5
   m_Name: FireButton
   m_TagString: Untagged
@@ -113911,6 +115617,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 1
+--- !u!114 &1576718699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1576718692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1577471919
 GameObject:
   m_ObjectHideFlags: 0
@@ -114859,6 +116577,7 @@ GameObject:
   - component: {fileID: 1583718839}
   - component: {fileID: 1583718836}
   - component: {fileID: 1583718840}
+  - component: {fileID: 1583718841}
   m_Layer: 5
   m_Name: SellAllButton
   m_TagString: Untagged
@@ -115002,6 +116721,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1583718841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1583718834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1584451354
 GameObject:
   m_ObjectHideFlags: 0
@@ -117494,6 +119225,7 @@ GameObject:
   - component: {fileID: 1609985885}
   - component: {fileID: 1609985887}
   - component: {fileID: 1609985890}
+  - component: {fileID: 1609985891}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -117637,6 +119369,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &1609985891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1609985884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1610101791
 GameObject:
   m_ObjectHideFlags: 0
@@ -118301,6 +120045,7 @@ GameObject:
   - component: {fileID: 1619293760}
   - component: {fileID: 1619293757}
   - component: {fileID: 1619293761}
+  - component: {fileID: 1619293762}
   m_Layer: 5
   m_Name: PriorityButton
   m_TagString: Untagged
@@ -118444,6 +120189,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1619293762
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619293755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1619388786
 GameObject:
   m_ObjectHideFlags: 0
@@ -119588,6 +121345,7 @@ GameObject:
   - component: {fileID: 1632472769}
   - component: {fileID: 1632472768}
   - component: {fileID: 1632472767}
+  - component: {fileID: 1632472771}
   m_Layer: 5
   m_Name: Row8
   m_TagString: Untagged
@@ -119725,6 +121483,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1632472765}
   m_CullTransparentMesh: 1
+--- !u!114 &1632472771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1632472765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1633564512
 GameObject:
   m_ObjectHideFlags: 0
@@ -120450,6 +122220,7 @@ GameObject:
   - component: {fileID: 1641513109}
   - component: {fileID: 1641513108}
   - component: {fileID: 1641513107}
+  - component: {fileID: 1641513112}
   m_Layer: 5
   m_Name: SortMiningButton
   m_TagString: Untagged
@@ -120593,6 +122364,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1641513105}
   m_CullTransparentMesh: 1
+--- !u!114 &1641513112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1641513105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1642318628
 GameObject:
   m_ObjectHideFlags: 0
@@ -122327,6 +124110,7 @@ GameObject:
   - component: {fileID: 1672704414}
   - component: {fileID: 1672704411}
   - component: {fileID: 1672704415}
+  - component: {fileID: 1672704416}
   m_Layer: 5
   m_Name: PickButton
   m_TagString: Untagged
@@ -122470,6 +124254,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1672704416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1672704409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1675889988
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -122569,6 +124365,7 @@ GameObject:
   - component: {fileID: 1676264466}
   - component: {fileID: 1676264465}
   - component: {fileID: 1676264468}
+  - component: {fileID: 1676264469}
   m_Layer: 5
   m_Name: Row7
   m_TagString: Untagged
@@ -122719,6 +124516,18 @@ MonoBehaviour:
   - {fileID: 687475677}
   - {fileID: 1520095757}
   _fatigueBar: {fileID: 2046795827}
+--- !u!114 &1676264469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1676264463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1680537484
 GameObject:
   m_ObjectHideFlags: 0
@@ -123567,6 +125376,7 @@ GameObject:
   - component: {fileID: 1690887249}
   - component: {fileID: 1690887251}
   - component: {fileID: 1690887252}
+  - component: {fileID: 1690887253}
   m_Layer: 5
   m_Name: CrewButton
   m_TagString: Untagged
@@ -123691,6 +125501,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1690887253
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1690887247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1691434501
 GameObject:
   m_ObjectHideFlags: 0
@@ -123705,6 +125527,7 @@ GameObject:
   - component: {fileID: 1691434506}
   - component: {fileID: 1691434503}
   - component: {fileID: 1691434507}
+  - component: {fileID: 1691434508}
   m_Layer: 5
   m_Name: DriveButton
   m_TagString: Untagged
@@ -123848,6 +125671,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1691434508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1691434501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1691910428
 GameObject:
   m_ObjectHideFlags: 0
@@ -124398,6 +126233,7 @@ GameObject:
   - component: {fileID: 1709100926}
   - component: {fileID: 1709100925}
   - component: {fileID: 1709100927}
+  - component: {fileID: 1709100928}
   m_Layer: 5
   m_Name: DevLoadButton
   m_TagString: Untagged
@@ -124507,6 +126343,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1709100928
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1709100923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1711507876
 GameObject:
   m_ObjectHideFlags: 0
@@ -124775,6 +126623,7 @@ GameObject:
   - component: {fileID: 1715704501}
   - component: {fileID: 1715704500}
   - component: {fileID: 1715704503}
+  - component: {fileID: 1715704504}
   m_Layer: 5
   m_Name: Row4
   m_TagString: Untagged
@@ -124925,6 +126774,18 @@ MonoBehaviour:
   - {fileID: 772496438}
   - {fileID: 803290443}
   _fatigueBar: {fileID: 794649880}
+--- !u!114 &1715704504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1715704498}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1716569208
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -125344,6 +127205,7 @@ GameObject:
   - component: {fileID: 1722430381}
   - component: {fileID: 1722430383}
   - component: {fileID: 1722430380}
+  - component: {fileID: 1722430384}
   m_Layer: 5
   m_Name: Speed1
   m_TagString: Untagged
@@ -125473,6 +127335,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1722430384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1722430378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1724251953
 GameObject:
   m_ObjectHideFlags: 0
@@ -125793,6 +127667,7 @@ GameObject:
   - component: {fileID: 1728498219}
   - component: {fileID: 1728498216}
   - component: {fileID: 1728498220}
+  - component: {fileID: 1728498221}
   m_Layer: 5
   m_Name: CancelButton
   m_TagString: Untagged
@@ -125936,6 +127811,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1728498221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1728498214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1732447845
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -128069,6 +129956,60 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e64d67283475f1f4f9bd3a1e94424335, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GoldMineFrontier.Economy::GoldMineFrontier.Economy.OperatingCostBilling
+--- !u!1 &1757429240
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1757429242}
+  - component: {fileID: 1757429241}
+  m_Layer: 0
+  m_Name: Audio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1757429241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1757429240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 694aec62aca7cb745bff3474e27ce325, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.GameAudio
+  _click: {fileID: 8300000, guid: 167166285d9a913498ef320cebfba0aa, type: 3}
+  _raidWarning: {fileID: 8300000, guid: d92c7553a02117a42ba819386a61e4bf, type: 3}
+  _raidAlarm: {fileID: 8300000, guid: 55112280d903d5a459de5be8f60a306d, type: 3}
+  _rifleShot: {fileID: 8300000, guid: 10ba642cf64be3e4aa8ac24dea6fd250, type: 3}
+  _pistolShot: {fileID: 8300000, guid: 1fa6b25f9505d7c42a1932853cea2ccb, type: 3}
+  _music: {fileID: 8300000, guid: 11192d3fcbeeeff4cacdf39382c3cb78, type: 3}
+  _clickVolume: 0.6
+  _raidVolume: 0.9
+  _shotVolume: 0.55
+  _musicVolume: 0.4
+--- !u!4 &1757429242
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1757429240}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1758911090
 GameObject:
   m_ObjectHideFlags: 0
@@ -128935,6 +130876,10 @@ MonoBehaviour:
   _summaryText: {fileID: 1591430511}
   _effectsButton: {fileID: 467733971}
   _effectsText: {fileID: 1435624127}
+  _soundButton: {fileID: 1002957239}
+  _soundText: {fileID: 1384198632}
+  _musicButton: {fileID: 876070482}
+  _musicText: {fileID: 713702069}
 --- !u!114 &1762746636
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -129569,6 +131514,7 @@ GameObject:
   - component: {fileID: 1771099895}
   - component: {fileID: 1771099894}
   - component: {fileID: 1771099898}
+  - component: {fileID: 1771099899}
   m_Layer: 5
   m_Name: DefendVaultButton
   m_TagString: Untagged
@@ -129712,6 +131658,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1771099899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1771099892}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1775088708
 GameObject:
   m_ObjectHideFlags: 0
@@ -132173,6 +134131,7 @@ GameObject:
   - component: {fileID: 1810670592}
   - component: {fileID: 1810670595}
   - component: {fileID: 1810670596}
+  - component: {fileID: 1810670597}
   m_Layer: 5
   m_Name: ConfirmButton
   m_TagString: Untagged
@@ -132316,6 +134275,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 1
+--- !u!114 &1810670597
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810670590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1812801511
 GameObject:
   m_ObjectHideFlags: 0
@@ -134815,6 +136786,7 @@ GameObject:
   - component: {fileID: 1849286359}
   - component: {fileID: 1849286356}
   - component: {fileID: 1849286360}
+  - component: {fileID: 1849286361}
   m_Layer: 5
   m_Name: ReleaseButton
   m_TagString: Untagged
@@ -134958,6 +136930,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1849286361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1849286354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1850638734
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -135867,6 +137851,7 @@ GameObject:
   - component: {fileID: 1862229639}
   - component: {fileID: 1862229641}
   - component: {fileID: 1862229644}
+  - component: {fileID: 1862229645}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -136010,6 +137995,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &1862229645
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1862229638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1862798517
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -139126,6 +141123,7 @@ GameObject:
   - component: {fileID: 1905314976}
   - component: {fileID: 1905314973}
   - component: {fileID: 1905314977}
+  - component: {fileID: 1905314978}
   m_Layer: 5
   m_Name: ReleaseButton
   m_TagString: Untagged
@@ -139269,6 +141267,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1905314978
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1905314971}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1905352658
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -140012,6 +142022,7 @@ GameObject:
   - component: {fileID: 1919274473}
   - component: {fileID: 1919274472}
   - component: {fileID: 1919274476}
+  - component: {fileID: 1919274477}
   m_Layer: 5
   m_Name: FireButton
   m_TagString: Untagged
@@ -140155,6 +142166,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 1
+--- !u!114 &1919274477
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919274470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1921612198
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -141271,6 +143294,7 @@ GameObject:
   - component: {fileID: 1937033079}
   - component: {fileID: 1937033078}
   - component: {fileID: 1937033082}
+  - component: {fileID: 1937033083}
   m_Layer: 5
   m_Name: UpgradeButton
   m_TagString: Untagged
@@ -141414,6 +143438,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1937033083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1937033076}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1937838644
 GameObject:
   m_ObjectHideFlags: 0
@@ -142105,6 +144141,7 @@ GameObject:
   - component: {fileID: 1945012566}
   - component: {fileID: 1945012568}
   - component: {fileID: 1945012565}
+  - component: {fileID: 1945012569}
   m_Layer: 5
   m_Name: Speed2
   m_TagString: Untagged
@@ -142234,6 +144271,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1945012569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1945012563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1954109431
 GameObject:
   m_ObjectHideFlags: 0
@@ -142352,6 +144401,7 @@ GameObject:
   - component: {fileID: 1954330690}
   - component: {fileID: 1954330687}
   - component: {fileID: 1954330691}
+  - component: {fileID: 1954330692}
   m_Layer: 5
   m_Name: CrusherButton
   m_TagString: Untagged
@@ -142495,6 +144545,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1954330692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1954330685}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1956782772
 GameObject:
   m_ObjectHideFlags: 0
@@ -142583,6 +144645,7 @@ GameObject:
   - component: {fileID: 1957360621}
   - component: {fileID: 1957360620}
   - component: {fileID: 1957360623}
+  - component: {fileID: 1957360624}
   m_Layer: 5
   m_Name: ChooseButton
   m_TagString: Untagged
@@ -142706,6 +144769,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1957360624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1957360618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1961811407
 GameObject:
   m_ObjectHideFlags: 0
@@ -142720,6 +144795,7 @@ GameObject:
   - component: {fileID: 1961811410}
   - component: {fileID: 1961811408}
   - component: {fileID: 1961811413}
+  - component: {fileID: 1961811414}
   m_Layer: 5
   m_Name: KeepButton
   m_TagString: Untagged
@@ -142863,6 +144939,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1961811414
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1961811407}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1962258914
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -143135,6 +145223,7 @@ GameObject:
   - component: {fileID: 1964928106}
   - component: {fileID: 1964928108}
   - component: {fileID: 1964928111}
+  - component: {fileID: 1964928112}
   m_Layer: 5
   m_Name: OkButton
   m_TagString: Untagged
@@ -143278,6 +145367,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &1964928112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1964928105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1965057590
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -143805,6 +145906,7 @@ GameObject:
   - component: {fileID: 1975599616}
   - component: {fileID: 1975599615}
   - component: {fileID: 1975599614}
+  - component: {fileID: 1975599618}
   m_Layer: 5
   m_Name: Row7
   m_TagString: Untagged
@@ -143942,6 +146044,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1975599612}
   m_CullTransparentMesh: 1
+--- !u!114 &1975599618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1975599612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1001 &1975897392
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -144042,6 +146156,7 @@ GameObject:
   - component: {fileID: 1978439893}
   - component: {fileID: 1978439892}
   - component: {fileID: 1978439891}
+  - component: {fileID: 1978439896}
   m_Layer: 5
   m_Name: SortWageButton
   m_TagString: Untagged
@@ -144185,6 +146300,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1978439889}
   m_CullTransparentMesh: 1
+--- !u!114 &1978439896
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1978439889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1980591648
 GameObject:
   m_ObjectHideFlags: 0
@@ -145279,6 +147406,7 @@ GameObject:
   - component: {fileID: 1996863679}
   - component: {fileID: 1996863677}
   - component: {fileID: 1996863682}
+  - component: {fileID: 1996863683}
   m_Layer: 5
   m_Name: CancelButton
   m_TagString: Untagged
@@ -145422,6 +147550,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 2
+--- !u!114 &1996863683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1996863676}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &1999471517
 GameObject:
   m_ObjectHideFlags: 0
@@ -146814,6 +148954,7 @@ GameObject:
   - component: {fileID: 2023643972}
   - component: {fileID: 2023643971}
   - component: {fileID: 2023643975}
+  - component: {fileID: 2023643976}
   m_Layer: 5
   m_Name: UpgradeButton
   m_TagString: Untagged
@@ -146957,6 +149098,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 0
+--- !u!114 &2023643976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2023643969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &2036053116
 GameObject:
   m_ObjectHideFlags: 0
@@ -149878,6 +152031,7 @@ GameObject:
   - component: {fileID: 2083999128}
   - component: {fileID: 2083999130}
   - component: {fileID: 2083999127}
+  - component: {fileID: 2083999131}
   m_Layer: 5
   m_Name: PauseButton
   m_TagString: Untagged
@@ -150007,6 +152161,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2083999131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2083999125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &2084600811
 GameObject:
   m_ObjectHideFlags: 0
@@ -154989,6 +157155,7 @@ GameObject:
   - component: {fileID: 2139949722}
   - component: {fileID: 2139949724}
   - component: {fileID: 2139949727}
+  - component: {fileID: 2139949728}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -155132,6 +157299,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
   _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
   _role: 3
+--- !u!114 &2139949728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2139949721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
 --- !u!1 &2141720013
 GameObject:
   m_ObjectHideFlags: 0
@@ -156056,3 +158235,4 @@ SceneRoots:
   - {fileID: 1833580985}
   - {fileID: 918748173}
   - {fileID: 1391998989}
+  - {fileID: 1757429242}
