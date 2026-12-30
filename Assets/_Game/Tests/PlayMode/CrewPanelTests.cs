@@ -154,7 +154,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(worker.Stats.Endurance / 100f, d.StatFill(1).anchorMax.x, 0.001f);
             Assert.AreEqual(HireFormat.MiningText(mining), d.MiningText.text);
             Assert.AreEqual(HireFormat.SalaryText(worker.DailySalary), d.SalaryText.text);
-            Assert.AreEqual("XP 0", d.ExperienceText.text);
+            StringAssert.StartsWith("XP 0 · ", d.ExperienceText.text, "STEP 122: XP and the way to the next skill point");
             Assert.AreEqual("Fatigue 0%", d.FatigueText.text);
             Assert.AreEqual("Mined 0.00 t", d.MinedText.text, "STEP 067: personal record");
             MiningSystem.Current.Veins.TryGet(vein, out OreVeinState veinState);
@@ -166,7 +166,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             _workers.Roster.TryAddMined(b, 12_345);
             _crew.Refresh();
             Assert.AreEqual("Fatigue 35%", d.FatigueText.text, "details follow the worker while open");
-            Assert.AreEqual("XP 1,250", d.ExperienceText.text);
+            StringAssert.StartsWith("XP 1,250 · ", d.ExperienceText.text);
             Assert.AreEqual("Mined 12.34 t", d.MinedText.text, "shown rounded down");
             RectTransform minedBox = (RectTransform)d.MinedText.transform;
             RectTransform fireBox = (RectTransform)d.FireButton.transform;

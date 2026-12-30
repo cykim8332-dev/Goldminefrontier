@@ -12,7 +12,9 @@ namespace GoldMineFrontier.UI
     /// asks before firing, a worker on a job can be fired and its job is released). Left: hired workers, one line each; right: the
     /// selected worker's details and the Fire button. Fire opens the confirm window; only its Fire button calls
     /// <see cref="WorkerDismissal.TryDismiss"/>. Header: hired / max workers and the daily payroll.
-    /// (광부 목록 화면: Crew 버튼으로 열기, 왼쪽 목록·오른쪽 상세, 해고는 확인 창의 Fire만 TryDismiss 호출)
+    /// STEP 122: sort buttons above the list (Mining · Wage · Fatigue, the chosen one is yellow; tapping it again goes back to the
+    /// order they were hired). The order is taken when a sort is chosen or the crew changes, so lines do not jump while open.
+    /// (광부 목록 화면: Crew 버튼으로 열기, 왼쪽 목록·오른쪽 상세, 해고는 확인 창의 Fire만 TryDismiss 호출, 정렬 버튼)
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CrewPanel : MonoBehaviour
@@ -23,6 +25,7 @@ namespace GoldMineFrontier.UI
 
         [Tooltip("Hidden while the screen is open (the bottom-left buttons would show through its bottom edge).")]
         [SerializeField] private GameObject[] _hideWhileOpen = new GameObject[0];
+        private readonly System.Collections.Generic.List<GameObject> _hiddenByMe = new System.Collections.Generic.List<GameObject>();
 
         [Header("Header")]
         [SerializeField] private TMP_Text _workerCountText;
@@ -35,6 +38,11 @@ namespace GoldMineFrontier.UI
         [SerializeField] private GameObject _emptyList;
         [SerializeField] private WorkerDetailView _detail;
 
+        [Header("Sort buttons (STEP 122)")]
+        [SerializeField] private Button _sortMining;
+        [SerializeField] private Button _sortWage;
+        [SerializeField] private Button _sortFatigue;
+
         [Header("Confirm window")]
         [SerializeField] private GameObject _confirm;
         [SerializeField] private TMP_Text _confirmText;
@@ -42,6 +50,9 @@ namespace GoldMineFrontier.UI
         [SerializeField] private Button _confirmNo;
 
         private readonly List<GameId> _shownIds = new List<GameId>();
+        private readonly List<GameId> _rosterSeen = new List<GameId>();
+        private CrewSortKey _sort = CrewSortKey.Hired;
+        private bool _resort;
         private readonly List<UnityEngine.Events.UnityAction> _rowHandlers = new List<UnityEngine.Events.UnityAction>();
         private GameId _selected;
         private GameId _pending;
@@ -69,6 +80,27 @@ namespace GoldMineFrontier.UI
         /// <summary>The selected worker, or None.</summary>
         public GameId SelectedWorker => _selected;
 
+        /// <summary>How the list is ordered now (STEP 122).</summary>
+        public CrewSortKey Sort => _sort;
+        public Button SortMiningButton => _sortMining;
+        public Button SortWageButton => _sortWage;
+        public Button SortFatigueButton => _sortFatigue;
+
+        /// <summary>The workers in the order the list shows them.</summary>
+        public IReadOnlyList<GameId> ShownOrder => _shownIds;
+
+        /// <summary>Orders the list by a key; choosing the key already chosen goes back to the hiring order.</summary>
+        public void SetSort(CrewSortKey key)
+        {
+            _sort = key == _sort ? CrewSortKey.Hired : key;
+            _resort = true;
+            PaintSortButtons();
+            if (IsOpen)
+            {
+                Refresh();
+            }
+        }
+
         private void Awake()
         {
             AddListener(_openButton, Open);
@@ -76,6 +108,10 @@ namespace GoldMineFrontier.UI
             AddListener(_detail != null ? _detail.FireButton : null, OnFireClicked);
             AddListener(_confirmYes, OnConfirmYes);
             AddListener(_confirmNo, CloseConfirm);
+            AddListener(_sortMining, OnSortMining);
+            AddListener(_sortWage, OnSortWage);
+            AddListener(_sortFatigue, OnSortFatigue);
+            PaintSortButtons();
             for (int i = 0; i < _rows.Length; i++)
             {
                 int index = i;
@@ -93,6 +129,9 @@ namespace GoldMineFrontier.UI
             RemoveListener(_detail != null ? _detail.FireButton : null, OnFireClicked);
             RemoveListener(_confirmYes, OnConfirmYes);
             RemoveListener(_confirmNo, CloseConfirm);
+            RemoveListener(_sortMining, OnSortMining);
+            RemoveListener(_sortWage, OnSortWage);
+            RemoveListener(_sortFatigue, OnSortFatigue);
             for (int i = 0; i < _rows.Length && i < _rowHandlers.Count; i++)
             {
                 RemoveListener(_rows[i] != null ? _rows[i].Button : null, _rowHandlers[i]);
@@ -147,29 +186,32 @@ namespace GoldMineFrontier.UI
                 return;
             }
             WorkerRoster roster = workers.Roster;
-            IReadOnlyList<GameId> ids = roster.WorkerIds;
+            IReadOnlyList<GameId> hired = roster.WorkerIds;
+
+            bool listChanged = _redraw || _resort || hired.Count != _rosterSeen.Count;
+            for (int i = 0; !listChanged && i < hired.Count; i++)
+            {
+                listChanged = hired[i] != _rosterSeen[i];
+            }
+            _redraw = false;
+            _resort = false;
+            GameId nextDown = NextRemaining(roster, _shownIds, _shownIds.IndexOf(_selected));
+            if (listChanged)
+            {
+                _rosterSeen.Clear();
+                _rosterSeen.AddRange(hired);
+                CrewSort.Order(roster, workers.Rules, _sort, _shownIds);
+            }
+            List<GameId> ids = _shownIds;
 
             if (!roster.Contains(_selected))
             {
-                // Keep the place in the list: after firing, the next worker down (or the last one) is selected.
-                int index = _shownIds.IndexOf(_selected);
-                _selected = ids.Count == 0 ? GameId.None : ids[Mathf.Clamp(index < 0 ? 0 : index, 0, ids.Count - 1)];
+                // Keep the place in the list: after firing, the next worker down (or the one above at the end) is selected.
+                _selected = nextDown.IsValid ? nextDown : ids.Count == 0 ? GameId.None : ids[0];
             }
             if (IsConfirmOpen && !roster.Contains(_pending))
             {
                 CloseConfirm();
-            }
-
-            bool listChanged = _redraw || ids.Count != _shownIds.Count;
-            _redraw = false;
-            for (int i = 0; !listChanged && i < ids.Count; i++)
-            {
-                listChanged = ids[i] != _shownIds[i];
-            }
-            if (listChanged)
-            {
-                _shownIds.Clear();
-                _shownIds.AddRange(ids);
             }
             for (int i = 0; i < _rows.Length; i++)
             {
@@ -189,6 +231,7 @@ namespace GoldMineFrontier.UI
                         _rows[i].SetSelected(worker.Id == _selected);
                     }
                     _rows[i].SetActivity(workers.Activities != null ? workers.Activities.Get(worker.Id) : MinerActivity.Idle);
+                    _rows[i].SetFatigue(worker.Fatigue, FatigueRulesOf(workers));
                 }
                 else
                 {
@@ -206,7 +249,8 @@ namespace GoldMineFrontier.UI
                 {
                     _detail.Show(selected, WorkerAbility.MiningEfficiency(workers.Rules, selected.Stats), workers.Dismissal.DescribeJob(selected.Id),
                         workers.Payroll != null ? workers.Payroll.Owed(selected.Id) : 0,
-                        workers.Activities != null ? workers.Activities.Get(selected.Id) : MinerActivity.Idle);
+                        workers.Activities != null ? workers.Activities.Get(selected.Id) : MinerActivity.Idle,
+                        workers.Growth != null ? workers.Growth.Rules : default, FatigueRulesOf(workers));
                 }
                 else if (!_detail.IsEmpty || listChanged)
                 {
@@ -234,6 +278,53 @@ namespace GoldMineFrontier.UI
             {
                 _shownNextPay = nextPay;
                 SetText(_nextPayText, nextPay);
+            }
+        }
+
+        // The first worker still hired below the given line of the old list, else the nearest above it; None if nobody is left.
+        private static GameId NextRemaining(WorkerRoster roster, List<GameId> shown, int index)
+        {
+            if (index < 0)
+            {
+                return GameId.None;
+            }
+            for (int i = index + 1; i < shown.Count; i++)
+            {
+                if (roster.Contains(shown[i]))
+                {
+                    return shown[i];
+                }
+            }
+            for (int i = index - 1; i >= 0; i--)
+            {
+                if (roster.Contains(shown[i]))
+                {
+                    return shown[i];
+                }
+            }
+            return GameId.None;
+        }
+
+        private static FatigueRules FatigueRulesOf(WorkerSystem workers) => workers.Fatigue != null ? workers.Fatigue.Rules : default;
+
+        private void OnSortMining() => SetSort(CrewSortKey.Mining);
+        private void OnSortWage() => SetSort(CrewSortKey.Wage);
+        private void OnSortFatigue() => SetSort(CrewSortKey.Fatigue);
+
+        // The chosen sort is a yellow (Primary) button, the others grey.
+        private void PaintSortButtons()
+        {
+            PaintSort(_sortMining, CrewSortKey.Mining);
+            PaintSort(_sortWage, CrewSortKey.Wage);
+            PaintSort(_sortFatigue, CrewSortKey.Fatigue);
+        }
+
+        private void PaintSort(Button button, CrewSortKey key)
+        {
+            var themed = button != null ? button.GetComponent<ThemedButton>() : null;
+            if (themed != null)
+            {
+                themed.SetRole(_sort == key ? ButtonRole.Primary : ButtonRole.Secondary);
             }
         }
 
@@ -295,12 +386,28 @@ namespace GoldMineFrontier.UI
             {
                 _openButton.gameObject.SetActive(!open);
             }
-            foreach (GameObject target in _hideWhileOpen)
+            // STEP 122: only what this window hid comes back (developer buttons stay off in a release build)
+            if (open)
             {
-                if (target != null && target.activeSelf == open)
+                foreach (GameObject target in _hideWhileOpen)
                 {
-                    target.SetActive(!open);
+                    if (target != null && target.activeSelf)
+                    {
+                        target.SetActive(false);
+                        _hiddenByMe.Add(target);
+                    }
                 }
+            }
+            else
+            {
+                foreach (GameObject target in _hiddenByMe)
+                {
+                    if (target != null && !target.activeSelf)
+                    {
+                        target.SetActive(true);
+                    }
+                }
+                _hiddenByMe.Clear();
             }
         }
 

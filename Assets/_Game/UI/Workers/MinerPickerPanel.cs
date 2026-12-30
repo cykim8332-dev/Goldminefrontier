@@ -124,8 +124,9 @@ namespace GoldMineFrontier.UI
                     AssignResult check = workers.Jobs.Check(worker.Id, VeinId);
                     GameId current = workers.Jobs.VeinOf(worker.Id);
                     string currentName = current.IsValid && veins.TryGet(current, out OreVeinState other) ? other.DisplayName : null;
-                    _rows[i].Show(worker, WorkerAbility.MiningEfficiency(workers.Rules, worker.Stats), workers.Activities.Get(worker.Id),
-                        check, currentName, _pick ?? (_pick = OnRowPicked));
+                    int mining = WorkerAbility.MiningEfficiency(workers.Rules, worker.Stats);
+                    _rows[i].Show(worker, mining, workers.Activities.Get(worker.Id), check, currentName, _pick ?? (_pick = OnRowPicked));
+                    _rows[i].SetBars(workers.Rules.HighestPermille > 0 ? mining / (float)workers.Rules.HighestPermille : 0f, worker.Fatigue, FatigueRulesOf(workers));
                 }
                 else
                 {
@@ -168,6 +169,7 @@ namespace GoldMineFrontier.UI
                     int technique = worker.Stats.Technique;
                     _rows[i].Show(worker, OperatorFormat.EfficiencyText(technique, stats.OperatorPermille(technique)), activity,
                         check == OperatorResult.Success, OperatorFormat.PickNote(check, activity, currentName), _pick ?? (_pick = OnRowPicked));
+                    _rows[i].SetBars(technique / (float)WorkerStats.Max, worker.Fatigue, FatigueRulesOf(workers));
                 }
                 else
                 {
@@ -179,6 +181,8 @@ namespace GoldMineFrontier.UI
                 _emptyText.SetActive(ids.Count == 0);
             }
         }
+
+        private static FatigueRules FatigueRulesOf(WorkerSystem workers) => workers.Fatigue != null ? workers.Fatigue.Rules : default;
 
         private void OnRowPicked(GameId workerId)
         {

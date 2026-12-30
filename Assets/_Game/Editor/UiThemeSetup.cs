@@ -16,7 +16,8 @@ namespace GoldMineFrontier.Editor
     /// Makes the shared UI look of STEP 120 (developer decisions, UI_GUIDE.md): the three font assets (Oswald for titles and numbers,
     /// Noto Sans KR for body text and Korean, Material Symbols for icons), the <see cref="UiTheme"/> asset, and applies it to the two
     /// sample screens — the top bar (icons, number font, speed buttons) and the fuel tank window (panel, title, rows, buttons, opening
-    /// and closing). Other screens follow in STEP 121–123. Only the look changes. Running it again changes nothing.
+    /// and closing). STEP 121: menu buttons and notices; STEP 122-A: the worker windows (<see cref="WorkerUiSetup"/>).
+    /// Only the look changes. Running it again changes nothing.
     /// Menu: Tools > Gold Mine Frontier > Set Up UI Theme (with TestMine open).
     /// (공통 UI 모습: 글꼴 3개·테마 파일을 만들고 상단 바와 연료 탱크 창에 적용. 모습만 바뀜, 다시 실행해도 바뀌는 것 없음)
     /// </summary>
@@ -99,6 +100,7 @@ namespace GoldMineFrontier.Editor
             sceneChanged |= DressFuelTankPanel(safe, theme, changes);
             sceneChanged |= DressMenuButtons(safe, theme, changes);
             sceneChanged |= DressNoticesAndBanners(safe, theme, changes);
+            sceneChanged |= WorkerUiSetup.Dress(safe, theme, changes); // STEP 122-A
             sceneChanged |= Reapply(safe, theme, changes);
             if (sceneChanged)
             {
@@ -170,7 +172,7 @@ namespace GoldMineFrontier.Editor
             return theme;
         }
 
-        private static bool SetRef(SerializedObject so, string field, UnityEngine.Object value)
+        internal static bool SetRef(SerializedObject so, string field, UnityEngine.Object value)
         {
             SerializedProperty p = so.FindProperty(field) ?? throw new InvalidOperationException("no field " + field);
             if (p.objectReferenceValue == value)
@@ -432,7 +434,7 @@ namespace GoldMineFrontier.Editor
 
         // ------------------------------------------------------------------ parts
 
-        private static bool Text(Transform t, UiTheme theme, TextRole role, UiColorRole color, bool setColor = true)
+        internal static bool Text(Transform t, UiTheme theme, TextRole role, UiColorRole color, bool setColor = true)
         {
             if (t == null || t.GetComponent<TMP_Text>() == null)
             {
@@ -448,7 +450,7 @@ namespace GoldMineFrontier.Editor
             return true;
         }
 
-        private static bool Icon(Transform t, UiTheme theme, UiIcon icon, UiColorRole color)
+        internal static bool Icon(Transform t, UiTheme theme, UiIcon icon, UiColorRole color)
         {
             var part = t.GetComponent<ThemedIcon>() ?? t.gameObject.AddComponent<ThemedIcon>();
             if (part.Theme == theme && part.Icon == icon)
@@ -460,7 +462,7 @@ namespace GoldMineFrontier.Editor
             return true;
         }
 
-        private static bool Image(Transform t, UiTheme theme, UiColorRole color)
+        internal static bool Image(Transform t, UiTheme theme, UiColorRole color)
         {
             var part = t.GetComponent<ThemedImage>() ?? t.gameObject.AddComponent<ThemedImage>();
             if (part.Theme == theme && part.ColorRole == color)
@@ -472,7 +474,7 @@ namespace GoldMineFrontier.Editor
             return true;
         }
 
-        private static bool Button(Transform t, UiTheme theme, ButtonRole role)
+        internal static bool Button(Transform t, UiTheme theme, ButtonRole role)
         {
             if (t == null)
             {
@@ -489,7 +491,7 @@ namespace GoldMineFrontier.Editor
         }
 
         /// <summary>A thin yellow line along the top (windows) or bottom (top bar) edge, outside the layout.</summary>
-        private static bool AccentLine(Transform parent, bool top, UiTheme theme)
+        internal static bool AccentLine(Transform parent, bool top, UiTheme theme)
         {
             if (parent.Find(AccentLineName) != null)
             {
@@ -510,7 +512,7 @@ namespace GoldMineFrontier.Editor
             return true;
         }
 
-        private static void Dirty(Component c)
+        internal static void Dirty(Component c)
         {
             EditorUtility.SetDirty(c);
             foreach (Component other in c.GetComponents<Component>())

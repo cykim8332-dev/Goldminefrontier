@@ -30,6 +30,16 @@ namespace GoldMineFrontier.UI
             Apply();
         }
 
+        /// <summary>Changes only the kind (STEP 122: the chosen sort button turns yellow); no change, no redraw.</summary>
+        public void SetRole(ButtonRole role)
+        {
+            if (role != _role)
+            {
+                _role = role;
+                Apply();
+            }
+        }
+
         private void OnEnable() => Apply();
 
         public void Apply()

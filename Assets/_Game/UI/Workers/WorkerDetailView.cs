@@ -7,8 +7,10 @@ namespace GoldMineFrontier.UI
 {
     /// <summary>
     /// The selected worker's details on the crew screen (STEP 059): placeholder portrait, name, type, four stat bars, mining
-    /// efficiency, daily salary, experience, fatigue, current job and the Fire button. Only displays; the panel does the firing.
-    /// (선택한 광부 상세: 초상화·이름·유형·능력치 막대·채굴 효율·급여·경험치·피로도·작업·해고 버튼)
+    /// efficiency, daily salary, experience, fatigue, current job and the Fire button. STEP 122: an experience bar (how far to the
+    /// next +1 skill, "Max" once growth is done) and a fatigue bar (green / yellow / red by the fatigue rules).
+    /// Only displays; the panel does the firing.
+    /// (선택한 광부 상세: 초상화·이름·유형·능력치 막대·채굴 효율·급여·경험치 막대·피로도 막대·작업·해고 버튼)
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class WorkerDetailView : MonoBehaviour
@@ -39,6 +41,10 @@ namespace GoldMineFrontier.UI
         [Header("Fire button")]
         [SerializeField] private Button _fireButton;
 
+        [Header("STEP 122 bars")]
+        [SerializeField] private UiBar _experienceBar;
+        [SerializeField] private UiBar _fatigueBar;
+
         /// <summary>The worker shown, or None.</summary>
         public Core.GameId WorkerId { get; private set; }
 
@@ -55,6 +61,8 @@ namespace GoldMineFrontier.UI
         public TMP_Text StatusText => _statusText;
         public TMP_Text OwedText => _owedText;
         public Image Portrait => _portrait;
+        public UiBar ExperienceBar => _experienceBar;
+        public UiBar FatigueBar => _fatigueBar;
 
         /// <summary>Stat value text, 0 strength, 1 endurance, 2 skill, 3 technique.</summary>
         public TMP_Text StatValue(int index) => _statValues[index];
@@ -63,7 +71,10 @@ namespace GoldMineFrontier.UI
         public RectTransform StatFill(int index) => _statFills[index];
 
         /// <summary>Shows a worker; called every frame while open, texts only change when the values do.</summary>
-        public void Show(WorkerState worker, int miningPermille, string job, long owed = 0, MinerActivity activity = MinerActivity.Idle)
+        /// <param name="growth">Experience rules for the experience bar (invalid: the bar stays empty and only the XP shows).</param>
+        /// <param name="fatigueRules">Fatigue rules for the bar colour.</param>
+        public void Show(WorkerState worker, int miningPermille, string job, long owed = 0, MinerActivity activity = MinerActivity.Idle,
+            GrowthRules growth = default, FatigueRules fatigueRules = default)
         {
             WorkerId = worker.Id;
             SetActive(_content, true);
@@ -94,7 +105,17 @@ namespace GoldMineFrontier.UI
             }
             SetText(_miningText, HireFormat.MiningText(miningPermille));
             SetText(_salaryText, HireFormat.SalaryText(worker.DailySalary));
-            SetText(_experienceText, CrewFormat.ExperienceText(worker.Experience));
+            bool grows = growth.IsValid;
+            SetText(_experienceText, grows ? CrewFormat.ExperienceProgressText(growth, worker.StartSkill, worker.Experience)
+                : CrewFormat.ExperienceText(worker.Experience));
+            if (_experienceBar != null)
+            {
+                _experienceBar.Show(grows ? CrewFormat.ExperienceFill(growth, worker.StartSkill, worker.Experience) : 0f, UiColorRole.Accent);
+            }
+            if (_fatigueBar != null)
+            {
+                _fatigueBar.Show(CrewFormat.FatigueFill(worker.Fatigue), CrewFormat.FatigueColor(worker.Fatigue, fatigueRules));
+            }
             SetText(_minedText, CrewFormat.MinedText(worker.MinedKilograms));
             SetText(_fatigueText, CrewFormat.FatigueText(worker.Fatigue));
             SetText(_jobText, CrewFormat.JobText(job));

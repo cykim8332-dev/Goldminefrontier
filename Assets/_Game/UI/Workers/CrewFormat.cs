@@ -86,6 +86,70 @@ namespace GoldMineFrontier.UI
             }
         }
 
+        /// <summary>Sort button labels (STEP 122), in <see cref="CrewSortKey"/> order after Hired.</summary>
+        public const string SortLabel = "Sort";
+        public const string SortMining = "Mining";
+        public const string SortWage = "Wage";
+        public const string SortFatigue = "Fatigue";
+
+        /// <summary>Short stat names on the bars, 0 strength, 1 endurance, 2 skill, 3 technique.</summary>
+        public static readonly string[] StatNames = { "STR", "END", "SKL", "TEC" };
+
+        /// <summary>"STR 62" over a small stat bar in the crew list (STEP 122).</summary>
+        public static string StatBarText(int index, int value) => StatNames[index] + " " + value;
+
+        /// <summary>
+        /// The fatigue bar colour (STEP 122, from the game's own rules): green while working at full speed, yellow from the point
+        /// where work slows down (<see cref="FatigueRules.SlowdownFrom"/>), red from the point where the miner goes to rest
+        /// (<see cref="FatigueRules.RestAt"/>). Green for invalid rules.
+        /// </summary>
+        public static UiColorRole FatigueColor(int fatigue, FatigueRules rules)
+        {
+            if (!rules.IsValid)
+            {
+                return UiColorRole.Money;
+            }
+            if (fatigue >= rules.RestAt)
+            {
+                return UiColorRole.Danger;
+            }
+            return fatigue >= rules.SlowdownFrom ? UiColorRole.Gold : UiColorRole.Money;
+        }
+
+        /// <summary>Fatigue as a bar fraction (0..1).</summary>
+        public static float FatigueFill(int fatigue) => UnityEngine.Mathf.Clamp01(fatigue / (float)WorkerRoster.MaxFatigue);
+
+        /// <summary>
+        /// True when experience can no longer raise the skill: it has grown the most allowed above the hiring skill, or reached 100.
+        /// Also true for invalid rules (no growth).
+        /// </summary>
+        public static bool IsGrowthDone(GrowthRules rules, int startSkill, long experience)
+        {
+            int skill = rules.SkillFor(startSkill, experience);
+            return skill < 0 || skill >= System.Math.Min(WorkerStats.Max, startSkill + rules.MaxSkillGrowth);
+        }
+
+        /// <summary>The experience bar (STEP 122): how far to the next +1 skill (0..1), full once growth is done.</summary>
+        public static float ExperienceFill(GrowthRules rules, int startSkill, long experience)
+        {
+            if (IsGrowthDone(rules, startSkill, experience))
+            {
+                return 1f;
+            }
+            return (experience % rules.ExperiencePerSkillPoint) / (float)rules.ExperiencePerSkillPoint;
+        }
+
+        /// <summary>"XP 1,250 · 750 to +1 SKL", or "XP 21,000 · Max" once growth is done.</summary>
+        public static string ExperienceProgressText(GrowthRules rules, int startSkill, long experience)
+        {
+            if (IsGrowthDone(rules, startSkill, experience))
+            {
+                return ExperienceText(experience) + " · Max";
+            }
+            long left = rules.ExperiencePerSkillPoint - experience % rules.ExperiencePerSkillPoint;
+            return ExperienceText(experience) + " · " + left.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " to +1 SKL";
+        }
+
         /// <summary>The question in the confirm window.</summary>
         public static string ConfirmText(string name, string job)
         {

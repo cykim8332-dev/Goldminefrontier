@@ -7,8 +7,9 @@ namespace GoldMineFrontier.UI
 {
     /// <summary>
     /// One line of the crew list (STEP 059): placeholder portrait (type color + initials), name, type and mining efficiency.
+    /// STEP 122: four small stat bars and a fatigue bar (green / yellow / red by the fatigue rules), colours from the theme.
     /// Tapping it selects the worker; the selected line is highlighted. Only displays; the panel handles taps.
-    /// (광부 목록 한 줄: 초상화·이름·유형·채굴 효율, 누르면 선택)
+    /// (광부 목록 한 줄: 초상화·이름·유형·채굴 효율·능력치 막대 4개·피로도 막대, 누르면 선택)
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CrewRowView : MonoBehaviour
@@ -28,6 +29,14 @@ namespace GoldMineFrontier.UI
 
         [Tooltip("What the miner is doing (STEP 063), top right.")]
         [SerializeField] private TMP_Text _activityText;
+
+        [Header("STEP 122")]
+        [SerializeField] private UiTheme _theme;
+        [Tooltip("Strength, endurance, skill, technique.")]
+        [SerializeField] private UiBar[] _statBars = new UiBar[4];
+        [SerializeField] private UiBar _fatigueBar;
+
+        private int _shownFatigue = -1;
 
         /// <summary>The worker on this line, or None when the line is hidden.</summary>
         public Core.GameId WorkerId { get; private set; }
@@ -60,6 +69,21 @@ namespace GoldMineFrontier.UI
         public TMP_Text InitialsText => _initialsText;
         public Image Portrait => _portrait;
 
+        /// <summary>Small stat bar, 0 strength, 1 endurance, 2 skill, 3 technique (STEP 122).</summary>
+        public UiBar StatBar(int index) => _statBars[index];
+        public UiBar FatigueBar => _fatigueBar;
+
+        /// <summary>Shows the fatigue bar; called every frame, only redraws when the fatigue changes.</summary>
+        public void SetFatigue(int fatigue, FatigueRules rules)
+        {
+            if (_fatigueBar == null || fatigue == _shownFatigue)
+            {
+                return;
+            }
+            _shownFatigue = fatigue;
+            _fatigueBar.Show(CrewFormat.FatigueFill(fatigue), CrewFormat.FatigueColor(fatigue, rules), CrewFormat.FatigueText(fatigue));
+        }
+
         public void Show(WorkerState worker, int miningPermille, bool selected, bool unpaid = false)
         {
             WorkerId = worker.Id;
@@ -79,11 +103,21 @@ namespace GoldMineFrontier.UI
             {
                 _typeText.color = HireFormat.TypeTextColor(worker.DefinitionId);
             }
+            int[] stats = { worker.Stats.Strength, worker.Stats.Endurance, worker.Stats.Skill, worker.Stats.Technique };
+            for (int i = 0; i < stats.Length && i < _statBars.Length; i++)
+            {
+                if (_statBars[i] != null)
+                {
+                    _statBars[i].Show(HireFormat.StatFill(stats[i]), UiColorRole.Accent, CrewFormat.StatBarText(i, stats[i]));
+                }
+            }
+            _shownFatigue = -1; // another worker may now be on this line
             IsUnpaid = unpaid;
             SetText(_miningText, unpaid ? CrewFormat.UnpaidMark : HireFormat.MiningText(miningPermille));
             if (_miningText != null)
             {
-                _miningText.color = unpaid ? UnpaidTextColor : MiningTextColor;
+                _miningText.color = unpaid ? (_theme != null ? _theme.ColorOf(UiColorRole.Danger) : UnpaidTextColor)
+                    : (_theme != null ? _theme.ColorOf(UiColorRole.TextMuted) : MiningTextColor);
             }
             SetSelected(selected);
         }
@@ -93,12 +127,20 @@ namespace GoldMineFrontier.UI
             IsSelected = selected;
             if (_background != null)
             {
-                _background.color = selected ? Selected : Normal;
+                _background.color = _theme == null ? (selected ? Selected : Normal) : RowColor(_theme, selected);
             }
+        }
+
+        /// <summary>A list line on the theme: the header grey, warmed with the accent yellow when selected.</summary>
+        public static Color RowColor(UiTheme theme, bool selected)
+        {
+            Color normal = theme.ColorOf(UiColorRole.PanelHeader);
+            return selected ? Color.Lerp(normal, theme.ColorOf(UiColorRole.Accent), 0.35f) : normal;
         }
 
         public void Hide()
         {
+            _shownFatigue = -1;
             WorkerId = Core.GameId.None;
             IsSelected = false;
             IsUnpaid = false;
