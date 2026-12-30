@@ -51,6 +51,10 @@ namespace GoldMineFrontier.UI
         [Tooltip("Hidden while previewing (shown again as they were).")]
         [SerializeField] private GameObject[] _hideWhileOpen = new GameObject[0];
 
+        // STEP 123-A: the status line colours (the theme setup fills them with the theme's green and red)
+        [SerializeField] private Color _canPlaceTextColor = new Color(0.45f, 1f, 0.5f);
+        [SerializeField] private Color _blockedTextColor = new Color(1f, 0.45f, 0.4f);
+
         private readonly HiddenWhileOpen _hidden = new HiddenWhileOpen();
         private System.Func<Vector2, bool> _grabTest;
         private GameObject _root;
@@ -482,7 +486,7 @@ namespace GoldMineFrontier.UI
             if (_statusText != null)
             {
                 _statusText.text = BuildFormat.StatusText(Preview);
-                _statusText.color = Preview.CanPlace ? new Color(0.45f, 1f, 0.5f) : new Color(1f, 0.45f, 0.4f);
+                _statusText.color = Preview.CanPlace ? _canPlaceTextColor : _blockedTextColor;
             }
             if (_buildButton != null)
             {

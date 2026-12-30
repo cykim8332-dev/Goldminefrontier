@@ -160,8 +160,7 @@ namespace GoldMineFrontier.UI
             }
             if (_root != null)
             {
-                _root.SetActive(true);
-                _root.transform.SetAsLastSibling();
+                _root.SetActive(true); // STEP 123-A: stays in its place under the windows, so it never covers an open window
             }
             _hideAt = Time.unscaledTime + _seconds;
         }

@@ -84,6 +84,13 @@
 - **병목 알림**: 새 병목이 생기면 한 줄 알림("Bottleneck: Hauling — Ore waits in storage: add trucks or drivers", Panel 바탕 + 노랑 글자)과 Stats 버튼 오른쪽 위 빨간 "!" 표시. "!"는 Stats 창을 열거나 병목이 풀리면 사라진다. 같은 병목이 풀린 뒤 게임 시간 1시간 안에 다시 생기면 다시 알리지 않는다(`BottleneckAlert.QuietMinutes` = 60)
 - **연료 없음 알림**: 장비가 연료가 떨어져 멈추면 빨간(Danger) 바탕 + 흰 글자 한 줄 "Basic Dump Truck is out of fuel — tap to refuel". 누르면 그 장비가 선택되어 장비 창이 열린다
 - 알림은 실제 시간 6초 뒤 사라지고, 다른 알림과 같은 모양(1500 × 84)으로 그 위(y 328)에 뜬다. 새 알림이 오면 앞의 것을 바꿔 쓴다
+- STEP 123-A부터 병목·연료 알림은 **모든 창 아래**에 그린다(상단 바 바로 앞 순서). 창이 열려 있으면 창이 알림을 가리고, 병목은 Stats의 "!"로 남는다
+
+### 4.6 건설 화면 (STEP 123-A)
+- 건설 메뉴: 큰 창 모양(패널·노란 줄·Title 제목·X 아이콘), 건물 카드는 PanelHeader 바탕 + 이름 Heading + 가격·크기·유지비 흐린 Body, **Place는 Primary(노랑) 96 높이**
+- 설치 중 버튼 줄: Build Primary(노랑, 놓을 수 없으면 흐림), Rotate·Cancel Secondary(회색), 높이 110. 뒤에 반투명 Panel 띠(누름은 받지 않아 지도 끌기 그대로). 안내 글은 Heading 글꼴, 놓을 수 있으면 Money(초록), 없으면 Danger(빨강)
+- 건물 창: 작은 정보 창 모양, Upgrade Primary, Move Secondary, **Demolish와 확인 Demolish는 Danger(빨강)**, Keep Secondary. 상태 글은 옮길 수 있으면 초록, 못 하면 흐린 글자
+- 건설 메뉴가 열린 동안과 건물을 놓는 동안 개발용 버튼을 숨기고, 끝나면 숨긴 것만 돌려놓는다
 
 ## 5. 패널(창)
 - 바탕 Panel, 위 가장자리에 노란 줄 4, 안쪽 여백 24, 줄 간격 16
