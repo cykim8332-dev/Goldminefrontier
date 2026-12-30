@@ -16,7 +16,7 @@ namespace GoldMineFrontier.Editor
     /// Makes the shared UI look of STEP 120 (developer decisions, UI_GUIDE.md): the three font assets (Oswald for titles and numbers,
     /// Noto Sans KR for body text and Korean, Material Symbols for icons), the <see cref="UiTheme"/> asset, and applies it to the two
     /// sample screens — the top bar (icons, number font, speed buttons) and the fuel tank window (panel, title, rows, buttons, opening
-    /// and closing). STEP 121: menu buttons and notices; STEP 122-A: the worker windows (<see cref="WorkerUiSetup"/>).
+    /// and closing). STEP 121: menu buttons and notices; STEP 122-A: the worker windows (<see cref="WorkerUiSetup"/>); STEP 122-B: shop, equipment, vein, stats and alerts (<see cref="ManagementUiSetup"/>).
     /// Only the look changes. Running it again changes nothing.
     /// Menu: Tools > Gold Mine Frontier > Set Up UI Theme (with TestMine open).
     /// (공통 UI 모습: 글꼴 3개·테마 파일을 만들고 상단 바와 연료 탱크 창에 적용. 모습만 바뀜, 다시 실행해도 바뀌는 것 없음)
@@ -101,6 +101,7 @@ namespace GoldMineFrontier.Editor
             sceneChanged |= DressMenuButtons(safe, theme, changes);
             sceneChanged |= DressNoticesAndBanners(safe, theme, changes);
             sceneChanged |= WorkerUiSetup.Dress(safe, theme, changes); // STEP 122-A
+            sceneChanged |= ManagementUiSetup.Dress(safe, theme, changes); // STEP 122-B
             sceneChanged |= Reapply(safe, theme, changes);
             if (sceneChanged)
             {

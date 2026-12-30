@@ -22,6 +22,7 @@ namespace GoldMineFrontier.UI
 
         [Tooltip("Hidden while the window is open, besides the Stats button (the Hire, Crew and Shop buttons).")]
         [SerializeField] private GameObject[] _hideWhileOpen = new GameObject[0];
+        private readonly System.Collections.Generic.List<GameObject> _hiddenByMe = new System.Collections.Generic.List<GameObject>();
 
         [SerializeField] private TMP_Text _tableText;
         [SerializeField] private TMP_Text _stagesText;
@@ -108,12 +109,28 @@ namespace GoldMineFrontier.UI
             {
                 _openButton.gameObject.SetActive(!open);
             }
-            foreach (GameObject target in _hideWhileOpen)
+            // STEP 122: only what this window hid comes back (developer buttons stay off in a release build)
+            if (open)
             {
-                if (target != null && target.activeSelf == open)
+                foreach (GameObject target in _hideWhileOpen)
                 {
-                    target.SetActive(!open);
+                    if (target != null && target.activeSelf)
+                    {
+                        target.SetActive(false);
+                        _hiddenByMe.Add(target);
+                    }
                 }
+            }
+            else
+            {
+                foreach (GameObject target in _hiddenByMe)
+                {
+                    if (target != null && !target.activeSelf)
+                    {
+                        target.SetActive(true);
+                    }
+                }
+                _hiddenByMe.Clear();
             }
         }
 

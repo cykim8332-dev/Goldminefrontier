@@ -159,5 +159,35 @@ namespace GoldMineFrontier.UI
         /// <summary>"100 / 100".</summary>
         public static string DurabilityText(int durability, int max) =>
             (durability < 0 ? 0 : durability).ToString(Invariant) + " / " + (max < 0 ? 0 : max).ToString(Invariant);
+
+        /// <summary>STEP 122-B (developer decision): the fuel bar turns yellow below half a tank and red below a fifth.</summary>
+        public const float FuelYellowBelow = 0.5f;
+        public const float FuelRedBelow = 0.2f;
+
+        /// <summary>A part of a whole as a bar fraction (0..1); 0 when there is no whole.</summary>
+        public static float Fill(long part, long whole) => whole <= 0 ? 0f : UnityEngine.Mathf.Clamp01(part / (float)whole);
+
+        /// <summary>Fuel bar colour: green from half a tank, yellow below, red below a fifth.</summary>
+        public static UiColorRole FuelColor(float fraction)
+        {
+            if (fraction < FuelRedBelow)
+            {
+                return UiColorRole.Danger;
+            }
+            return fraction < FuelYellowBelow ? UiColorRole.Gold : UiColorRole.Money;
+        }
+
+        /// <summary>
+        /// Durability bar colour (STEP 122-B, from the game's rules): red below the breakdown line (<see cref="ServiceRules.BreakdownBelowDurability"/>,
+        /// breakdowns can happen), yellow below twice that line, green above.
+        /// </summary>
+        public static UiColorRole DurabilityColor(int durability, int breakdownBelow)
+        {
+            if (durability < breakdownBelow)
+            {
+                return UiColorRole.Danger;
+            }
+            return durability < breakdownBelow * 2 ? UiColorRole.Gold : UiColorRole.Money;
+        }
     }
 }

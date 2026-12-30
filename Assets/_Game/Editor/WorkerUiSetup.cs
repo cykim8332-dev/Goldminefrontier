@@ -336,7 +336,7 @@ namespace GoldMineFrontier.Editor
         // ------------------------------------------------------------------ shared parts
 
         /// <summary>Adds the developer buttons to a window's "hidden while open" list (once).</summary>
-        private static bool HideDevButtons(Component window, Transform safe)
+        internal static bool HideDevButtons(Component window, Transform safe)
         {
             if (window == null)
             {
@@ -368,7 +368,7 @@ namespace GoldMineFrontier.Editor
         }
 
         /// <summary>Window background, top accent line, title and close button.</summary>
-        private static bool Window(Transform panel, UiTheme theme)
+        internal static bool Window(Transform panel, UiTheme theme)
         {
             bool changed = UiThemeSetup.Image(panel, theme, UiColorRole.Panel);
             changed |= UiThemeSetup.AccentLine(panel, true, theme);
@@ -475,7 +475,7 @@ namespace GoldMineFrontier.Editor
             return bar;
         }
 
-        private static GameObject NewText(Transform parent, string name, string text)
+        internal static GameObject NewText(Transform parent, string name, string text)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
             go.layer = parent.gameObject.layer;
@@ -484,7 +484,7 @@ namespace GoldMineFrontier.Editor
             return go;
         }
 
-        private static void Stretch(RectTransform rt)
+        internal static void Stretch(RectTransform rt)
         {
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
@@ -492,7 +492,7 @@ namespace GoldMineFrontier.Editor
             rt.offsetMax = Vector2.zero;
         }
 
-        private static bool Place(Transform t, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 position, Vector2 size)
+        internal static bool Place(Transform t, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 position, Vector2 size)
         {
             var rt = (RectTransform)t;
             if (rt.anchorMin == anchorMin && rt.anchorMax == anchorMax && rt.pivot == pivot && rt.anchoredPosition == position && rt.sizeDelta == size)
@@ -529,7 +529,7 @@ namespace GoldMineFrontier.Editor
             return changed;
         }
 
-        private static Transform Find(Transform parent, string path)
+        internal static Transform Find(Transform parent, string path)
         {
             return parent.Find(path) ?? throw new InvalidOperationException(parent.name + "/" + path + " is missing");
         }

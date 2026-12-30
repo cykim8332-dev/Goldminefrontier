@@ -59,6 +59,11 @@ namespace GoldMineFrontier.UI
         [SerializeField] private Button _repairButton;
         [SerializeField] private TMP_Text _repairText;
 
+        [Header("Bars (STEP 122-B)")]
+        [SerializeField] private UiBar _fuelBar;
+        [SerializeField] private UiBar _loadBar;
+        [SerializeField] private UiBar _durabilityBar;
+
         [Header("Colors")]
         [SerializeField] private Color _workingColor = new Color(0.45f, 0.90f, 0.45f, 1f);
         [SerializeField] private Color _idleColor = new Color(0.78f, 0.80f, 0.84f, 1f);
@@ -91,6 +96,9 @@ namespace GoldMineFrontier.UI
         public TMP_Text RefuelText => _refuelText;
         public Button RepairButton => _repairButton;
         public TMP_Text RepairText => _repairText;
+        public UiBar FuelBar => _fuelBar;
+        public UiBar LoadBar => _loadBar;
+        public UiBar DurabilityBar => _durabilityBar;
 
         /// <summary>Result of the last Test Drive press, or null (for tests and the log).</summary>
         public string LastMessage { get; private set; }
@@ -207,8 +215,34 @@ namespace GoldMineFrontier.UI
                 ? EquipmentInfoFormat.LoadText(fleet.LoadKilograms(machine.Id), fleet.LoadCapacityKilograms(machine.Id))
                 : EquipmentInfoFormat.WorkText(VeinName(machine.Id)));
             SetText(_durabilityText, EquipmentInfoFormat.DurabilityText(machine.Durability, model.MaxDurability));
+            RefreshBars(machine, fleet, truck);
             RefreshService(machine);
             RefreshTruck(machine, truck);
+        }
+
+        // STEP 122-B: fuel (green / yellow / red), load (trucks only) and durability (red below the breakdown line) bars.
+        private void RefreshBars(EquipmentState machine, EquipmentFleet fleet, bool truck)
+        {
+            if (_fuelBar != null)
+            {
+                float fuel = EquipmentInfoFormat.Fill(fleet.FuelMilliliters(machine.Id), fleet.FuelCapacityMilliliters(machine.Id));
+                _fuelBar.Show(fuel, EquipmentInfoFormat.FuelColor(fuel));
+            }
+            if (_loadBar != null)
+            {
+                SetActive(_loadBar.gameObject, truck);
+                if (truck)
+                {
+                    _loadBar.Show(EquipmentInfoFormat.Fill(fleet.LoadKilograms(machine.Id), fleet.LoadCapacityKilograms(machine.Id)), UiColorRole.Accent);
+                }
+            }
+            if (_durabilityBar != null)
+            {
+                EquipmentService service = VehicleSystem.Current != null ? VehicleSystem.Current.Service : null;
+                int line = service != null ? service.Rules.BreakdownBelowDurability : ServiceRules.Default.BreakdownBelowDurability;
+                _durabilityBar.Show(EquipmentInfoFormat.Fill(machine.Durability, machine.Model.MaxDurability),
+                    EquipmentInfoFormat.DurabilityColor(machine.Durability, line));
+            }
         }
 
         // STEP 075: Refuel and Repair buttons, and a red durability below the breakdown line.

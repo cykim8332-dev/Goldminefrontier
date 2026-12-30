@@ -40,6 +40,9 @@ namespace GoldMineFrontier.UI
         [SerializeField] private TMP_Text _stopButtonText;
         [SerializeField] private Button _closeButton;
 
+        [Tooltip("STEP 122-B: how much ore is left of the starting reserve.")]
+        [SerializeField] private UiBar _remainingBar;
+
         [Header("Colors")]
         [SerializeField] private Color _miningColor = new Color(0.45f, 0.90f, 0.45f, 1f);
         [SerializeField] private Color _stoppedColor = new Color(0.95f, 0.70f, 0.15f, 1f);
@@ -60,6 +63,7 @@ namespace GoldMineFrontier.UI
         public TMP_Text TitleText => _titleText;
         public TMP_Text StatusText => _statusText;
         public TMP_Text RemainingText => _remainingText;
+        public UiBar RemainingBar => _remainingBar;
         public TMP_Text GradeText => _gradeText;
         public TMP_Text HardnessText => _hardnessText;
         public TMP_Text DifficultyText => _difficultyText;
@@ -156,6 +160,10 @@ namespace GoldMineFrontier.UI
             _stopped = vein.IsStopped;
 
             SetText(_remainingText, VeinInfoFormat.RemainingText(_remaining, vein.InitialReserveKilograms));
+            if (_remainingBar != null)
+            {
+                _remainingBar.Show(EquipmentInfoFormat.Fill(_remaining, vein.InitialReserveKilograms), UiColorRole.Accent);
+            }
             SetText(_producedText, VeinInfoFormat.ProducedText(_produced));
             SetText(_workersText, VeinInfoFormat.WorkersText(_workers, vein.MaxWorkers));
             SetText(_statusText, VeinInfoFormat.StatusText(_stopped, vein.IsDepleted));

@@ -74,6 +74,17 @@
 - 목록 줄 바탕: PanelHeader, 고른 줄은 Accent를 35% 섞은 색
 - 큰 창이 열리면 아래 메뉴 버튼과 개발용 버튼(Grid·Save·Load·New game)을 숨기고, 닫을 때는 **창이 숨긴 것만** 다시 보인다(정식 빌드에서 꺼져 있던 개발용 버튼은 그대로 꺼짐)
 
+### 4.5 장비 막대와 알림 (STEP 122-B)
+- **연료 막대**: 50% 이상 초록(Money) → 20~49% 노랑(Gold) → 20% 미만 빨강(Danger). 기준 값은 `EquipmentInfoFormat.FuelYellowBelow`·`FuelRedBelow`(개발자가 바꿀 수 있음)
+- **내구도 막대**: 고장 위험선(정비 규칙 `BreakdownBelowDurability`, 지금 30) 미만 빨강 → 그 두 배(60) 미만 노랑 → 그 이상 초록. 규칙을 바꾸면 색 기준도 따라 바뀐다
+- **적재 막대**(트럭만): Accent(노랑), 색 경고 없음. 굴착기 창에서는 숨김
+- **광맥 남은 양 막대**: 처음 매장량 대비 남은 양, Accent
+- 막대는 행의 이름 오른쪽(왼쪽 180 비움) 아래에 높이 8로 붙고, 숫자는 그 위 원래 자리에 그대로 쓴다
+- 광맥 창 굴착기 버튼: Send 노랑(Primary), Recall 빨강(Danger) — 예전 초록·적갈색 대신 테마 색
+- **병목 알림**: 새 병목이 생기면 한 줄 알림("Bottleneck: Hauling — Ore waits in storage: add trucks or drivers", Panel 바탕 + 노랑 글자)과 Stats 버튼 오른쪽 위 빨간 "!" 표시. "!"는 Stats 창을 열거나 병목이 풀리면 사라진다. 같은 병목이 풀린 뒤 게임 시간 1시간 안에 다시 생기면 다시 알리지 않는다(`BottleneckAlert.QuietMinutes` = 60)
+- **연료 없음 알림**: 장비가 연료가 떨어져 멈추면 빨간(Danger) 바탕 + 흰 글자 한 줄 "Basic Dump Truck is out of fuel — tap to refuel". 누르면 그 장비가 선택되어 장비 창이 열린다
+- 알림은 실제 시간 6초 뒤 사라지고, 다른 알림과 같은 모양(1500 × 84)으로 그 위(y 328)에 뜬다. 새 알림이 오면 앞의 것을 바꿔 쓴다
+
 ## 5. 패널(창)
 - 바탕 Panel, 위 가장자리에 노란 줄 4, 안쪽 여백 24, 줄 간격 16
 - 머리줄: 제목(Title) 왼쪽 + 닫기 버튼 오른쪽

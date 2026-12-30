@@ -97,6 +97,10 @@ namespace GoldMineFrontier.UI
             }
         }
 
+        /// <summary>STEP 122-B: the one-line alert for a new bottleneck, "Bottleneck: Hauling — Ore waits in storage: add trucks or drivers".</summary>
+        public static string AlertText(Bottleneck b) =>
+            b == Bottleneck.None ? "" : "Bottleneck: " + StageNames[(int)BottleneckRules.StageOf(b)] + " — " + Reason(b);
+
         private static void Row(StringBuilder b, string label, string today, string yesterday)
         {
             b.Append('\n').Append(label).Append(TodayColumn).Append(today).Append(YesterdayColumn).Append(yesterday);

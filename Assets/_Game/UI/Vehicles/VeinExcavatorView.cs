@@ -113,7 +113,13 @@ namespace GoldMineFrontier.UI
             {
                 _actionText.text = text;
             }
-            if (_actionImage != null)
+            // STEP 122-B: a themed button takes the theme's yellow (Send) or red (Recall) instead of the old colours.
+            ThemedButton themed = _actionButton != null ? _actionButton.GetComponent<ThemedButton>() : null;
+            if (themed != null && themed.Theme != null)
+            {
+                themed.SetRole(color == _recallColor ? ButtonRole.Danger : ButtonRole.Primary);
+            }
+            else if (_actionImage != null)
             {
                 _actionImage.color = color;
             }
