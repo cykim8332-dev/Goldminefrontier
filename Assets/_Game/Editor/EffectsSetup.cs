@@ -15,7 +15,9 @@ namespace GoldMineFrontier.Editor
     /// <summary>
     /// STEP 124-A production effects: makes the soft particle material and the four effect prefabs with Unity's own particle system (no
     /// downloaded art), puts an "Effects" object with <see cref="GameEffects"/> in TestMine, and adds the "Effects: High" button to the
-    /// Stats window (grey theme button, 96 tall, bottom right). Running it again changes nothing. (생산 효과 준비: 재질·효과 4개·장면 물체·통계 창 버튼)
+    /// Stats window (grey theme button, 96 tall, bottom right). STEP 124-B: the building dust and hit spark prefabs, <see cref="ActionEffects"/> on
+    /// the same object, and a full-screen text layer on the HUD with the inactive green "+$" sale text. Running it again changes nothing.
+    /// (효과 준비: 재질·효과 프리팹·장면 물체·통계 창 버튼·판매 글자 층)
     /// </summary>
     public static class EffectsSetup
     {
@@ -27,6 +29,11 @@ namespace GoldMineFrontier.Editor
         public const string CrusherDustPath = PrefabFolder + "/FX_CrusherDust.prefab";
         public const string OreChipsPath = PrefabFolder + "/FX_OreChips.prefab";
         public const string GoldSparklePath = PrefabFolder + "/FX_GoldSparkle.prefab";
+        public const string BuildDustPath = PrefabFolder + "/FX_BuildDust.prefab";
+        public const string HitSparkPath = PrefabFolder + "/FX_HitSpark.prefab";
+        public const string TextLayerName = "EffectTextLayer";
+        public const string SaleTextName = "SaleText";
+        public const float SaleTextSize = 64f;
         public const string EffectsObjectName = "Effects";
         public const string ButtonName = "EffectsButton";
         public const float ButtonWidth = 340f;
@@ -55,10 +62,13 @@ namespace GoldMineFrontier.Editor
             ParticleSystem crusher = Prefab(CrusherDustPath, ps => CrusherDust(ps, material), changes);
             ParticleSystem chips = Prefab(OreChipsPath, ps => OreChips(ps, material), changes);
             ParticleSystem sparkle = Prefab(GoldSparklePath, ps => GoldSparkle(ps, material), changes);
+            ParticleSystem buildDust = Prefab(BuildDustPath, ps => BuildDust(ps, material), changes);
+            ParticleSystem hitSpark = Prefab(HitSparkPath, ps => HitSpark(ps, material), changes);
             AssetDatabase.SaveAssets();
 
             bool sceneChanged = EffectsObject(scene, mining, crusher, chips, sparkle, changes);
             sceneChanged |= StatsButton(scene, changes);
+            sceneChanged |= ActionObject(scene, buildDust, chips, hitSpark, changes);
             if (sceneChanged)
             {
                 EditorSceneManager.MarkSceneDirty(scene);
@@ -249,6 +259,43 @@ namespace GoldMineFrontier.Editor
             shape.scale = Vector3.one;
         }
 
+        // light dirt dust spreading low around a building (one burst; the code sets the area and how many)
+        private static void BuildDust(ParticleSystem ps, Material material)
+        {
+            Common(ps, material, false, 40, new Color(0.9f, 0.82f, 0.68f, 0.9f), 1.8f); // lighter than the ground so it shows
+            ParticleSystem.MainModule main = ps.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.2f, 1.8f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.0f, 2.5f);
+            main.startSize = new ParticleSystem.MinMaxCurve(2.4f, 3.6f);
+            main.gravityModifier = 0.05f;
+            ParticleSystem.EmissionModule emission = ps.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 0f;
+            ParticleSystem.ShapeModule shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(4f, 4f, 0.2f);
+        }
+
+        // a quick orange-white spark where a fighter is hit (one burst; the code chooses how many)
+        private static void HitSpark(ParticleSystem ps, Material material)
+        {
+            Common(ps, material, false, 12, new Color(1f, 0.8f, 0.4f, 1f), 0.6f);
+            ParticleSystem.MainModule main = ps.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.5f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 3f);
+            main.startSize = new ParticleSystem.MinMaxCurve(1.0f, 1.5f); // a character is under 2 m, so smaller sparks are a few pixels
+            main.gravityModifier = 0.5f;
+            ParticleSystem.EmissionModule emission = ps.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 0f;
+            ParticleSystem.ShapeModule shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.15f;
+            shape.scale = Vector3.one;
+        }
+
         // ------------------------------------------------------------------ scene
 
         private static bool EffectsObject(Scene scene, ParticleSystem mining, ParticleSystem crusher, ParticleSystem chips,
@@ -330,6 +377,109 @@ namespace GoldMineFrontier.Editor
             if (changed)
             {
                 changes.Add("Effects button in the Stats window");
+            }
+            return changed;
+        }
+
+        private static bool ActionObject(Scene scene, ParticleSystem buildDust, ParticleSystem rubble, ParticleSystem hitSpark,
+            List<string> changes)
+        {
+            GameObject root = scene.GetRootGameObjects().First(g => g.name == EffectsObjectName);
+            bool changed = false;
+            var effects = root.GetComponent<ActionEffects>();
+            if (effects == null)
+            {
+                effects = root.AddComponent<ActionEffects>();
+                changed = true;
+            }
+            Transform hud = scene.GetRootGameObjects().Select(r => r.transform).FirstOrDefault(t => t.Find("SafeArea") != null)
+                ?? throw new InvalidOperationException("HUD/SafeArea is missing");
+            var theme = AssetDatabase.LoadAssetAtPath<UiTheme>(UiThemeSetup.ThemePath)
+                ?? throw new InvalidOperationException("Run Set Up UI Theme first");
+
+            // a full-screen layer drawn after the HUD and the windows, so the text shows over an open window; it takes no taps
+            var layer = hud.Find(TextLayerName) as RectTransform;
+            if (layer == null)
+            {
+                var go = new GameObject(TextLayerName, typeof(RectTransform));
+                layer = (RectTransform)go.transform;
+                layer.SetParent(hud, false);
+                layer.SetAsLastSibling();
+                changed = true;
+            }
+            if (layer.anchorMin != Vector2.zero || layer.anchorMax != Vector2.one || layer.pivot != new Vector2(0.5f, 0.5f)
+                || layer.offsetMin != Vector2.zero || layer.offsetMax != Vector2.zero)
+            {
+                layer.anchorMin = Vector2.zero;
+                layer.anchorMax = Vector2.one;
+                layer.pivot = new Vector2(0.5f, 0.5f);
+                layer.offsetMin = Vector2.zero;
+                layer.offsetMax = Vector2.zero;
+                EditorUtility.SetDirty(layer);
+                changed = true;
+            }
+
+            var textRt = layer.Find(SaleTextName) as RectTransform;
+            if (textRt == null)
+            {
+                var go = new GameObject(SaleTextName, typeof(RectTransform), typeof(TextMeshProUGUI), typeof(FloatingText));
+                textRt = (RectTransform)go.transform;
+                textRt.SetParent(layer, false);
+                changed = true;
+            }
+            var center = new Vector2(0.5f, 0.5f);
+            var size = new Vector2(700f, 100f);
+            if (textRt.anchorMin != center || textRt.anchorMax != center || textRt.pivot != center || textRt.sizeDelta != size)
+            {
+                textRt.anchorMin = center;
+                textRt.anchorMax = center;
+                textRt.pivot = center;
+                textRt.sizeDelta = size;
+                EditorUtility.SetDirty(textRt);
+                changed = true;
+            }
+            var text = textRt.GetComponent<TextMeshProUGUI>();
+            Color green = theme.ColorOf(UiColorRole.Money);
+            if (text.font != theme.HeadingFont || text.fontSize != SaleTextSize || text.color != green || text.alignment != TextAlignmentOptions.Center
+                || text.raycastTarget || text.enableWordWrapping || text.text != "+$0")
+            {
+                text.font = theme.HeadingFont;
+                text.fontSize = SaleTextSize;
+                text.color = green;
+                text.alignment = TextAlignmentOptions.Center;
+                text.raycastTarget = false;
+                text.enableWordWrapping = false;
+                text.text = "+$0";
+                EditorUtility.SetDirty(text);
+                changed = true;
+            }
+            if (textRt.gameObject.activeSelf)
+            {
+                textRt.gameObject.SetActive(false);
+                changed = true;
+            }
+            var floating = textRt.GetComponent<FloatingText>();
+            var floatingSo = new SerializedObject(floating);
+            changed |= UiThemeSetup.SetRef(floatingSo, "_text", text);
+            floatingSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // the vault building the gold vault window belongs to
+            var vaultPanel = UnityEngine.Object.FindAnyObjectByType<GoldVaultPanel>(FindObjectsInactive.Include)
+                ?? throw new InvalidOperationException("GoldVaultPanel is missing");
+            var vault = new SerializedObject(vaultPanel).FindProperty("_vault").objectReferenceValue as Component
+                ?? throw new InvalidOperationException("GoldVaultPanel has no vault");
+
+            var so = new SerializedObject(effects);
+            changed |= UiThemeSetup.SetRef(so, "_buildDust", buildDust);
+            changed |= UiThemeSetup.SetRef(so, "_rubble", rubble);
+            changed |= UiThemeSetup.SetRef(so, "_hitSpark", hitSpark);
+            changed |= UiThemeSetup.SetRef(so, "_saleText", floating);
+            changed |= UiThemeSetup.SetRef(so, "_textLayer", layer);
+            changed |= UiThemeSetup.SetRef(so, "_vault", vault.transform);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            if (changed)
+            {
+                changes.Add("action effects and the sale text in the scene");
             }
             return changed;
         }

@@ -1,8 +1,12 @@
+using GoldMineFrontier.Core;
+using GoldMineFrontier.Economy;
+
 namespace GoldMineFrontier.UI
 {
     /// <summary>
     /// What each <see cref="EffectQuality"/> shows (STEP 124-A): High everything, Low half the bits of a burst and no steady dust, Off
-    /// nothing; the Stats button goes High → Low → Off → High. (품질별 효과 규칙과 버튼 순서)
+    /// nothing; the Stats button goes High → Low → Off → High. STEP 124-B: the "+$" text of a gold sale shows at every choice, Off included.
+    /// (품질별 효과 규칙과 버튼 순서, 판매 글자)
     /// </summary>
     public static class EffectRules
     {
@@ -47,5 +51,11 @@ namespace GoldMineFrontier.UI
         /// <summary>A stored number back to a choice; anything unknown is High.</summary>
         public static EffectQuality FromStored(int value) =>
             value == (int)EffectQuality.Low ? EffectQuality.Low : value == (int)EffectQuality.Off ? EffectQuality.Off : EffectQuality.High;
+
+        /// <summary>Whether a money change is a gold sale that earned money (STEP 124-B): refunds, wages and buying are not.</summary>
+        public static bool IsGoldSale(string reason, long delta) => reason == GoldSale.Reason && delta > 0;
+
+        /// <summary>The floating text of a sale, e.g. "+$1,234".</summary>
+        public static string SaleText(long dollars) => Money.FormatChange(dollars);
     }
 }
