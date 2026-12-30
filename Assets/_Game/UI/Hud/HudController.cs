@@ -36,6 +36,9 @@ namespace GoldMineFrontier.UI
         [SerializeField] private Color _buttonColor = new Color(0.22f, 0.24f, 0.27f, 1f);
         [SerializeField] private Color _activeButtonColor = new Color(0.95f, 0.70f, 0.15f, 1f);
 
+        [Tooltip("Shared look (STEP 120). When set, the speed buttons use its grey and yellow instead of the colours above.")]
+        [SerializeField] private UiTheme _theme;
+
         private float[] _speeds = new float[0];
         private GameTimeSystem _boundTime;
 
@@ -188,7 +191,14 @@ namespace GoldMineFrontier.UI
         {
             if (button != null && button.targetGraphic != null)
             {
-                button.targetGraphic.color = active ? _activeButtonColor : _buttonColor;
+                button.targetGraphic.color = _theme != null
+                    ? _theme.ButtonColorOf(active ? ButtonRole.Primary : ButtonRole.Secondary)
+                    : active ? _activeButtonColor : _buttonColor;
+                TMP_Text label = _theme != null ? button.GetComponentInChildren<TMP_Text>(true) : null;
+                if (label != null)
+                {
+                    label.color = _theme.ButtonTextOf(active ? ButtonRole.Primary : ButtonRole.Secondary);
+                }
             }
         }
 

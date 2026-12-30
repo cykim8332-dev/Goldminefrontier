@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 562e3c1eb905a1f4b9beb0d90493033f, type: 3}
+  m_Name: UiTheme
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.UiTheme
+  _panel: {r: 0.11764706, g: 0.13333334, b: 0.14901961, a: 0.9490196}
+  _panelHeader: {r: 0.16470589, g: 0.18431373, b: 0.20784314, a: 1}
+  _accent: {r: 0.8901961, g: 0.63529414, b: 0.101960786, a: 1}
+  _gold: {r: 1, g: 0.78431374, b: 0.23921569, a: 1}
+  _money: {r: 0.43529412, g: 0.827451, b: 0.41960785, a: 1}
+  _danger: {r: 0.7529412, g: 0.20392157, b: 0.16862746, a: 1}
+  _secondary: {r: 0.22745098, g: 0.2509804, b: 0.28235295, a: 1}
+  _text: {r: 1, g: 1, b: 1, a: 1}
+  _textMuted: {r: 0.68235296, g: 0.7058824, b: 0.73333335, a: 1}
+  _textOnAccent: {r: 0.105882354, g: 0.11372549, b: 0.1254902, a: 1}
+  _headingFont: {fileID: 11400000, guid: 327e10a02b4272846998ad4a687fbc9b, type: 2}
+  _bodyFont: {fileID: 11400000, guid: 46b2623478b4c8c4b8ef22f590c6e832, type: 2}
+  _iconFont: {fileID: 11400000, guid: 0e7ee87d034540844b467de74574efff, type: 2}
+  _titleSize: 40
+  _headingSize: 32
+  _bodySize: 28
+  _smallSize: 22
+  _numberSize: 36
+  _buttonLabelSize: 32
+  _autoSizeMinimum: 0.6
+  _minTouchSize: 96
+  _gap: 16
+  _margin: 24
+  _iconSize: 44
+  _openSeconds: 0.15
+  _closeSeconds: 0.1
+  _openStartScale: 0.96

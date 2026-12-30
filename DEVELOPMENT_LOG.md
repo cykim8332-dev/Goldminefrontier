@@ -1826,3 +1826,20 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 개발자 실제 작동 확인 통과(자동 테스트는 위 TEST_PENDING 기록 그대로)
 - 커밋: bdd4b20(구현), 이 기록 커밋
 - 다음 작업: STEP 120 최종 UI 디자인 규격 — 사전 분석 후 개발자 승인 대기. 미뤄 둔 Tripo 자동 갱신 결정도 개발자에게 물음
+
+## STEP 120 — 최종 UI 디자인 규격 (TEST_PENDING)
+- 날짜: 2026-12-30
+- 개발자 결정("추천대로", 계획 "확인완료"): 어두운 강철 판 + 노란 강조, Oswald(제목·숫자) + Noto Sans KR(본문·한글), Google Material Symbols 아이콘, 범위는 규격 문서 + 공통 테마 코드 + 샘플 화면 2개. 질문 "나중에 바꿀 수 있나?" → 테마 파일 한 곳만 고치면 되게 만든다고 답함
+- 변경 내용:
+  - UI_GUIDE.md(새): 색 10가지와 대비 기준, 글자 6단계, 버튼 4종과 최소 터치 96, 패널 틀, 아이콘 목록, 창 전환 시간, 안전 영역, 적용 방법. CLAUDE.md 읽을 문서 목록에 추가
+  - UI/Theme(새): UiTheme(색·글꼴·크기·간격·전환 시간을 한 파일에) + 역할 enum 4개 + 부품 ThemedText·ThemedImage·ThemedButton·ThemedIcon·UiPanelTransition(일시정지 중에도 같은 속도)
+  - 글꼴: Oswald SemiBold·Noto Sans KR(OFL)·Material Symbols Outlined(Apache 2.0)를 Google 공식 저장소에서 받아 라이선스 파일과 함께 Art/Fonts에. Python 그림 도구가 없어 아이콘은 그림 파일 대신 글꼴 글자로(쓰는 29개만 고정 그림판). Oswald도 고정 그림판(앱에 글꼴 파일 안 들어감), Noto Sans KR은 한글을 위해 동적(앱 +5.5 MB, KI-039)
+  - UiThemeSetup(Editor, 새, 메뉴 Set Up UI Theme): 글꼴·테마를 만들고 샘플 적용 — 상단 바(돈·시계·금·광석 아이콘, Oswald 숫자, 아래 노란 줄, 켜진 배속 버튼 노랑+어두운 글자, 일시정지 아이콘), 연료 탱크 창(테마 패널, 위 노란 줄, 제목·항목·값 글꼴, Buy·Upgrade 노란 주 버튼, 닫기 X 아이콘, 열기/닫기 전환). 두 번째 실행에서 바뀐 것 0
+  - HudController: _theme이 있으면 배속 버튼 색·글자 색을 테마에서. FuelTankPanel: _transition이 있으면 전환으로 열고 닫음(IsOpen은 닫기 시작하면 바로 false)
+  - Editor·EditMode 테스트 어셈블리에 TextMeshPro 참조 추가(Editor는 UGUI도)
+  - 테스트(새): UiThemeTests(EditMode: 모든 색·명암 대비 4.5 이상·크기 순서·터치 96·전환 시간·글꼴에 영어/숫자/아이콘·Oswald→Noto 대체·고정/동적 방식·Noto 파일에 한글·라이선스 파일) / UiThemeSceneTests(PlayMode: 상단 바 아이콘·숫자 글꼴·색, 켜진 배속 버튼 노랑, 연료 창 테마·버튼 높이·닫기 아이콘, 일시정지 중 열기 0.3초 안에 다 보임·닫기 시작하면 누르기 막고 0.3초 안에 꺼짐)
+  - 작업 중 테스트 실행 도구가 ProjectSettings/EditorSettings.asset의 플레이 모드 옵션(EnterPlayModeOptions 0→1)을 바꿔 놓아 원래 값으로 되돌림(커밋 안 함)
+- 테스트 결과: 컴파일 오류 0 / EditMode 770/770 통과 / PlayMode 전체 299개 중 292 통과 · 실패 0 · 건너뜀 7(원래 수동 전용) — 그 뒤 한글 글꼴 그림판을 2048→1024로 줄여 다시 만들고 EditMode 770/770, 관련 PlayMode 14/14(UiTheme·연료/장비 창·건물 창) 통과 / Android 빌드 step120.apk 오류 0(78.6 MB) / 실기기 Galaxy A52s(개발자 저장 백업 → 확인 → 되돌리고 파일 비교로 같음 확인): 새 상단 바·연료 탱크 창 모습, 연료 탱크 누르면 창 열림, 일시정지 중 X로 닫고 다시 열기 됨(시각 그대로), **30.0~30.1 FPS(3번 잼)**, 오류 로그 0
+- 알려진 점: KI-039(앱 +5.5 MB), KI-040(다른 화면은 아직 예전 모습, 일시정지 아이콘은 속 빈 막대)
+- 커밋: STEP 120 커밋(`git log --grep "STEP 120"`), GitHub push
+- 다음 작업: 개발자 확인 후 STEP 121 메인 HUD 및 메뉴

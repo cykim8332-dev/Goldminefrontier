@@ -42,6 +42,9 @@
 ## 4. 에셋 (Assets 안의 서드파티)
 | 에셋 | 위치 | 용도 | 라이선스 |
 |---|---|---|---|
+| 글꼴 Oswald SemiBold(STEP 120) | Assets/_Game/Art/Fonts/Oswald-SemiBold.ttf (+ Oswald SDF.asset) | 제목·숫자·버튼 글자 | **SIL Open Font License 1.1** — 상업적 사용·앱에 넣기 가능, 글꼴만 따로 팔 수 없음. 라이선스 파일 Oswald-OFL.txt를 함께 둠. 출처: github.com/googlefonts/OswaldFont (2026-12-30 받음) |
+| 글꼴 Noto Sans KR(STEP 120) | Assets/_Game/Art/Fonts/NotoSansKR-Variable.ttf (+ NotoSansKR SDF.asset) | 본문·한글 | **SIL Open Font License 1.1** — 조건은 Oswald와 같음. NotoSansKR-OFL.txt. 출처: github.com/google/fonts ofl/notosanskr (2026-12-30) |
+| 아이콘 글꼴 Material Symbols Outlined(STEP 120) | Assets/_Game/Art/Fonts/MaterialSymbolsOutlined-Variable.ttf (+ MaterialSymbols SDF.asset — 쓰는 아이콘 29개만) | UI 아이콘 | **Apache License 2.0** — 상업적 사용 가능, 라이선스 사본을 함께 둠(MaterialSymbols-LICENSE.txt). 출처: github.com/google/material-design-icons (2026-12-30) |
 | 금 창고 모델·건물 공용 텍스처(STEP 112) | Assets/_Game/Art/Models/Buildings (원본 ArtSource) | 게임 건물 | **자체 제작** — Blender 코드로 만들고 텍스처도 코드로 그림. 외부 그림·모델·생성 서비스를 쓰지 않음 |
 | 신입 광부 모델·텍스처 RookieMiner(STEP 112) | Assets/_Game/Art/Models/Characters (원본 ArtSource/Characters/RookieMiner) | 게임 캐릭터 | **AI 생성** — 이미지: ChatGPT(개발자 제작), 3D: Tripo **Pro 결제 후** 생성(개발자 확인, 2026-12-17), 다듬기: 자체 도구. Tripo 유료 모델은 상업적 사용 가능(6.1), ChatGPT 결과물의 권리는 이용자에게 있고 상업적 사용 가능(OpenAI 이용약관·도움말을 검색 요약으로 확인, 원문 직접 확인은 못 함). 사람이 만든 것처럼 표시하지 않는다 |
 | 여성 광부 모델·텍스처 Miner02(STEP 114) | Assets/_Game/Art/Models/Characters (원본 ArtSource/Characters/Miner02) | 게임 캐릭터 | **AI 생성** — 3D: Tripo, 2026-12-21에 받음(Pro 이용 기간), 다듬기: 자체 도구. 이미지: ChatGPT(개발자 확인, 2026-12-21, 그림 파일은 받지 않음). 조건은 신입 광부와 같음 |

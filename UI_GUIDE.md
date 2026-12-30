@@ -1,0 +1,79 @@
+# UI_GUIDE — 공통 UI 규격 (STEP 120 확정)
+
+모든 화면은 이 규격을 따른다. 색·글꼴·크기는 화면 코드에 직접 쓰지 않고 **테마 파일 `Assets/_Game/UI/Theme/UiTheme.asset`** 에서 가져온다. 값을 바꾸고 싶으면 테마 파일만 고친다 → 모든 화면이 함께 바뀐다.
+
+## 1. 분위기 (개발자 결정)
+- **어두운 강철 판 + 노란 강조**: 짙은 회색 금속 패널, 위(또는 아래) 가장자리에 얇은 노란 줄(4), 주 버튼은 노랑, 금 숫자는 금색, 돈은 초록, 잃는 행동은 빨강
+- 게임 장면(흙·숲)을 가리지 않게 패널은 조금 비친다(불투명도 95%)
+
+## 2. 색 (sRGB, `UiColorRole`)
+| 역할 | 코드 | 쓰는 곳 |
+|---|---|---|
+| Panel | `#1E2226` (95%) | 창·상단 바 바탕 |
+| PanelHeader | `#2A2F35` | 머리줄·목록 줄 바탕 |
+| Accent | `#E3A21A` | 주 버튼, 강조 줄, 켜진 배속 버튼 (ART_GUIDE 장비 노랑과 같음) |
+| Gold | `#FFC83D` | **금 숫자·금 아이콘에만** |
+| Money | `#6FD36B` | 돈 숫자·돈 아이콘 |
+| Danger | `#C0342B` | 해고·철거 등 잃는 행동 버튼, 경고 |
+| Secondary | `#3A4048` | 보조 버튼, 닫기, 꺼진 배속 버튼 |
+| Text | `#FFFFFF` | 기본 글자, 값 |
+| TextMuted | `#AEB4BB` | 항목 이름(Stock·Price), 설명 |
+| TextOnAccent | `#1B1D20` | 노란 버튼 위 글자 |
+
+- 글자와 바탕의 명암 대비는 **4.5 이상**(웹 접근성 기준 AA). 자동 테스트가 검사한다(UiThemeTests)
+- 숫자의 의미 색(초록 돈, 금색 금)은 테마 색만 쓴다. 새 의미 색이 필요하면 테마에 역할을 추가한다
+
+## 3. 글꼴과 글자 크기 (`TextRole`, 기준 화면 1920 × 1080)
+| 단계 | 글꼴 | 크기 | 쓰는 곳 |
+|---|---|---|---|
+| Title | Oswald SemiBold | 40 | 창 제목 |
+| Heading | Oswald SemiBold | 32 | 묶음 제목 |
+| Number | Oswald SemiBold | 36 | 상단 바 값, 창의 값 |
+| ButtonLabel | Oswald SemiBold | 32 | 버튼 글자 |
+| Body | Noto Sans KR | 28 | 본문, 항목 이름, 설명 |
+| Small | Noto Sans KR | 22 | 작은 설명 |
+
+- 자동 크기 글자는 테마 크기를 최대로, 좁은 화면에서 **60%까지** 줄어든다(가장 작아도 13)
+- Oswald에 없는 글자(한글·화살표)는 자동으로 **Noto Sans KR**로 그린다(대체 글꼴)
+- 글꼴 파일: `Assets/_Game/Art/Fonts` — Oswald·아이콘은 필요한 글자만 미리 만든 그림판(앱에 글꼴 파일이 들어가지 않음), Noto Sans KR은 한글을 그때그때 만드는 방식(앱 +약 5 MB). 한국어 문장을 넣는 STEP 126에서 자주 쓰는 한글만 미리 만드는 방식으로 줄일지 다시 정한다
+
+## 4. 버튼 (`ButtonRole`)
+| 종류 | 모습 | 쓰는 곳 |
+|---|---|---|
+| Primary | 노랑 바탕 + 어두운 글자 | 창의 주된 행동(Buy·Upgrade·Hire·Build) — 한 창에 보통 1~2개 |
+| Danger | 빨강 바탕 + 흰 글자 | 되돌리기 어려운 행동(Fire·Demolish). 항상 확인 창을 거친다 |
+| Secondary | 회색 바탕 + 흰 글자 | 보조 행동(Cancel·Rotate·목록 전환) |
+| Close | 회색 바탕 + 닫기 아이콘 | 창 오른쪽 위, 80 × 80 이상 |
+
+- **최소 터치 크기 96**(기준 화면 1080 높이의 96 = 6.5인치 폰에서 약 9 mm). 닫기만 80 허용(창 모서리, 주변에 다른 버튼 없음)
+- 버튼 사이 간격 16 이상
+- 누르면 조금 어두워지고(78%), 쓸 수 없으면 흐려지며(55%), 그 이유를 버튼 글자나 아래 줄에 쓴다
+- 버튼의 기능은 각 화면 코드에 있고, ThemedButton은 모습만 바꾼다
+
+## 5. 패널(창)
+- 바탕 Panel, 위 가장자리에 노란 줄 4, 안쪽 여백 24, 줄 간격 16
+- 머리줄: 제목(Title) 왼쪽 + 닫기 버튼 오른쪽
+- 항목 줄: 이름(Body, TextMuted) 왼쪽 + 값(Number, Text) 오른쪽 정렬
+- 버튼은 맨 아래, 창 너비 가득
+- 정보 창은 오른쪽 위(상단 바 아래 16), 큰 창(채용·상점 등)은 상단 바 아래 전체 + 바깥 여백 24 — STEP 121~123에서 맞춘다
+
+## 6. 아이콘 (`UiIcon`, Google Material Symbols Outlined, Apache 2.0)
+- 아이콘은 **글꼴의 글자 하나**로 그린다 → 글자처럼 테마 색을 입는다. 기본 크기 44
+- 지금 있는 아이콘: Money · Time · Gold · Ore · Worker · Hire · Crew · Shop · Truck · Build · Stats · Settings · Close · Pause · Play · Faster · Warning · Fuel · Repair · Guard · Raid · Storage · Factory · Info · Delete · Rotate · Check · Add · Upgrade
+- 새 아이콘: Material Symbols의 codepoints 목록에서 번호를 찾아 `UiIcon`에 추가 → 메뉴 **Set Up UI Theme** 다시 실행(아이콘 그림판에 추가됨)
+- 아이콘만 있는 버튼은 쓰지 않는다(배속·닫기처럼 누구나 아는 것 제외) — 아이콘 + 글자
+
+## 7. 화면 전환 (`UiPanelTransition`)
+- 열기: **0.15초**, 흐렸다가 나타나며 96% → 100% 크기
+- 닫기: **0.1초**, 흐려진 뒤 꺼짐. 닫히는 동안은 누를 수 없고, 코드에서는 바로 "닫힘"으로 본다
+- 실제 시간 기준 — **일시정지·배속과 관계없이** 같은 속도
+
+## 8. 안전 영역과 화면 비율
+- 모든 UI는 `HUD/SafeArea`(SafeAreaFitter) 안에 둔다 → 카메라 구멍·둥근 모서리·제스처 막대를 피함
+- 기준 화면 1920 × 1080, CanvasScaler는 **높이 맞춤**: 화면이 넓어지면 가로로 여유가 생기고 글자 크기는 그대로
+- 21:9 같은 넓은 화면에서도 상단 바는 한 줄, 글자는 자동 크기로 줄어든다
+
+## 9. 테마 적용 방법 (개발용)
+- 부품: `ThemedText`(글자 단계·색) · `ThemedImage`(바탕 색) · `ThemedButton`(버튼 종류) · `ThemedIcon`(아이콘) · `UiPanelTransition`(창 열기/닫기) — 모두 `Assets/_Game/UI/Theme`
+- Unity 메뉴 **Tools > Gold Mine Frontier > Set Up UI Theme**(TestMine을 연 채): 글꼴 3개·테마 파일을 만들고 샘플 화면(상단 바·연료 탱크 창)에 부품을 붙임. 다시 눌러도 바뀌는 것 없음
+- STEP 120에서는 **상단 바와 연료 탱크 창만** 적용. 나머지 화면은 STEP 121(HUD·메뉴)·122(광부·장비·경영 창)·123(건설·전투 창)에서 같은 방법으로 바꾼다

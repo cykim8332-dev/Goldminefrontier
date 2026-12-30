@@ -32,7 +32,13 @@ namespace GoldMineFrontier.UI
         [SerializeField] private TMP_Text _buyText;
         [SerializeField] private Button _closeButton;
 
-        public bool IsOpen => _panel != null && _panel.activeSelf;
+        [Tooltip("Opening and closing of the window (STEP 120). Empty = it just appears and disappears.")]
+        [SerializeField] private UiPanelTransition _transition;
+
+        /// <summary>Open, and not fading out.</summary>
+        public bool IsOpen => _panel != null && _panel.activeSelf && (_transition == null || !_transition.IsClosing);
+        public GameObject Panel => _panel;
+        public UiPanelTransition Transition => _transition;
         public SelectableObject FuelTank => _fuelTank;
         public TMP_Text StockText => _stockText;
         public TMP_Text PriceText => _priceText;
@@ -52,7 +58,7 @@ namespace GoldMineFrontier.UI
             {
                 _closeButton.onClick.AddListener(OnCloseClicked);
             }
-            SetOpen(false);
+            SetOpen(false, true);
         }
 
         private void OnDestroy()
@@ -123,8 +129,27 @@ namespace GoldMineFrontier.UI
             Refresh();
         }
 
-        private void SetOpen(bool open)
+        private void SetOpen(bool open, bool instant = false)
         {
+            if (_transition != null && _transition.gameObject == _panel)
+            {
+                if (open)
+                {
+                    _transition.Show();
+                }
+                else if (_panel.activeSelf)
+                {
+                    if (instant)
+                    {
+                        _panel.SetActive(false);
+                    }
+                    else
+                    {
+                        _transition.Hide();
+                    }
+                }
+                return;
+            }
             if (_panel != null && _panel.activeSelf != open)
             {
                 _panel.SetActive(open);

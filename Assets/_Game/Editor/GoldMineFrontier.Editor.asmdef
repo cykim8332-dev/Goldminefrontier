@@ -16,7 +16,9 @@
     "GoldMineFrontier.Construction",
     "GoldMineFrontier.Save",
     "GoldMineFrontier.Online",
-    "GoldMineFrontier.UI"
+    "GoldMineFrontier.UI",
+    "Unity.TextMeshPro",
+    "UnityEngine.UI"
   ],
   "includePlatforms": [
     "Editor"

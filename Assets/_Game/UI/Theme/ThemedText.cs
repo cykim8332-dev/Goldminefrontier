@@ -1,0 +1,66 @@
+using TMPro;
+using UnityEngine;
+
+namespace GoldMineFrontier.UI
+{
+    /// <summary>
+    /// Gives a text its font, size and colour from the <see cref="UiTheme"/> (STEP 120). Auto-sized texts keep auto size: the theme
+    /// size becomes the largest size and they may shrink to <see cref="UiTheme.AutoSizeMinimum"/> of it.
+    /// (글자에 테마의 글꼴·크기·색을 줌)
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(TMP_Text))]
+    public sealed class ThemedText : MonoBehaviour
+    {
+        [SerializeField] private UiTheme _theme;
+        [SerializeField] private TextRole _role = TextRole.Body;
+        [SerializeField] private UiColorRole _color = UiColorRole.Text;
+
+        public UiTheme Theme => _theme;
+        public TextRole Role => _role;
+        public UiColorRole ColorRole => _color;
+
+        /// <summary>Sets the parts (the setup menu calls this) and applies them.</summary>
+        public void Set(UiTheme theme, TextRole role, UiColorRole color)
+        {
+            _theme = theme;
+            _role = role;
+            _color = color;
+            Apply();
+        }
+
+        /// <summary>Changes only the colour (for example a value that turns red).</summary>
+        public void SetColor(UiColorRole color)
+        {
+            _color = color;
+            Apply();
+        }
+
+        private void OnEnable() => Apply();
+
+        public void Apply()
+        {
+            var text = GetComponent<TMP_Text>();
+            if (_theme == null || text == null)
+            {
+                return;
+            }
+            TMP_FontAsset font = _theme.FontOf(_role);
+            if (font != null && text.font != font)
+            {
+                text.font = font;
+            }
+            float size = _theme.SizeOf(_role);
+            if (text.enableAutoSizing)
+            {
+                text.fontSizeMax = size;
+                text.fontSizeMin = Mathf.Round(size * _theme.AutoSizeMinimum);
+            }
+            else
+            {
+                text.fontSize = size;
+            }
+            text.color = _theme.ColorOf(_color);
+        }
+    }
+}
