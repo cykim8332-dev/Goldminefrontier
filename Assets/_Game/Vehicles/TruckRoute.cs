@@ -17,6 +17,9 @@ namespace GoldMineFrontier.Vehicles
         public const float RoadWidth = 4f;
         private const float RoadThickness = 0.04f;
         private const float RoadHeight = 0.03f; // just above the ground, below everything standing on it
+        /// <summary>One repeat of the road texture covers this many metres (STEP 119-B).</summary>
+        public const float RoadTileMeters = 4f;
+        private static readonly int BaseMapTiling = Shader.PropertyToID("_BaseMap_ST");
 
         [Tooltip("Material of the drawn road (temporary grey).")]
         [SerializeField] private Material _roadMaterial;
@@ -101,6 +104,11 @@ namespace GoldMineFrontier.Vehicles
                 if (r != null)
                 {
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    // STEP 119-B: the gravel repeats every RoadTileMeters instead of stretching along the piece (drawing only)
+                    var tiling = new MaterialPropertyBlock();
+                    r.GetPropertyBlock(tiling);
+                    tiling.SetVector(BaseMapTiling, new Vector4(RoadWidth / RoadTileMeters, (length + RoadWidth) / RoadTileMeters, 0f, 0f));
+                    r.SetPropertyBlock(tiling);
                 }
             }
         }

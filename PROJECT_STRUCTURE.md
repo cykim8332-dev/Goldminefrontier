@@ -47,6 +47,9 @@ Assets/
 │  ├─ Art/           모델, 텍스처, 머티리얼, 애니메이션
 │  │  └─ Materials/Temp/  임시 단색 머티리얼(M_Temp_*, URP Lit) — MVP용, 정식 아트(STEP 111~) 때 교체
 │  │  └─ Models/Buildings/  건물 모델(GoldVault.fbx, STEP 119-A: OreStorage·GuardPost·FuelTank.fbx) · 건물 공용 텍스처 T_BuildingTrim_* · 머티리얼 M_BuildingTrim (STEP 112) · Models/Mining/OreVein.fbx(광맥, STEP 119-A)
+│  │  └─ Models/Environment/ 주변 환경(STEP 119-B): 가문비 A·B·C·자작·바위 A~D·그루터기·통나무·산(Mountains)·울타리(Fence).fbx · 자연 공용 텍스처 T_Nature_* · M_Nature · 산 재질 M_SlopeRock·M_SlopeSnow
+│  │  └─ Textures/Environment/ 반복 무늬(STEP 119-B): T_Dirt·T_Gravel·T_Rock·T_Snow(색·노멀, 1024)
+│  │  └─ Materials/Environment/ 땅 M_Ground · 트럭 도로 M_Road · 테스트 공간 M_GravelYard (STEP 119-B)
 │  │  └─ Models/Characters/ 캐릭터 모델(RookieMiner.fbx · Miner02~08.fbx, 뼈대 포함) · T_RookieMiner_* · M_RookieMiner (STEP 112, 게임 적용은 STEP 114)
 │  ├─ Audio/         음악, 효과음
 │  ├─ Prefabs/       재사용 프리팹 — Mining/OreVein(광맥, STEP 047) · Workers/Miner(광부, STEP 062) · Vehicles/Excavator·DumpTruck(임시 장비, STEP 071) · Processing/Crusher(쇄석기·분쇄 롤러, STEP 083) · Processing/GoldPlant(금 가공 시설·도는 통, STEP 084). STEP 118: 네 장비 프리팹의 임시 모양을 구매 모델(Art/Models/Vehicles·Processing)로 바꿈
@@ -112,7 +115,7 @@ Assets/
 | EquipmentPurchase | Assets/_Game/Vehicles | 장비 구매의 유일한 곳(STEP 070, 개발자 결정): CheckBuy(모델 → 보유 한도(카드 MaxOwned) → 빈 주차 칸 → 돈 순서로 확인, 아무것도 안 바꿈 — 버튼 표시용) · TryBuy(확인 → 지갑에서 가격 지급(사유 `buy.equipment`) → 첫 번째 빈 주차 칸에 Fleet.TryAdd → 등록 실패면 같은 금액 환불(`buy.equipment.refund`) + 오류 로그 → EquipmentPurchasedEvent). 한 번에 하나만(Busy), 빈 칸 = 반경 1 m 안에 장비가 없는 칸 | STEP 070 |
 | ParkingSpot / BuyResult / EquipmentPurchasedEvent | Assets/_Game/Vehicles | 주차 칸 하나(x·z·방향, 검사) / 구매 결과(Success·UnknownModel·LimitReached·NoParkingSpot·InsufficientFunds·PaymentFailed·RegisterFailed·Busy) / 구매 알림(장비 ID·모델·가격·거래 번호) | STEP 070 |
 | EquipmentSpawner · EquipmentView | Assets/_Game/Vehicles | 보유 장비를 광산에 내보냄(STEP 071, 장면 Equipment): Fleet의 장비마다 Prefab 하나(굴착기 Excavator·트럭 DumpTruck)를 저장된 위치·방향에, 두 개는 안 만듦, 추가 알림을 따름, 불러오기·새 게임으로 Fleet가 바뀌면 다시 맞춤 / 장비 물체(장비 ID만 들고, 카드 속도로 CharacterMover — 굴착기 1.5 m/s). STEP 073: 장비 물체를 눌러 선택(SelectableObject — 종류 Equipment·장비 ID, 루트의 BoxCollider는 Selectable 레이어, 크기는 WorldScale 표준 — 트럭 2.6 × 3.0 × 7.0 m·굴착기 3.0 × 3.2 × 5.0 m, 모습은 자식 Model), NavMeshModifier(길찾기 지도에서 제외 — 주차된 장비가 구멍을 내지 않음), 회전 속도 트럭 200°/s·굴착기 120°/s, 길찾기 반경 1.3·1.5 | STEP 071·073 |
-| RouteProgress · RouteMath · TruckRoute | Assets/_Game/Vehicles | 고정 트럭 경로(STEP 074, 개발자 결정: 정해진 지점 + 지점 사이는 길찾기, 얇은 도로 표시): 경로 진행(지금 지점·끝·지점마다 다시 시도 2번) / 구간에서 벗어난 거리(6 m 넘으면 이탈) / 장면 경로(자식 Point들이 순서대로 지점, 실행하면 지점 사이에 폭 4 m 회색 도로 — 충돌체 없음) | STEP 074 |
+| RouteProgress · RouteMath · TruckRoute | Assets/_Game/Vehicles | 고정 트럭 경로(STEP 074, 개발자 결정: 정해진 지점 + 지점 사이는 길찾기, 얇은 도로 표시): 경로 진행(지금 지점·끝·지점마다 다시 시도 2번) / 구간에서 벗어난 거리(6 m 넘으면 이탈) / 장면 경로(자식 Point들이 순서대로 지점, 실행하면 지점 사이에 폭 4 m 회색 도로 — 충돌체 없음). STEP 119-B: 도로 조각마다 MaterialPropertyBlock으로 자갈 무늬를 4 m마다 반복(RoadTileMeters) | STEP 074 |
 | EquipmentService / ServiceRules / ServiceResult | Assets/_Game/Vehicles | 연료·마모·수리의 유일한 곳(STEP 075, 개발자 결정): 게임 1분마다 가동 중인 장비(굴착기 작업·트럭 주행 — IsRunning, 광부 쪽이 운전원이 운전 중일 때만으로 지정)가 카드의 시간당 연료를 쓰고 카드 시간에 걸쳐 닳음, 연료 0 → OutOfFuel·내구도 0 → Broken·30 미만이면 무작위 고장((30 − 내구도) × 0.5%/가동 시간, GameRandom 시드 75), 주차 칸에 서 있으면 연료 탱크 건물에서 분당 4 L 자동 보충, Refuel(그 자리에서 가득)·Repair(장비 값 20% × 닳은 비율, 올림, 즉시)·연료 구매(100 L $150). 돈은 지갑, 연료는 재고로만, 거래마다 새 ID, 실패하면 그대로·지불 후 실패는 환불 / 수치(VehicleSystem Inspector) / 결과 | STEP 075 |
 | MiningRates | Assets/_Game/Mining | 채굴 계산용 정수 값(STEP 049): 시간당 기본 kg·무른/단단한 암석 효율(천분율, 1000 = 100%). TryFrom(MiningDefinition) — 카드가 없거나 잘못되면 false, 기본값은 "값 없음"(채굴 0). STEP 065: StrengthReliefPercent(근력 100이 경도 감소에서 덜어내는 비율, 기본 0 = 예전 계산) | STEP 049·065 |
 | MinerPower | Assets/_Game/Mining | 광부 한 명의 채굴 능력(STEP 065): 능력치 효율(천분율)·근력. Mining은 광부 능력치를 모르고 Workers가 이것으로 바꿔 줌(WorkerSystem.PowerOf — WorkerAbility.MiningEfficiency, 근력). Standard = 100%·근력 0(예전 계산), 범위 밖은 0 | STEP 065 |
@@ -300,6 +303,7 @@ Assets/
 | VaultDoorView | Assets/_Game/Raid | 금 창고 문 모습: RaidTarget.DoorBroken을 읽어 105도 열림/닫힘(0.8초, 게임 속도와 무관). 규칙은 바꾸지 않음. 프리팹 Prefabs/Buildings/GoldVaultModel의 DoorPivot에 붙음 | STEP 113 |
 | ModelKind · ModelAudit · ModelImportSetup | Assets/_Game/Editor | 모델 임포트 검사(메뉴 Check All Models)와 임포트 설정 자동 맞춤(메뉴 Set Up Model Import) | STEP 113 |
 | EquipmentModelSetup | Assets/_Game/Editor | 구매한 장비 모델을 프리팹에 넣음(STEP 118, 메뉴 Set Up Equipment Models): 트럭·굴착기는 Model 아래 임시 모양을 지우고 모델 + EquipmentMotion, 쇄석기·금 가공 시설은 Rotor·Drum을 지우고 Body 그림만 끈 뒤 모델을 놓고 CrusherView._rotor = Flywheels, GoldPlantView._furnace·_molten 연결. 충돌체·길찾기·게임 부품은 그대로, 다시 실행하면 바뀌는 것 없음 | STEP 118 |
+| SurroundingsSetup | Assets/_Game/Editor | 땅·도로·주변 환경·빛(STEP 119-B, 메뉴 Set Up Surroundings, TestMine을 연 채): 반복 텍스처 설정(최대 1024, ASTC 색 6×6·노멀 5×5)·머티리얼(M_Ground·M_Road·M_GravelYard·M_SlopeRock·M_SlopeSnow), 땅·테스트 공간·TruckRoute 도로 재질, Map/Boundary 벽은 그림만 끄고 Map/BoundaryFence에 울타리 4변, Map/Surroundings에 산과 layout.json의 271개(비탈에 광선으로 높이, Static), 크기 비교 트럭·굴착기 상자 끔(KI-024), 해 색·밝기·안개. 충돌체·길찾기·건설 칸 그대로, 다시 실행하면 바뀌는 것 없음 | STEP 119-B |
 | SiteModelSetup | Assets/_Game/Editor | 현장 모델을 넣음(STEP 119-A, 메뉴 Set Up Site Models, TestMine을 연 채): OreStorage·GuardPost·FuelTank는 Body 그림만 끄고 Model(Y 180도)을 놓음, 광맥 프리팹과 장면 광맥은 Rock 그림만 끄고 Model을 Rock 크기에 맞춤(Fit), 금이 많은 광맥(8 g/t 이상)만 금 줄무늬. 충돌체·길찾기·Rock 크기(건설 칸)·게임 부품은 그대로, 다시 실행하면 바뀌는 것 없음. 새로 지은 건물은 장면 건물을 복사하므로 같은 모습 | STEP 119-A |
 | SiteModelTests / SiteModelSceneTests (테스트) | Tests/EditMode, Tests/PlayMode | 세 건물 모델이 칸에 맞음·땅 위·가운데·삼각형 예산·LOD 하나·충돌체 없음·재질 하나, 광맥 모델 예산·금 줄무늬 부품, 광맥 프리팹 연결(Rock은 숨지만 누르기·크기 그대로) / 장면: 건물은 모델만 그려지고 Body가 누르기, 광맥은 금이 많은 B만 줄무늬·칸은 그대로 광맥, 새로 지은 경비 초소·연료 탱크도 같은 모습 | STEP 119-A |
 | MachineModelTests (테스트) | Tests/EditMode | 장비 모델 4개의 크기·땅 위·삼각형 예산·LOD 하나·충돌체 없음, 바퀴·짐칸·광석 더미·팔 경첩, 프리팹 연결(충돌 상자 그대로), 굴착·쏟기 시간표. PlayMode는 AutoHaulSceneTests(바퀴·광석 더미·하역 때 짐칸)·EquipmentWorkTests(작업 중 굴착)·GoldPlantSceneTests(쇳물·기울기)·CrusherSceneTests(플라이휠)에 더함 | STEP 118 |
@@ -541,13 +545,15 @@ TestMine/TruckRoute_Test ← 시험 경로(STEP 074, 077에 바꿈): TruckRoute 
 Equipment                ← 장비(STEP 071): EquipmentSpawner(보유 장비마다 Excavator·DumpTruck Prefab을 자식으로) + EquipmentWorkController(배정에 따라 광맥 ↔ 주차 칸 이동)
 SelectionHighlight       ← 선택 표시(STEP 036): LineRenderer 하늘색 테두리, 선택 없으면 숨김
 Environment
-├─ Directional Light     ← 회전(50, 330, 0), 부드러운 그림자, 밝기 1.2
+├─ Directional Light     ← 회전(50, 330, 0), 부드러운 그림자, 밝기 1.2 — STEP 119-B: 따뜻한 색 (1, 0.94, 0.84), 밝기 1.35, 먼 곳 안개 150~340 m
 └─ Global Volume
 TestMine                 ← 모두 Static(정적 배칭)
 ├─ Map
-│  ├─ Ground             ← 100 x 100 m 지면(높이 y = 0), Collider 있음
-│  ├─ Boundary           ← 광산 경계 60 x 60 m(중심 원점), 노란 벽 4개(높이 1 m)
-│  └─ TestSpace          ← 테스트 공간 16 x 12 m, 중심 (18, 2) — 광부·트럭 시험 배치용
+│  ├─ Ground             ← 100 x 100 m 지면(높이 y = 0), Collider 있음 — STEP 119-B: 흙 M_Ground
+│  ├─ Boundary           ← 광산 경계 60 x 60 m(중심 원점), 노란 벽 4개(높이 1 m) — STEP 119-B: 그림은 끄고 충돌체만
+│  ├─ BoundaryFence      ← STEP 119-B: 통나무 울타리 Fence_North·South·East·West(경계 위, 충돌체 없음)
+│  ├─ Surroundings       ← STEP 119-B: Mountains(산 비탈) + 나무·바위·그루터기·통나무 271개(울타리 밖, 충돌체 없음, Static)
+│  └─ TestSpace          ← 테스트 공간 16 x 12 m, 중심 (18, 2) — 광부·트럭 시험 배치용 — STEP 119-B: 자갈 마당 M_GravelYard
 ├─ OreVeins              ← 광맥 Prefab(Prefabs/Mining/OreVein, STEP 047) 사본. 자리 이름(test_a·test_b)으로 광맥 상태 ID와 연결. 작업 위치(초록 원, 카드 최대 인원만큼)·광석 내려놓는 위치(초록 네모, 광석 저장소 쪽)는 선택했을 때만 보임
 │  ├─ Vein_TestA (-15, 18)  회색 암석 8 x 7 m — STEP 119-A: Model(OreVein.fbx, Rock 크기에 맞춤), Rock은 그리지 않음(누르기·칸 표시용)
 │  └─ Vein_TestB (12, 20)   금빛 암석 6 x 5 m (고품위) — STEP 119-A: 같은 바위 모델 + 금 줄무늬
@@ -560,7 +566,7 @@ TestMine                 ← 모두 Static(정적 배칭)
 │  │                          STEP 113: 자식 Model(GoldVaultModel 프리팹, Y 180도)이 모습, Body는 충돌 상자만(그리기 끔), ThiefEntrance는 입구 쪽 (0, 0, -3)
 │  ├─ GuardPost (24, -24)      경비 초소 2×2셀 = 4 x 4 x 4 m — STEP 119-A: 자식 Model(GuardPost.fbx, Y 180도), Body는 충돌 상자만
 │  └─ FuelTank (-10, 10)       연료 탱크 2×2셀 = 지름 4 x 높이 4 m(원기둥, M_Temp_FuelTank) — STEP 075, SelectableObject(Building "Fuel Tank"), 누르면 연료 탱크 창 — STEP 119-A: 자식 Model(FuelTank.fbx, Y 180도), Body(캡슐)는 충돌만
-└─ ScaleReference        ← 크기 비교용(테스트 공간 안): 광부 캡슐 1.75 m × 2, 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m
+└─ ScaleReference        ← 크기 비교용(테스트 공간 안): 광부 캡슐 1.75 m × 2, 덤프트럭 2.6×3×7 m, 굴착기 3×3.2×5 m — STEP 119-B: 트럭·굴착기 상자는 꺼 둠(지우지 않음, 테스트가 필요할 때 켬)
 ```
 - **선택 가능(STEP 036)**: 건물 5개(Building)·광맥 2개(OreVein)·광부 캡슐 2개(Worker)·트럭·굴착기(Equipment)에 SelectableObject, 그 충돌체는 Selectable 레이어. 땅·경계·테스트 공간은 Default(선택 안 됨).
 - **걸을 수 없는 곳(STEP 061)**: 건물 Body 5개·광맥 Rock 2개·크기 비교 트럭·굴착기에 NavMeshModifierVolume(Not Walkable, 크기 1 × 2 × 1 — 물체 크기 기준, 높이 2배로 지붕까지). 상자·구 Collider는 속이 비어 계산되어 안쪽 바닥과 지붕이 걸을 수 있는 섬이 되기 때문. 새 건물·장애물에도 같은 볼륨을 붙인다.

@@ -168,6 +168,10 @@ namespace GoldMineFrontier.Tests.PlayMode
         public void ScaleReferences_MatchWorldScale()
         {
             Transform refs = Find("TestMine/ScaleReference");
+            foreach (Transform t in refs)
+            {
+                t.gameObject.SetActive(true); // the two machine boxes are switched off in the game since STEP 119-B (KI-024)
+            }
             Bounds testSpace = RendererBounds(Find("TestMine/Map/TestSpace"));
             foreach (Transform t in refs)
             {

@@ -59,6 +59,12 @@ namespace GoldMineFrontier.Tests.PlayMode
             _highlight.Refresh();
         }
 
+        /// <summary>The truck scale box is switched off in the game since STEP 119-B (KI-024); these tests switch it back on for themselves.</summary>
+        private static void ShowScaleBox(string name)
+        {
+            GameObject.Find("TestMine/ScaleReference").transform.Find(name).gameObject.SetActive(true);
+        }
+
         private static SelectableObject Find(string path)
         {
             GameObject go = GameObject.Find(path);
@@ -88,6 +94,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(EntityKind.OreVein, Find("TestMine/OreVeins/Vein_TestA").Kind);
             Assert.AreEqual(EntityKind.OreVein, Find("TestMine/OreVeins/Vein_TestB").Kind);
             Assert.AreEqual(EntityKind.Worker, Find("TestMine/ScaleReference/Miner_1.75m").Kind);
+            ShowScaleBox("DumpTruck_2.6x3x7m");
             Assert.AreEqual(EntityKind.Equipment, Find("TestMine/ScaleReference/DumpTruck_2.6x3x7m").Kind);
 
             foreach (SelectableObject s in Object.FindObjectsByType<SelectableObject>(FindObjectsSortMode.None))
@@ -230,6 +237,8 @@ namespace GoldMineFrontier.Tests.PlayMode
         [UnityTest]
         public IEnumerator DestroyedSelection_IsCleared()
         {
+            ShowScaleBox("DumpTruck_2.6x3x7m");
+            yield return null;
             SelectableObject truck = Find("TestMine/ScaleReference/DumpTruck_2.6x3x7m");
             Tap(ScreenOfBody(truck));
             Assert.AreSame(truck, _selection.Current);
