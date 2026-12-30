@@ -68,6 +68,10 @@
 | 소총 소리 sfx_shot_rifle.wav(STEP 125) | Assets/_Game/Audio/Sfx | 경비원이 쏠 때 | **CC0** — OpenGameArt "Gunshots"(kurt)의 Black Powder.wav에서 첫 발(0.13~0.73초)만 잘라 끝을 줄임, https://opengameart.org/content/gunshots (2026-12-30 받음, 페이지 라이선스 CC0) |
 | 권총 소리 sfx_shot_pistol.wav(STEP 125) | Assets/_Game/Audio/Sfx | 도둑이 쏠 때 | **CC0** — OpenGameArt "Gunshots"(kurt)의 22 Pistol.wav에서 첫 발(0.12~0.55초)만 잘라 끝을 줄임, https://opengameart.org/content/gunshots (2026-12-30 받음, 페이지 라이선스 CC0) |
 | 배경 음악 mus_desert_settlement.mp3(STEP 125) | Assets/_Game/Audio/Music | 반복되는 서부 분위기 기타 곡(5분 4초) | **CC0** — OpenGameArt "Desert Settlement"의 desert_settlement.mp3, https://opengameart.org/content/desert-settlement (2026-12-30 받음, 페이지 라이선스 CC0) |
+| 트럭 엔진 반복음 sfx_loop_truck.ogg(STEP 125-B) | Assets/_Game/Audio/Sfx | 트럭이 달리는 동안 | **CC0** — OpenGameArt "Car Sound Effects Pack (Low Quality)"(GGBotNet)의 car_engine_loop_1.ogg, https://opengameart.org/content/car-sound-effects-pack-low-quality (2026-12-30 받음, 페이지 라이선스 CC0) |
+| 굴착기 반복음 sfx_loop_excavator.ogg(STEP 125-B) | Assets/_Game/Audio/Sfx | 굴착기가 캐는 동안 | **CC0** — OpenGameArt "30 CC0 SFX loops"(rubberduck)의 pump_01.ogg, https://opengameart.org/content/30-cc0-sfx-loops (2026-12-30 받음, 페이지 라이선스 CC0) |
+| 쇄석기 반복음 sfx_loop_crusher.ogg(STEP 125-B) | Assets/_Game/Audio/Sfx | 쇄석기가 돌아가는 동안 | **CC0** — OpenGameArt "30 CC0 SFX loops"(rubberduck)의 machine_08.ogg, https://opengameart.org/content/30-cc0-sfx-loops (2026-12-30 받음, 페이지 라이선스 CC0) |
+| 곡괭이 반복음 sfx_loop_pickaxe.wav(STEP 125-B) | Assets/_Game/Audio/Sfx | 광부가 광맥을 캐는 동안 | **CC0** — OpenGameArt "Mining sample"(jordan4ibanez)의 mining_1.ogg를 모노로 바꾸고 끝 0.5초를 처음과 겹쳐 끊김 없이 반복되게 만듦(20.4초), https://opengameart.org/content/mining-sample (2026-12-30 받음, 페이지 라이선스 CC0) |
 | Claude Code for Unity (DropBearGames) | Assets/DropBearGames/ClaudeCodeForUnity | 에디터 보조 도구(자체 MCP 서버 포함) | 출시 전 이용 조건 확인 |
 
 ## 5. 개발 도구

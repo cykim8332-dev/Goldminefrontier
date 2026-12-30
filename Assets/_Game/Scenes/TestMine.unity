@@ -129966,6 +129966,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1757429242}
   - component: {fileID: 1757429241}
+  - component: {fileID: 1757429243}
   m_Layer: 0
   m_Name: Audio
   m_TagString: Untagged
@@ -130010,6 +130011,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1757429243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1757429240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b31a609e1395eb4bbf0f7aa97529797, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.MachineAudio
+  _excavator: {fileID: 8300000, guid: 1e7ca14167d26fa4b9e3a52c8f2f0997, type: 3}
+  _truck: {fileID: 8300000, guid: 37df3783d590adb4ca1d5c4e35cbd200, type: 3}
+  _crusher: {fileID: 8300000, guid: e867e8a0fbc210f40ac70fc1591565e6, type: 3}
+  _pickaxe: {fileID: 8300000, guid: 7de37683b3753544aa6a0a717eb0460e, type: 3}
+  _excavatorVolume: 0.35
+  _truckVolume: 0.3
+  _crusherVolume: 0.45
+  _pickaxeVolume: 0.5
 --- !u!1 &1758911090
 GameObject:
   m_ObjectHideFlags: 0

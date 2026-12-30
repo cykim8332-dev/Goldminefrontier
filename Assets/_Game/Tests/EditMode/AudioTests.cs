@@ -110,6 +110,39 @@ namespace GoldMineFrontier.Tests.EditMode
             }
         }
 
+        [Test]
+        public void WorkSounds_AreFullUpClose_FadeWithDistance_AndAreSilentFarAway()
+        {
+            Assert.AreEqual(1f, AudioRules.DistanceVolume(0f));
+            Assert.AreEqual(1f, AudioRules.DistanceVolume(AudioRules.NearMeters));
+            float halfway = (AudioRules.NearMeters + AudioRules.FarMeters) / 2f;
+            Assert.AreEqual(0.5f, AudioRules.DistanceVolume(halfway), 0.001f);
+            Assert.AreEqual(0f, AudioRules.DistanceVolume(AudioRules.FarMeters));
+            Assert.AreEqual(0f, AudioRules.DistanceVolume(500f));
+            Assert.Greater(AudioRules.DistanceVolume(20f), AudioRules.DistanceVolume(40f), "nearer is louder");
+        }
+
+        [Test]
+        public void WorkSounds_SitLeftOrRight_WhereTheThingIsOnScreen()
+        {
+            Assert.AreEqual(0f, AudioRules.Pan(0.5f), "the middle: both ears");
+            Assert.AreEqual(-AudioRules.MaxPan, AudioRules.Pan(0f), 0.001f, "left edge");
+            Assert.AreEqual(AudioRules.MaxPan, AudioRules.Pan(1f), 0.001f, "right edge");
+            Assert.AreEqual(AudioRules.MaxPan, AudioRules.Pan(3f), "off screen stays at the most");
+            Assert.Less(AudioRules.MaxPan, 1f, "never only one ear");
+        }
+
+        [Test]
+        public void OnlyTheNearestWorkSounds_Play_AtMostSix()
+        {
+            var meters = new[] { 50f, 5f, 70f, 10f, 30f, 20f, 40f, 25f, 12f };
+            int[] chosen = AudioRules.Nearest(meters, AudioRules.MaxLoops);
+            Assert.AreEqual(6, AudioRules.MaxLoops);
+            CollectionAssert.AreEqual(new[] { 1, 3, 8, 5, 7, 4 }, chosen, "nearest first, six of them");
+            CollectionAssert.AreEqual(new[] { 1, 3 }, AudioRules.Nearest(new[] { 61f, 5f, 99f, 10f }, 6), "too far away is never heard");
+            Assert.IsEmpty(AudioRules.Nearest(new float[0], 6));
+        }
+
         private static void Restore(string key, bool had, int value)
         {
             if (had)

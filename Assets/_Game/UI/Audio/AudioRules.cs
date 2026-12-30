@@ -53,5 +53,61 @@ namespace GoldMineFrontier.UI
 
         /// <summary>Whether <paramref name="cue"/> belongs to the game world (stops while paused; a button press does not).</summary>
         public static bool StopsWhilePaused(SoundCue cue) => cue != SoundCue.Click;
+
+        // ------------------------------------------------------------------ STEP 125-B machine and mining loops
+
+        /// <summary>Most work loops playing at once (the nearest ones), to keep the phone light.</summary>
+        public const int MaxLoops = 6;
+
+        /// <summary>Ground distance from the middle of the screen within which a work sound is at full volume.</summary>
+        public const float NearMeters = 15f;
+
+        /// <summary>Ground distance from the middle of the screen at and beyond which a work sound is silent.</summary>
+        public const float FarMeters = 60f;
+
+        /// <summary>Most left or right a work sound is placed (-1 all left, 1 all right).</summary>
+        public const float MaxPan = 0.6f;
+
+        /// <summary>0..1 volume for a work sound <paramref name="meters"/> from the middle of the screen: full up to
+        /// <see cref="NearMeters"/>, then falling straight to nothing at <see cref="FarMeters"/>.</summary>
+        public static float DistanceVolume(float meters)
+        {
+            if (meters <= NearMeters)
+            {
+                return 1f;
+            }
+            if (meters >= FarMeters)
+            {
+                return 0f;
+            }
+            return 1f - (meters - NearMeters) / (FarMeters - NearMeters);
+        }
+
+        /// <summary>Left-right place for a thing at <paramref name="viewportX"/> across the screen (0 left edge, 1 right edge).</summary>
+        public static float Pan(float viewportX)
+        {
+            float pan = (viewportX - 0.5f) * 2f * MaxPan;
+            return pan < -MaxPan ? -MaxPan : pan > MaxPan ? MaxPan : pan;
+        }
+
+        /// <summary>Which of the things <paramref name="meters"/> away get a sound: the nearest ones that can be heard, at most
+        /// <paramref name="max"/>, nearest first (indexes into <paramref name="meters"/>).</summary>
+        public static int[] Nearest(float[] meters, int max)
+        {
+            var heard = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < meters.Length; i++)
+            {
+                if (DistanceVolume(meters[i]) > 0f)
+                {
+                    heard.Add(i);
+                }
+            }
+            heard.Sort((a, b) => meters[a] != meters[b] ? meters[a].CompareTo(meters[b]) : a.CompareTo(b));
+            if (heard.Count > max)
+            {
+                heard.RemoveRange(max, heard.Count - max);
+            }
+            return heard.ToArray();
+        }
     }
 }

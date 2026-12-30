@@ -14,7 +14,8 @@ namespace GoldMineFrontier.Editor
     /// <summary>
     /// STEP 125-A sound: sets the import settings of the sound files in Assets/_Game/Audio (short sounds mono, loaded in memory; the music
     /// streamed), puts an "Audio" object with <see cref="GameAudio"/> in TestMine, gives every button in the scene a <see cref="ClickSound"/>,
-    /// and adds the "Sound: 100%" and "Music: 100%" buttons left of the Effects button in the Stats window. Running it again changes nothing.
+    /// and adds the "Sound: 100%" and "Music: 100%" buttons left of the Effects button in the Stats window. STEP 125-B: the four work loops
+    /// (mono, kept compressed in memory) and <see cref="MachineAudio"/> on the same Audio object. Running it again changes nothing.
     /// (소리 준비: 소리 파일 설정·장면 물체·버튼 소리·통계 창 음량 버튼)
     /// </summary>
     public static class AudioSetup
@@ -28,6 +29,10 @@ namespace GoldMineFrontier.Editor
         public const string RifleShotPath = SfxFolder + "/sfx_shot_rifle.wav";
         public const string PistolShotPath = SfxFolder + "/sfx_shot_pistol.wav";
         public const string MusicPath = MusicFolder + "/mus_desert_settlement.mp3";
+        public const string ExcavatorLoopPath = SfxFolder + "/sfx_loop_excavator.ogg";
+        public const string TruckLoopPath = SfxFolder + "/sfx_loop_truck.ogg";
+        public const string CrusherLoopPath = SfxFolder + "/sfx_loop_crusher.ogg";
+        public const string PickaxeLoopPath = SfxFolder + "/sfx_loop_pickaxe.wav";
         public const string AudioObjectName = "Audio";
         public const string SoundButtonName = "SoundButton";
         public const string MusicButtonName = "MusicButton";
@@ -51,9 +56,13 @@ namespace GoldMineFrontier.Editor
             var changes = new List<string>();
             foreach (string path in new[] { ClickPath, RaidWarningPath, RaidAlarmPath, RifleShotPath, PistolShotPath })
             {
-                Import(path, false, changes);
+                Import(path, Kind.Short, changes);
             }
-            Import(MusicPath, true, changes);
+            foreach (string path in new[] { ExcavatorLoopPath, TruckLoopPath, CrusherLoopPath, PickaxeLoopPath })
+            {
+                Import(path, Kind.Loop, changes);
+            }
+            Import(MusicPath, Kind.Music, changes);
 
             bool sceneChanged = AudioObject(scene, changes);
             sceneChanged |= ClickSounds(scene, changes);
@@ -66,9 +75,18 @@ namespace GoldMineFrontier.Editor
             return changes;
         }
 
-        // short sounds: mono, 44.1 kHz, decompressed on load (no delay on a shot); music: stereo, streamed from the file, lower quality
-        private static void Import(string path, bool music, List<string> changes)
+        private enum Kind
         {
+            Short,
+            Loop,
+            Music,
+        }
+
+        // short sounds: mono, 44.1 kHz, decompressed on load (no delay on a shot); work loops: mono, kept compressed in memory (the 20 s
+        // pickaxe loop would take 3.6 MB decompressed); music: stereo, streamed from the file, lower quality
+        private static void Import(string path, Kind kind, List<string> changes)
+        {
+            bool music = kind == Kind.Music;
             var importer = AssetImporter.GetAtPath(path) as AudioImporter
                 ?? throw new InvalidOperationException("Sound file missing: " + path);
             bool changed = false;
@@ -83,8 +101,9 @@ namespace GoldMineFrontier.Editor
                 changed = true;
             }
             AudioImporterSampleSettings settings = importer.defaultSampleSettings;
-            AudioClipLoadType load = music ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
-            float quality = music ? 0.3f : 0.6f;
+            AudioClipLoadType load = music ? AudioClipLoadType.Streaming
+                : kind == Kind.Loop ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+            float quality = music ? 0.3f : kind == Kind.Loop ? 0.5f : 0.6f;
             if (settings.loadType != load || settings.compressionFormat != AudioCompressionFormat.Vorbis
                 || Mathf.Abs(settings.quality - quality) > 0.001f || settings.sampleRateSetting != AudioSampleRateSetting.OverrideSampleRate
                 || settings.sampleRateOverride != 44100 || settings.preloadAudioData == music)
@@ -129,6 +148,19 @@ namespace GoldMineFrontier.Editor
             changed |= UiThemeSetup.SetRef(so, "_pistolShot", Clip(PistolShotPath));
             changed |= UiThemeSetup.SetRef(so, "_music", Clip(MusicPath));
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            var machines = root.GetComponent<MachineAudio>();
+            if (machines == null)
+            {
+                machines = root.AddComponent<MachineAudio>();
+                changed = true;
+            }
+            var mo = new SerializedObject(machines);
+            changed |= UiThemeSetup.SetRef(mo, "_excavator", Clip(ExcavatorLoopPath));
+            changed |= UiThemeSetup.SetRef(mo, "_truck", Clip(TruckLoopPath));
+            changed |= UiThemeSetup.SetRef(mo, "_crusher", Clip(CrusherLoopPath));
+            changed |= UiThemeSetup.SetRef(mo, "_pickaxe", Clip(PickaxeLoopPath));
+            mo.ApplyModifiedPropertiesWithoutUndo();
             if (changed)
             {
                 changes.Add("Audio object in the scene");
