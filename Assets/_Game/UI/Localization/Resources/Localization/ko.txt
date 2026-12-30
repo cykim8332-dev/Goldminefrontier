@@ -1,0 +1,95 @@
+# STEP 126-B Korean table: English[TAB]Korean, one pair a line. "\n" is a new line. Lines starting with # are notes.
+# Fixed scene texts
+Assign	배정
+Auto	자동
+Bottleneck = the stage that held production up the longest in the last 60 game minutes.	병목 = 지난 게임 60분 동안 생산을 가장 오래 막은 단계
+Build	건설
+Cancel	취소
+Capacity	용량
+Crew	일꾼
+Defend vault	창고 방어
+Demolish	철거
+Difficulty	난이도
+Durability	내구도
+END	지구력
+Equipment Shop	장비 상점
+Excavator	굴착기
+Fatigue	피로
+Feed	투입
+Filled	채움
+Fire	해고
+Focus	집중 공격
+Fuel	연료
+Gold made	만든 금
+Grade	품위
+Hire	고용
+Hire Workers	일꾼 고용
+Hired	고용됨
+Keep	유지
+Mining	채굴
+Move	이동
+New candidates\nwith the next list	다음 명단에\n새 후보
+No miners hired yet.\nHire some with the Hire button.	아직 고용한 광부가 없습니다.\n고용 버튼으로 고용하세요.
+No workers yet.\nHire some with the Hire button.	아직 일꾼이 없습니다.\n고용 버튼으로 고용하세요.
+OK	확인
+Operator	운전자
+Place	배치
+Price	가격
+Produced	생산량
+Raid	습격
+Recovery	회수
+Remaining	남은 양
+Retreat	후퇴
+SKL	기술
+STR	힘
+Select a worker	일꾼을 고르세요
+Shop	상점
+Sort	정렬
+Statistics	통계
+Stats	통계
+Stock	재고
+Stored	저장량
+TEC	기계
+Type	종류
+Upgrades	개선
+Upkeep	유지비
+Wage	임금
+Workers	일꾼
+Zone	구역
+# Top bar
+Gold	금
+Ore	광석
+# Buildings, machines, veins, worker types (Data)
+Basic Crusher	기본 분쇄기
+Basic Fuel Tank	기본 연료 탱크
+Basic Gold Plant	기본 금 공장
+Basic Gold Vault	기본 금 창고
+Basic Guard Post	기본 경비 초소
+Basic Ore Storage	기본 광석 저장소
+Basic Dump Truck	기본 덤프트럭
+Basic Excavator	기본 굴착기
+Test Vein A	시험 광맥 A
+Test Vein B	시험 광맥 B
+Enduring	끈기형
+Rookie	신참
+Powerhouse	괴력형
+Technician	기술자
+Veteran	베테랑
+Works long shifts before resting. Average miner.	오래 일한 뒤에야 쉽니다. 채굴 실력은 보통.
+Cheap to hire and pay. Weak at everything.	고용비와 임금이 쌉니다. 모든 능력이 약합니다.
+Breaks rock fast. Little skill with machines.	바위를 빨리 깹니다. 기계는 잘 못 다룹니다.
+Expert with equipment. Average with a pickaxe.	장비 전문가. 곡괭이 실력은 보통.
+Best miner. Costs the most to hire and pay.	최고의 광부. 고용비와 임금이 가장 비쌉니다.
+# Tutorial (STEP 126-A)
+Tap Hire and hire your first miner.	고용을 눌러 첫 광부를 고용하세요.
+Tap a rock vein, then Assign to send a miner to dig there.	바위 광맥을 누른 뒤 배정을 눌러 광부를 보내 캐게 하세요.
+Your miners are digging. Wait for the first ore.	광부가 캐고 있습니다. 첫 광석을 기다리세요.
+Buy a truck in the Shop. Tap it, Pick a driver, then turn Auto haul on.	상점에서 트럭을 사세요. 트럭을 누르고 운전자를 고른 뒤 자동 운반을 켜세요.
+The truck takes ore to the crusher, and the gold plant makes gold. Wait for the first gold.	트럭이 광석을 분쇄기로 옮기고 금 공장이 금을 만듭니다. 첫 금을 기다리세요.
+Tap the gold vault and sell your gold.	금 창고를 눌러 금을 파세요.
+Tap Build and put up a new building.	건설을 눌러 새 건물을 지으세요.
+Thieves will come for your gold. Hire guards at a guard post (Build one if you have none).	도둑이 금을 노리고 옵니다. 경비 초소에서 경비원을 고용하세요(초소가 없으면 지으세요).
+Done!	완료!
+Tutorial: On	튜토리얼: 켬
+Tutorial: Off	튜토리얼: 끔
+Tutorial: Done	튜토리얼: 완료

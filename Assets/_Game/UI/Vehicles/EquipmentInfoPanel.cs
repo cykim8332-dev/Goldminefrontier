@@ -199,7 +199,7 @@ namespace GoldMineFrontier.UI
 
             EquipmentDefinition model = machine.Model;
             bool truck = model.Category == EquipmentCategory.DumpTruck;
-            SetText(_titleText, model.DisplayName);
+            SetText(_titleText, Loc.T(model.DisplayName));
             SetText(_kindText, EquipmentInfoFormat.KindText(model.Category));
             EquipmentWorkState state = machine.WorkState;
             SetText(_statusText, EquipmentInfoFormat.StateText(state));

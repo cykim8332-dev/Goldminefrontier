@@ -86,7 +86,7 @@ namespace GoldMineFrontier.UI
             }
             SetText(_initialsText, HireFormat.Initials(worker.Name));
             SetText(_nameText, worker.Name);
-            SetText(_typeText, worker.Type != null ? worker.Type.DisplayName : worker.DefinitionId);
+            SetText(_typeText, worker.Type != null ? Loc.T(worker.Type.DisplayName) : worker.DefinitionId);
             if (_typeText != null)
             {
                 _typeText.color = HireFormat.TypeTextColor(worker.DefinitionId);

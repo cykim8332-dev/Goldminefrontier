@@ -23,7 +23,7 @@ namespace GoldMineFrontier.UI
             Card = card;
             if (_nameText != null)
             {
-                _nameText.text = card.DisplayName;
+                _nameText.text = Loc.T(card.DisplayName);
             }
             if (_infoText != null)
             {

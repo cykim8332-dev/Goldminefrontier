@@ -125,7 +125,7 @@ namespace GoldMineFrontier.UI
             BuildingChangeResult canMove = construction.CanMove(building.Id);
             BuildingChangeResult canDemolish = construction.CanDemolish(building.Id);
             long refund = BuildingChanges.RefundOf(building);
-            SetText(_titleText, building.Card.DisplayName);
+            SetText(_titleText, Loc.T(building.Card.DisplayName));
             SetText(_statusText, BuildFormat.ChangeText(canMove, canDemolish));
             if (_statusText != null)
             {

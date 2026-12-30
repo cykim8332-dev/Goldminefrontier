@@ -81,7 +81,7 @@ namespace GoldMineFrontier.Tests.EditMode
             CollectionAssert.Contains(theme.HeadingFont.fallbackFontAssetTable, theme.BodyFont, "Korean in a title falls back to Noto Sans KR");
             Assert.AreEqual(AtlasPopulationMode.Static, theme.HeadingFont.atlasPopulationMode, "only the finished atlas goes into the app");
             Assert.AreEqual(AtlasPopulationMode.Static, theme.IconFont.atlasPopulationMode);
-            Assert.AreEqual(AtlasPopulationMode.Dynamic, theme.BodyFont.atlasPopulationMode, "Korean letters are made when needed (STEP 126)");
+            Assert.AreEqual(AtlasPopulationMode.Static, theme.BodyFont.atlasPopulationMode, "STEP 126-B (KI-039): the 2,350 common Hangul are drawn once");
         }
 
         [Test]

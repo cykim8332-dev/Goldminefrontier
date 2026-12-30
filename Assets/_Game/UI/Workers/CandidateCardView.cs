@@ -65,7 +65,7 @@ namespace GoldMineFrontier.UI
             }
             SetText(_initialsText, HireFormat.Initials(candidate.Name));
             SetText(_nameText, candidate.Name);
-            SetText(_typeText, candidate.Type.DisplayName);
+            SetText(_typeText, Loc.T(candidate.Type.DisplayName));
             if (_typeText != null)
             {
                 _typeText.color = HireFormat.TypeTextColor(candidate.Type.DefinitionId);
@@ -84,7 +84,7 @@ namespace GoldMineFrontier.UI
             }
             SetText(_miningText, HireFormat.MiningText(miningPermille));
             SetText(_salaryText, HireFormat.SalaryText(candidate.DailySalary));
-            SetText(_summaryText, candidate.Type.Summary);
+            SetText(_summaryText, Loc.T(candidate.Type.Summary));
             ShowCheck(check);
         }
 

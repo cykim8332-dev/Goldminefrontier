@@ -566,6 +566,7 @@ GameObject:
   - component: {fileID: 4028090}
   - component: {fileID: 4028089}
   - component: {fileID: 4028092}
+  - component: {fileID: 4028093}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -728,6 +729,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &4028093
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4028087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Capacity
 --- !u!1 &6440201
 GameObject:
   m_ObjectHideFlags: 0
@@ -893,6 +907,7 @@ GameObject:
   - component: {fileID: 7097487}
   - component: {fileID: 7097489}
   - component: {fileID: 7097488}
+  - component: {fileID: 7097490}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -1019,6 +1034,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7097486}
   m_CullTransparentMesh: 1
+--- !u!114 &7097490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7097486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Fire
 --- !u!1 &8275261
 GameObject:
   m_ObjectHideFlags: 0
@@ -3540,6 +3568,7 @@ GameObject:
   - component: {fileID: 60919337}
   - component: {fileID: 60919339}
   - component: {fileID: 60919338}
+  - component: {fileID: 60919340}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -3666,6 +3695,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 60919336}
   m_CullTransparentMesh: 1
+--- !u!114 &60919340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 60919336}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Fire
 --- !u!1 &61130238
 GameObject:
   m_ObjectHideFlags: 0
@@ -7531,6 +7573,7 @@ GameObject:
   - component: {fileID: 115677532}
   - component: {fileID: 115677531}
   - component: {fileID: 115677533}
+  - component: {fileID: 115677534}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -7673,6 +7716,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &115677534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 115677529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: END
 --- !u!1001 &117206300
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8016,6 +8072,7 @@ GameObject:
   - component: {fileID: 119336106}
   - component: {fileID: 119336105}
   - component: {fileID: 119336108}
+  - component: {fileID: 119336109}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -8178,6 +8235,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &119336109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 119336103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Upgrades
 --- !u!1 &122629018
 GameObject:
   m_ObjectHideFlags: 0
@@ -10923,6 +10993,7 @@ GameObject:
   - component: {fileID: 151303615}
   - component: {fileID: 151303614}
   - component: {fileID: 151303617}
+  - component: {fileID: 151303618}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -11085,6 +11156,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &151303618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 151303612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Excavator
 --- !u!1 &151778792
 GameObject:
   m_ObjectHideFlags: 0
@@ -12270,6 +12354,7 @@ GameObject:
   - component: {fileID: 168555372}
   - component: {fileID: 168555371}
   - component: {fileID: 168555374}
+  - component: {fileID: 168555375}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -12432,6 +12517,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &168555375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 168555369}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Operator
 --- !u!1 &168839443
 GameObject:
   m_ObjectHideFlags: 0
@@ -14236,6 +14334,7 @@ GameObject:
   - component: {fileID: 189014252}
   - component: {fileID: 189014251}
   - component: {fileID: 189014254}
+  - component: {fileID: 189014255}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -14398,6 +14497,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &189014255
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 189014249}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Upgrades
 --- !u!1001 &191900020
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14847,6 +14959,7 @@ GameObject:
   - component: {fileID: 200685817}
   - component: {fileID: 200685819}
   - component: {fileID: 200685818}
+  - component: {fileID: 200685820}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -14973,6 +15086,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 200685816}
   m_CullTransparentMesh: 1
+--- !u!114 &200685820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 200685816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Hire
 --- !u!1001 &204905502
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17614,6 +17740,7 @@ GameObject:
   - component: {fileID: 249520697}
   - component: {fileID: 249520696}
   - component: {fileID: 249520698}
+  - component: {fileID: 249520699}
   m_Layer: 5
   m_Name: EmptyListText
   m_TagString: Untagged
@@ -17758,6 +17885,21 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &249520699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 249520694}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: 'No workers yet.
+
+    Hire some with the Hire button.'
 --- !u!1 &249966426
 GameObject:
   m_ObjectHideFlags: 0
@@ -18570,6 +18712,7 @@ GameObject:
   - component: {fileID: 259225314}
   - component: {fileID: 259225313}
   - component: {fileID: 259225316}
+  - component: {fileID: 259225317}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -18732,6 +18875,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &259225317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 259225311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Upgrades
 --- !u!1 &260819726
 GameObject:
   m_ObjectHideFlags: 0
@@ -21429,6 +21585,7 @@ GameObject:
   - component: {fileID: 297058763}
   - component: {fileID: 297058762}
   - component: {fileID: 297058765}
+  - component: {fileID: 297058766}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -21591,6 +21748,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &297058766
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 297058760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Recovery
 --- !u!1 &298791820
 GameObject:
   m_ObjectHideFlags: 0
@@ -25154,6 +25324,7 @@ GameObject:
   - component: {fileID: 354995164}
   - component: {fileID: 354995163}
   - component: {fileID: 354995165}
+  - component: {fileID: 354995166}
   m_Layer: 5
   m_Name: EmptyHint
   m_TagString: Untagged
@@ -25298,6 +25469,21 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &354995166
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354995161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: 'New candidates
+
+    with the next list'
 --- !u!1 &357759698
 GameObject:
   m_ObjectHideFlags: 0
@@ -25671,6 +25857,7 @@ GameObject:
   - component: {fileID: 365831248}
   - component: {fileID: 365831247}
   - component: {fileID: 365831250}
+  - component: {fileID: 365831251}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -25833,6 +26020,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &365831251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 365831245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Upgrades
 --- !u!1 &366736280
 GameObject:
   m_ObjectHideFlags: 0
@@ -25845,6 +26045,7 @@ GameObject:
   - component: {fileID: 366736283}
   - component: {fileID: 366736282}
   - component: {fileID: 366736284}
+  - component: {fileID: 366736285}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -25987,6 +26188,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &366736285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 366736280}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: STR
 --- !u!1 &367339154
 GameObject:
   m_ObjectHideFlags: 0
@@ -30155,6 +30369,7 @@ GameObject:
   - component: {fileID: 426364380}
   - component: {fileID: 426364382}
   - component: {fileID: 426364381}
+  - component: {fileID: 426364383}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -30281,6 +30496,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 426364379}
   m_CullTransparentMesh: 1
+--- !u!114 &426364383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 426364379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Move
 --- !u!1 &427815367
 GameObject:
   m_ObjectHideFlags: 0
@@ -30293,6 +30521,7 @@ GameObject:
   - component: {fileID: 427815370}
   - component: {fileID: 427815369}
   - component: {fileID: 427815371}
+  - component: {fileID: 427815372}
   m_Layer: 5
   m_Name: EmptyTitle
   m_TagString: Untagged
@@ -30435,6 +30664,19 @@ MonoBehaviour:
   _role: 1
   _color: 8
   _setColor: 1
+--- !u!114 &427815372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 427815367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Hired
 --- !u!1 &429802137
 GameObject:
   m_ObjectHideFlags: 0
@@ -31359,6 +31601,7 @@ GameObject:
   - component: {fileID: 443239423}
   - component: {fileID: 443239422}
   - component: {fileID: 443239424}
+  - component: {fileID: 443239425}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -31501,6 +31744,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &443239425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 443239420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: SKL
 --- !u!1001 &444852760
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -32369,6 +32625,143 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 460673577}
+  m_CullTransparentMesh: 1
+--- !u!1 &461607329
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 461607330}
+  - component: {fileID: 461607332}
+  - component: {fileID: 461607331}
+  m_Layer: 5
+  m_Name: Label
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &461607330
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 461607329}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 610516859}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &461607331
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 461607329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 'Language: English'
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 327e10a02b4272846998ad4a687fbc9b, type: 2}
+  m_sharedMaterial: {fileID: -3068671610332115363, guid: 327e10a02b4272846998ad4a687fbc9b, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 36
+  m_fontSizeBase: 36
+  m_fontWeight: 400
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 19
+  m_fontSizeMax: 32
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 0
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &461607332
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 461607329}
   m_CullTransparentMesh: 1
 --- !u!1 &461833640
 GameObject:
@@ -33822,6 +34215,7 @@ GameObject:
   - component: {fileID: 479461828}
   - component: {fileID: 479461830}
   - component: {fileID: 479461829}
+  - component: {fileID: 479461831}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -33948,6 +34342,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 479461827}
   m_CullTransparentMesh: 1
+--- !u!114 &479461831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 479461827}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Cancel
 --- !u!1 &482303318
 GameObject:
   m_ObjectHideFlags: 0
@@ -34135,6 +34542,7 @@ GameObject:
   - component: {fileID: 485010888}
   - component: {fileID: 485010887}
   - component: {fileID: 485010889}
+  - component: {fileID: 485010890}
   m_Layer: 5
   m_Name: StagesTitle
   m_TagString: Untagged
@@ -34278,6 +34686,20 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &485010890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 485010885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Bottleneck = the stage that held production up the longest in the last
+    60 game minutes.
 --- !u!1 &489059463
 GameObject:
   m_ObjectHideFlags: 0
@@ -34857,6 +35279,7 @@ GameObject:
   - component: {fileID: 490394874}
   - component: {fileID: 490394876}
   - component: {fileID: 490394875}
+  - component: {fileID: 490394877}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -34983,6 +35406,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 490394873}
   m_CullTransparentMesh: 1
+--- !u!114 &490394877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 490394873}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Wage
 --- !u!1 &491319482
 GameObject:
   m_ObjectHideFlags: 0
@@ -36874,6 +37310,7 @@ GameObject:
   - component: {fileID: 518361826}
   - component: {fileID: 518361828}
   - component: {fileID: 518361827}
+  - component: {fileID: 518361829}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -37000,6 +37437,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 518361825}
   m_CullTransparentMesh: 1
+--- !u!114 &518361829
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 518361825}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Fatigue
 --- !u!1 &519205191
 GameObject:
   m_ObjectHideFlags: 0
@@ -38704,6 +39154,7 @@ GameObject:
   - component: {fileID: 538767929}
   - component: {fileID: 538767928}
   - component: {fileID: 538767930}
+  - component: {fileID: 538767931}
   m_Layer: 5
   m_Name: TitleText
   m_TagString: Untagged
@@ -38846,6 +39297,19 @@ MonoBehaviour:
   _role: 0
   _color: 7
   _setColor: 1
+--- !u!114 &538767931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 538767926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Statistics
 --- !u!1 &539794919
 GameObject:
   m_ObjectHideFlags: 0
@@ -42270,6 +42734,7 @@ GameObject:
   - component: {fileID: 578776191}
   - component: {fileID: 578776190}
   - component: {fileID: 578776192}
+  - component: {fileID: 578776193}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -42412,6 +42877,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &578776193
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 578776188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: STR
 --- !u!1 &580360056
 GameObject:
   m_ObjectHideFlags: 0
@@ -42577,6 +43055,7 @@ GameObject:
   - component: {fileID: 582371764}
   - component: {fileID: 582371766}
   - component: {fileID: 582371765}
+  - component: {fileID: 582371767}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -42703,6 +43182,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 582371763}
   m_CullTransparentMesh: 1
+--- !u!114 &582371767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 582371763}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Fire
 --- !u!1 &585834227
 GameObject:
   m_ObjectHideFlags: 0
@@ -43361,6 +43853,7 @@ GameObject:
   - component: {fileID: 594218417}
   - component: {fileID: 594218419}
   - component: {fileID: 594218418}
+  - component: {fileID: 594218420}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -43487,6 +43980,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 594218416}
   m_CullTransparentMesh: 1
+--- !u!114 &594218420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 594218416}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Fire
 --- !u!1001 &595261464
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -44087,6 +44593,7 @@ GameObject:
   - component: {fileID: 604440821}
   - component: {fileID: 604440820}
   - component: {fileID: 604440823}
+  - component: {fileID: 604440824}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -44249,6 +44756,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &604440824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 604440818}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Upgrades
 --- !u!1 &604454955
 GameObject:
   m_ObjectHideFlags: 0
@@ -44883,6 +45403,7 @@ GameObject:
   - component: {fileID: 610185295}
   - component: {fileID: 610185297}
   - component: {fileID: 610185296}
+  - component: {fileID: 610185298}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -45008,6 +45529,168 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 610185294}
+  m_CullTransparentMesh: 1
+--- !u!114 &610185298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610185294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Move
+--- !u!1 &610516858
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 610516859}
+  - component: {fileID: 610516864}
+  - component: {fileID: 610516863}
+  - component: {fileID: 610516862}
+  - component: {fileID: 610516861}
+  - component: {fileID: 610516860}
+  m_Layer: 5
+  m_Name: LanguageButton
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &610516859
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610516858}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 461607330}
+  m_Father: {fileID: 1554041695}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: -1456, y: 24}
+  m_SizeDelta: {x: 340, y: 96}
+  m_Pivot: {x: 1, y: 0}
+--- !u!114 &610516860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610516858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ad4f5a41b683e488f52072ac7186c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ClickSound
+--- !u!114 &610516861
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610516858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 115c82e77cf100c4ab969d2135d3229b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.ThemedButton
+  _theme: {fileID: 11400000, guid: e47857c6597364b4ca6b4a55bfaeda55, type: 2}
+  _role: 2
+--- !u!114 &610516862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610516858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_PressedColor: {r: 0.78, g: 0.78, b: 0.78, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_DisabledColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.75}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.05
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 610516863}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &610516863
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610516858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.22745098, g: 0.2509804, b: 0.28235295, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &610516864
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610516858}
   m_CullTransparentMesh: 1
 --- !u!1 &611180902
 GameObject:
@@ -45683,6 +46366,7 @@ GameObject:
   - component: {fileID: 617888120}
   - component: {fileID: 617888119}
   - component: {fileID: 617888122}
+  - component: {fileID: 617888123}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -45845,6 +46529,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &617888123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 617888117}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Operator
 --- !u!1 &620535365
 GameObject:
   m_ObjectHideFlags: 0
@@ -46585,6 +47282,7 @@ GameObject:
   - component: {fileID: 627759399}
   - component: {fileID: 627759398}
   - component: {fileID: 627759400}
+  - component: {fileID: 627759401}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -46727,6 +47425,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &627759401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 627759396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: TEC
 --- !u!1 &627989608
 GameObject:
   m_ObjectHideFlags: 0
@@ -46738,6 +47449,7 @@ GameObject:
   - component: {fileID: 627989609}
   - component: {fileID: 627989611}
   - component: {fileID: 627989610}
+  - component: {fileID: 627989612}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -46864,6 +47576,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 627989608}
   m_CullTransparentMesh: 1
+--- !u!114 &627989612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 627989608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Cancel
 --- !u!1001 &630321783
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -47401,6 +48126,7 @@ GameObject:
   - component: {fileID: 640088118}
   - component: {fileID: 640088117}
   - component: {fileID: 640088119}
+  - component: {fileID: 640088120}
   m_Layer: 5
   m_Name: EmptyHint
   m_TagString: Untagged
@@ -47545,6 +48271,21 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &640088120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 640088115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: 'New candidates
+
+    with the next list'
 --- !u!1 &640701819
 GameObject:
   m_ObjectHideFlags: 0
@@ -48404,6 +49145,7 @@ GameObject:
   - component: {fileID: 648098934}
   - component: {fileID: 648098936}
   - component: {fileID: 648098935}
+  - component: {fileID: 648098937}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -48530,6 +49272,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 648098933}
   m_CullTransparentMesh: 1
+--- !u!114 &648098937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 648098933}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Keep
 --- !u!1001 &649152413
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -50034,6 +50789,7 @@ GameObject:
   - component: {fileID: 663595758}
   - component: {fileID: 663595760}
   - component: {fileID: 663595759}
+  - component: {fileID: 663595761}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -50160,6 +50916,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 663595757}
   m_CullTransparentMesh: 1
+--- !u!114 &663595761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 663595757}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Place
 --- !u!1 &663609469
 GameObject:
   m_ObjectHideFlags: 0
@@ -50500,6 +51269,7 @@ GameObject:
   - component: {fileID: 666447861}
   - component: {fileID: 666447863}
   - component: {fileID: 666447862}
+  - component: {fileID: 666447864}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -50626,6 +51396,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 666447860}
   m_CullTransparentMesh: 1
+--- !u!114 &666447864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666447860}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Assign
 --- !u!1 &666560928
 GameObject:
   m_ObjectHideFlags: 0
@@ -51412,6 +52195,7 @@ GameObject:
   - component: {fileID: 673292703}
   - component: {fileID: 673292702}
   - component: {fileID: 673292704}
+  - component: {fileID: 673292705}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -51554,6 +52338,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &673292705
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 673292700}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: SKL
 --- !u!1 &674108825
 GameObject:
   m_ObjectHideFlags: 0
@@ -52806,6 +53603,7 @@ GameObject:
   - component: {fileID: 686770821}
   - component: {fileID: 686770820}
   - component: {fileID: 686770823}
+  - component: {fileID: 686770824}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -52968,6 +53766,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &686770824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 686770818}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Fuel
 --- !u!1 &686838021
 GameObject:
   m_ObjectHideFlags: 0
@@ -53681,6 +54492,7 @@ GameObject:
   - component: {fileID: 699552784}
   - component: {fileID: 699552783}
   - component: {fileID: 699552785}
+  - component: {fileID: 699552786}
   m_Layer: 5
   m_Name: TitleText
   m_TagString: Untagged
@@ -53823,6 +54635,19 @@ MonoBehaviour:
   _role: 0
   _color: 7
   _setColor: 1
+--- !u!114 &699552786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 699552781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Build
 --- !u!1001 &701607660
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -54729,6 +55554,7 @@ GameObject:
   - component: {fileID: 713104722}
   - component: {fileID: 713104721}
   - component: {fileID: 713104720}
+  - component: {fileID: 713104724}
   m_Layer: 5
   m_Name: SortLabel
   m_TagString: Untagged
@@ -54891,6 +55717,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 713104718}
   m_CullTransparentMesh: 1
+--- !u!114 &713104724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 713104718}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Sort
 --- !u!1001 &713173059
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -55549,6 +56388,7 @@ GameObject:
   - component: {fileID: 718333177}
   - component: {fileID: 718333179}
   - component: {fileID: 718333178}
+  - component: {fileID: 718333180}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -55675,6 +56515,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 718333176}
   m_CullTransparentMesh: 1
+--- !u!114 &718333180
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 718333176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Shop
 --- !u!1 &718564129
 GameObject:
   m_ObjectHideFlags: 0
@@ -57290,6 +58143,7 @@ GameObject:
   - component: {fileID: 737302696}
   - component: {fileID: 737302698}
   - component: {fileID: 737302697}
+  - component: {fileID: 737302699}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -57416,6 +58270,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 737302695}
   m_CullTransparentMesh: 1
+--- !u!114 &737302699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737302695}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Place
 --- !u!1 &738601220
 GameObject:
   m_ObjectHideFlags: 0
@@ -57869,6 +58736,7 @@ GameObject:
   - component: {fileID: 744404643}
   - component: {fileID: 744404642}
   - component: {fileID: 744404641}
+  - component: {fileID: 744404644}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -58015,6 +58883,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 744404639}
   m_CullTransparentMesh: 1
+--- !u!114 &744404644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 744404639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Wage
 --- !u!1 &744778376
 GameObject:
   m_ObjectHideFlags: 0
@@ -60380,6 +61261,7 @@ GameObject:
   - component: {fileID: 779241792}
   - component: {fileID: 779241791}
   - component: {fileID: 779241794}
+  - component: {fileID: 779241795}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -60542,6 +61424,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &779241795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 779241789}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Grade
 --- !u!1 &780483162
 GameObject:
   m_ObjectHideFlags: 0
@@ -60834,6 +61729,7 @@ GameObject:
   - component: {fileID: 790084399}
   - component: {fileID: 790084398}
   - component: {fileID: 790084401}
+  - component: {fileID: 790084402}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -60996,6 +61892,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &790084402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790084396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Filled
 --- !u!1001 &790701270
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -62323,6 +63232,7 @@ GameObject:
   - component: {fileID: 815903655}
   - component: {fileID: 815903654}
   - component: {fileID: 815903657}
+  - component: {fileID: 815903658}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -62485,6 +63395,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &815903658
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 815903652}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Remaining
 --- !u!1001 &817437537
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -63721,6 +64644,7 @@ GameObject:
   - component: {fileID: 829715799}
   - component: {fileID: 829715798}
   - component: {fileID: 829715800}
+  - component: {fileID: 829715801}
   m_Layer: 5
   m_Name: EmptyTitle
   m_TagString: Untagged
@@ -63863,6 +64787,19 @@ MonoBehaviour:
   _role: 1
   _color: 8
   _setColor: 1
+--- !u!114 &829715801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 829715796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Hired
 --- !u!1 &830081576
 GameObject:
   m_ObjectHideFlags: 0
@@ -64561,6 +65498,7 @@ GameObject:
   - component: {fileID: 832679354}
   - component: {fileID: 832679356}
   - component: {fileID: 832679355}
+  - component: {fileID: 832679357}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -64687,6 +65625,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 832679353}
   m_CullTransparentMesh: 1
+--- !u!114 &832679357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 832679353}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Place
 --- !u!1 &835366934
 GameObject:
   m_ObjectHideFlags: 0
@@ -67002,6 +67953,7 @@ GameObject:
   - component: {fileID: 873676390}
   - component: {fileID: 873676389}
   - component: {fileID: 873676392}
+  - component: {fileID: 873676393}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -67164,6 +68116,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &873676393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 873676387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Difficulty
 --- !u!1 &876070478
 GameObject:
   m_ObjectHideFlags: 0
@@ -68454,6 +69419,7 @@ GameObject:
   - component: {fileID: 893213475}
   - component: {fileID: 893213474}
   - component: {fileID: 893213477}
+  - component: {fileID: 893213478}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -68616,6 +69582,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &893213478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 893213472}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Stock
 --- !u!1 &898665924
 GameObject:
   m_ObjectHideFlags: 0
@@ -68729,6 +69708,7 @@ GameObject:
   - component: {fileID: 901470815}
   - component: {fileID: 901470814}
   - component: {fileID: 901470816}
+  - component: {fileID: 901470817}
   m_Layer: 5
   m_Name: EmptyText
   m_TagString: Untagged
@@ -68873,6 +69853,21 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &901470817
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 901470812}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: 'No miners hired yet.
+
+    Hire some with the Hire button.'
 --- !u!1 &904786498
 GameObject:
   m_ObjectHideFlags: 0
@@ -71764,6 +72759,7 @@ GameObject:
   - component: {fileID: 937670367}
   - component: {fileID: 937670369}
   - component: {fileID: 937670368}
+  - component: {fileID: 937670370}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -71890,6 +72886,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 937670366}
   m_CullTransparentMesh: 1
+--- !u!114 &937670370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 937670366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Fire
 --- !u!1 &940764084
 GameObject:
   m_ObjectHideFlags: 0
@@ -73751,6 +74760,7 @@ GameObject:
   - component: {fileID: 957950644}
   - component: {fileID: 957950643}
   - component: {fileID: 957950645}
+  - component: {fileID: 957950646}
   m_Layer: 5
   m_Name: TitleText
   m_TagString: Untagged
@@ -73893,6 +74903,19 @@ MonoBehaviour:
   _role: 0
   _color: 7
   _setColor: 1
+--- !u!114 &957950646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 957950641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Hire Workers
 --- !u!1001 &961027749
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -78152,6 +79175,7 @@ GameObject:
   - component: {fileID: 1027445116}
   - component: {fileID: 1027445118}
   - component: {fileID: 1027445117}
+  - component: {fileID: 1027445119}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -78278,6 +79302,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1027445115}
   m_CullTransparentMesh: 1
+--- !u!114 &1027445119
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1027445115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Keep
 --- !u!1 &1027841030
 GameObject:
   m_ObjectHideFlags: 0
@@ -78640,6 +79677,7 @@ GameObject:
   - component: {fileID: 1032930229}
   - component: {fileID: 1032930231}
   - component: {fileID: 1032930230}
+  - component: {fileID: 1032930232}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -78766,6 +79804,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1032930228}
   m_CullTransparentMesh: 1
+--- !u!114 &1032930232
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1032930228}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Place
 --- !u!1 &1036462307
 GameObject:
   m_ObjectHideFlags: 0
@@ -83105,6 +84156,7 @@ GameObject:
   - component: {fileID: 1079368332}
   - component: {fileID: 1079368331}
   - component: {fileID: 1079368334}
+  - component: {fileID: 1079368335}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -83267,6 +84319,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &1079368335
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1079368329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Zone
 --- !u!1001 &1080144372
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -88875,6 +89940,7 @@ GameObject:
   - component: {fileID: 1152605064}
   - component: {fileID: 1152605063}
   - component: {fileID: 1152605066}
+  - component: {fileID: 1152605067}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -89037,6 +90103,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &1152605067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1152605061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Workers
 --- !u!1 &1155435414
 GameObject:
   m_ObjectHideFlags: 0
@@ -89664,6 +90743,7 @@ GameObject:
   - component: {fileID: 1163733632}
   - component: {fileID: 1163733634}
   - component: {fileID: 1163733633}
+  - component: {fileID: 1163733635}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -89790,6 +90870,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1163733631}
   m_CullTransparentMesh: 1
+--- !u!114 &1163733635
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1163733631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Place
 --- !u!1 &1165765165
 GameObject:
   m_ObjectHideFlags: 0
@@ -91764,6 +92857,7 @@ GameObject:
   - component: {fileID: 1197281281}
   - component: {fileID: 1197281280}
   - component: {fileID: 1197281282}
+  - component: {fileID: 1197281283}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -91906,6 +93000,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &1197281283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1197281278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: STR
 --- !u!1001 &1197845705
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -92249,6 +93356,7 @@ GameObject:
   - component: {fileID: 1202482712}
   - component: {fileID: 1202482714}
   - component: {fileID: 1202482713}
+  - component: {fileID: 1202482715}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -92375,6 +93483,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1202482711}
   m_CullTransparentMesh: 1
+--- !u!114 &1202482715
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1202482711}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Mining
 --- !u!1001 &1206203536
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -93204,6 +94325,7 @@ GameObject:
   - component: {fileID: 1217709746}
   - component: {fileID: 1217709745}
   - component: {fileID: 1217709748}
+  - component: {fileID: 1217709749}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -93366,6 +94488,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &1217709749
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1217709743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Gold made
 --- !u!1 &1219441924
 GameObject:
   m_ObjectHideFlags: 0
@@ -95977,6 +97112,7 @@ GameObject:
   - component: {fileID: 1269631478}
   - component: {fileID: 1269631477}
   - component: {fileID: 1269631479}
+  - component: {fileID: 1269631480}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -96119,6 +97255,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &1269631480
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1269631475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: SKL
 --- !u!1 &1272886948
 GameObject:
   m_ObjectHideFlags: 0
@@ -99590,6 +100739,7 @@ GameObject:
   - component: {fileID: 1315603730}
   - component: {fileID: 1315603732}
   - component: {fileID: 1315603731}
+  - component: {fileID: 1315603733}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -99716,6 +100866,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1315603729}
   m_CullTransparentMesh: 1
+--- !u!114 &1315603733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1315603729}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Demolish
 --- !u!1001 &1316485426
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -99814,6 +100977,7 @@ GameObject:
   - component: {fileID: 1316876203}
   - component: {fileID: 1316876202}
   - component: {fileID: 1316876204}
+  - component: {fileID: 1316876205}
   m_Layer: 5
   m_Name: EmptyTitle
   m_TagString: Untagged
@@ -99956,6 +101120,19 @@ MonoBehaviour:
   _role: 1
   _color: 8
   _setColor: 1
+--- !u!114 &1316876205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1316876200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Select a worker
 --- !u!1 &1318617252
 GameObject:
   m_ObjectHideFlags: 0
@@ -101926,6 +103103,7 @@ GameObject:
   - component: {fileID: 1353684007}
   - component: {fileID: 1353684006}
   - component: {fileID: 1353684008}
+  - component: {fileID: 1353684009}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -102068,6 +103246,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &1353684009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1353684004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: STR
 --- !u!1 &1355063902
 GameObject:
   m_ObjectHideFlags: 0
@@ -102589,6 +103780,7 @@ GameObject:
   - component: {fileID: 1370393378}
   - component: {fileID: 1370393377}
   - component: {fileID: 1370393380}
+  - component: {fileID: 1370393381}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -102751,6 +103943,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &1370393381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1370393375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Durability
 --- !u!1 &1371825232
 GameObject:
   m_ObjectHideFlags: 0
@@ -103129,6 +104334,7 @@ GameObject:
   - component: {fileID: 1375258087}
   - component: {fileID: 1375258086}
   - component: {fileID: 1375258088}
+  - component: {fileID: 1375258089}
   m_Layer: 5
   m_Name: EmptyTitle
   m_TagString: Untagged
@@ -103271,6 +104477,19 @@ MonoBehaviour:
   _role: 1
   _color: 8
   _setColor: 1
+--- !u!114 &1375258089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1375258084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Hired
 --- !u!1 &1377258118
 GameObject:
   m_ObjectHideFlags: 0
@@ -104631,6 +105850,7 @@ GameObject:
   - component: {fileID: 1399606531}
   - component: {fileID: 1399606533}
   - component: {fileID: 1399606532}
+  - component: {fileID: 1399606534}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -104757,6 +105977,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1399606530}
   m_CullTransparentMesh: 1
+--- !u!114 &1399606534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1399606530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Defend vault
 --- !u!1001 &1399840242
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -105185,6 +106418,7 @@ GameObject:
   - component: {fileID: 1405494947}
   - component: {fileID: 1405494946}
   - component: {fileID: 1405494949}
+  - component: {fileID: 1405494950}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -105347,6 +106581,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &1405494950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1405494944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Type
 --- !u!1 &1405985793
 GameObject:
   m_ObjectHideFlags: 0
@@ -107034,6 +108281,7 @@ GameObject:
   - component: {fileID: 1430047690}
   - component: {fileID: 1430047689}
   - component: {fileID: 1430047691}
+  - component: {fileID: 1430047692}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -107176,6 +108424,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &1430047692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1430047687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: SKL
 --- !u!1 &1430539192
 GameObject:
   m_ObjectHideFlags: 0
@@ -107899,6 +109160,7 @@ GameObject:
   - component: {fileID: 1436177331}
   - component: {fileID: 1436177333}
   - component: {fileID: 1436177332}
+  - component: {fileID: 1436177334}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -108025,6 +109287,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1436177330}
   m_CullTransparentMesh: 1
+--- !u!114 &1436177334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1436177330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Crew
 --- !u!1 &1437403395
 GameObject:
   m_ObjectHideFlags: 0
@@ -108416,6 +109691,7 @@ GameObject:
   - component: {fileID: 1441779936}
   - component: {fileID: 1441779935}
   - component: {fileID: 1441779937}
+  - component: {fileID: 1441779938}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -108558,6 +109834,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &1441779938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1441779933}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: TEC
 --- !u!1001 &1441859285
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -108655,6 +109944,7 @@ GameObject:
   - component: {fileID: 1444805538}
   - component: {fileID: 1444805540}
   - component: {fileID: 1444805539}
+  - component: {fileID: 1444805541}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -108781,6 +110071,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1444805537}
   m_CullTransparentMesh: 1
+--- !u!114 &1444805541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444805537}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Fire
 --- !u!1 &1451055183
 GameObject:
   m_ObjectHideFlags: 0
@@ -109611,6 +110914,7 @@ GameObject:
   - component: {fileID: 1468739786}
   - component: {fileID: 1468739785}
   - component: {fileID: 1468739787}
+  - component: {fileID: 1468739788}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -109753,6 +111057,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &1468739788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1468739783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: END
 --- !u!1 &1469946554
 GameObject:
   m_ObjectHideFlags: 0
@@ -110404,6 +111721,7 @@ GameObject:
   - component: {fileID: 1474582399}
   - component: {fileID: 1474582398}
   - component: {fileID: 1474582400}
+  - component: {fileID: 1474582401}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -110546,6 +111864,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &1474582401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1474582396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: END
 --- !u!1 &1476852557
 GameObject:
   m_ObjectHideFlags: 0
@@ -115511,6 +116842,7 @@ RectTransform:
   - {fileID: 1002957236}
   - {fileID: 876070479}
   - {fileID: 1870039204}
+  - {fileID: 610516859}
   m_Father: {fileID: 310407158}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -116101,6 +117433,7 @@ GameObject:
   - component: {fileID: 1572620470}
   - component: {fileID: 1572620469}
   - component: {fileID: 1572620471}
+  - component: {fileID: 1572620472}
   m_Layer: 5
   m_Name: EmptyTitle
   m_TagString: Untagged
@@ -116243,6 +117576,19 @@ MonoBehaviour:
   _role: 1
   _color: 8
   _setColor: 1
+--- !u!114 &1572620472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1572620467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Hired
 --- !u!1 &1574334744
 GameObject:
   m_ObjectHideFlags: 0
@@ -116255,6 +117601,7 @@ GameObject:
   - component: {fileID: 1574334747}
   - component: {fileID: 1574334746}
   - component: {fileID: 1574334748}
+  - component: {fileID: 1574334749}
   m_Layer: 5
   m_Name: EmptyHint
   m_TagString: Untagged
@@ -116399,6 +117746,21 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &1574334749
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1574334744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: 'New candidates
+
+    with the next list'
 --- !u!1 &1576718692
 GameObject:
   m_ObjectHideFlags: 0
@@ -120333,6 +121695,7 @@ GameObject:
   - component: {fileID: 1610101794}
   - component: {fileID: 1610101793}
   - component: {fileID: 1610101795}
+  - component: {fileID: 1610101796}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -120475,6 +121838,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &1610101796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1610101791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: STR
 --- !u!1001 &1610673593
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -121630,6 +123006,7 @@ GameObject:
   - component: {fileID: 1627374334}
   - component: {fileID: 1627374333}
   - component: {fileID: 1627374336}
+  - component: {fileID: 1627374337}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -121792,6 +123169,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &1627374337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1627374331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Upkeep
 --- !u!1 &1628594587
 GameObject:
   m_ObjectHideFlags: 0
@@ -124589,6 +125979,7 @@ GameObject:
   - component: {fileID: 1659684165}
   - component: {fileID: 1659684164}
   - component: {fileID: 1659684167}
+  - component: {fileID: 1659684168}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -124751,6 +126142,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &1659684168
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1659684162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Upgrades
 --- !u!1 &1665698443
 GameObject:
   m_ObjectHideFlags: 0
@@ -126184,6 +127588,7 @@ GameObject:
   - component: {fileID: 1683984356}
   - component: {fileID: 1683984355}
   - component: {fileID: 1683984358}
+  - component: {fileID: 1683984359}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -126346,6 +127751,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &1683984359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1683984353}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Stored
 --- !u!1001 &1689026259
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -127118,6 +128536,7 @@ GameObject:
   - component: {fileID: 1704152193}
   - component: {fileID: 1704152195}
   - component: {fileID: 1704152194}
+  - component: {fileID: 1704152196}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -127244,6 +128663,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1704152192}
   m_CullTransparentMesh: 1
+--- !u!114 &1704152196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1704152192}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Auto
 --- !u!1001 &1707966688
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -128204,6 +129636,7 @@ GameObject:
   - component: {fileID: 1719229076}
   - component: {fileID: 1719229078}
   - component: {fileID: 1719229077}
+  - component: {fileID: 1719229079}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -128330,6 +129763,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1719229075}
   m_CullTransparentMesh: 1
+--- !u!114 &1719229079
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1719229075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Place
 --- !u!1 &1720906964
 GameObject:
   m_ObjectHideFlags: 0
@@ -129822,6 +131268,7 @@ GameObject:
   - component: {fileID: 1738996438}
   - component: {fileID: 1738996437}
   - component: {fileID: 1738996439}
+  - component: {fileID: 1738996440}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -129964,6 +131411,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &1738996440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1738996435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: TEC
 --- !u!1001 &1740543947
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -132087,6 +133547,8 @@ MonoBehaviour:
   _musicText: {fileID: 713702069}
   _tutorialButton: {fileID: 1870039207}
   _tutorialText: {fileID: 1519513891}
+  _languageButton: {fileID: 610516862}
+  _languageText: {fileID: 461607331}
 --- !u!114 &1762746636
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -134024,6 +135486,7 @@ GameObject:
   - component: {fileID: 1799747493}
   - component: {fileID: 1799747492}
   - component: {fileID: 1799747495}
+  - component: {fileID: 1799747496}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -134186,6 +135649,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &1799747496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1799747490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Produced
 --- !u!1 &1800439926
 GameObject:
   m_ObjectHideFlags: 0
@@ -134506,6 +135982,7 @@ GameObject:
   - component: {fileID: 1802209623}
   - component: {fileID: 1802209622}
   - component: {fileID: 1802209624}
+  - component: {fileID: 1802209625}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -134648,6 +136125,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &1802209625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1802209620}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: SKL
 --- !u!1 &1806483319
 GameObject:
   m_ObjectHideFlags: 0
@@ -139039,6 +140529,7 @@ GameObject:
   - component: {fileID: 1861154924}
   - component: {fileID: 1861154923}
   - component: {fileID: 1861154925}
+  - component: {fileID: 1861154926}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -139181,6 +140672,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &1861154926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1861154921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: TEC
 --- !u!1 &1862229638
 GameObject:
   m_ObjectHideFlags: 0
@@ -142374,6 +143878,7 @@ GameObject:
   - component: {fileID: 1903269838}
   - component: {fileID: 1903269837}
   - component: {fileID: 1903269839}
+  - component: {fileID: 1903269840}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -142516,6 +144021,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &1903269840
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1903269835}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: END
 --- !u!1 &1904997731
 GameObject:
   m_ObjectHideFlags: 0
@@ -142955,6 +144473,7 @@ GameObject:
   - component: {fileID: 1915991210}
   - component: {fileID: 1915991212}
   - component: {fileID: 1915991211}
+  - component: {fileID: 1915991213}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -143081,6 +144600,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1915991209}
   m_CullTransparentMesh: 1
+--- !u!114 &1915991213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1915991209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: OK
 --- !u!1 &1916187154
 GameObject:
   m_ObjectHideFlags: 0
@@ -149304,6 +150836,7 @@ GameObject:
   - component: {fileID: 2007123847}
   - component: {fileID: 2007123846}
   - component: {fileID: 2007123848}
+  - component: {fileID: 2007123849}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -149446,6 +150979,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &2007123849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2007123844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: END
 --- !u!1 &2008167187
 GameObject:
   m_ObjectHideFlags: 0
@@ -149543,6 +151089,7 @@ GameObject:
   - component: {fileID: 2008762553}
   - component: {fileID: 2008762552}
   - component: {fileID: 2008762555}
+  - component: {fileID: 2008762556}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -149705,6 +151252,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &2008762556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2008762550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Price
 --- !u!1 &2013437803
 GameObject:
   m_ObjectHideFlags: 0
@@ -150781,6 +152341,7 @@ GameObject:
   - component: {fileID: 2037334024}
   - component: {fileID: 2037334026}
   - component: {fileID: 2037334025}
+  - component: {fileID: 2037334027}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -150907,6 +152468,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2037334023}
   m_CullTransparentMesh: 1
+--- !u!114 &2037334027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2037334023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Build
 --- !u!1 &2038414522
 GameObject:
   m_ObjectHideFlags: 0
@@ -151601,6 +153175,7 @@ GameObject:
   - component: {fileID: 2057547430}
   - component: {fileID: 2057547432}
   - component: {fileID: 2057547431}
+  - component: {fileID: 2057547433}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -151727,6 +153302,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2057547429}
   m_CullTransparentMesh: 1
+--- !u!114 &2057547433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2057547429}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Retreat
 --- !u!1 &2058175271
 GameObject:
   m_ObjectHideFlags: 0
@@ -151740,6 +153328,7 @@ GameObject:
   - component: {fileID: 2058175274}
   - component: {fileID: 2058175273}
   - component: {fileID: 2058175276}
+  - component: {fileID: 2058175277}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -151902,6 +153491,19 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &2058175277
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2058175271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Feed
 --- !u!1 &2058913676
 GameObject:
   m_ObjectHideFlags: 0
@@ -152710,6 +154312,7 @@ GameObject:
   - component: {fileID: 2069849981}
   - component: {fileID: 2069849980}
   - component: {fileID: 2069849982}
+  - component: {fileID: 2069849983}
   m_Layer: 5
   m_Name: TitleText
   m_TagString: Untagged
@@ -152852,6 +154455,19 @@ MonoBehaviour:
   _role: 0
   _color: 7
   _setColor: 1
+--- !u!114 &2069849983
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2069849978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Equipment Shop
 --- !u!1001 &2071714246
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -155094,6 +156710,7 @@ GameObject:
   - component: {fileID: 2098807797}
   - component: {fileID: 2098807799}
   - component: {fileID: 2098807798}
+  - component: {fileID: 2098807800}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -155220,6 +156837,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2098807796}
   m_CullTransparentMesh: 1
+--- !u!114 &2098807800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2098807796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Fire
 --- !u!1001 &2099605219
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -155403,6 +157033,7 @@ GameObject:
   - component: {fileID: 2107499573}
   - component: {fileID: 2107499575}
   - component: {fileID: 2107499574}
+  - component: {fileID: 2107499576}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -155529,6 +157160,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2107499572}
   m_CullTransparentMesh: 1
+--- !u!114 &2107499576
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2107499572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Raid
 --- !u!1 &2108688477
 GameObject:
   m_ObjectHideFlags: 0
@@ -155541,6 +157185,7 @@ GameObject:
   - component: {fileID: 2108688480}
   - component: {fileID: 2108688479}
   - component: {fileID: 2108688481}
+  - component: {fileID: 2108688482}
   m_Layer: 5
   m_Name: EmptyHint
   m_TagString: Untagged
@@ -155685,6 +157330,21 @@ MonoBehaviour:
   _role: 2
   _color: 8
   _setColor: 1
+--- !u!114 &2108688482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2108688477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: 'New candidates
+
+    with the next list'
 --- !u!1 &2108909450
 GameObject:
   m_ObjectHideFlags: 0
@@ -155956,6 +157616,7 @@ GameObject:
   - component: {fileID: 2112583466}
   - component: {fileID: 2112583468}
   - component: {fileID: 2112583467}
+  - component: {fileID: 2112583469}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -156082,6 +157743,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2112583465}
   m_CullTransparentMesh: 1
+--- !u!114 &2112583469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2112583465}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Stats
 --- !u!1 &2113544527
 GameObject:
   m_ObjectHideFlags: 0
@@ -156093,6 +157767,7 @@ GameObject:
   - component: {fileID: 2113544528}
   - component: {fileID: 2113544530}
   - component: {fileID: 2113544529}
+  - component: {fileID: 2113544531}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -156219,6 +157894,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2113544527}
   m_CullTransparentMesh: 1
+--- !u!114 &2113544531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2113544527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Focus
 --- !u!1 &2116983623
 GameObject:
   m_ObjectHideFlags: 0
@@ -156731,6 +158419,7 @@ GameObject:
   - component: {fileID: 2118072401}
   - component: {fileID: 2118072400}
   - component: {fileID: 2118072402}
+  - component: {fileID: 2118072403}
   m_Layer: 5
   m_Name: TitleText
   m_TagString: Untagged
@@ -156873,6 +158562,19 @@ MonoBehaviour:
   _role: 0
   _color: 7
   _setColor: 1
+--- !u!114 &2118072403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2118072398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Crew
 --- !u!1 &2118357242
 GameObject:
   m_ObjectHideFlags: 0
@@ -157966,6 +159668,7 @@ GameObject:
   - component: {fileID: 2134051403}
   - component: {fileID: 2134051402}
   - component: {fileID: 2134051404}
+  - component: {fileID: 2134051405}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -158108,6 +159811,19 @@ MonoBehaviour:
   _role: 3
   _color: 8
   _setColor: 1
+--- !u!114 &2134051405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2134051400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: TEC
 --- !u!1 &2134242251
 GameObject:
   m_ObjectHideFlags: 0

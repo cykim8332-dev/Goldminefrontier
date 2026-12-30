@@ -230,7 +230,7 @@ namespace GoldMineFrontier.UI
             }
             if (Time.unscaledTime < _doneUntil)
             {
-                SetText(_stepText, TutorialRules.DoneText);
+                SetText(_stepText, Loc.T(TutorialRules.DoneText));
             }
             else if (TutorialRules.TryCurrent(_progress.Done, out TutorialStep step))
             {

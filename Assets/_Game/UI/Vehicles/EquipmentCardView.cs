@@ -46,7 +46,7 @@ namespace GoldMineFrontier.UI
             {
                 _picture.color = ShopFormat.KindColor(model.Category);
             }
-            SetText(_nameText, model.DisplayName);
+            SetText(_nameText, Loc.T(model.DisplayName));
             SetText(_kindText, ShopFormat.KindText(model.Category));
             SetText(_performanceText, ShopFormat.PerformanceText(model));
             SetText(_fuelText, ShopFormat.FuelText(model));

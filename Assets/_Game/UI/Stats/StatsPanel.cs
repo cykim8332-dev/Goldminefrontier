@@ -42,6 +42,10 @@ namespace GoldMineFrontier.UI
         [SerializeField] private Button _tutorialButton;
         [SerializeField] private TMP_Text _tutorialText;
 
+        [Header("STEP 126-B: screen language (English ↔ 한국어)")]
+        [SerializeField] private Button _languageButton;
+        [SerializeField] private TMP_Text _languageText;
+
         private float _nextRefresh;
 
         public bool IsOpen => _panel != null && _panel.activeSelf;
@@ -58,6 +62,8 @@ namespace GoldMineFrontier.UI
         public TMP_Text MusicText => _musicText;
         public Button TutorialButton => _tutorialButton;
         public TMP_Text TutorialText => _tutorialText;
+        public Button LanguageButton => _languageButton;
+        public TMP_Text LanguageText => _languageText;
 
         private void Awake()
         {
@@ -84,6 +90,10 @@ namespace GoldMineFrontier.UI
             if (_tutorialButton != null)
             {
                 _tutorialButton.onClick.AddListener(OnTutorialClicked);
+            }
+            if (_languageButton != null)
+            {
+                _languageButton.onClick.AddListener(OnLanguageClicked);
             }
             SetOpen(false);
         }
@@ -113,6 +123,10 @@ namespace GoldMineFrontier.UI
             if (_tutorialButton != null)
             {
                 _tutorialButton.onClick.RemoveListener(OnTutorialClicked);
+            }
+            if (_languageButton != null)
+            {
+                _languageButton.onClick.RemoveListener(OnLanguageClicked);
             }
         }
 
@@ -163,6 +177,13 @@ namespace GoldMineFrontier.UI
             RefreshTutorialLabel();
         }
 
+        /// <summary>The Language button: English ↔ 한국어, remembered on the phone; every text follows at once (STEP 126-B).</summary>
+        public void OnLanguageClicked()
+        {
+            LanguageSettings.Set(LanguageSettings.Next(LanguageSettings.Language));
+            Refresh();
+        }
+
         private void RefreshTutorialLabel()
         {
             TutorialGuide guide = TutorialGuide.Current;
@@ -177,6 +198,7 @@ namespace GoldMineFrontier.UI
             SetText(_soundText, AudioRules.SoundLabel(SoundSettings.SoundLevel));
             SetText(_musicText, AudioRules.MusicLabel(SoundSettings.MusicLevel));
             RefreshTutorialLabel();
+            SetText(_languageText, LanguageSettings.Label(LanguageSettings.Language));
             StatsSystem stats = StatsSystem.Current;
             if (stats == null || stats.Book == null)
             {

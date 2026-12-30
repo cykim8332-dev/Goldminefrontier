@@ -35,7 +35,8 @@
 
 - 자동 크기 글자는 테마 크기를 최대로, 좁은 화면에서 **60%까지** 줄어든다(가장 작아도 13)
 - Oswald에 없는 글자(한글·화살표)는 자동으로 **Noto Sans KR**로 그린다(대체 글꼴)
-- 글꼴 파일: `Assets/_Game/Art/Fonts` — Oswald·아이콘은 필요한 글자만 미리 만든 그림판(앱에 글꼴 파일이 들어가지 않음), Noto Sans KR은 한글을 그때그때 만드는 방식(앱 +약 5 MB). 한국어 문장을 넣는 STEP 126에서 자주 쓰는 한글만 미리 만드는 방식으로 줄일지 다시 정한다
+- 글꼴 파일: `Assets/_Game/Art/Fonts` — Oswald·아이콘·Noto Sans KR 모두 필요한 글자만 미리 만든 그림판(앱에 글꼴 파일이 들어가지 않음). STEP 126-B(KI-039 개발자 결정): Noto Sans KR은 영문·기호와 자주 쓰는 한글 2,350자(KS X 1001)만 36 pt로 2048 그림판 1장에. 그 밖의 한글은 나오지 않으므로 새 한국어 문장은 자동 검사(LocalizationTests)가 글자를 확인한다
+- 한국어(STEP 126-B): Noto Sans KR이 보통 굵기라 굵은 Oswald 옆에서 얇아 보여, 한국어일 때 제목·버튼·숫자 역할 글자는 굵게(본문·작은 글자는 그대로). 통계 창 맨 아래 줄 맨 왼쪽에 "Language: English" / "언어: 한국어"(버튼 글자는 늘 그 언어로)
 
 ## 4. 버튼 (`ButtonRole`)
 | 종류 | 모습 | 쓰는 곳 |
@@ -107,7 +108,7 @@
 - 눌러야 할 메뉴 버튼(Hire·Shop·Build)에 두께 6의 노란(Accent) 틀, 버튼보다 사방 8 크게, 실제 시간으로 천천히 밝아졌다 흐려짐
 - 한 단계를 끝내면 문장 자리에 "Done!"이 1.5초, 그동안 틀은 없음
 - 큰 창(Hire·Crew·Shop·Build·Stats)이 열리면 상자를 숨김(창이 살짝 비쳐서 겹쳐 보이므로). 오른쪽 정보 창과는 겹치지 않음
-- 통계 창 맨 아래 줄: 오른쪽부터 Effects · Sound · Music · Tutorial(Secondary 340 × 96, 간격 16). "Tutorial: On / Off / Done"
+- 통계 창 맨 아래 줄: 오른쪽부터 Effects · Sound · Music · Tutorial · Language(STEP 126-B)(Secondary 340 × 96, 간격 16). "Tutorial: On / Off / Done"
 
 ## 5. 패널(창)
 - 바탕 Panel, 위 가장자리에 노란 줄 4, 안쪽 여백 24, 줄 간격 16

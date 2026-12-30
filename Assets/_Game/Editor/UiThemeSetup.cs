@@ -74,8 +74,8 @@ namespace GoldMineFrontier.Editor
                 throw new InvalidOperationException("Open " + SiteModelSetup.ScenePath + " first.");
             }
             var changes = new List<string>();
-            // dynamic: letters are made on the phone when needed; the build empties its atlas (Clear Dynamic Data on Build), so nothing is pre-filled
-            TMP_FontAsset body = FontAsset(BodyFontPath, FontFolder + "/NotoSansKR-Variable.ttf", 48, 5, 1024, true, "", false, changes);
+            // STEP 126-B (KI-039): static — Set Up Localization draws the 2,350 common Hangul and the Latin letters into it; kept static here
+            TMP_FontAsset body = FontAsset(BodyFontPath, FontFolder + "/NotoSansKR-Variable.ttf", 48, 5, 1024, true, "", true, changes);
             TMP_FontAsset heading = FontAsset(HeadingFontPath, FontFolder + "/Oswald-SemiBold.ttf", 64, 6, 1024, false, Latin, true, changes);
             string icons = string.Concat(Enum.GetValues(typeof(UiIcon)).Cast<UiIcon>().Select(UiTheme.Glyph));
             TMP_FontAsset icon = FontAsset(IconFontPath, FontFolder + "/MaterialSymbolsOutlined-Variable.ttf", 64, 6, 512, false, icons, true, changes);

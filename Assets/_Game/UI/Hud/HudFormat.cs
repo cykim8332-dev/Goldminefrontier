@@ -17,13 +17,25 @@ namespace GoldMineFrontier.UI
         public static string MoneyText(long dollars) => Money.Format(dollars);
 
         /// <summary>"Day 1 06:00".</summary>
-        public static string TimeText(long totalMinutes) => GameClock.Format(totalMinutes);
+        public static string TimeText(long totalMinutes)
+        {
+            if (LanguageSettings.Language != GameLanguage.Korean)
+            {
+                return GameClock.Format(totalMinutes);
+            }
+            // STEP 126-B: "11일차 05:23"
+            return GameClock.DayOf(totalMinutes) + "일차 " + GameClock.HourOf(totalMinutes).ToString("00") + ":" + GameClock.MinuteOf(totalMinutes).ToString("00");
+        }
 
         /// <summary>"Gold 1,234.56 g".</summary>
-        public static string GoldText(long goldMilligrams) => "Gold " + ResourceUnits.Format(ResourceType.Gold, goldMilligrams);
+        public static string GoldText(long goldMilligrams) => Loc.T("Gold") + " " + ResourceUnits.Format(ResourceType.Gold, goldMilligrams);
 
         /// <summary>"+12.30 g today" — gold the plant put in the vault since midnight (STEP 121 production in the top bar).</summary>
-        public static string TodayGoldText(long goldMilligrams) => "+" + ResourceUnits.Format(ResourceType.Gold, goldMilligrams) + " today";
+        public static string TodayGoldText(long goldMilligrams)
+        {
+            string amount = "+" + ResourceUnits.Format(ResourceType.Gold, goldMilligrams);
+            return LanguageSettings.Language == GameLanguage.Korean ? "오늘 " + amount : amount + " today";
+        }
 
         /// <summary>
         /// "Ore 12.35 / 200 t" — raw ore in all storages and their total capacity (developer decision).
@@ -33,7 +45,7 @@ namespace GoldMineFrontier.UI
         {
             decimal amount = Math.Floor(oreKilograms / 10m) / 100m;        // 10 kg steps, rounded down
             decimal capacity = Math.Floor(capacityKilograms / 10m) / 100m;
-            return "Ore " + amount.ToString("#,0.00", Invariant) + " / " + capacity.ToString("#,0.##", Invariant) + " t";
+            return Loc.T("Ore") + " " + amount.ToString("#,0.00", Invariant) + " / " + capacity.ToString("#,0.##", Invariant) + " t";
         }
 
         /// <summary>Speed button label: "1x", "2x", "1.5x".</summary>

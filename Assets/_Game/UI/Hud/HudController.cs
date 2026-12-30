@@ -51,6 +51,7 @@ namespace GoldMineFrontier.UI
         private long? _today;
         private long? _ore;
         private long? _oreCapacity;
+        private GameLanguage? _shownLanguage;
         private Func<GameId, bool> _skipMachines;
         private bool? _paused;
         private float _speed = -1f;
@@ -88,6 +89,17 @@ namespace GoldMineFrontier.UI
         /// <summary>Updates every text and button whose value changed (called every frame; public for tests).</summary>
         public void Refresh()
         {
+            if (LanguageSettings.Language != _shownLanguage)
+            {
+                // STEP 126-B: the language changed — write every text again
+                _shownLanguage = LanguageSettings.Language;
+                _money = null;
+                _minutes = null;
+                _gold = null;
+                _today = null;
+                _ore = null;
+                _oreCapacity = null;
+            }
             GameTimeSystem time = GameTimeSystem.Current;
             if (time != _boundTime)
             {
@@ -118,7 +130,7 @@ namespace GoldMineFrontier.UI
                 _oreCapacity = oreCapacity;
                 if (_oreText != null)
                 {
-                    _oreText.text = ore.HasValue ? HudFormat.OreText(ore.Value, oreCapacity.Value) : "Ore " + Missing;
+                    _oreText.text = ore.HasValue ? HudFormat.OreText(ore.Value, oreCapacity.Value) : Loc.T("Ore") + " " + Missing;
                 }
             }
 

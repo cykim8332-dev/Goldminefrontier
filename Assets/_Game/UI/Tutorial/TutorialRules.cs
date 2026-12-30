@@ -53,7 +53,10 @@ namespace GoldMineFrontier.UI
         /// <summary>"1 / 8".</summary>
         public static string Counter(TutorialStep step) => ((int)step + 1) + " / " + StepCount;
 
-        public static string Text(TutorialStep step)
+        public static string Text(TutorialStep step) => Loc.T(English(step));
+
+        /// <summary>The step's text in English (the key of the Korean table).</summary>
+        public static string English(TutorialStep step)
         {
             switch (step)
             {
@@ -82,7 +85,7 @@ namespace GoldMineFrontier.UI
         public const string DoneText = "Done!";
 
         /// <summary>The Stats window button: "Tutorial: On", "Tutorial: Off" or "Tutorial: Done".</summary>
-        public static string ButtonLabel(int mask, bool closed) =>
-            !TryCurrent(mask, out _) ? "Tutorial: Done" : closed ? "Tutorial: Off" : "Tutorial: On";
+        public static string ButtonLabel(int mask, bool closed) => Loc.T(
+            !TryCurrent(mask, out _) ? "Tutorial: Done" : closed ? "Tutorial: Off" : "Tutorial: On");
     }
 }

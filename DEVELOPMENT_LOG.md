@@ -2096,3 +2096,22 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 개발자 실제 작동 확인 통과(자동 테스트는 위 TEST_PENDING 기록 그대로)
 - 커밋: 9b2ab43(구현), 이 기록 커밋
 - 다음 작업: STEP 126-B 한국어 — 계획 승인 대기
+
+## STEP 126-B1 — 한국어 1부: 언어 기능·고정 글자·한글 글꼴 (TEST_PENDING)
+- 날짜: 2026-12-31
+- 개발자 결정: 계획 승인("시작해") — 126-B를 B1(언어 기능·장면 고정 글자·위쪽 막대·튜토리얼·데이터 이름·한글 고정 글꼴·언어 버튼)과 B2(코드가 만드는 문장 약 400개·길이 맞춤)로 나눔
+- 변경 내용:
+  - 언어 기능(UI/Localization): GameLanguage(English·Korean), LanguageSettings(처음엔 폰 언어 — 한국어 폰이면 한국어, 나머지 영어. 바꾸면 폰의 설정 settings.language에 기억, 저장 파일과 별개), Loc.T(영어 → 한국어를 고르면 한국어, 표에 없으면 영어 그대로), LocalizedText(장면 고정 글자가 영어 원문을 기억하고 언어가 바뀌면 다시 씀)
+  - 한국어 표 Resources/Localization/ko.txt(한 줄에 "영어[탭]한국어", 약 94줄): 메뉴(고용·일꾼·상점·통계·건설), 창 제목과 항목 이름, 위쪽 막대(11일차 23:14 · 금 · 오늘 + · 광석), 튜토리얼 8문장과 완료!, 건물·장비·광맥·일꾼 종류 이름과 설명
+  - 한국어일 때 제목·버튼 글자는 굵게(Noto 보통 굵기가 Oswald 옆에서 얇아 보여서)
+  - 통계 창 맨 아래 줄 왼쪽에 "Language: English / 언어: 한국어" 버튼
+  - KI-039 결정: Noto Sans KR을 같은 파일 그대로 고정 그림판으로 — 영문·기호 108자 + 자주 쓰는 한글 2,350자(KS X 1001), 36 pt, 2048 그림판 1장(Art/Fonts/NotoSansKR-Characters.txt). 앱에 글꼴 파일이 안 들어감
+  - LocalizationSetup(메뉴 Tools/Gold Mine Frontier/Set Up Localization): 장면 고정 글자 101개에 LocalizedText, 언어 버튼, 글꼴 변환. 다시 실행하면 바뀌는 것 0
+  - 테스트: LocalizationTests(EditMode 새 7개), LocalizationSceneTests(PlayMode 새 2개), EnglishDuringTests(개발 PC가 한국어여도 모든 테스트는 영어로 돌고 끝나면 되돌림), UiThemeTests(본문 글꼴이 고정 방식인지)
+  - UI_GUIDE·PROJECT_STRUCTURE·KNOWN_ISSUES(KI-039 해결, KI-044 새로)
+- 테스트 결과: 컴파일 오류 0 / EditMode 824/824 통과 / PlayMode 전체 357개 중 349 통과 · 실패 1 · 건너뜀 7(원래 수동 전용) — 실패 1은 새 언어 장면 테스트: 앞 테스트가 남긴 일꾼 때문에 튜토리얼 1단계가 끝나 "완료!"가 떠 있었음(게임은 맞게 동작). 튜토리얼의 어떤 한국어 문장이든 통과하게 고치고 언어·튜토리얼·저장·일꾼 화면 테스트 17/17 통과(전체를 다시 돌리지는 않음) / 테스트 뒤 장면·설정 그대로, 글꼴 2,458자 그대로 / Android 빌드 step126b1.apk 오류 0, 82.9 → 79.1 MB / 실기기 Galaxy A52s(한국어 폰, 개발자 허락을 받고 켜져 있던 게임을 끔, 저장 백업 → 확인 → 되돌리고 파일 비교로 같음): 켜자마자 위쪽 막대·메뉴가 한국어, 통계 창 제목 "통계"와 언어·튜토리얼 버튼 한국어, 언어 버튼 → 모두 영어로 → 다시 한국어, 금 창고 창 "기본 금 창고·유지비·개선·이동", FPS 30.1/30.0/30.1, 오류 로그 0
+- 휴대폰 확인 중 발견(이번 단계와 무관, KI-044): adb의 아주 짧은 터치로 창 X를 누르면 뒤쪽 건물이 선택됨
+- 아직 영어인 것(126-B2에서): 코드가 만드는 문장 — 통계 표의 항목, 상태 글자(can be moved…, Not working yet), Demolish·Auto haul·Music·Sound·Effects 버튼 글자 등
+- 미실행: 개발자가 직접 보는 한국어 화면 확인
+- 커밋: STEP 126-B1 커밋(`git log --grep "STEP 126-B1"`), GitHub push
+- 다음 작업: 개발자 확인 후 STEP 126-B2
