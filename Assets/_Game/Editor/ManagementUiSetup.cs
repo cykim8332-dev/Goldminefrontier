@@ -165,7 +165,11 @@ namespace GoldMineFrontier.Editor
         }
 
         /// <summary>A thin bar along the bottom of a "Label · value" line, under the value (outside the row's layout).</summary>
-        private static UiBar RowBar(Transform row, UiTheme theme, ref bool changed)
+        private static UiBar RowBar(Transform row, UiTheme theme, ref bool changed) =>
+            RowBar(row, theme, ref changed, RowLabelWidth + 10f, 0f, RowBarHeight);
+
+        /// <summary>A thin bar along the bottom of a row from <paramref name="left"/> to <paramref name="right"/> (negative = in from the right edge).</summary>
+        internal static UiBar RowBar(Transform row, UiTheme theme, ref bool changed, float left, float right, float height)
         {
             Transform t = row.Find("Bar");
             if (t == null)
@@ -183,8 +187,8 @@ namespace GoldMineFrontier.Editor
                 changed = true;
             }
             var rt = (RectTransform)t;
-            var min = new Vector2(RowLabelWidth + 10f, 2f);
-            var max = new Vector2(0f, 2f + RowBarHeight);
+            var min = new Vector2(left, 2f);
+            var max = new Vector2(right, 2f + height);
             if (rt.anchorMin != Vector2.zero || rt.anchorMax != new Vector2(1f, 0f) || rt.offsetMin != min || rt.offsetMax != max)
             {
                 rt.anchorMin = Vector2.zero;

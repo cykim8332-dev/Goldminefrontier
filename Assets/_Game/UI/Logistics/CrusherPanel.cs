@@ -34,6 +34,9 @@ namespace GoldMineFrontier.UI
         [SerializeField] private TMP_Text _titleText;
         [SerializeField] private TMP_Text _statusText;
         [SerializeField] private TMP_Text _hopperText;
+        [Tooltip("STEP 123-B: bars under the hopper and output lines (green / yellow from 80% / red when full).")]
+        [SerializeField] private UiBar _hopperBar;
+        [SerializeField] private UiBar _outputBar;
 
         [Tooltip("STEP 083: crushed ore in the output.")]
         [SerializeField] private TMP_Text _outputText;
@@ -63,6 +66,8 @@ namespace GoldMineFrontier.UI
         public bool IsOpen => _panel != null && _panel.activeSelf;
         public SelectableObject Crusher => _crusher;
         public TMP_Text HopperText => _hopperText;
+        public UiBar HopperBar => _hopperBar;
+        public UiBar OutputBar => _outputBar;
         public TMP_Text StatusText => _statusText;
         public TMP_Text OutputText => _outputText;
         public TMP_Text CrusherText => _crusherText;
@@ -167,6 +172,8 @@ namespace GoldMineFrontier.UI
             SetText(_crusherText, CrusherFormat.CrusherSwitchText(crusher != null && crusher.IsOn));
             SetText(_hopperText, CrusherFormat.HopperText(inventory.GetAmount(hopper, ResourceType.RawOre), inventory.GetCapacity(hopper, ResourceType.RawOre)));
             SetText(_autoText, CrusherFormat.AutoText(requests.IsAutoEnabled));
+            ShowBar(_hopperBar, inventory.GetAmount(hopper, ResourceType.RawOre), inventory.GetCapacity(hopper, ResourceType.RawOre));
+            ShowBar(_outputBar, inventory.GetAmount(hopper, ResourceType.CrushedOre), inventory.GetCapacity(hopper, ResourceType.CrushedOre));
             SetText(_requestsTitleText, CrusherFormat.RequestsTitle(requests.Count));
             for (int i = 0; i < Rows; i++)
             {
@@ -189,6 +196,14 @@ namespace GoldMineFrontier.UI
                 }
                 SetText(_priorityTexts[i], CrusherFormat.PriorityText(request.Priority));
                 SetText(_cancelButtons[i] != null ? _cancelButtons[i].GetComponentInChildren<TMP_Text>() : null, CrusherFormat.Cancel);
+            }
+        }
+
+        private static void ShowBar(UiBar bar, long amount, long capacity)
+        {
+            if (bar != null)
+            {
+                bar.Show(capacity <= 0 ? 0f : amount / (float)capacity, StorageFormat.Color(amount, capacity));
             }
         }
 

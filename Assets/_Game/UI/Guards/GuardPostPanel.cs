@@ -206,6 +206,7 @@ namespace GoldMineFrontier.UI
                     ? GuardFormat.RowInfo(unit.Health, unit.MaxHealth, mode, unpaid, command)
                     : GuardFormat.RowInfo(0, 0, mode, unpaid, command);
                 _rows[i].Show(guard.Name, info, !_asking.IsValid);
+                _rows[i].SetHealth(unit != null ? unit.Health : 0, unit != null ? unit.MaxHealth : 0);
             }
             if (_asking.IsValid && !hiring.TryGet(_asking, out _))
             {
@@ -241,7 +242,13 @@ namespace GoldMineFrontier.UI
                     continue;
                 }
                 button.interactable = usable;
-                if (button.image != null && i < _commandColors.Length)
+                ThemedButton themed = button.GetComponent<ThemedButton>();
+                if (themed != null && themed.Theme != null)
+                {
+                    // STEP 123-B: the chosen order is the theme's yellow, the others grey
+                    themed.SetRole((GuardCommandKind)i == active ? ButtonRole.Primary : ButtonRole.Secondary);
+                }
+                else if (button.image != null && i < _commandColors.Length)
                 {
                     Color color = (GuardCommandKind)i == active ? ActiveCommandColor : _commandColors[i];
                     if (button.image.color != color)

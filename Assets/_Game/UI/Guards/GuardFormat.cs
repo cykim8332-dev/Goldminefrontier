@@ -14,6 +14,20 @@ namespace GoldMineFrontier.UI
         /// <summary>"Guards 1 / 4".</summary>
         public static string CountText(int count, int max) => "Guards " + count + " / " + max;
 
+        /// <summary>STEP 123-B (developer decision): health bar colour — green from 60%, yellow from 30%, red below 30% (or no health).</summary>
+        public static UiColorRole HealthColor(int health, int maxHealth)
+        {
+            if (maxHealth <= 0 || health * 100 < maxHealth * 30)
+            {
+                return UiColorRole.Danger;
+            }
+            return health * 100 < maxHealth * 60 ? UiColorRole.Gold : UiColorRole.Money;
+        }
+
+        /// <summary>STEP 123-B: how much of the health bar is filled (0..1).</summary>
+        public static float HealthFill(int health, int maxHealth) =>
+            maxHealth <= 0 ? 0f : UnityEngine.Mathf.Clamp01(health / (float)maxHealth);
+
         public const string ZoneLabel = "Zone";
         public const string WageLabel = "Wage";
 

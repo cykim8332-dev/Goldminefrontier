@@ -92,6 +92,16 @@
 - 건물 창: 작은 정보 창 모양, Upgrade Primary, Move Secondary, **Demolish와 확인 Demolish는 Danger(빨강)**, Keep Secondary. 상태 글은 옮길 수 있으면 초록, 못 하면 흐린 글자
 - 건설 메뉴가 열린 동안과 건물을 놓는 동안 개발용 버튼을 숨기고, 끝나면 숨긴 것만 돌려놓는다
 
+### 4.7 방어·시설 화면 (STEP 123-B)
+- 저장 막대(금 창고 채움, 분쇄기 투입구·결과물): **80% 미만 Money(초록), 80% 이상 Gold(노랑), 가득 Danger(빨강)** (`StorageFormat.Color`). 99.8%처럼 덜 찬 것은 노랑
+- 경비원 체력 막대(이름·상태 아래 6 높이): **60% 이상 초록, 30~59% 노랑, 30% 미만 빨강** (`GuardFormat.HealthColor`)
+- 경비 초소 창: 작은 정보 창 모양. 임금은 경비원 수 줄 오른쪽에 함께 써서("Guards 4 / 4 …… $120 / day each") 경비원 4명이 메뉴 버튼 위에 들어간다. Fire는 Danger 110 × 64(이름이 길어도 줄어들지 않음), Hire Primary, 확인 Fire Danger, Keep Secondary
+- 경비 명령(Auto·Move·Retreat·Defend vault·Focus): **지금 고른 명령만 Primary(노랑), 나머지 Secondary(회색)**
+- 금 창고 창: Sell·Sell all·Repair·Upgrade Primary, 상태·문 글은 테마 초록/빨강
+- 분쇄기 창: 켜기/끄기·자동 요청 Secondary 96 높이, 운송 요청 줄의 Priority·Cancel 140 × 64(요청 3개여도 창이 화면 안), 상태 글 초록(작동)·노랑(대기)·빨강(멈춤)·흐림(꺼짐)
+- 금 공장 창: 켜기/끄기 Secondary, Upgrade Primary, 상태 글 테마 색
+- 습격 결과 창: OK Primary. 숫자만 색칠 — 잡은 수·되찾은 금은 초록, 도망친 수·도둑맞은 금·잃은 금은 빨강(0이면 색 없음). 문장은 그대로
+
 ## 5. 패널(창)
 - 바탕 Panel, 위 가장자리에 노란 줄 4, 안쪽 여백 24, 줄 간격 16
 - 머리줄: 제목(Title) 왼쪽 + 닫기 버튼 오른쪽

@@ -62,6 +62,20 @@ namespace GoldMineFrontier.UI
         /// <summary>The whole result text, one line each.</summary>
         public static string ResultBody(RaidSummary s) => ThievesLine(s) + "\n" + StolenLine(s) + "\n" + RecoveredLine(s) + "\n" + LostLine(s);
 
+        /// <summary>
+        /// STEP 123-B: the same result with the numbers coloured — caught and recovered in the good colour, got away, stolen and
+        /// lost in the bad one; a zero stays plain. Colours are "#RRGGBB".
+        /// </summary>
+        public static string ResultBody(RaidSummary s, string good, string bad) =>
+            "Thieves: " + s.Thieves + " (" + Tint(s.Caught + " caught", s.Caught > 0, good) + ", "
+            + Tint(s.Escaped + " got away", s.Escaped > 0, bad) + ")\n"
+            + "Stolen: " + Tint(ResourceUnits.Format(ResourceType.Gold, s.Stolen), s.Stolen > 0, bad) + "\n"
+            + "Recovered: " + Tint(ResourceUnits.Format(ResourceType.Gold, s.Recovered), s.Recovered > 0, good) + "\n"
+            + "Lost: " + Tint(ResourceUnits.Format(ResourceType.Gold, s.Lost), s.Lost > 0, bad);
+
+        private static string Tint(string text, bool on, string color) =>
+            on && !string.IsNullOrEmpty(color) ? "<color=" + color + ">" + text + "</color>" : text;
+
         /// <summary>"Door broken: thieves steal in 5 min" / "Door: thieves need 15 min".</summary>
         public static string DoorText(bool broken, int stealMinutes) =>
             broken ? "Door broken: thieves steal in " + stealMinutes + " min" : "Door: thieves need " + stealMinutes + " min";

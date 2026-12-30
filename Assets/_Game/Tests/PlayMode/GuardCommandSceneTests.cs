@@ -131,8 +131,9 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsTrue(there, "both guards stand at the spot, side by side");
             Assert.AreEqual(GuardMode.Guarding, Mode(a.Id));
             Open();
-            Assert.AreEqual(GuardPostPanel.ActiveCommandColor, _window.CommandButtons[(int)GuardCommandKind.MoveTo].image.color, "Move is lit");
-            Assert.AreNotEqual(GuardPostPanel.ActiveCommandColor, _window.CommandButtons[(int)GuardCommandKind.Auto].image.color);
+            // STEP 123-B: the chosen order is the theme's yellow (Primary), the others grey
+            Assert.AreEqual(ButtonRole.Primary, _window.CommandButtons[(int)GuardCommandKind.MoveTo].GetComponent<ThemedButton>().Role, "Move is lit");
+            Assert.AreEqual(ButtonRole.Secondary, _window.CommandButtons[(int)GuardCommandKind.Auto].GetComponent<ThemedButton>().Role);
             StringAssert.Contains("Holding spot", _window.Rows[0].InfoText.text);
         }
 
@@ -208,7 +209,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             yield return null;
             Open();
             Assert.IsTrue(_window.OnCommandClicked(GuardCommandKind.Retreat));
-            Assert.AreEqual(GuardPostPanel.ActiveCommandColor, _window.CommandButtons[(int)GuardCommandKind.Retreat].image.color);
+            Assert.AreEqual(ButtonRole.Primary, _window.CommandButtons[(int)GuardCommandKind.Retreat].GetComponent<ThemedButton>().Role);
             Assert.IsTrue(_thieves.TrySpawnAt(_spawner.ZoneCenter + new Vector3(0f, 0f, _spawner.ZoneRadius - 1f), out ThiefView thief));
             for (float t = 0f; t < 6f; t += Time.unscaledDeltaTime)
             {

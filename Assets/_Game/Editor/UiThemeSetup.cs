@@ -103,6 +103,7 @@ namespace GoldMineFrontier.Editor
             sceneChanged |= WorkerUiSetup.Dress(safe, theme, changes); // STEP 122-A
             sceneChanged |= ManagementUiSetup.Dress(safe, theme, changes); // STEP 122-B
             sceneChanged |= ConstructionUiSetup.Dress(safe, theme, changes); // STEP 123-A
+            sceneChanged |= FacilityUiSetup.Dress(safe, theme, changes); // STEP 123-B
             sceneChanged |= Reapply(safe, theme, changes);
             if (sceneChanged)
             {

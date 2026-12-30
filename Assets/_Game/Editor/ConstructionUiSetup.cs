@@ -119,7 +119,7 @@ namespace GoldMineFrontier.Editor
             return changed;
         }
 
-        private static bool SetColour(Component c, string field, Color value)
+        internal static bool SetColour(Component c, string field, Color value)
         {
             var so = new SerializedObject(c);
             SerializedProperty p = so.FindProperty(field) ?? throw new InvalidOperationException("no " + field + " on " + c.GetType().Name);

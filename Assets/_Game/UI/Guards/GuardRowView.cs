@@ -11,8 +11,11 @@ namespace GoldMineFrontier.UI
         [SerializeField] private TMP_Text _nameText;
         [SerializeField] private TMP_Text _infoText;
         [SerializeField] private Button _fireButton;
+        [Tooltip("STEP 123-B: thin health bar under the line (green / yellow / red).")]
+        [SerializeField] private UiBar _healthBar;
 
         public TMP_Text NameText => _nameText;
+        public UiBar HealthBar => _healthBar;
         public TMP_Text InfoText => _infoText;
         public Button FireButton => _fireButton;
 
@@ -28,6 +31,15 @@ namespace GoldMineFrontier.UI
             if (_fireButton != null)
             {
                 _fireButton.interactable = canFire;
+            }
+        }
+
+        /// <summary>STEP 123-B: fills the health bar in the rule colour (no bar in the scene = nothing happens).</summary>
+        public void SetHealth(int health, int maxHealth)
+        {
+            if (_healthBar != null)
+            {
+                _healthBar.Show(GuardFormat.HealthFill(health, maxHealth), GuardFormat.HealthColor(health, maxHealth));
             }
         }
 

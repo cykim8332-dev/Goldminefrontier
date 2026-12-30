@@ -36,6 +36,8 @@ namespace GoldMineFrontier.UI
 
         [Tooltip("Bar fill; its right anchor follows how full the vault is.")]
         [SerializeField] private RectTransform _barFill;
+        [Tooltip("STEP 123-B: the themed bar on the same row (green / yellow from 80% / red when full). Empty = the plain fill above.")]
+        [SerializeField] private UiBar _bar;
 
         [SerializeField] private Button _closeButton;
 
@@ -69,6 +71,7 @@ namespace GoldMineFrontier.UI
         public TMP_Text CapacityText => _capacityText;
         public TMP_Text PercentText => _percentText;
         public RectTransform BarFill => _barFill;
+        public UiBar Bar => _bar;
         public Button DevFillButton => _devFillButton;
         public Button SellSomeButton => _sellSomeButton;
         public TMP_Text SellSomeText => _sellSomeText;
@@ -172,7 +175,11 @@ namespace GoldMineFrontier.UI
             SetText(_storedText, GoldVaultFormat.StoredText(amount));
             SetText(_capacityText, GoldVaultFormat.CapacityText(capacity));
             SetText(_percentText, GoldVaultFormat.PercentText(amount, capacity));
-            if (_barFill != null)
+            if (_bar != null)
+            {
+                _bar.Show(GoldVaultFormat.FillRatio(amount, capacity), StorageFormat.Color(amount, capacity));
+            }
+            else if (_barFill != null)
             {
                 float ratio = GoldVaultFormat.FillRatio(amount, capacity);
                 if (!Mathf.Approximately(_barFill.anchorMax.x, ratio))

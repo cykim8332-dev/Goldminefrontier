@@ -17,6 +17,9 @@ namespace GoldMineFrontier.UI
         [SerializeField] private TMP_Text _titleText;
         [SerializeField] private TMP_Text _bodyText;
         [SerializeField] private Button _okButton;
+        [Tooltip("STEP 123-B: colours of good (caught, recovered) and bad (got away, stolen, lost) numbers; the theme setup fills them.")]
+        [SerializeField] private Color _goodColor = new Color(0.45f, 0.9f, 0.45f);
+        [SerializeField] private Color _badColor = new Color(1f, 0.45f, 0.4f);
 
         private EventBus _events;
 
@@ -54,7 +57,8 @@ namespace GoldMineFrontier.UI
             }
             if (_bodyText != null)
             {
-                _bodyText.text = RaidFormat.ResultBody(summary);
+                _bodyText.text = RaidFormat.ResultBody(summary, "#" + ColorUtility.ToHtmlStringRGB(_goodColor),
+                    "#" + ColorUtility.ToHtmlStringRGB(_badColor));
             }
             SetOpen(true);
         }

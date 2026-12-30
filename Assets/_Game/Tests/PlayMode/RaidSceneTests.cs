@@ -140,12 +140,15 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(_director.Plan.Day, _director.Schedule.LastRaidDay, "tomorrow is a rest day");
             RaidResultPanel result = Object.FindAnyObjectByType<RaidResultPanel>();
             Assert.IsTrue(result.IsOpen);
-            StringAssert.StartsWith("Thieves: " + n + " (" + n + " caught, 0 got away)", result.BodyText.text);
+            StringAssert.StartsWith("Thieves: " + n + " (" + n + " caught, 0 got away)", Plain(result.BodyText.text)); // STEP 123-B: numbers are coloured
             yield return null;
             Assert.IsFalse(banner.IsShowing);
             result.OkButton.onClick.Invoke();
             Assert.IsFalse(result.IsOpen);
         }
+
+        // the result text without its colour tags
+        private static string Plain(string text) => System.Text.RegularExpressions.Regex.Replace(text, "<[^>]+>", "");
 
         [UnityTest]
         public IEnumerator RaidThatGetsAway_ShowsTheLoss_BreaksTheDoor_RepairFor200()
@@ -160,7 +163,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(s.Thieves * 50 * Gram, s.Stolen, "each took 50 g");
             Assert.AreEqual(s.Stolen, s.Lost);
             Assert.AreEqual(0, s.Recovered);
-            StringAssert.Contains("Lost: " + ResourceUnits.Format(ResourceType.Gold, s.Lost), Object.FindAnyObjectByType<RaidResultPanel>().BodyText.text);
+            StringAssert.Contains("Lost: " + ResourceUnits.Format(ResourceType.Gold, s.Lost), Plain(Object.FindAnyObjectByType<RaidResultPanel>().BodyText.text));
             Assert.IsTrue(_vault.DoorBroken, "a theft broke the door");
 
             GoldVaultPanel panel = Object.FindAnyObjectByType<GoldVaultPanel>();
