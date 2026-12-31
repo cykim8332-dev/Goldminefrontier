@@ -76,6 +76,7 @@ namespace GoldMineFrontier.Editor
             finally
             {
                 PlayerSettings.enableFrameTimingStats = frameTiming;
+                AssetDatabase.SaveAssets(); // the build saved the project settings with it on; write the old value back to disk
             }
         }
 

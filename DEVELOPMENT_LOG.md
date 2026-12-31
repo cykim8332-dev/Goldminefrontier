@@ -2194,3 +2194,21 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 개발자 확인 통과(자동 테스트·측정은 위 TEST_PENDING 기록 그대로)
 - 커밋: 3b70ab6(구현), 이 기록 커밋
 - 다음 작업: STEP 128 메시 및 렌더링 최적화 — 계획 승인 대기
+
+## STEP 128 — 메시 및 렌더링 최적화 (TEST_PENDING)
+- 날짜: 2026-12-31
+- 개발자 결정("추천대로"): 겉모습이 바뀌는 설정은 전·후 사진과 숫자를 보고 개발자가 고름, 멀리 본 화면은 그때만 휴대폰을 두 손가락으로 축소해 달라고 부탁. 비교 뒤 "단순 확대에 Bloom 꺼줘"(D안)
+- 변경 내용:
+  - UI/Effects/DevRenderSwitches(개발 빌드의 휴대폰에서만 생기는 측정 도구): 저장 파일 옆 perf.txt의 이름=값으로 그림자·HDR·렌더 크기·확대 방식·카메라 거리·LOD·화면 효과·Bloom·비네트·톤 매핑을 앱을 다시 만들지 않고 바꿈. UI asmdef에 URP 참조 2개 추가
+  - 휴대폰 그리기 설정(개발자 선택 D): Mobile_RPAsset의 확대 방식 FSR → Linear, SampleSceneProfile의 Bloom 끔(기본 프로필 Bloom 세기 0). 톤 매핑·비네트·HDR·그림자·렌더 크기 0.8은 그대로. PC 품질 설정은 확대 방식 그대로(Bloom은 같은 장면 효과라 PC에서도 꺼짐)
+  - Editor/PerformanceCapture: 빌드 뒤 Frame Timing Stats를 되돌린 값을 파일에도 저장(전에는 메모리에서만 되돌려 설정 파일에 켜진 값이 남을 수 있었음)
+  - 테스트: DevRenderSwitchesTests(perf.txt 읽기), MobileRenderSettingsTests(확대 방식 Linear·렌더 크기 0.8·Bloom 끔·톤 매핑과 비네트 켬·기본 Bloom 세기 0). 테스트 asmdef에 URP 참조 2개 추가
+  - PERFORMANCE_REPORT.md 7절(무엇이 GPU를 쓰는지 하나씩 바꾼 표, 바꾼 뒤 장면별 표, 다시 재는 방법에 perf.txt), PROJECT_STRUCTURE(도구·테스트 줄, UI 참조 표)
+- 측정 결과 요약: GPU는 삼각형이 아니라 칠하는 점 수와 화면 효과에 시간을 씀 — 그림자 끄기·그림자 거리 30 m·LOD 0.5는 삼각형·드로우콜만 줄고 GPU는 거의 그대로. 무거웠던 것은 Bloom(약 2.8 ms)과 화면 효과가 켜졌을 때만 도는 FSR 확대(약 2.1 ms). 바꾼 뒤 STEP 127과 같은 저장 파일로 장면 A·B·C·E·F의 GPU 22.5~23.8 ms → 15.6~17.1 ms(약 30% 줄임, 30 FPS 여유 약 10 → 16 ms), 드로우콜 16~19개·메모리 약 28 MB 줄임, 메인 스레드는 그대로, 끊긴 화면 0%
+- 모델(메시)은 이번에 바꾸지 않음(삼각형을 줄여도 GPU가 빨라지지 않아서). 산 기계 모델 4개는 손대지 않음
+- 테스트 결과: 컴파일 오류 0 / EditMode 835/835 통과 / PlayMode 352 통과·0 실패·7 건너뜀(원래 건너뛰는 느린 보고서 테스트) / 테스트 뒤 장면 바뀜 없음, 설정 PlayerPrefs 없음, 한글 글꼴 2,458자 그대로 / 측정용 빌드·보통 빌드(Builds/step128.apk, 79.1 MB) 오류 0 / 휴대폰 오류 로그 0
+- 휴대폰에서 있었던 일: 비교 사진을 찍는 동안 습격 결과 창을 확인으로 닫았고, 제 터치로 광석 저장소·금 창고·금 처리장 창이 열려 X로 닫음(산 것·철거한 것 없음). 측정 전에 원래 저장 파일로 되돌렸고, 단계 끝에 다시 되돌림
+- 알아 둘 것: 개발 빌드를 다시 설치하면 앞 실행이 포트 55000을 잡고 있어 55001로 열릴 수 있음(휴대폰 로그의 [Port]로 확인). 보통 빌드 뒤 ProjectSettings.asset에 Input System의 preloadedAssets 한 줄이 다시 생김(STEP 127에 적은 것과 같음, 커밋하지 않음). QualitySettings.asset의 커밋 안 된 변경은 Unity가 파일 형식을 새로 고친 것(serializedVersion 5, meshLodThreshold 등)으로 이번 단계에서 커밋하지 않음
+- 미실행: 가장 멀리 뺀 화면 측정(개발자가 외출 중이라 나중에), 개발자 확인
+- 커밋: STEP 128 커밋(`git log --grep "STEP 128"`), GitHub push
+- 다음 작업: 멀리 본 화면 측정 → 보통 빌드 설치·저장 되돌림 → 개발자 확인

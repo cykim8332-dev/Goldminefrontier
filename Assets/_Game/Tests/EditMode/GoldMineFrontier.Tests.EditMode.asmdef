@@ -22,7 +22,9 @@
     "GoldMineFrontier.Online",
     "GoldMineFrontier.UI",
     "GoldMineFrontier.Editor",
-    "Unity.TextMeshPro"
+    "Unity.TextMeshPro",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
   ],
   "includePlatforms": [
     "Editor"
