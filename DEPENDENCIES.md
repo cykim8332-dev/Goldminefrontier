@@ -31,13 +31,14 @@
 | com.unity.ugui | 2.0.0 | UI | 필수 |
 | com.unity.ide.visualstudio | 2.0.26 | VS Code 연동 | 필수 |
 | com.unity.timeline | 1.8.13 | 연출·튜토리얼(예정) | 유지 |
-| com.unity.ai.inference | 2.6.1 | 미사용 | 유지(개발자 결정) |
 | com.unity.collab-proxy | 2.14.0 | 미사용(Git 사용) | 유지(개발자 결정) |
 | com.unity.multiplayer.center | 1.0.1 | 미사용 | 유지(개발자 결정) |
 | com.unity.ide.rider | 3.1.0 | 미사용 | 유지(개발자 결정) |
 | ~~com.unity.visualscripting~~ | ~~1.9.13~~ | — | **STEP 015에서 제거** |
 
-주요 간접 의존: Burst 1.8.31, Collections 2.7.1, Mathematics 1.3.3, Newtonsoft Json 3.2.2, Shader Graph 17.3.0, Render Pipelines Core 17.3.0, App UI 2.3.1, Test Framework Performance 3.7.0.
+주요 간접 의존: Burst 1.8.31, Collections 2.7.1, Mathematics 1.3.3, Newtonsoft Json 3.2.2, Shader Graph 17.3.0, Render Pipelines Core 17.3.0, Test Framework Performance 3.7.0.
+
+제거 기록: com.unity.ai.inference 2.6.1(Sentis, 미사용)을 STEP 129에 개발자 결정으로 제거 — 함께 빠진 간접 의존은 App UI 2.3.1뿐. 앱 속 셰이더 약 28 MB(압축 전)와 빌드 셰이더 경고 약 970개가 없어짐(실제 APK 크기는 거의 같음 — 글자 셰이더라 압축이 잘 되어 있었음).
 
 ## 4. 에셋 (Assets 안의 서드파티)
 | 에셋 | 위치 | 용도 | 라이선스 |

@@ -217,5 +217,41 @@ namespace GoldMineFrontier.Editor
             return string.Join("\n", self.OrderByDescending(p => p.Value).Take(top)
                 .Select(p => p.Key + " " + (p.Value / read).ToString("0.00") + " ms"));
         }
+
+        /// <summary>
+        /// STEP 129: what the last build packed, by kind (textures, meshes, shaders, sounds …) and the biggest single assets, in MB — read
+        /// from the report Unity keeps of the last build.
+        /// </summary>
+        public static string BuildContents(int top)
+        {
+            BuildReport report = BuildReport.GetLatestReport();
+            if (report == null)
+            {
+                return "No build report.";
+            }
+            var byKind = new Dictionary<string, ulong>();
+            var byAsset = new Dictionary<string, ulong>();
+            foreach (PackedAssets packed in report.packedAssets)
+            {
+                foreach (PackedAssetInfo item in packed.contents)
+                {
+                    string kind = item.type != null ? item.type.Name : "?";
+                    byKind.TryGetValue(kind, out ulong k);
+                    byKind[kind] = k + item.packedSize;
+                    string key = kind + " | " + item.sourceAssetPath;
+                    byAsset.TryGetValue(key, out ulong a);
+                    byAsset[key] = a + item.packedSize;
+                }
+            }
+            var b = new StringBuilder();
+            b.Append("Last build: ").Append(report.summary.outputPath).Append(", ").Append(report.summary.buildEndedAt).Append('\n');
+            b.Append("by kind (MB): ").Append(string.Join(", ", byKind.OrderByDescending(p => p.Value).Where(p => p.Value >= 10240)
+                .Select(p => p.Key + " " + (p.Value / 1048576.0).ToString("0.00")))).Append('\n');
+            foreach (KeyValuePair<string, ulong> p in byAsset.OrderByDescending(p => p.Value).Take(top))
+            {
+                b.Append((p.Value / 1048576.0).ToString("0.00")).Append(" MB | ").Append(p.Key).Append('\n');
+            }
+            return b.ToString();
+        }
     }
 }

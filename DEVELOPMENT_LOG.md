@@ -2220,3 +2220,24 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 개발자 확인 통과("확인완료"). 자동 테스트는 위 TEST_PENDING 기록 그대로(이번에 코드 변경 없음)
 - 커밋: ad0ac4f(구현), 이 기록 커밋
 - 다음 작업: STEP 129 텍스처 및 메모리 최적화 — 계획 승인 대기
+
+## STEP 129 — 텍스처 및 메모리 최적화 (TEST_PENDING)
+- 날짜: 2026-12-31
+- 개발자 결정: 계획 "추천대로"(측정·누수 검사 중심, 화면이 바뀌는 변경은 비교 사진으로 고름) / AI Inference 패키지 "추천대로 지워줘" / 캐릭터 그림 비교 사진을 보고 "512로 줄여줘"
+- 사전 분석: 게임 그림 34장은 이미 Android ASTC·1024 이하, 모델 44개 읽기/쓰기 꺼짐, 음악 Streaming·효과음 Vorbis. 마지막 빌드 보고서에서 게임이 쓰지 않는 AI Inference(Sentis) 셰이더가 압축 전 약 28 MB 들어 있음을 찾음(이 패키지를 쓰는 다른 패키지 없음)
+- 변경 내용:
+  - Packages: com.unity.ai.inference 2.6.1 제거(함께 빠진 간접 의존은 App UI 2.3.1뿐). 빌드 셰이더 경고 약 970개 → 0개. 측정용 앱 크기는 거의 같았음(글자 셰이더라 압축이 잘 되어 있었음 — 처음에 "앱이 1/3 작아진다"고 한 예상은 틀림)
+  - 캐릭터 그림 20장(광부·경비원·도둑 BaseColor·Normal)의 Android 최대 크기 1024 → 512. 땅·바위·건물·기계 그림은 그대로. 산 기계 모델 4개는 손대지 않음
+  - Editor/MemoryLog(새, 개발 전용): Profiler가 휴대폰에 연결된 동안 정해진 간격마다 메모리 숫자(전체·시스템·앱 상주·GC·그래픽·소리·텍스처·메시, 머티리얼·텍스처·메시·게임 오브젝트·오브젝트 수)를 파일에 적고, Report로 처음·마지막·최고·분당 증가량
+  - Editor/PerformanceCapture.BuildContents(마지막 빌드에 든 것을 종류별·큰 에셋 순 MB), PerformanceStats.SlopePerMinute(분당 증가량, 최소제곱)
+  - 테스트: AssetImportRulesTests(새 — 게임 그림 ASTC·1024 이하·읽기 꺼짐, 캐릭터 그림 512 이하, 모델 읽기 꺼짐, 음악 Streaming·소리 Vorbis), PerformanceStatsTests에 분당 증가량 2개
+  - 문서: PERFORMANCE_REPORT.md 8절과 다시 재는 방법 6번, DEPENDENCIES(제거 기록), KNOWN_ISSUES KI-004, PROJECT_STRUCTURE(MemoryLog·BuildContents·새 테스트)
+- 측정 결과(측정용 앱, 47분): 전체 메모리 324.6 → 328.7 MB(분당 +0.07), 앱 상주 393 → 407 MB(처음 3분에 늘고 그 뒤 평평), 텍스처 78.3 MB·소리 3.1 MB 그대로. 메시·오브젝트 수는 처음 할 때만 늘고(첫 12분, 통계 창 첫 열기, 처음 두 번의 습격 — 효과 재사용 묶음이 최대 8개까지 참) 통계 창 15번·습격 3번을 더 해도 그대로 → 누수 없음. 끊긴 화면 0%, 휴대폰 오류 로그 0
+- 캐릭터 그림 비교: 게임에서 가장 가까이 확대한 화면(에디터 플레이, 1024와 512)을 나란히 — 실제 크기로는 구분 안 됨, 3배 확대에서 무늬가 조금 흐림. 사진: Builds/tex129/STEP129_char_compare.png, STEP129_char_compare_x3.png. 사진을 찍은 뒤 설정을 원래대로 돌렸다가 개발자 선택 뒤 512로 적용
+- 결과: 빌드 속 그림 32.1 → 21.5 MB, 보통 앱 79.1 → 62.2 MB(Builds/step129.apk), 새 앱을 켠 직후 앱 메모리(dumpsys PSS) 약 336 MB
+- 테스트 결과: 컴파일 오류 0 / EditMode 841/841 통과 / PlayMode 352 통과·0 실패·7 건너뜀(원래 건너뛰는 느린 테스트) / 테스트 뒤 장면 바뀜 없음, 설정 PlayerPrefs 없음, 한글 글꼴 2,458자 그대로 / 측정용 빌드(step129_profiling.apk)·보통 빌드(step129.apk) 오류 0
+- 휴대폰에서 있었던 일: 측정 전 저장 백업 → 측정용 앱 → 보통 앱으로 되돌리고 저장 파일 비교로 같음, 마지막에 다시 백업 → step129.apk 설치 → 되돌리고 같음. 측정 중 결과 창의 확인·X 터치가 뒤 건물까지 눌려 금 창고 창이 열린 적이 있음(X로 닫음, 산 것·철거한 것 없음). 시험 습격으로 측정용 앱의 금 0.02 g를 도둑맞았으나 저장 파일을 되돌려 원래대로. 에디터 플레이로 사진을 찍는 동안 바뀐 에디터 저장 파일도 백업으로 되돌림
+- 알아 둘 것: ProjectSettings/TimeManager.asset에 Unity가 파일 형식을 새로 고친 변경(Fixed Timestep 0.02를 분수로 적음, 값은 같음)이 생김 — QualitySettings.asset과 같은 종류라 커밋하지 않음
+- 미실행: 개발자 확인
+- 커밋: STEP 129 커밋(`git log --grep "STEP 129"`), GitHub push
+- 다음 작업: 개발자 확인 후 STEP 130 AI 및 생산 로직 최적화

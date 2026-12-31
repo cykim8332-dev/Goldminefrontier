@@ -77,6 +77,28 @@ namespace GoldMineFrontier.Editor
             return (double)over / values.Count;
         }
 
+        /// <summary>
+        /// STEP 129 leak check: how much a value grows per minute over a run, as the slope of the straight line that fits the samples best
+        /// (least squares). Zero with fewer than two samples, different list lengths, or all samples at the same time.
+        /// </summary>
+        public static double SlopePerMinute(IList<double> minutes, IList<double> values)
+        {
+            if (minutes == null || values == null || minutes.Count != values.Count || minutes.Count < 2)
+            {
+                return 0;
+            }
+            double mx = Average(minutes);
+            double my = Average(values);
+            double sxy = 0;
+            double sxx = 0;
+            for (int i = 0; i < minutes.Count; i++)
+            {
+                sxy += (minutes[i] - mx) * (values[i] - my);
+                sxx += (minutes[i] - mx) * (minutes[i] - mx);
+            }
+            return sxx == 0 ? 0 : sxy / sxx;
+        }
+
         /// <summary>One table row: "name | avg | p95 | max" with the given number format, or "name | - | - | -" when nothing was recorded.</summary>
         public static string Row(string name, IList<double> values, string format)
         {

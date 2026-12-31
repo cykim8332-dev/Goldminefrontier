@@ -37,5 +37,23 @@ namespace GoldMineFrontier.Tests.EditMode
         {
             Assert.AreEqual("Frame | 40.6 | 100.0 | 100.0", PerformanceStats.Row("Frame", Frames, "0.0"));
         }
+
+        [Test]
+        public void SlopePerMinute_FindsSteadyGrowth_AndIgnoresUpsAndDowns()
+        {
+            double[] minutes = { 0, 1, 2, 3, 4 };
+            Assert.AreEqual(2, PerformanceStats.SlopePerMinute(minutes, new double[] { 300, 302, 304, 306, 308 }), 1e-9, "a leak: 2 MB more every minute");
+            Assert.AreEqual(0, PerformanceStats.SlopePerMinute(minutes, new double[] { 300, 310, 300, 310, 300 }), 1e-9, "garbage made and collected: no trend");
+            Assert.AreEqual(-1, PerformanceStats.SlopePerMinute(minutes, new double[] { 304, 303, 302, 301, 300 }), 1e-9);
+        }
+
+        [Test]
+        public void SlopePerMinute_TooFewOrMismatchedSamples_GiveZero()
+        {
+            Assert.AreEqual(0, PerformanceStats.SlopePerMinute(new double[] { 1 }, new double[] { 5 }));
+            Assert.AreEqual(0, PerformanceStats.SlopePerMinute(new double[] { 1, 2 }, new double[] { 5 }));
+            Assert.AreEqual(0, PerformanceStats.SlopePerMinute(new double[] { 3, 3 }, new double[] { 5, 9 }), "same time: no slope");
+            Assert.AreEqual(0, PerformanceStats.SlopePerMinute(null, null));
+        }
     }
 }
