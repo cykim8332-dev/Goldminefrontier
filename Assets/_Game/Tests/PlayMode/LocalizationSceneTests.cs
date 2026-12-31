@@ -1,5 +1,6 @@
 using System.Collections;
 using GoldMineFrontier.Core;
+using GoldMineFrontier.Mining;
 using GoldMineFrontier.UI;
 using NUnit.Framework;
 using TMPro;
@@ -148,6 +149,63 @@ namespace GoldMineFrontier.Tests.PlayMode
             }
             Assert.IsNotNull(Stats.LanguageButton);
             Assert.IsNotNull(Stats.LanguageButton.GetComponent<ClickSound>(), "clicks like every button");
+        }
+
+        [UnityTest]
+        public IEnumerator BuildingAndVeinWindows_WriteKorean_AndBack()
+        {
+            // STEP 126-B2-b: the gold vault, guard post, crusher and vein windows write their sentences in Korean
+            LanguageSettings.Set(GameLanguage.Korean);
+            var selection = Object.FindAnyObjectByType<SelectionController>();
+            var vault = Object.FindAnyObjectByType<GoldVaultPanel>(FindObjectsInactive.Include);
+            selection.SetSelection(vault.Vault);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(vault.IsOpen);
+            Assert.IsTrue(Loc.HasKorean(vault.StatusText.text), vault.StatusText.text);
+            Assert.IsTrue(Loc.HasKorean(vault.SellAllText.text), vault.SellAllText.text);
+            StringAssert.StartsWith("문", vault.DoorText.text, "the door line");
+
+            var post = Object.FindAnyObjectByType<GuardPostPanel>(FindObjectsInactive.Include);
+            selection.SetSelection(post.Post);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(post.IsOpen);
+            StringAssert.StartsWith("경비원 ", post.CountText.text);
+            StringAssert.StartsWith("초소 주변 ", post.ZoneText.text);
+            StringAssert.StartsWith("1명당 ", post.WageText.text);
+            Assert.IsTrue(Loc.HasKorean(post.HireText.text), post.HireText.text);
+
+            var crusher = Object.FindAnyObjectByType<CrusherPanel>(FindObjectsInactive.Include);
+            selection.SetSelection(crusher.Crusher);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(crusher.IsOpen);
+            StringAssert.StartsWith("투입구 ", crusher.HopperText.text);
+            StringAssert.StartsWith("파쇄기: ", crusher.CrusherText.text);
+            StringAssert.StartsWith("자동 요청: ", crusher.AutoText.text);
+            Assert.IsTrue(Loc.HasKorean(crusher.RequestsTitleText.text), crusher.RequestsTitleText.text);
+
+            var veins = Object.FindAnyObjectByType<VeinInfoPanel>(FindObjectsInactive.Include);
+            var vein = GameObject.Find("TestMine/OreVeins/Vein_TestB").GetComponent<OreVeinView>();
+            vein.Link();
+            selection.SetSelection(vein.GetComponent<SelectableObject>());
+            yield return null;
+            yield return null;
+            Assert.IsTrue(veins.IsOpen);
+            Assert.IsTrue(Loc.HasKorean(veins.TitleText.text), veins.TitleText.text);
+            Assert.IsTrue(Loc.HasKorean(veins.StatusText.text), veins.StatusText.text);
+            Assert.IsTrue(Loc.HasKorean(veins.StopButtonText.text), veins.StopButtonText.text);
+            Assert.IsTrue((veins.StopButtonText.fontStyle & FontStyles.Bold) != 0, "Korean on a button is bold");
+
+            selection.SetSelection(null);
+            yield return null;
+            LanguageSettings.Set(GameLanguage.English);
+            selection.SetSelection(vault.Vault);
+            yield return null;
+            yield return null;
+            StringAssert.StartsWith("Door", vault.DoorText.text, "English again");
+            selection.SetSelection(null);
         }
     }
 }

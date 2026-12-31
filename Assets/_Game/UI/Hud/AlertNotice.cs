@@ -148,7 +148,7 @@ namespace GoldMineFrontier.UI
             FuelTarget = fuelTarget;
             if (_text != null)
             {
-                _text.text = message;
+                _text.text = Loc.T(message); // STEP 126-B: fixed notices; translated sentences pass through
             }
             if (_background != null)
             {

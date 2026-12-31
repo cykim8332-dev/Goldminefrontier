@@ -213,6 +213,24 @@ namespace GoldMineFrontier.Tests.EditMode
         }
 
         [Test]
+        public void BuildingVeinAndRaidSentences_ReadKorean_WithTheNumbersInTheirPlace()
+        {
+            // STEP 126-B2-b
+            Assert.AreEqual("Guards 2 / 4", GuardFormat.CountText(2, 4));
+            Assert.AreEqual("Raid incoming from the south!", RaidFormat.WarningText(GoldMineFrontier.Raid.RaidSide.South));
+            LanguageSettings.Set(GameLanguage.Korean);
+            Assert.AreEqual("경비원 2 / 4", GuardFormat.CountText(2, 4));
+            Assert.AreEqual("초소 주변 7.5 m", GuardFormat.ZoneText(7.5f));
+            Assert.AreEqual("남쪽에서 습격이 옵니다!", RaidFormat.WarningText(GoldMineFrontier.Raid.RaidSide.South));
+            Assert.AreEqual("문: 도둑이 15분 걸림", RaidFormat.DoorText(false, 15));
+            Assert.AreEqual("파쇄기: 켬", CrusherFormat.CrusherSwitchText(true));
+            Assert.AreEqual("운송 요청 (2)", CrusherFormat.RequestsTitle(2));
+            Assert.AreEqual("처리장: 끔", GoldPlantFormat.SwitchText(false));
+            Assert.AreEqual("다시 시작", VeinInfoFormat.StopButtonText(true));
+            Assert.AreEqual("정지됨", Loc.T(VeinInfoFormat.StatusText(true, false)));
+        }
+
+        [Test]
         public void OutsidePlayMode_TextsStayEnglish_SoNoKoreanGoesIntoTheScene()
         {
             LanguageSettings.Set(GameLanguage.Korean);

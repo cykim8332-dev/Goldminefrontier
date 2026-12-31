@@ -7,6 +7,6 @@ namespace GoldMineFrontier.UI
         public const string Mark = "!";
 
         /// <summary>"Excavator is out of fuel — tap to refuel".</summary>
-        public static string OutOfFuel(string machineName) => machineName + " is out of fuel — tap to refuel";
+        public static string OutOfFuel(string machineName) => Loc.F("{0} is out of fuel — tap to refuel", Loc.T(machineName));
     }
 }

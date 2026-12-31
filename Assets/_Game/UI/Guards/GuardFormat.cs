@@ -12,7 +12,7 @@ namespace GoldMineFrontier.UI
         public const string UnpaidText = "Unpaid";
 
         /// <summary>"Guards 1 / 4".</summary>
-        public static string CountText(int count, int max) => "Guards " + count + " / " + max;
+        public static string CountText(int count, int max) => Loc.F("Guards {0} / {1}", count, max);
 
         /// <summary>STEP 123-B (developer decision): health bar colour — green from 60%, yellow from 30%, red below 30% (or no health).</summary>
         public static UiColorRole HealthColor(int health, int maxHealth)
@@ -32,10 +32,10 @@ namespace GoldMineFrontier.UI
         public const string WageLabel = "Wage";
 
         /// <summary>The zone row's value: "15 m around the post".</summary>
-        public static string ZoneText(float radius) => radius.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " m around the post";
+        public static string ZoneText(float radius) => Loc.F("{0:0.#} m around the post", radius);
 
         /// <summary>The wage row's value: "$120 / day each".</summary>
-        public static string WageText(long dailyWage) => Money.Format(dailyWage) + " / day each";
+        public static string WageText(long dailyWage) => Loc.F("{0} / day each", Money.Format(dailyWage));
 
         /// <summary>The hire button: "Hire guard $500", or why it is locked.</summary>
         public static string HireText(GuardResult check, GuardRules rules)
@@ -43,11 +43,11 @@ namespace GoldMineFrontier.UI
             switch (check)
             {
                 case GuardResult.Full:
-                    return "All " + rules.MaxGuards + " places taken";
+                    return Loc.F("All {0} places taken", rules.MaxGuards);
                 case GuardResult.NotEnoughMoney:
-                    return "Need " + Money.Format(rules.HireCost);
+                    return Loc.F("Need {0}", Money.Format(rules.HireCost));
                 default:
-                    return "Hire guard " + Money.Format(rules.HireCost);
+                    return Loc.F("Hire guard {0}", Money.Format(rules.HireCost));
             }
         }
 
@@ -56,16 +56,16 @@ namespace GoldMineFrontier.UI
         /// holding a spot reads "Vault guard" or "Holding spot", one pulled back by the Retreat command "Withdrawn".
         /// </summary>
         public static string RowInfo(int health, int maxHealth, GuardMode mode, bool unpaid, GuardCommandKind command = GuardCommandKind.Auto) =>
-            health + "/" + maxHealth + " · " + (unpaid ? UnpaidText : ModeText(mode, command));
+            health + "/" + maxHealth + " · " + (unpaid ? Loc.T(UnpaidText) : ModeText(mode, command));
 
         /// <summary>What a guard is doing in words (STEP 103: the held spot named after the command).</summary>
         public static string ModeText(GuardMode mode, GuardCommandKind command)
         {
             if (mode == GuardMode.Guarding)
             {
-                return command == GuardCommandKind.DefendVault ? "Vault guard" : "Holding spot"; // short: the row is narrow
+                return Loc.T(command == GuardCommandKind.DefendVault ? "Vault guard" : "Holding spot"); // short: the row is narrow
             }
-            return mode.ToString();
+            return Loc.T(mode.ToString());
         }
 
         public const string OrdersLabel = "Orders";
@@ -76,11 +76,11 @@ namespace GoldMineFrontier.UI
             switch (kind)
             {
                 case GuardCommandKind.MoveTo:
-                    return "Move";
+                    return Loc.T("Move");
                 case GuardCommandKind.DefendVault:
-                    return "Defend vault";
+                    return Loc.T("Defend vault");
                 default:
-                    return kind.ToString();
+                    return Loc.T(kind.ToString());
             }
         }
 
@@ -102,12 +102,12 @@ namespace GoldMineFrontier.UI
         public const string DevThiefText = "Dev";
 
         /// <summary>"Fire Gus Brooks?".</summary>
-        public static string ConfirmFireText(string name) => "Fire " + name + "?";
+        public static string ConfirmFireText(string name) => Loc.F("Fire {0}?", name);
 
         /// <summary>"Hired guard Gus Brooks (-$500)".</summary>
-        public static string HiredText(string name, long cost) => "Hired guard " + name + " (-" + Money.Format(cost) + ")";
+        public static string HiredText(string name, long cost) => Loc.F("Hired guard {0} (-{1})", name, Money.Format(cost));
 
         /// <summary>"Fired guard Gus Brooks".</summary>
-        public static string FiredText(string name) => "Fired guard " + name;
+        public static string FiredText(string name) => Loc.F("Fired guard {0}", name);
     }
 }

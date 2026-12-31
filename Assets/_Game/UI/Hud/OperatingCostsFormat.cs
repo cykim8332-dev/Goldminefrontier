@@ -14,9 +14,9 @@ namespace GoldMineFrontier.UI
             {
                 return null;
             }
-            string text = "Daily costs: -" + Money.Format(e.Total) + " (equipment " + Money.Format(e.Equipment) + ", buildings "
-                + Money.Format(e.Building) + ", power " + Money.Format(e.Power) + ")";
-            return e.Owed > 0 ? text + " · Owed " + Money.Format(e.Owed) : text;
+            string text = Loc.F("Daily costs: -{0} (equipment {1}, buildings {2}, power {3})", Money.Format(e.Total), Money.Format(e.Equipment),
+                Money.Format(e.Building), Money.Format(e.Power));
+            return e.Owed > 0 ? text + " · " + Loc.F("Owed {0}", Money.Format(e.Owed)) : text;
         }
     }
 }

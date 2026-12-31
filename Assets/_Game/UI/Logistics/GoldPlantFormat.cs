@@ -16,10 +16,10 @@ namespace GoldMineFrontier.UI
         {
             switch (state)
             {
-                case GoldPlantState.Processing: return "Processing " + ResourceUnits.Format(ResourceType.CrushedOre, kilogramsPerMinute) + "/min";
-                case GoldPlantState.NoOre: return NoOre;
-                case GoldPlantState.VaultFull: return VaultFull;
-                default: return Off;
+                case GoldPlantState.Processing: return Loc.F("Processing {0}/min", ResourceUnits.Format(ResourceType.CrushedOre, kilogramsPerMinute));
+                case GoldPlantState.NoOre: return Loc.T(NoOre);
+                case GoldPlantState.VaultFull: return Loc.T(VaultFull);
+                default: return Loc.T(Off);
             }
         }
 
@@ -36,6 +36,6 @@ namespace GoldMineFrontier.UI
             ResourceUnits.Format(ResourceType.Gold, milligrams < 0 ? 0 : milligrams);
 
         /// <summary>"Plant: On" / "Plant: Off".</summary>
-        public static string SwitchText(bool on) => "Plant: " + (on ? "On" : "Off");
+        public static string SwitchText(bool on) => Loc.T(on ? "Plant: On" : "Plant: Off");
     }
 }

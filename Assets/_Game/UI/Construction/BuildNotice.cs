@@ -117,7 +117,7 @@ namespace GoldMineFrontier.UI
         {
             if (_text != null)
             {
-                _text.text = message;
+                _text.text = Loc.T(message); // STEP 126-B: fixed notices; translated sentences pass through
                 _text.color = color;
             }
             if (_root != null)

@@ -7,9 +7,10 @@ Build	건설
 Cancel	취소
 Capacity	용량
 Crew	일꾼
-Defend vault	창고 방어
+Defend vault	금고 방어
 Demolish	철거
 Difficulty	난이도
+Hard · Diff	경도 · 난이도
 Durability	내구도
 END	지구력
 Equipment Shop	장비 상점
@@ -117,7 +118,7 @@ No room: you already have the most workers.	자리 없음: 일꾼 수가 이미 
 That candidate is no longer available.	이 후보는 더 이상 고용할 수 없습니다.
 Could not hire ({0}).	고용할 수 없습니다 ({0}).
 Payroll {0} / day	인건비 {0} / 일
-Owed {0}	밀린 임금 {0}
+Owed {0}	밀린 금액 {0}
 Next pay in {0}	다음 급여까지 {0}
 Unpaid	미지급
 Unpaid: {0} owed. Not working until paid.	미지급: {0} 밀림. 받을 때까지 일하지 않음.
@@ -289,3 +290,132 @@ Effects: {0}	효과: {0}
 High	높음
 Low	낮음
 Off	끔
+# STEP 126-B2-b: Crusher, Gold Plant, Gold Vault
+Crusher	파쇄기
+Ore Storage	광석 창고
+Storage	창고
+Trucks will bring raw ore here	트럭이 원광석을 여기로 가져옵니다
+Waiting: no ore	대기: 광석 없음
+Stopped: output full	정지: 출구 가득 참
+Hopper {0}	투입구 {0}
+Output {0}	출구 {0}
+Crushing {0}/min	파쇄 중 {0}/분
+Crusher: On	파쇄기: 켬
+Crusher: Off	파쇄기: 끔
+Auto requests: On	자동 요청: 켬
+Auto requests: Off	자동 요청: 끔
+Transport requests ({0})	운송 요청 ({0})
+No transport requests	운송 요청 없음
+{0} to {1}	{0}에서 {1}(으)로
+In progress	진행 중
+Normal	보통
+Raw ore	원광석
+Crushed ore	파쇄 광석
+Gold Plant	금 처리장
+Waiting: no crushed ore	대기: 파쇄 광석 없음
+Stopped: vault full	정지: 금고 가득 참
+Processing {0}/min	처리 중 {0}/분
+Plant: On	처리장: 켬
+Plant: Off	처리장: 끔
+Gold Vault	금고
+Storing gold	금 보관 중
+Full: sell gold to make room	가득 참: 금을 팔아 공간을 만드세요
+Not enough gold	금이 부족합니다
+No gold to sell	팔 금이 없습니다
+Money is full	돈이 가득 찼습니다
+No gold vault	금고 없음
+Sell {0} g ({1})	{0} g 판매 ({1})
+Sell all ({0})	모두 판매 ({0})
+# STEP 126-B2-b: Guard Post
+Guard Post	경비 초소
+Guards {0} / {1}	경비원 {0} / {1}
+{0:0.#} m around the post	초소 주변 {0:0.#} m
+{0} / day each	1명당 {0} / 일
+All {0} places taken	{0}자리 모두 찼음
+Hire guard {0}	경비원 고용 {0}
+Vault guard	금고 경비
+Holding spot	위치 지키는 중
+Patrolling	순찰 중
+Chasing	추격 중
+Fighting	싸우는 중
+Retreating	물러나는 중
+Recovering	회복 중
+Down	쓰러짐
+Withdrawn	철수함
+Orders	명령
+Tap the ground for the guards	경비원이 갈 땅을 누르세요
+Can't go there - tap another spot	갈 수 없는 곳입니다 - 다른 곳을 누르세요
+No thief to focus on	집중 공격할 도둑이 없습니다
+No gold vault to defend	지킬 금고가 없습니다
+Fire {0}?	{0}을(를) 해고할까요?
+Hired guard {0} (-{1})	경비원 {0} 고용 (-{1})
+Fired guard {0}	경비원 {0} 해고
+# STEP 126-B2-b: Raid
+Thief stole {0}!	도둑이 {0}을(를) 훔쳤습니다!
+Recovered {0}!	{0} 되찾았습니다!
+Thief escaped with {0}!	도둑이 {0}을(를) 가지고 달아났습니다!
+Raid over	습격 끝
+Door is fine	문은 괜찮습니다
+Not enough money	돈이 부족합니다
+Can't repair now	지금은 수리할 수 없습니다
+north	북쪽
+east	동쪽
+south	남쪽
+west	서쪽
+Raid incoming from the {0}!	{0}에서 습격이 옵니다!
+Raid! Thieves from the {0}	습격! {0}에서 도둑이 옵니다
+Thieves: {0} ({1} caught, {2} got away)	도둑: {0}명 (잡음 {1}, 달아남 {2})
+Thieves: {0} ({1}, {2})	도둑: {0}명 ({1}, {2})
+{0} caught	잡음 {0}
+{0} got away	달아남 {0}
+Stolen: {0}	도둑맞음: {0}
+Recovered: {0}	되찾음: {0}
+Lost: {0}	잃음: {0}
+Door broken: thieves steal in {0} min	문 부서짐: 도둑이 {0}분 만에 훔침
+Door: thieves need {0} min	문: 도둑이 {0}분 걸림
+# STEP 126-B2-b: Vein, miners and machines on a vein
+Stopped	정지됨
+Depleted	고갈됨
+Resume	다시 시작
+Free spot	빈자리
+vein	광맥
+a vein	광맥
+Assign to {0}	{0}에 배정
+Busy ({0})	바쁨 ({0})
+Vein full	광맥 가득 참
+Vein depleted	광맥 고갈
+{0} is heading to {1}.	{0}이(가) {1}(으)로 가고 있습니다.
+{0} already works a vein.	{0}은(는) 이미 광맥에서 일합니다.
+{0} has no free work spot.	{0}에 빈 작업 자리가 없습니다.
+{0} has no ore left.	{0}에 남은 광석이 없습니다.
+{0} is owed wages and will not work.	{0}은(는) 임금을 받지 못해 일하지 않습니다.
+{0} is busy. Try again in a moment.	{0}은(는) 바쁩니다. 잠시 후 다시 해 보세요.
+Could not assign {0} ({1}).	{0}을(를) 배정할 수 없습니다 ({1}).
+Send	보내기
+Recall	회수
+Digging {0}	채굴 중 {0}
+On the way	가는 중
+Operator resting	운전자 휴식 중
+No free excavator — buy one in the Shop.	남는 굴착기가 없습니다 — 상점에서 사세요.
+This vein is depleted.	이 광맥은 고갈되었습니다.
+This vein already has an excavator.	이 광맥에는 이미 굴착기가 있습니다.
+Cannot send an excavator ({0}).	굴착기를 보낼 수 없습니다 ({0}).
+Walking	걸어가는 중
+Operator for {0}	{0} 운전자
+the machine	기계
+On {0}	{0}에서 일함
+Drives another machine	다른 기계 운전 중
+{0} is walking to the {1}.	{0}이(가) {1}(으)로 걸어가고 있습니다.
+{0} works a vein. Release the vein job first.	{0}은(는) 광맥에서 일합니다. 먼저 광맥 일을 해제하세요.
+{0} already drives another machine.	{0}은(는) 이미 다른 기계를 운전합니다.
+Could not pick {0} ({1}).	{0}을(를) 고를 수 없습니다 ({1}).
+# STEP 126-B2-b: Fuel Tank
+Fuel Tank	연료 탱크
+Fuel for the machines	기계용 연료
+No fuel tank	연료 탱크 없음
+Buy {0} ({1})	{0} 구매 ({1})
+# STEP 126-B2-b: Notices
+{0} is out of fuel — tap to refuel	{0} 연료 없음 — 눌러서 주유
+Daily costs: -{0} (equipment {1}, buildings {2}, power {3})	하루 비용: -{0} (장비 {1}, 건물 {2}, 전력 {3})
+Save could not be loaded — new game started	저장을 불러오지 못해 새 게임을 시작했습니다
+Save failed — previous save kept	저장 실패 — 이전 저장은 그대로입니다

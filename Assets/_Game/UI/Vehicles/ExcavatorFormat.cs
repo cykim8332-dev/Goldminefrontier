@@ -23,18 +23,18 @@ namespace GoldMineFrontier.UI
         {
             if (!hasExcavator)
             {
-                return None;
+                return Loc.T(None);
             }
             switch (state)
             {
                 case EquipmentWorkState.Working:
-                    return "Digging " + ResourceUnits.Format(ResourceType.RawOre, kilogramsPerHour).Replace(" t", " t/h");
+                    return Loc.F("Digging {0}", ResourceUnits.Format(ResourceType.RawOre, kilogramsPerHour).Replace(" t", " t/h"));
                 case EquipmentWorkState.OutOfFuel:
-                    return "Out of fuel";
+                    return Loc.T("Out of fuel");
                 case EquipmentWorkState.Broken:
-                    return "Broken";
+                    return Loc.T("Broken");
                 default:
-                    return "On the way";
+                    return Loc.T("On the way");
             }
         }
 
@@ -56,15 +56,15 @@ namespace GoldMineFrontier.UI
             }
             if (!hasOperator)
             {
-                return NeedsOperator;
+                return Loc.T(NeedsOperator);
             }
             if (!operatorAboard)
             {
-                return OperatorWalking;
+                return Loc.T(OperatorWalking);
             }
             if (operatorActivity == MinerActivity.Resting)
             {
-                return OperatorResting;
+                return Loc.T(OperatorResting);
             }
             return StatusText(true, state, kilogramsPerHour);
         }
@@ -77,13 +77,13 @@ namespace GoldMineFrontier.UI
                 case EquipmentJobResult.Success:
                     return null;
                 case EquipmentJobResult.NoFreeExcavator:
-                    return "No free excavator — buy one in the Shop.";
+                    return Loc.T("No free excavator — buy one in the Shop.");
                 case EquipmentJobResult.VeinDepleted:
-                    return "This vein is depleted.";
+                    return Loc.T("This vein is depleted.");
                 case EquipmentJobResult.VeinHasExcavator:
-                    return "This vein already has an excavator.";
+                    return Loc.T("This vein already has an excavator.");
                 default:
-                    return "Cannot send an excavator (" + result + ").";
+                    return Loc.F("Cannot send an excavator ({0}).", result);
             }
         }
     }

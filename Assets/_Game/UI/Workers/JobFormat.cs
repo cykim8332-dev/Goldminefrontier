@@ -14,7 +14,7 @@ namespace GoldMineFrontier.UI
         public const string NoMiners = "No miners hired yet.\nHire some with the Hire button.";
 
         /// <summary>Picker title: "Assign to Test Vein A".</summary>
-        public static string PickerTitle(string veinName) => "Assign to " + (string.IsNullOrEmpty(veinName) ? "vein" : veinName);
+        public static string PickerTitle(string veinName) => Loc.F("Assign to {0}", string.IsNullOrEmpty(veinName) ? Loc.T("vein") : Loc.T(veinName));
 
         /// <summary>A miner's rate at a vein (STEP 065): "0.45 t/h" (rounded down like other ore amounts).</summary>
         public static string RateText(long kilogramsPerHour) => ResourceUnits.Format(ResourceType.RawOre, kilogramsPerHour < 0 ? 0 : kilogramsPerHour) + "/h";
@@ -28,11 +28,11 @@ namespace GoldMineFrontier.UI
             switch (check)
             {
                 case AssignResult.Success: return CrewFormat.ActivityText(activity);
-                case AssignResult.AlreadyAssigned: return "On " + (string.IsNullOrEmpty(currentVeinName) ? "a vein" : currentVeinName);
-                case AssignResult.Unpaid: return CrewFormat.UnpaidMark;
-                case AssignResult.Busy: return "Busy (" + CrewFormat.ActivityText(activity) + ")";
-                case AssignResult.VeinFull: return "Vein full";
-                case AssignResult.VeinDepleted: return "Vein depleted";
+                case AssignResult.AlreadyAssigned: return Loc.F("On {0}", string.IsNullOrEmpty(currentVeinName) ? Loc.T("a vein") : Loc.T(currentVeinName));
+                case AssignResult.Unpaid: return Loc.T(CrewFormat.UnpaidMark);
+                case AssignResult.Busy: return Loc.F("Busy ({0})", CrewFormat.ActivityText(activity));
+                case AssignResult.VeinFull: return Loc.T("Vein full");
+                case AssignResult.VeinDepleted: return Loc.T("Vein depleted");
                 default: return "-";
             }
         }
@@ -42,13 +42,13 @@ namespace GoldMineFrontier.UI
         {
             switch (result)
             {
-                case AssignResult.Success: return name + " is heading to " + veinName + ".";
-                case AssignResult.AlreadyAssigned: return name + " already works a vein.";
-                case AssignResult.VeinFull: return veinName + " has no free work spot.";
-                case AssignResult.VeinDepleted: return veinName + " has no ore left.";
-                case AssignResult.Unpaid: return name + " is owed wages and will not work.";
-                case AssignResult.Busy: return name + " is busy. Try again in a moment.";
-                default: return "Could not assign " + name + " (" + result + ").";
+                case AssignResult.Success: return Loc.F("{0} is heading to {1}.", name, Loc.T(veinName));
+                case AssignResult.AlreadyAssigned: return Loc.F("{0} already works a vein.", name);
+                case AssignResult.VeinFull: return Loc.F("{0} has no free work spot.", Loc.T(veinName));
+                case AssignResult.VeinDepleted: return Loc.F("{0} has no ore left.", Loc.T(veinName));
+                case AssignResult.Unpaid: return Loc.F("{0} is owed wages and will not work.", name);
+                case AssignResult.Busy: return Loc.F("{0} is busy. Try again in a moment.", name);
+                default: return Loc.F("Could not assign {0} ({1}).", name, result);
             }
         }
     }

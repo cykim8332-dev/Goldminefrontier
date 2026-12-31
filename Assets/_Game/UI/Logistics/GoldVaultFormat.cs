@@ -15,7 +15,7 @@ namespace GoldMineFrontier.UI
         public const string NoVault = "No gold vault";
 
         /// <summary>"Storing gold" / "Full: sell gold to make room".</summary>
-        public static string StateText(bool full) => full ? Full : Storing;
+        public static string StateText(bool full) => Loc.T(full ? Full : Storing);
 
         /// <summary>Stored row value "153.00 g".</summary>
         public static string StoredText(long milligrams) =>
@@ -55,10 +55,10 @@ namespace GoldMineFrontier.UI
             switch (check)
             {
                 case GoldSaleResult.Success:
-                    return "Sell " + (milligrams / 1000) + " g (" + Money.Format(dollars < 0 ? 0 : dollars) + ")";
-                case GoldSaleResult.WalletFull: return MoneyFull;
-                case GoldSaleResult.NoVault: return NoVault;
-                default: return NotEnoughGold;
+                    return Loc.F("Sell {0} g ({1})", milligrams / 1000, Money.Format(dollars < 0 ? 0 : dollars));
+                case GoldSaleResult.WalletFull: return Loc.T(MoneyFull);
+                case GoldSaleResult.NoVault: return Loc.T(NoVault);
+                default: return Loc.T(NotEnoughGold);
             }
         }
 
@@ -67,10 +67,10 @@ namespace GoldMineFrontier.UI
         {
             switch (check)
             {
-                case GoldSaleResult.Success: return "Sell all (" + Money.Format(dollars < 0 ? 0 : dollars) + ")";
-                case GoldSaleResult.WalletFull: return MoneyFull;
-                case GoldSaleResult.NoVault: return NoVault;
-                default: return NoGold;
+                case GoldSaleResult.Success: return Loc.F("Sell all ({0})", Money.Format(dollars < 0 ? 0 : dollars));
+                case GoldSaleResult.WalletFull: return Loc.T(MoneyFull);
+                case GoldSaleResult.NoVault: return Loc.T(NoVault);
+                default: return Loc.T(NoGold);
             }
         }
     }

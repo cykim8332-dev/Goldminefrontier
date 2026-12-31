@@ -36,12 +36,12 @@ namespace GoldMineFrontier.UI
         {
             switch (check)
             {
-                case ServiceResult.TankFull: return "Tank full";
-                case ServiceResult.InsufficientFunds: return "Not enough money";
-                case ServiceResult.NoFuelInStock: return "No fuel tank";
+                case ServiceResult.TankFull: return Loc.T("Tank full");
+                case ServiceResult.InsufficientFunds: return Loc.T("Not enough money");
+                case ServiceResult.NoFuelInStock: return Loc.T("No fuel tank");
                 default:
-                    return "Buy " + ResourceUnits.Format(ResourceType.Fuel, packMilliliters).Replace(".0 L", " L")
-                        + " ($" + packPrice.ToString("N0", Invariant) + ")";
+                    return Loc.F("Buy {0} ({1})", ResourceUnits.Format(ResourceType.Fuel, packMilliliters).Replace(".0 L", " L"),
+                        "$" + packPrice.ToString("N0", Invariant));
             }
         }
     }

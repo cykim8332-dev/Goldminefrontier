@@ -106,6 +106,7 @@ namespace GoldMineFrontier.UI
 
         private static void SetText(TMP_Text text, string value, Color color)
         {
+            value = Loc.T(value); // STEP 126-B: fixed English words in this window; translated sentences and numbers pass through
             if (text == null)
             {
                 return;

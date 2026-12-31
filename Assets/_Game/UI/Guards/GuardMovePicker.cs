@@ -163,6 +163,7 @@ namespace GoldMineFrontier.UI
 
         private void SetHint(string text)
         {
+            text = Loc.T(text); // STEP 126-B
             if (_hintText != null && _hintText.text != text)
             {
                 _hintText.text = text;

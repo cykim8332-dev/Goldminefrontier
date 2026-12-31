@@ -53,7 +53,7 @@ namespace GoldMineFrontier.UI
         {
             if (_titleText != null)
             {
-                _titleText.text = RaidFormat.ResultTitle;
+                _titleText.text = Loc.T(RaidFormat.ResultTitle);
             }
             if (_bodyText != null)
             {

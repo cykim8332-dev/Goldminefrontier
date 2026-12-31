@@ -99,6 +99,7 @@ namespace GoldMineFrontier.UI
 
         private void SetSeat(string text, Color color)
         {
+            text = Loc.T(text); // STEP 126-B
             if (_seatText != null)
             {
                 if (_seatText.text != text)
@@ -111,6 +112,7 @@ namespace GoldMineFrontier.UI
 
         private void SetButtons(string pickText, bool canPick, bool canRelease)
         {
+            pickText = Loc.T(pickText); // STEP 126-B
             if (_pickText != null && _pickText.text != pickText)
             {
                 _pickText.text = pickText;

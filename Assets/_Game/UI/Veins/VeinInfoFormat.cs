@@ -40,6 +40,6 @@ namespace GoldMineFrontier.UI
         public static string StatusText(bool stopped, bool depleted) => depleted ? Depleted : stopped ? Stopped : Mining;
 
         /// <summary>Label of the stop/resume button.</summary>
-        public static string StopButtonText(bool stopped) => stopped ? "Resume" : "Stop";
+        public static string StopButtonText(bool stopped) => Loc.T(stopped ? "Resume" : "Stop");
     }
 }

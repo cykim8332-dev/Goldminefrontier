@@ -87,7 +87,7 @@ namespace GoldMineFrontier.UI
             string status = operators == null
                 ? ExcavatorFormat.StatusText(hasExcavator, state, rate)
                 : ExcavatorFormat.StatusText(hasExcavator, state, rate, op.IsValid, op.IsValid && operators.IsAboard(op), WorkerSystem.Current.Activities.Get(op));
-            SetStatus(status, state == EquipmentWorkState.Working && status.StartsWith("Digging", System.StringComparison.Ordinal) ? _workingColor : _idleColor);
+            SetStatus(status, state == EquipmentWorkState.Working && status == ExcavatorFormat.StatusText(true, EquipmentWorkState.Working, rate) ? _workingColor : _idleColor); // STEP 126-B: compare the whole text, it may be Korean
             if (hasExcavator)
             {
                 SetButton(ExcavatorFormat.Recall, _recallColor, true);
@@ -100,6 +100,7 @@ namespace GoldMineFrontier.UI
 
         private void SetStatus(string text, Color color)
         {
+            text = Loc.T(text); // STEP 126-B
             if (_statusText != null)
             {
                 _statusText.text = text;
@@ -109,6 +110,7 @@ namespace GoldMineFrontier.UI
 
         private void SetButton(string text, Color color, bool interactable)
         {
+            text = Loc.T(text); // STEP 126-B
             if (_actionText != null)
             {
                 _actionText.text = text;
