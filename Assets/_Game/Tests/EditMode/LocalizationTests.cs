@@ -18,8 +18,16 @@ namespace GoldMineFrontier.Tests.EditMode
     /// </summary>
     public class LocalizationTests
     {
+        // outside play mode the game keeps every text English; these tests look at the Korean lines
+        [SetUp]
+        public void TranslateHere() => Loc.TranslateOutsidePlayMode = true;
+
         [TearDown]
-        public void English() => LanguageSettings.Set(GameLanguage.English);
+        public void English()
+        {
+            LanguageSettings.Set(GameLanguage.English);
+            Loc.TranslateOutsidePlayMode = false;
+        }
 
         private static Dictionary<string, string> Table(List<string> duplicates = null) =>
             Loc.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(LocalizationSetup.KoreanTableFile).text, duplicates);
@@ -117,6 +125,101 @@ namespace GoldMineFrontier.Tests.EditMode
             {
                 Assert.IsTrue(table.ContainsKey(name), "\"" + name + "\" is translated");
             }
+        }
+
+        // Loc.T("…") / Loc.F("…") in the game code, also both texts of a "a ? "x" : "y"" choice
+        private static readonly System.Text.RegularExpressions.Regex CodeText = new System.Text.RegularExpressions.Regex(
+            "Loc\\.[TF]\\(\\s*(?:[^\"()]*\\?\\s*)?\"((?:[^\"\\\\]|\\\\.)*)\"(?:\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\")?");
+
+        private static readonly System.Text.RegularExpressions.Regex Place = new System.Text.RegularExpressions.Regex("\\{(\\d+)[^}]*\\}");
+
+        private static string Places(string text) =>
+            string.Join(",", Place.Matches(text).Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value).Distinct().OrderBy(x => x));
+
+        [Test]
+        public void EverySentenceInTheCode_IsInTheTable_WithTheSameNumberPlaces()
+        {
+            Dictionary<string, string> table = Table();
+            var missing = new List<string>();
+            int found = 0;
+            foreach (string file in System.IO.Directory.GetFiles("Assets/_Game/UI", "*.cs", System.IO.SearchOption.AllDirectories))
+            {
+                foreach (System.Text.RegularExpressions.Match m in CodeText.Matches(System.IO.File.ReadAllText(file)))
+                {
+                    for (int g = 1; g <= 2; g++)
+                    {
+                        if (!m.Groups[g].Success)
+                        {
+                            continue;
+                        }
+                        found++;
+                        string english = m.Groups[g].Value.Replace("\\n", "\n").Replace("\\\"", "\"");
+                        if (!table.ContainsKey(english))
+                        {
+                            missing.Add(System.IO.Path.GetFileName(file) + ": " + english);
+                        }
+                    }
+                }
+            }
+            Assert.Greater(found, 140, "the windows' sentences");
+            Assert.IsEmpty(missing, "not in the Korean table:\n" + string.Join("\n", missing));
+            foreach (KeyValuePair<string, string> pair in table)
+            {
+                Assert.AreEqual(Places(pair.Key), Places(pair.Value), "the same {0} places in \"" + pair.Key + "\"");
+            }
+        }
+
+        [Test]
+        public void FixedWordsAndStates_UsedByTheWindows_AreInTheTable()
+        {
+            Dictionary<string, string> table = Table();
+            var words = new List<string>
+            {
+                CrewFormat.UnpaidMark, EquipmentInfoFormat.LoadLabel, EquipmentInfoFormat.WorkLabel, EquipmentInfoFormat.None,
+                EquipmentInfoFormat.TestDrive, EquipmentInfoFormat.StopDrive, EquipmentInfoFormat.NeedsOperator, EquipmentInfoFormat.HopperFull,
+                EquipmentInfoFormat.VehicleAhead, EquipmentInfoFormat.StuckRecovering, EquipmentInfoFormat.AutoHaulProblem,
+                EquipmentInfoFormat.Refuel, EquipmentInfoFormat.TankFull, EquipmentInfoFormat.FuelTankEmpty, EquipmentInfoFormat.Repair,
+                ExcavatorFormat.OperatorWalking, OperatorFormat.Pick, OperatorFormat.Change, OperatorFormat.None,
+                UpgradeFormat.MaxText, UpgradeFormat.NoneText, UpgradeFormat.NotWorkingText, BuildFormat.MoveButtonText,
+                "Loading spot", "Unloading spot", "Mining", "Hauling", "Crushing", "Gold plant", "{0}h {1:00}m", "{0}m",
+            };
+            words.AddRange(System.Enum.GetNames(typeof(GoldMineFrontier.Workers.MinerActivity)));
+            words.AddRange(System.Enum.GetNames(typeof(GoldMineFrontier.Vehicles.EquipmentWorkState)).Where(n => n != "OutOfFuel"));
+            words.AddRange(System.Enum.GetNames(typeof(EffectQuality)));
+            foreach (string word in words)
+            {
+                Assert.IsTrue(table.ContainsKey(word), "\"" + word + "\" is translated");
+            }
+        }
+
+        [Test]
+        public void WindowSentences_ReadKorean_WithTheNumbersInTheirPlace()
+        {
+            Assert.AreEqual("Workers 2 / 8", HireFormat.WorkerCountText(2, 8));
+            Assert.AreEqual("New list in 5h 07m", HireFormat.NextListText(2, 1440 - 307));
+            Assert.AreEqual("2nd", EquipmentInfoFormat.Ordinal(2));
+            Assert.AreEqual("Mining Test Vein A", CrewFormat.JobName("Mining Test Vein A"));
+            LanguageSettings.Set(GameLanguage.Korean);
+            Assert.AreEqual("일꾼 2 / 8", HireFormat.WorkerCountText(2, 8));
+            Assert.AreEqual("새 명단까지 5시간 07분", HireFormat.NextListText(2, 1440 - 307));
+            Assert.AreEqual("새 명단까지 7분", HireFormat.NextListText(2, 1440 - 7));
+            Assert.AreEqual("2번째", EquipmentInfoFormat.Ordinal(2));
+            Assert.AreEqual("시험 광맥 A 채굴", CrewFormat.JobName("Mining Test Vein A"));
+            Assert.AreEqual("기본 덤프트럭 운전", CrewFormat.JobName("Driving Basic Dump Truck"));
+            Assert.AreEqual("자동 운반: 켬", EquipmentInfoFormat.AutoHaulText(true));
+            Assert.AreEqual("효과: 높음", EffectRules.Label(EffectQuality.High));
+            Assert.AreEqual("효과음: 100%", AudioRules.SoundLabel(100));
+            Assert.AreEqual("크기 4 x 3칸", Loc.F("Size {0} x {1} cells", 4, 3));
+        }
+
+        [Test]
+        public void OutsidePlayMode_TextsStayEnglish_SoNoKoreanGoesIntoTheScene()
+        {
+            LanguageSettings.Set(GameLanguage.Korean);
+            Loc.TranslateOutsidePlayMode = false;
+            Assert.AreEqual("Hire", Loc.T("Hire"), "editor setup menus write English");
+            Assert.AreEqual("Sound: 100%", AudioRules.SoundLabel(100));
+            Assert.IsFalse(Loc.Translating);
         }
 
         [Test]

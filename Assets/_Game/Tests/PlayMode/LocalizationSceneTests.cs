@@ -97,6 +97,45 @@ namespace GoldMineFrontier.Tests.PlayMode
             StringAssert.StartsWith("Day ", hud.TimeText.text);
         }
 
+        [UnityTest]
+        public IEnumerator Windows_WriteKorean_KoreanButtonTextIsBold_EnglishNamesAreNot()
+        {
+            LanguageSettings.Set(GameLanguage.Korean);
+            var hire = Object.FindAnyObjectByType<HirePanel>(FindObjectsInactive.Include);
+            hire.Open();
+            yield return null;
+            yield return null;
+            StringAssert.StartsWith("일꾼 ", hire.WorkerCountText.text, "the worker count");
+            StringAssert.StartsWith("새 명단", hire.NextListText.text);
+            CandidateCardView card = Object.FindAnyObjectByType<CandidateCardView>();
+            StringAssert.Contains("/ 일", card.SalaryText.text, "wage per day");
+            Assert.IsTrue(card.HireButtonText.text.StartsWith("고용 ") || card.HireButtonText.text.EndsWith(" 필요") || card.HireButtonText.text == "정원 초과",
+                card.HireButtonText.text);
+            Assert.IsTrue((card.HireButtonText.fontStyle & FontStyles.Bold) != 0, "Korean on a button is bold");
+            Assert.IsTrue((card.NameText.fontStyle & FontStyles.Bold) == 0, "an English name stays as designed");
+            hire.Close();
+
+            StatsPanel stats = Stats;
+            stats.Open();
+            stats.Refresh();
+            yield return null;
+            StringAssert.Contains("어제", stats.TableText.text, "the table columns");
+            StringAssert.Contains("캐낸 광석", stats.TableText.text, "the table rows");
+            StringAssert.StartsWith("효과음:", stats.SoundText.text);
+
+            Press(stats.LanguageButton);
+            yield return null;
+            yield return null;
+            StringAssert.Contains("Yesterday", stats.TableText.text, "back to English at once");
+            StringAssert.StartsWith("Sound:", stats.SoundText.text);
+            stats.Close();
+            hire.Open();
+            yield return null;
+            yield return null;
+            StringAssert.StartsWith("Workers ", hire.WorkerCountText.text);
+            Assert.IsTrue((card.HireButtonText.fontStyle & FontStyles.Bold) == 0, "English buttons are not made bold");
+        }
+
         [Test]
         public void EveryTranslatedFixedText_IsInTheTable_AndTheLanguageButtonIsThere()
         {

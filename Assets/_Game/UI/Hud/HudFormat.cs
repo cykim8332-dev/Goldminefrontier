@@ -19,12 +19,8 @@ namespace GoldMineFrontier.UI
         /// <summary>"Day 1 06:00".</summary>
         public static string TimeText(long totalMinutes)
         {
-            if (LanguageSettings.Language != GameLanguage.Korean)
-            {
-                return GameClock.Format(totalMinutes);
-            }
-            // STEP 126-B: "11일차 05:23"
-            return GameClock.DayOf(totalMinutes) + "일차 " + GameClock.HourOf(totalMinutes).ToString("00") + ":" + GameClock.MinuteOf(totalMinutes).ToString("00");
+            // STEP 126-B: "11일차 05:23" in Korean
+            return Loc.F("Day {0} {1:00}:{2:00}", GameClock.DayOf(totalMinutes), GameClock.HourOf(totalMinutes), GameClock.MinuteOf(totalMinutes));
         }
 
         /// <summary>"Gold 1,234.56 g".</summary>
@@ -33,8 +29,7 @@ namespace GoldMineFrontier.UI
         /// <summary>"+12.30 g today" — gold the plant put in the vault since midnight (STEP 121 production in the top bar).</summary>
         public static string TodayGoldText(long goldMilligrams)
         {
-            string amount = "+" + ResourceUnits.Format(ResourceType.Gold, goldMilligrams);
-            return LanguageSettings.Language == GameLanguage.Korean ? "오늘 " + amount : amount + " today";
+            return Loc.F("+{0} today", ResourceUnits.Format(ResourceType.Gold, goldMilligrams));
         }
 
         /// <summary>

@@ -494,7 +494,7 @@ namespace GoldMineFrontier.UI
                 TMP_Text label = _buildButton.GetComponentInChildren<TMP_Text>(true);
                 if (label != null)
                 {
-                    label.text = IsMoving ? BuildFormat.MoveButtonText : BuildFormat.BuildButtonText(Preview.Card);
+                    label.text = IsMoving ? Loc.T(BuildFormat.MoveButtonText) : BuildFormat.BuildButtonText(Preview.Card);
                 }
             }
         }

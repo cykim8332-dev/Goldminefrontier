@@ -19,7 +19,7 @@ namespace GoldMineFrontier.UI
         public const string EmptyCardHint = "New candidates\nwith the next list";
 
         /// <summary>"Workers 2 / 8".</summary>
-        public static string WorkerCountText(int hired, int max) => "Workers " + hired + " / " + max;
+        public static string WorkerCountText(int hired, int max) => Loc.F("Workers {0} / {1}", hired, max);
 
         /// <summary>"New list in 5h 07m" (game time until the next list's midnight), "New list soon" when it is due.</summary>
         public static string NextListText(int nextRefreshDay, long totalMinutes)
@@ -27,28 +27,26 @@ namespace GoldMineFrontier.UI
             long minutes = (nextRefreshDay - 1L) * GameClock.MinutesPerDay - totalMinutes;
             if (minutes <= 0)
             {
-                return "New list soon";
+                return Loc.T("New list soon");
             }
-            long hours = minutes / GameClock.MinutesPerHour;
-            long rest = minutes % GameClock.MinutesPerHour;
-            return "New list in " + (hours > 0 ? hours + "h " + rest.ToString("00", Invariant) + "m" : rest + "m");
+            return Loc.F("New list in {0}", Loc.HoursMinutes(minutes));
         }
 
         /// <summary>"Mining 93%" from an efficiency in permille (rounded down).</summary>
-        public static string MiningText(int efficiencyPermille) => "Mining " + (efficiencyPermille / 10) + "%";
+        public static string MiningText(int efficiencyPermille) => Loc.F("Mining {0}%", efficiencyPermille / 10);
 
         /// <summary>"$85 / day".</summary>
-        public static string SalaryText(long dailySalary) => Money.Format(dailySalary) + " / day";
+        public static string SalaryText(long dailySalary) => Loc.F("{0} / day", Money.Format(dailySalary));
 
         /// <summary>The hire button text for the current check result.</summary>
         public static string HireButtonText(HireResult check, long hireCost)
         {
             switch (check)
             {
-                case HireResult.Success: return "Hire " + Money.Format(hireCost);
-                case HireResult.InsufficientFunds: return "Need " + Money.Format(hireCost);
-                case HireResult.RosterFull: return "Roster full";
-                default: return "Unavailable";
+                case HireResult.Success: return Loc.F("Hire {0}", Money.Format(hireCost));
+                case HireResult.InsufficientFunds: return Loc.F("Need {0}", Money.Format(hireCost));
+                case HireResult.RosterFull: return Loc.T("Roster full");
+                default: return Loc.T("Unavailable");
             }
         }
 
@@ -57,11 +55,11 @@ namespace GoldMineFrontier.UI
         {
             switch (result)
             {
-                case HireResult.Success: return "Hired " + candidateName + "!";
-                case HireResult.InsufficientFunds: return "Not enough money.";
-                case HireResult.RosterFull: return "No room: you already have the most workers.";
-                case HireResult.CandidateNotAvailable: return "That candidate is no longer available.";
-                default: return "Could not hire (" + result + ").";
+                case HireResult.Success: return Loc.F("Hired {0}!", candidateName);
+                case HireResult.InsufficientFunds: return Loc.T("Not enough money.");
+                case HireResult.RosterFull: return Loc.T("No room: you already have the most workers.");
+                case HireResult.CandidateNotAvailable: return Loc.T("That candidate is no longer available.");
+                default: return Loc.F("Could not hire ({0}).", result);
             }
         }
 

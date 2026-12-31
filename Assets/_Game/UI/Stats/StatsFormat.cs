@@ -25,8 +25,8 @@ namespace GoldMineFrontier.UI
         public static string Table(DailyStats today, DailyStats yesterday)
         {
             var b = new StringBuilder();
-            b.Append("<color=").Append(Grey).Append('>').Append(TodayColumn).Append("Today (Day ").Append(today.day).Append(')')
-                .Append(YesterdayColumn).Append("Yesterday</color>");
+            b.Append("<color=").Append(Grey).Append('>').Append(TodayColumn).Append(Loc.F("Today (Day {0})", today.day))
+                .Append(YesterdayColumn).Append(Loc.T("Yesterday")).Append("</color>");
             Row(b, "Ore mined", Tonnes(today.minedKg), yesterday == null ? None : Tonnes(yesterday.minedKg));
             Row(b, "Ore hauled", Tonnes(today.hauledKg), yesterday == null ? None : Tonnes(yesterday.hauledKg));
             Row(b, "Ore crushed", Tonnes(today.crushedKg), yesterday == null ? None : Tonnes(yesterday.crushedKg));
@@ -43,7 +43,7 @@ namespace GoldMineFrontier.UI
 
         /// <summary>"2.50 t (2 miners)", or "-" when nobody dug.</summary>
         public static string PerMiner(DailyStats d) =>
-            d.MinerCount == 0 ? None : Tonnes(d.KilogramsPerMiner) + " (" + d.MinerCount + (d.MinerCount == 1 ? " miner)" : " miners)");
+            d.MinerCount == 0 ? None : Loc.F(d.MinerCount == 1 ? "{0} ({1} miner)" : "{0} ({1} miners)", Tonnes(d.KilogramsPerMiner), d.MinerCount);
 
         /// <summary>"63%", or "-" without machines.</summary>
         public static string Running(DailyStats d) => d.HasEquipment ? d.RunningPercent + "%" : None;
@@ -64,7 +64,7 @@ namespace GoldMineFrontier.UI
                     b.Append('\n');
                 }
                 bool isRed = current != Bottleneck.None && (int)red == i;
-                b.Append("<color=").Append(isRed ? Red : Grey).Append('>').Append(i + 1).Append(". ").Append(StageNames[i])
+                b.Append("<color=").Append(isRed ? Red : Grey).Append('>').Append(i + 1).Append(". ").Append(Loc.T(StageNames[i]))
                     .Append("<indent=30%>").Append(isRed ? Reason(current) : "OK").Append("</indent></color>");
             }
             return b.ToString();
@@ -75,10 +75,10 @@ namespace GoldMineFrontier.UI
         {
             if (current == Bottleneck.None)
             {
-                return "<color=" + Green + ">No bottleneck in the last hour</color>";
+                return "<color=" + Green + ">" + Loc.T("No bottleneck in the last hour") + "</color>";
             }
-            return "<color=" + Red + ">Bottleneck: " + StageNames[(int)BottleneckRules.StageOf(current)] + " (" + minutes + " of the last "
-                + BottleneckTracker.WindowMinutes + " min)</color>";
+            return "<color=" + Red + ">" + Loc.F("Bottleneck: {0} ({1} of the last {2} min)", Loc.T(StageNames[(int)BottleneckRules.StageOf(current)]),
+                minutes, BottleneckTracker.WindowMinutes) + "</color>";
         }
 
         /// <summary>What is wrong and what helps.</summary>
@@ -86,24 +86,24 @@ namespace GoldMineFrontier.UI
         {
             switch (b)
             {
-                case Bottleneck.Mining: return "Not enough ore dug: add miners or excavators";
-                case Bottleneck.Hauling: return "Ore waits in storage: add trucks or drivers";
-                case Bottleneck.CrusherFull: return "Hopper full: trucks wait to unload";
-                case Bottleneck.CrusherOff: return "Crusher is off";
-                case Bottleneck.PlantSlow: return "Crusher output full: gold plant too slow";
-                case Bottleneck.PlantOff: return "Gold plant is off";
-                case Bottleneck.VaultFull: return "Gold vault full: sell gold";
+                case Bottleneck.Mining: return Loc.T("Not enough ore dug: add miners or excavators");
+                case Bottleneck.Hauling: return Loc.T("Ore waits in storage: add trucks or drivers");
+                case Bottleneck.CrusherFull: return Loc.T("Hopper full: trucks wait to unload");
+                case Bottleneck.CrusherOff: return Loc.T("Crusher is off");
+                case Bottleneck.PlantSlow: return Loc.T("Crusher output full: gold plant too slow");
+                case Bottleneck.PlantOff: return Loc.T("Gold plant is off");
+                case Bottleneck.VaultFull: return Loc.T("Gold vault full: sell gold");
                 default: return "OK";
             }
         }
 
         /// <summary>STEP 122-B: the one-line alert for a new bottleneck, "Bottleneck: Hauling — Ore waits in storage: add trucks or drivers".</summary>
         public static string AlertText(Bottleneck b) =>
-            b == Bottleneck.None ? "" : "Bottleneck: " + StageNames[(int)BottleneckRules.StageOf(b)] + " — " + Reason(b);
+            b == Bottleneck.None ? "" : Loc.F("Bottleneck: {0} — {1}", Loc.T(StageNames[(int)BottleneckRules.StageOf(b)]), Reason(b));
 
         private static void Row(StringBuilder b, string label, string today, string yesterday)
         {
-            b.Append('\n').Append(label).Append(TodayColumn).Append(today).Append(YesterdayColumn).Append(yesterday);
+            b.Append('\n').Append(Loc.T(label)).Append(TodayColumn).Append(today).Append(YesterdayColumn).Append(yesterday);
         }
 
         private static string Tonnes(long kg) => ResourceUnits.Format(ResourceType.RawOre, kg);

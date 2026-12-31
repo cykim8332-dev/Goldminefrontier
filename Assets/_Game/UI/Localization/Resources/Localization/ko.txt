@@ -39,6 +39,7 @@ Produced	생산량
 Raid	습격
 Recovery	회수
 Remaining	남은 양
+Rotate	회전
 Retreat	후퇴
 SKL	기술
 STR	힘
@@ -93,3 +94,198 @@ Done!	완료!
 Tutorial: On	튜토리얼: 켬
 Tutorial: Off	튜토리얼: 끔
 Tutorial: Done	튜토리얼: 완료
+
+# STEP 126-B2: sentences with {0} places (numbers and names go where Korean wants them)
+Day {0} {1:00}:{2:00}	{0}일차 {1:00}:{2:00}
++{0} today	오늘 +{0}
+{0}h {1:00}m	{0}시간 {1:00}분
+{0}m	{0}분
+{0} / day	{0} / 일
+
+# STEP 126-B2-a: Hire and Crew windows
+Workers {0} / {1}	일꾼 {0} / {1}
+New list soon	곧 새 명단
+New list in {0}	새 명단까지 {0}
+Mining {0}%	채굴 {0}%
+Hire {0}	고용 {0}
+Need {0}	{0} 필요
+Roster full	정원 초과
+Unavailable	불가
+Hired {0}!	{0} 고용 완료!
+Not enough money.	돈이 부족합니다.
+No room: you already have the most workers.	자리 없음: 일꾼 수가 이미 최대입니다.
+That candidate is no longer available.	이 후보는 더 이상 고용할 수 없습니다.
+Could not hire ({0}).	고용할 수 없습니다 ({0}).
+Payroll {0} / day	인건비 {0} / 일
+Owed {0}	밀린 임금 {0}
+Next pay in {0}	다음 급여까지 {0}
+Unpaid	미지급
+Unpaid: {0} owed. Not working until paid.	미지급: {0} 밀림. 받을 때까지 일하지 않음.
+Not enough money for wages: {0} worker unpaid, {1} owed	임금이 부족합니다: 일꾼 {0}명 미지급, {1} 밀림
+Not enough money for wages: {0} workers unpaid, {1} owed	임금이 부족합니다: 일꾼 {0}명 미지급, {1} 밀림
+Paid wages {0}	임금 지급 {0}
+XP {0:N0}	경험치 {0:N0}
+Mined {0}	채굴량 {0}
+Fatigue {0}%	피로 {0}%
+Job: {0}	일: {0}
+None	없음
+Mining {0}	{0} 채굴
+Driving {0}	{0} 운전
+Status: {0}	상태: {0}
+Idle	쉬는 중
+Moving	이동 중
+Driving	운전 중
+Resting	휴식 중
+Finishing	마무리 중
+{0} · Max	{0} · 최대
+{0} · {1:N0} to +1 SKL	{0} · 기술 +1까지 {1:N0}
+Fire {0}?\nThe hire cost is not paid back.	{0}을(를) 해고할까요?\n고용 비용은 돌려받지 못합니다.
+They will stop: {0}.	하던 일을 멈춥니다: {0}.
+{0} has left the mine.	{0}: 광산을 떠났습니다.
+That worker is no longer hired.	이미 고용되지 않은 일꾼입니다.
+Could not fire {0} ({1}).	{0}을(를) 해고할 수 없습니다 ({1}).
+
+# STEP 126-B2-a: Shop and machine windows
+Dump Truck	덤프트럭
+Dump truck	덤프트럭
+Dig {0}/h	채굴 {0}/시간
+Load {0}	적재 {0}
+Fuel {0}/h · tank {1}	연료 {0}/시간 · 탱크 {1}
+Upkeep {0} / day	유지비 {0} / 일
+Needs TEC {0}	필요 기계 {0}
+Owned {0} / {1}	보유 {0} / {1}
+Buy {0}	구매 {0}
+Limit reached	최대 보유
+Parking full	주차장 가득
+Bought {0}! It is waiting in the parking area.	{0} 구매 완료! 주차장에서 기다립니다.
+You already own the most {0}s.	{0}은(는) 이미 최대로 보유했습니다.
+No free parking spot.	빈 주차 자리가 없습니다.
+Could not register it. The money was paid back.	등록하지 못해 돈을 돌려받았습니다.
+Could not buy ({0}).	구매할 수 없습니다 ({0}).
+Load	적재
+Work	작업
+Parked	주차됨
+Working	작업 중
+Broken	고장
+Out of fuel	연료 없음
+Test Drive	시험 운전
+Stop	정지
+Needs operator	운전자 필요
+Operator walking	운전자 걸어가는 중
+Test drive {0} / {1}	시험 운전 {0} / {1}
+At {0}	{0} 도착
+Waiting for {0} ({1})	{0} 대기 ({1})
+Loading spot	적재 장소
+Unloading spot	하역 장소
+Loading {0}	적재 중 {0}
+Unloading {0}	하역 중 {0}
+Waiting: Crusher hopper full	대기: 분쇄기 투입구 가득
+Waiting: vehicle ahead	대기: 앞에 차량
+Stuck, recovering	막힘, 빠져나오는 중
+Auto haul: On	자동 운반: 켬
+Auto haul: Off	자동 운반: 끔
+This truck cannot haul here.	이 트럭은 여기서 운반할 수 없습니다.
+Waiting for work	일 기다리는 중
+To Loading spot	적재 장소로
+To Unloading spot	하역 장소로
+Returning	돌아가는 중
+Job cancelled, returning	작업 취소, 돌아가는 중
+There is no test route in this mine.	이 광산에는 시험 경로가 없습니다.
+The truck cannot drive now (broken or out of fuel).	지금은 트럭이 달릴 수 없습니다(고장 또는 연료 없음).
+Already on a test drive.	이미 시험 운전 중입니다.
+Cannot test drive ({0}).	시험 운전할 수 없습니다 ({0}).
+Test drive failed	시험 운전 실패
+Refuel	주유
+Tank full	탱크 가득
+Fuel tank empty	연료 탱크 비었음
+Repair	수리
+Repair {0}	수리 {0}
+{0} Worn	{0} 낡음
+Stop the machine first.	먼저 기계를 멈추세요.
+The tank is full.	탱크가 가득 찼습니다.
+The fuel tank is empty. Buy fuel at the fuel tank.	연료 탱크가 비었습니다. 연료 탱크에서 연료를 사세요.
+Nothing to repair.	수리할 것이 없습니다.
+Could not do it ({0}).	할 수 없습니다 ({0}).
+Pick	고르기
+Change	바꾸기
+load	적재
+digging	채굴
+
+# STEP 126-B2-a: Build window, building info, upgrades
+Cost {0}	비용 {0}
+Size {0} x {1} cells	크기 {0} x {1}칸
+Build {0}	건설 {0}
+Built {0} (-{1})	{0} 건설 (-{1})
+Move here	여기로 이동
+Demolish +{0}	철거 +{0}
+Demolish {0}? +{1} back	{0}을(를) 철거할까요? +{1} 돌려받음
+Moved {0}	{0} 이동
+Demolished {0} (+{1})	{0} 철거 (+{1})
+can be moved or demolished	이동 또는 철거 가능
+done	완료
+starting buildings can't be moved	처음 건물은 옮길 수 없음
+empty it first	먼저 비우세요
+already gone	이미 없음
+cannot be placed there	거기에 둘 수 없음
+cannot be changed now	지금은 바꿀 수 없음
+can be placed here	여기에 둘 수 있음
+someone is in the way	누군가 길을 막음
+the entrance is blocked	입구가 막힘
+no way to the road	도로로 가는 길이 없음
+blocks the way to {0}	{0}(으)로 가는 길을 막음
+a building	건물
+not enough money ({0} more)	돈 부족 ({0} 더 필요)
+cannot be placed now	지금은 둘 수 없음
+outside the mine	광산 밖
+a building is in the way	건물이 막고 있음
+an ore vein is in the way	광맥이 막고 있음
+too close to a vein's work spots	광맥 작업 자리와 너무 가까움
+the truck road is in the way	트럭 도로가 막고 있음
+a parking spot is in the way	주차 자리가 막고 있음
+a loading spot is in the way	적재 장소가 막고 있음
+the test space is in the way	시험 공간이 막고 있음
+something is in the way	무언가 막고 있음
+Max level	최대 단계
+No upgrades	개선 없음
+Not working yet	아직 작동 안 함
++{0}% {1}	+{0}% {1}
++{0}% space	공간 +{0}%
++{0}% speed	속도 +{0}%
+Upgrade {0}	개선 {0}
+Upgraded {0} to level {1} (-{2})	{0} {1}단계로 개선 (-{2})
+
+# STEP 126-B2-a: Stats window
+Today (Day {0})	오늘 ({0}일차)
+Yesterday	어제
+Ore mined	캐낸 광석
+Ore hauled	운반한 광석
+Ore crushed	분쇄한 광석
+Ore processed	처리한 광석
+Revenue	수입
+Costs	비용
+Net profit	순이익
+Investment	투자
+Ore per miner	광부 1명당 광석
+Machines running	기계 가동률
+{0} ({1} miner)	{0} (광부 {1}명)
+{0} ({1} miners)	{0} (광부 {1}명)
+Hauling	운반
+Crushing	분쇄
+Gold plant	금 공장
+No bottleneck in the last hour	지난 1시간 병목 없음
+Bottleneck: {0} ({1} of the last {2} min)	병목: {0} (지난 {2}분 중 {1}분)
+Not enough ore dug: add miners or excavators	캐는 광석 부족: 광부나 굴착기를 늘리세요
+Ore waits in storage: add trucks or drivers	광석이 저장소에서 대기: 트럭이나 운전자를 늘리세요
+Hopper full: trucks wait to unload	투입구 가득: 트럭이 하역을 기다림
+Crusher is off	분쇄기 꺼짐
+Crusher output full: gold plant too slow	분쇄기 출구 가득: 금 공장이 느림
+Gold plant is off	금 공장 꺼짐
+Gold vault full: sell gold	금 창고 가득: 금을 파세요
+Bottleneck: {0} — {1}	병목: {0} — {1}
+Statistics are not available.	통계를 볼 수 없습니다.
+Sound: {0}%	효과음: {0}%
+Music: {0}%	음악: {0}%
+Effects: {0}	효과: {0}
+High	높음
+Low	낮음
+Off	끔

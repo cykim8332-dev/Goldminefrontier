@@ -210,7 +210,7 @@ namespace GoldMineFrontier.UI
             }
             SetText(_operatorText, OperatorLine(machine.Id));
             SetText(_fuelText, EquipmentInfoFormat.FuelText(fleet.FuelMilliliters(machine.Id), fleet.FuelCapacityMilliliters(machine.Id)));
-            SetText(_loadLabel, truck ? EquipmentInfoFormat.LoadLabel : EquipmentInfoFormat.WorkLabel);
+            SetText(_loadLabel, Loc.T(truck ? EquipmentInfoFormat.LoadLabel : EquipmentInfoFormat.WorkLabel));
             SetText(_loadText, truck
                 ? EquipmentInfoFormat.LoadText(fleet.LoadKilograms(machine.Id), fleet.LoadCapacityKilograms(machine.Id))
                 : EquipmentInfoFormat.WorkText(VeinName(machine.Id)));
@@ -316,7 +316,7 @@ namespace GoldMineFrontier.UI
             EquipmentOperators operators = workers != null ? workers.Operators : null;
             TruckDrives drives = workers != null ? workers.TruckDrives : null;
             GameId op = operators != null ? operators.OperatorOf(machine.Id) : GameId.None;
-            SetText(_pickText, op.IsValid ? OperatorFormat.Change : OperatorFormat.Pick);
+            SetText(_pickText, Loc.T(op.IsValid ? OperatorFormat.Change : OperatorFormat.Pick));
             if (_pickButton != null)
             {
                 _pickButton.interactable = operators != null;
@@ -338,7 +338,8 @@ namespace GoldMineFrontier.UI
             if (driving && drives.TryGetProgress(machine.Id, out route))
             {
                 bool aboard = op.IsValid && operators.IsAboard(op);
-                SetText(_statusText, !op.IsValid ? EquipmentInfoFormat.NeedsOperator
+                // Loc.T: the fixed texts here are English constants; the sentences with numbers are already translated and pass through
+                SetText(_statusText, Loc.T(!op.IsValid ? EquipmentInfoFormat.NeedsOperator
                     : !aboard ? ExcavatorFormat.OperatorWalking
                     : drives.IsBlockedAtSpot(machine.Id) ? EquipmentInfoFormat.HopperFull // STEP 079
                     : drives.IsUnloadingAtSpot(machine.Id) && VehicleSystem.Current != null && VehicleSystem.Current.Fleet != null
@@ -351,7 +352,7 @@ namespace GoldMineFrontier.UI
                         ? EquipmentInfoFormat.SpotStatus(spot, place, atSpot) // STEP 077
                     : hauling != null && hauling.IsOnTrip(machine.Id) && EquipmentInfoFormat.HaulText(haul) != null
                         ? EquipmentInfoFormat.HaulText(haul) // STEP 080
-                        : EquipmentInfoFormat.DriveStatus(true, route.Index, route.PointCount));
+                        : EquipmentInfoFormat.DriveStatus(true, route.Index, route.PointCount)));
                 if (_statusText != null)
                 {
                     _statusText.color = op.IsValid && aboard && !drives.IsBlockedAtSpot(machine.Id) ? _workingColor : _problemColor;
@@ -362,9 +363,9 @@ namespace GoldMineFrontier.UI
                 // STEP 080: waiting for work, or driving back after a trip.
                 bool aboard = op.IsValid && operators.IsAboard(op);
                 bool waiting = haul == HaulState.WaitingForWork;
-                SetText(_statusText, waiting && !op.IsValid ? EquipmentInfoFormat.NeedsOperator
+                SetText(_statusText, Loc.T(waiting && !op.IsValid ? EquipmentInfoFormat.NeedsOperator
                     : waiting && !aboard ? ExcavatorFormat.OperatorWalking
-                    : EquipmentInfoFormat.HaulText(haul));
+                    : EquipmentInfoFormat.HaulText(haul)));
                 if (_statusText != null)
                 {
                     _statusText.color = waiting && (!op.IsValid || !aboard) ? _problemColor : waiting ? _idleColor : _workingColor;
@@ -373,7 +374,7 @@ namespace GoldMineFrontier.UI
             else if (drives != null && drives.LastProblem(machine.Id) != null && machine.WorkState != EquipmentWorkState.Moving
                 && machine.WorkState != EquipmentWorkState.OutOfFuel && machine.WorkState != EquipmentWorkState.Broken)
             {
-                SetText(_statusText, "Test drive failed");
+                SetText(_statusText, Loc.T("Test drive failed"));
                 if (_statusText != null)
                 {
                     _statusText.color = _problemColor;
@@ -386,7 +387,7 @@ namespace GoldMineFrontier.UI
                 bool recovering = traffic.IsRecovering(machine.Id);
                 if (recovering || traffic.IsHeld(machine.Id))
                 {
-                    SetText(_statusText, recovering ? EquipmentInfoFormat.StuckRecovering : EquipmentInfoFormat.VehicleAhead);
+                    SetText(_statusText, Loc.T(recovering ? EquipmentInfoFormat.StuckRecovering : EquipmentInfoFormat.VehicleAhead));
                     if (_statusText != null)
                     {
                         _statusText.color = recovering ? _problemColor : _waitColor;
@@ -460,7 +461,7 @@ namespace GoldMineFrontier.UI
             GameId op = operators != null ? operators.OperatorOf(equipmentId) : GameId.None;
             if (!op.IsValid)
             {
-                return OperatorFormat.None;
+                return Loc.T(OperatorFormat.None);
             }
             string name = workers.Roster.TryGet(op, out WorkerState worker) ? worker.Name : op.ToString();
             return OperatorFormat.SeatText(name, operators.IsAboard(op), workers.Activities.Get(op));

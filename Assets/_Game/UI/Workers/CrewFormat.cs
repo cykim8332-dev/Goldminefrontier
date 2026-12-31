@@ -18,7 +18,7 @@ namespace GoldMineFrontier.UI
         public const string NoSelection = "Select a worker";
 
         /// <summary>"Payroll $170 / day" (all daily salaries).</summary>
-        public static string PayrollText(long totalDailySalary) => "Payroll " + Money.Format(totalDailySalary) + " / day";
+        public static string PayrollText(long totalDailySalary) => Loc.F("Payroll {0} / day", Money.Format(totalDailySalary));
 
         /// <summary>Red color for unpaid wages (rich text).</summary>
         public const string UnpaidColor = "#F06A5A";
@@ -29,48 +29,68 @@ namespace GoldMineFrontier.UI
         public static string PayrollText(long totalDailySalary, long owed)
         {
             string text = PayrollText(totalDailySalary);
-            return owed > 0 ? text + "  <color=" + UnpaidColor + ">Owed " + Money.Format(owed) + "</color>" : text;
+            return owed > 0 ? text + "  <color=" + UnpaidColor + ">" + Loc.F("Owed {0}", Money.Format(owed)) + "</color>" : text;
         }
 
         /// <summary>"Next pay in 5h 07m": game time until the next midnight, when wages are paid (STEP 060).</summary>
         public static string NextPayText(long totalMinutes)
         {
             long minutes = GameClock.MinutesPerDay - (totalMinutes % GameClock.MinutesPerDay + GameClock.MinutesPerDay) % GameClock.MinutesPerDay;
-            long hours = minutes / GameClock.MinutesPerHour;
-            long rest = minutes % GameClock.MinutesPerHour;
-            return "Next pay in " + (hours > 0 ? hours + "h " + rest.ToString("00", System.Globalization.CultureInfo.InvariantCulture) + "m" : rest + "m");
+            return Loc.F("Next pay in {0}", Loc.HoursMinutes(minutes));
         }
 
         /// <summary>The unpaid line on the details: "Unpaid: $89 owed. Not working until paid." or empty.</summary>
-        public static string OwedText(long owed) => owed > 0 ? "Unpaid: " + Money.Format(owed) + " owed. Not working until paid." : "";
+        public static string OwedText(long owed) => owed > 0 ? Loc.F("Unpaid: {0} owed. Not working until paid.", Money.Format(owed)) : "";
 
         /// <summary>The payday notice, or null when there was nobody to pay.</summary>
         public static string PaidNotice(PayrollPaidEvent e)
         {
             if (e.UnpaidWorkers > 0)
             {
-                return "Not enough money for wages: " + e.UnpaidWorkers + (e.UnpaidWorkers == 1 ? " worker" : " workers") + " unpaid, " + Money.Format(e.OwedTotal) + " owed";
+                return Loc.F(e.UnpaidWorkers == 1 ? "Not enough money for wages: {0} worker unpaid, {1} owed" : "Not enough money for wages: {0} workers unpaid, {1} owed",
+                    e.UnpaidWorkers, Money.Format(e.OwedTotal));
             }
-            return e.PaidTotal > 0 ? "Paid wages " + Money.Format(e.PaidTotal) : null;
+            return e.PaidTotal > 0 ? Loc.F("Paid wages {0}", Money.Format(e.PaidTotal)) : null;
         }
 
         /// <summary>"XP 1,250".</summary>
-        public static string ExperienceText(long experience) => "XP " + experience.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+        public static string ExperienceText(long experience) => Loc.F("XP {0:N0}", experience);
 
         /// <summary>A miner's personal mined record (STEP 067): "Mined 12.34 t".</summary>
-        public static string MinedText(long kilograms) => "Mined " + ResourceUnits.Format(ResourceType.RawOre, kilograms < 0 ? 0 : kilograms);
+        public static string MinedText(long kilograms) => Loc.F("Mined {0}", ResourceUnits.Format(ResourceType.RawOre, kilograms < 0 ? 0 : kilograms));
 
         /// <summary>"Fatigue 35%".</summary>
-        public static string FatigueText(int fatigue) => "Fatigue " + fatigue + "%";
+        public static string FatigueText(int fatigue) => Loc.F("Fatigue {0}%", fatigue);
 
         /// <summary>"Job: Mining Test Vein A" or "Job: Idle".</summary>
-        public static string JobText(string job) => "Job: " + (string.IsNullOrEmpty(job) ? "None" : job);
+        public static string JobText(string job) => Loc.F("Job: {0}", string.IsNullOrEmpty(job) ? Loc.T("None") : JobName(job));
+
+        /// <summary>
+        /// A job as the game describes it ("Mining Test Vein A", "Driving Basic Dump Truck") in the chosen language (STEP 126-B): the
+        /// workers module writes it in English, so the screen translates the two known forms and the vein or machine name.
+        /// </summary>
+        public static string JobName(string job)
+        {
+            if (string.IsNullOrEmpty(job))
+            {
+                return job;
+            }
+            if (job.StartsWith("Mining ", System.StringComparison.Ordinal))
+            {
+                return Loc.F("Mining {0}", Loc.T(job.Substring("Mining ".Length)));
+            }
+            if (job.StartsWith("Driving ", System.StringComparison.Ordinal))
+            {
+                return Loc.F("Driving {0}", Loc.T(job.Substring("Driving ".Length)));
+            }
+            return Loc.T(job);
+        }
 
         /// <summary>What a miner is doing, one word (STEP 063): Idle, Moving, Mining, Driving, Resting, Finishing.</summary>
-        public static string ActivityText(MinerActivity activity) => activity.ToString();
+        public static string ActivityText(MinerActivity activity) => Loc.T(activity.ToString());
 
         /// <summary>Status line in the details (STEP 063): "Status: Mining".</summary>
-        public static string StatusText(MinerActivity activity) => "Status: " + ActivityText(activity);
+        public static string StatusText(MinerActivity activity) => Loc.F("Status: {0}", ActivityText(activity));
 
         /// <summary>Color of a status (STEP 063): work states warm, resting green, moving blue, idle gray.</summary>
         public static UnityEngine.Color ActivityColor(MinerActivity activity)
@@ -96,7 +116,7 @@ namespace GoldMineFrontier.UI
         public static readonly string[] StatNames = { "STR", "END", "SKL", "TEC" };
 
         /// <summary>"STR 62" over a small stat bar in the crew list (STEP 122).</summary>
-        public static string StatBarText(int index, int value) => StatNames[index] + " " + value;
+        public static string StatBarText(int index, int value) => Loc.T(StatNames[index]) + " " + value;
 
         /// <summary>
         /// The fatigue bar colour (STEP 122, from the game's own rules): green while working at full speed, yellow from the point
@@ -144,17 +164,17 @@ namespace GoldMineFrontier.UI
         {
             if (IsGrowthDone(rules, startSkill, experience))
             {
-                return ExperienceText(experience) + " · Max";
+                return Loc.F("{0} · Max", ExperienceText(experience));
             }
             long left = rules.ExperiencePerSkillPoint - experience % rules.ExperiencePerSkillPoint;
-            return ExperienceText(experience) + " · " + left.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " to +1 SKL";
+            return Loc.F("{0} · {1:N0} to +1 SKL", ExperienceText(experience), left);
         }
 
         /// <summary>The question in the confirm window.</summary>
         public static string ConfirmText(string name, string job)
         {
-            string text = "Fire " + name + "?\nThe hire cost is not paid back.";
-            return string.IsNullOrEmpty(job) ? text : text + "\nThey will stop: " + job + ".";
+            string text = Loc.F("Fire {0}?\nThe hire cost is not paid back.", name);
+            return string.IsNullOrEmpty(job) ? text : text + "\n" + Loc.F("They will stop: {0}.", JobName(job));
         }
 
         /// <summary>The message after confirming.</summary>
@@ -162,9 +182,9 @@ namespace GoldMineFrontier.UI
         {
             switch (result)
             {
-                case DismissResult.Success: return name + " has left the mine.";
-                case DismissResult.UnknownWorker: return "That worker is no longer hired.";
-                default: return "Could not fire " + name + " (" + result + ").";
+                case DismissResult.Success: return Loc.F("{0} has left the mine.", name);
+                case DismissResult.UnknownWorker: return Loc.T("That worker is no longer hired.");
+                default: return Loc.F("Could not fire {0} ({1}).", name, result);
             }
         }
     }

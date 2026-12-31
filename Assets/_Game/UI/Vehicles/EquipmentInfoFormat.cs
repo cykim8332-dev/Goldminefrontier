@@ -21,15 +21,15 @@ namespace GoldMineFrontier.UI
         public const string None = "None";
 
         /// <summary>"Excavator" / "Dump truck".</summary>
-        public static string KindText(EquipmentCategory category) => category == EquipmentCategory.DumpTruck ? "Dump truck" : "Excavator";
+        public static string KindText(EquipmentCategory category) => Loc.T(category == EquipmentCategory.DumpTruck ? "Dump truck" : "Excavator");
 
         /// <summary>"Parked", "Moving", "Working", "Out of fuel", "Broken".</summary>
         public static string StateText(EquipmentWorkState state)
         {
             switch (state)
             {
-                case EquipmentWorkState.OutOfFuel: return "Out of fuel";
-                default: return state.ToString();
+                case EquipmentWorkState.OutOfFuel: return Loc.T("Out of fuel");
+                default: return Loc.T(state.ToString());
             }
         }
 
@@ -44,7 +44,7 @@ namespace GoldMineFrontier.UI
             + ResourceUnits.Format(ResourceType.RawOre, capacityKilograms < 0 ? 0 : capacityKilograms);
 
         /// <summary>An excavator's work: the vein it is sent to, or "None".</summary>
-        public static string WorkText(string veinName) => string.IsNullOrEmpty(veinName) ? None : veinName;
+        public static string WorkText(string veinName) => string.IsNullOrEmpty(veinName) ? Loc.T(None) : Loc.T(veinName);
 
         public const string TestDrive = "Test Drive";
         public const string StopDrive = "Stop";
@@ -52,18 +52,18 @@ namespace GoldMineFrontier.UI
 
         /// <summary>STEP 074: status while test driving — "Test drive 2 / 4" (the point it heads for), or "Needs operator".</summary>
         public static string DriveStatus(bool hasDriver, int pointIndex, int pointCount) =>
-            !hasDriver ? NeedsOperator
-                : "Test drive " + Math.Min(pointIndex + 1, pointCount).ToString(Invariant) + " / " + pointCount.ToString(Invariant);
+            !hasDriver ? Loc.T(NeedsOperator)
+                : Loc.F("Test drive {0} / {1}", Math.Min(pointIndex + 1, pointCount), pointCount);
 
         /// <summary>STEP 077: "Waiting for Loading spot (2nd)" in line, or "At Loading spot" while standing there.</summary>
         public static string SpotStatus(string spotName, int place, bool atSpot) =>
-            atSpot ? "At " + spotName : "Waiting for " + spotName + " (" + Ordinal(place) + ")";
+            atSpot ? Loc.F("At {0}", Loc.T(spotName)) : Loc.F("Waiting for {0} ({1})", Loc.T(spotName), Ordinal(place));
 
         /// <summary>STEP 078: "Loading 4.00 / 10.00 t" while a truck is loaded at the loading spot.</summary>
-        public static string LoadingStatus(long kilograms, long capacityKilograms) => "Loading " + LoadText(kilograms, capacityKilograms);
+        public static string LoadingStatus(long kilograms, long capacityKilograms) => Loc.F("Loading {0}", LoadText(kilograms, capacityKilograms));
 
         /// <summary>STEP 079: "Unloading 6.00 / 10.00 t" while a truck is unloaded into the crusher hopper (what is still aboard).</summary>
-        public static string UnloadingStatus(long kilograms, long capacityKilograms) => "Unloading " + LoadText(kilograms, capacityKilograms);
+        public static string UnloadingStatus(long kilograms, long capacityKilograms) => Loc.F("Unloading {0}", LoadText(kilograms, capacityKilograms));
 
         /// <summary>STEP 079: the truck waits at the unloading spot because the crusher hopper is full.</summary>
         public const string HopperFull = "Waiting: Crusher hopper full";
@@ -75,7 +75,7 @@ namespace GoldMineFrontier.UI
         public const string StuckRecovering = "Stuck, recovering";
 
         /// <summary>STEP 080: the truck window's switch — "Auto haul: On" / "Auto haul: Off".</summary>
-        public static string AutoHaulText(bool on) => "Auto haul: " + (on ? "On" : "Off");
+        public static string AutoHaulText(bool on) => Loc.T(on ? "Auto haul: On" : "Auto haul: Off");
 
         /// <summary>STEP 080: the Auto haul switch did not change (no logistics system, or not a truck).</summary>
         public const string AutoHaulProblem = "This truck cannot haul here.";
@@ -88,11 +88,11 @@ namespace GoldMineFrontier.UI
         {
             switch (state)
             {
-                case HaulState.WaitingForWork: return "Waiting for work";
-                case HaulState.ToLoading: return "To Loading spot";
-                case HaulState.ToUnloading: return "To Unloading spot";
-                case HaulState.Returning: return "Returning";
-                case HaulState.Cancelled: return "Job cancelled, returning";
+                case HaulState.WaitingForWork: return Loc.T("Waiting for work");
+                case HaulState.ToLoading: return Loc.T("To Loading spot");
+                case HaulState.ToUnloading: return Loc.T("To Unloading spot");
+                case HaulState.Returning: return Loc.T("Returning");
+                case HaulState.Cancelled: return Loc.T("Job cancelled, returning");
                 default: return null;
             }
         }
@@ -102,6 +102,10 @@ namespace GoldMineFrontier.UI
         {
             int lastTwo = Math.Abs(n) % 100;
             int last = Math.Abs(n) % 10;
+            if (Loc.Translating)
+            {
+                return n.ToString(Invariant) + "번째"; // STEP 126-B: Korean has one ending for every number
+            }
             string suffix = lastTwo >= 11 && lastTwo <= 13 ? "th" : last == 1 ? "st" : last == 2 ? "nd" : last == 3 ? "rd" : "th";
             return n.ToString(Invariant) + suffix;
         }
@@ -112,10 +116,10 @@ namespace GoldMineFrontier.UI
             switch (result)
             {
                 case TestDriveResult.Success: return null;
-                case TestDriveResult.NoRoute: return "There is no test route in this mine.";
-                case TestDriveResult.Unavailable: return "The truck cannot drive now (broken or out of fuel).";
-                case TestDriveResult.AlreadyDriving: return "Already on a test drive.";
-                default: return "Cannot test drive (" + result + ").";
+                case TestDriveResult.NoRoute: return Loc.T("There is no test route in this mine.");
+                case TestDriveResult.Unavailable: return Loc.T("The truck cannot drive now (broken or out of fuel).");
+                case TestDriveResult.AlreadyDriving: return Loc.T("Already on a test drive.");
+                default: return Loc.F("Cannot test drive ({0}).", result);
             }
         }
 
@@ -129,17 +133,17 @@ namespace GoldMineFrontier.UI
         {
             switch (check)
             {
-                case ServiceResult.TankFull: return TankFull;
-                case ServiceResult.NoFuelInStock: return FuelTankEmpty;
-                default: return Refuel;
+                case ServiceResult.TankFull: return Loc.T(TankFull);
+                case ServiceResult.NoFuelInStock: return Loc.T(FuelTankEmpty);
+                default: return Loc.T(Refuel);
             }
         }
 
         /// <summary>STEP 075: the Repair button — "Repair $300", or "Repair" when nothing is worn.</summary>
-        public static string RepairText(long cost) => cost > 0 ? Repair + " $" + cost.ToString("N0", Invariant) : Repair;
+        public static string RepairText(long cost) => cost > 0 ? Loc.F("Repair {0}", "$" + cost.ToString("N0", Invariant)) : Loc.T(Repair);
 
         /// <summary>STEP 075: durability below the breakdown line — "25 / 100 Worn".</summary>
-        public static string WornText(int durability, int max) => DurabilityText(durability, max) + " Worn";
+        public static string WornText(int durability, int max) => Loc.F("{0} Worn", DurabilityText(durability, max));
 
         /// <summary>STEP 075: why a refuel, repair or fuel purchase did not happen (null on success).</summary>
         public static string ServiceProblemText(ServiceResult result)
@@ -147,12 +151,12 @@ namespace GoldMineFrontier.UI
             switch (result)
             {
                 case ServiceResult.Success: return null;
-                case ServiceResult.NotStopped: return "Stop the machine first.";
-                case ServiceResult.TankFull: return "The tank is full.";
-                case ServiceResult.NoFuelInStock: return "The fuel tank is empty. Buy fuel at the fuel tank.";
-                case ServiceResult.NotDamaged: return "Nothing to repair.";
-                case ServiceResult.InsufficientFunds: return "Not enough money.";
-                default: return "Could not do it (" + result + ").";
+                case ServiceResult.NotStopped: return Loc.T("Stop the machine first.");
+                case ServiceResult.TankFull: return Loc.T("The tank is full.");
+                case ServiceResult.NoFuelInStock: return Loc.T("The fuel tank is empty. Buy fuel at the fuel tank.");
+                case ServiceResult.NotDamaged: return Loc.T("Nothing to repair.");
+                case ServiceResult.InsufficientFunds: return Loc.T("Not enough money.");
+                default: return Loc.F("Could not do it ({0}).", result);
             }
         }
 

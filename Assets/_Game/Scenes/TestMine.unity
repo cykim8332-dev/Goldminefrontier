@@ -7070,6 +7070,7 @@ GameObject:
   - component: {fileID: 109888613}
   - component: {fileID: 109888615}
   - component: {fileID: 109888614}
+  - component: {fileID: 109888616}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -7196,6 +7197,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 109888612}
   m_CullTransparentMesh: 1
+--- !u!114 &109888616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 109888612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Rotate
 --- !u!1 &112660033
 GameObject:
   m_ObjectHideFlags: 0
@@ -105223,6 +105237,7 @@ GameObject:
   - component: {fileID: 1389954705}
   - component: {fileID: 1389954707}
   - component: {fileID: 1389954706}
+  - component: {fileID: 1389954708}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -105349,6 +105364,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1389954704}
   m_CullTransparentMesh: 1
+--- !u!114 &1389954708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1389954704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506aa575834e4d41b78e00f1bfd246b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoldMineFrontier.UI::GoldMineFrontier.UI.LocalizedText
+  _english: Cancel
 --- !u!1 &1391998987
 GameObject:
   m_ObjectHideFlags: 0

@@ -24,6 +24,9 @@ namespace GoldMineFrontier.UI
         public UiColorRole ColorRole => _color;
         public bool SetsColor => _setColor;
 
+        /// <summary>A title, heading, button or number text (not body or small text): bold in Korean (STEP 126-B).</summary>
+        public bool IsTitle => _role != TextRole.Body && _role != TextRole.Small;
+
         /// <summary>Sets the parts (the setup menu calls this) and applies them.</summary>
         public void Set(UiTheme theme, TextRole role, UiColorRole color, bool setColor = true)
         {
@@ -41,7 +44,16 @@ namespace GoldMineFrontier.UI
             Apply();
         }
 
-        private void OnEnable() => Apply();
+        private void OnEnable()
+        {
+            if (Application.isPlaying)
+            {
+                LanguageSettings.Changed += Apply;
+            }
+            Apply();
+        }
+
+        private void OnDisable() => LanguageSettings.Changed -= Apply;
 
         public void Apply()
         {
@@ -69,6 +81,9 @@ namespace GoldMineFrontier.UI
             {
                 text.color = _theme.ColorOf(_color);
             }
+            // STEP 126-B: Korean letters come from the regular Noto next to bold Oswald, so title texts are bold in Korean —
+            // also the ones the windows write themselves
+            Loc.StyleTitle(text);
         }
     }
 }

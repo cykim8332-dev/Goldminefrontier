@@ -18,7 +18,7 @@ namespace GoldMineFrontier.UI
                 return "-";
             }
             string text = level + " / " + max;
-            return level > 0 && bonusPercent > 0 ? text + " (+" + bonusPercent + "% " + what + ")" : text;
+            return level > 0 && bonusPercent > 0 ? text + " (" + Loc.F("+{0}% {1}", bonusPercent, what) + ")" : text;
         }
 
         /// <summary>
@@ -36,19 +36,19 @@ namespace GoldMineFrontier.UI
             {
                 return text;
             }
-            string bonus = spacePercent > 0 ? "+" + spacePercent + "% space" : "";
+            string bonus = spacePercent > 0 ? Loc.F("+{0}% space", spacePercent) : "";
             if (speedPercent > 0)
             {
-                bonus += (bonus.Length > 0 ? ", " : "") + "+" + speedPercent + "% speed";
+                bonus += (bonus.Length > 0 ? ", " : "") + Loc.F("+{0}% speed", speedPercent);
             }
             return bonus.Length > 0 ? text + " (" + bonus + ")" : text;
         }
 
         /// <summary>The upgrade button: "Upgrade $2,000".</summary>
-        public static string ButtonText(long cost) => "Upgrade " + Money.Format(cost);
+        public static string ButtonText(long cost) => Loc.F("Upgrade {0}", Money.Format(cost));
 
         /// <summary>The notice: "Upgraded Basic Gold Vault to level 2 (-$2,000)".</summary>
         public static string UpgradedText(string displayName, int level, long cost) =>
-            "Upgraded " + displayName + " to level " + level + " (-" + Money.Format(cost) + ")";
+            Loc.F("Upgraded {0} to level {1} (-{2})", Loc.T(displayName), level, Money.Format(cost));
     }
 }

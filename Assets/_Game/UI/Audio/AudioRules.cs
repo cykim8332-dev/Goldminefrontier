@@ -28,10 +28,10 @@ namespace GoldMineFrontier.UI
         public static float Volume(int level) => FromStored(level) / 100f;
 
         /// <summary>The Sound button text, e.g. "Sound: 100%".</summary>
-        public static string SoundLabel(int level) => "Sound: " + FromStored(level) + "%";
+        public static string SoundLabel(int level) => Loc.F("Sound: {0}%", FromStored(level));
 
         /// <summary>The Music button text, e.g. "Music: 50%".</summary>
-        public static string MusicLabel(int level) => "Music: " + FromStored(level) + "%";
+        public static string MusicLabel(int level) => Loc.F("Music: {0}%", FromStored(level));
 
         /// <summary>Most copies of <paramref name="cue"/> playing at once.</summary>
         public static int MaxAtOnce(SoundCue cue)

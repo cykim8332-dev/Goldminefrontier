@@ -46,7 +46,7 @@ namespace GoldMineFrontier.UI
         }
 
         /// <summary>The button text, e.g. "Effects: High".</summary>
-        public static string Label(EffectQuality quality) => "Effects: " + quality;
+        public static string Label(EffectQuality quality) => Loc.F("Effects: {0}", Loc.T(quality.ToString()));
 
         /// <summary>A stored number back to a choice; anything unknown is High.</summary>
         public static EffectQuality FromStored(int value) =>

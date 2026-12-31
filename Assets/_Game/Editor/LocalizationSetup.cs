@@ -30,7 +30,14 @@ namespace GoldMineFrontier.Editor
         public const int FontAtlasSize = 2048;
 
         // components whose button labels the code writes at run time
-        private static readonly string[] LabelWriters = { "BuildPreviewController", "HudController", "CrusherPanel", "DevSaveButtons" };
+        // components that write the labels of these buttons themselves (no field list = every button they hold)
+        private static readonly Dictionary<string, string[]> LabelWriters = new Dictionary<string, string[]>
+        {
+            { "BuildPreviewController", new[] { "_buildButton" } },
+            { "HudController", new[] { "_pauseButton", "_speedButtons" } },
+            { "CrusherPanel", null },
+            { "DevSaveButtons", null },
+        };
 
         [MenuItem(MenuPath)]
         private static void RunFromMenu()
@@ -169,7 +176,7 @@ namespace GoldMineFrontier.Editor
                     {
                         continue;
                     }
-                    bool labels = LabelWriters.Contains(behaviour.GetType().Name);
+                    bool labels = LabelWriters.TryGetValue(behaviour.GetType().Name, out string[] buttonFields);
                     SerializedProperty p = new SerializedObject(behaviour).GetIterator();
                     while (p.Next(true))
                     {
@@ -181,7 +188,8 @@ namespace GoldMineFrontier.Editor
                         {
                             written.Add(text);
                         }
-                        else if (labels && p.objectReferenceValue is Button button)
+                        else if (labels && p.objectReferenceValue is Button button
+                            && (buttonFields == null || buttonFields.Any(f => p.propertyPath == f || p.propertyPath.StartsWith(f + ".Array", StringComparison.Ordinal))))
                         {
                             writtenButtons.Add(button);
                         }

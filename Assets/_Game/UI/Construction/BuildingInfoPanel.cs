@@ -131,7 +131,7 @@ namespace GoldMineFrontier.UI
             {
                 _statusText.color = canMove == BuildingChangeResult.Success ? _canColor : _lockedColor;
             }
-            SetText(_upkeepText, Money.Format(building.Card.OperatingCostPerDay) + " / day");
+            SetText(_upkeepText, Loc.F("{0} / day", Money.Format(building.Card.OperatingCostPerDay)));
             SetText(_demolishText, BuildFormat.DemolishButtonText(refund));
             SetText(_confirmText, BuildFormat.ConfirmDemolishText(building.Card.DisplayName, refund));
             if (_moveButton != null)

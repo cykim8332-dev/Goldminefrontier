@@ -111,7 +111,7 @@ namespace GoldMineFrontier.UI
             {
                 _button.interactable = interactable;
             }
-            SetText(_buttonText, text);
+            SetText(_buttonText, Loc.T(text)); // fixed English labels; the cost text is already translated and passes through
         }
 
         private static void SetText(TMP_Text text, string value)

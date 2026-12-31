@@ -202,7 +202,7 @@ namespace GoldMineFrontier.UI
             StatsSystem stats = StatsSystem.Current;
             if (stats == null || stats.Book == null)
             {
-                SetText(_tableText, "Statistics are not available.");
+                SetText(_tableText, Loc.T("Statistics are not available."));
                 SetText(_stagesText, "");
                 SetText(_summaryText, "");
                 return;

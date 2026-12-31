@@ -37,6 +37,7 @@ namespace GoldMineFrontier.UI
         [SerializeField] private UiBar _fatigueBar;
 
         private int _shownFatigue = -1;
+        private bool _shownKorean;
 
         /// <summary>The worker on this line, or None when the line is hidden.</summary>
         public Core.GameId WorkerId { get; private set; }
@@ -57,12 +58,13 @@ namespace GoldMineFrontier.UI
         /// <summary>Shows what the miner is doing; called every frame, only changes the text when the activity does.</summary>
         public void SetActivity(MinerActivity activity)
         {
-            if (_activityText == null || (Activity == activity && _activityText.text.Length > 0))
+            if (_activityText == null || (Activity == activity && _activityText.text.Length > 0 && _shownKorean == Loc.Translating))
             {
                 Activity = activity;
                 return;
             }
             Activity = activity;
+            _shownKorean = Loc.Translating; // STEP 126-B: written again after the language changed
             _activityText.text = CrewFormat.ActivityText(activity);
             _activityText.color = CrewFormat.ActivityColor(activity);
         }
@@ -113,7 +115,7 @@ namespace GoldMineFrontier.UI
             }
             _shownFatigue = -1; // another worker may now be on this line
             IsUnpaid = unpaid;
-            SetText(_miningText, unpaid ? CrewFormat.UnpaidMark : HireFormat.MiningText(miningPermille));
+            SetText(_miningText, unpaid ? Loc.T(CrewFormat.UnpaidMark) : HireFormat.MiningText(miningPermille));
             if (_miningText != null)
             {
                 _miningText.color = unpaid ? (_theme != null ? _theme.ColorOf(UiColorRole.Danger) : UnpaidTextColor)

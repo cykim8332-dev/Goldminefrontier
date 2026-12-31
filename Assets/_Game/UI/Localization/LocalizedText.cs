@@ -42,10 +42,7 @@ namespace GoldMineFrontier.UI
             {
                 text.text = shown;
             }
-            if (text != null)
-            {
-                Loc.StyleTitle(text);
-            }
+            Loc.StyleTitle(text);
         }
     }
 }

@@ -70,7 +70,7 @@ namespace GoldMineFrontier.UI
                 SetButton(false, UpgradeFormat.NoneText);
                 return;
             }
-            string what = machine.Model != null && machine.Model.CapacityKilograms > 0 ? "load" : "digging";
+            string what = Loc.T(machine.Model != null && machine.Model.CapacityKilograms > 0 ? "load" : "digging");
             SetText(_levelText, UpgradeFormat.LevelText(machine.UpgradeLevel, EquipmentFleet.MaxUpgradeLevel,
                 EquipmentUpgrades.BonusPercentPerLevel * machine.UpgradeLevel, what));
             EquipmentUpgradeResult can = vehicles.Upgrades.CanUpgrade(machine.Id);
@@ -100,7 +100,7 @@ namespace GoldMineFrontier.UI
             {
                 _button.interactable = interactable;
             }
-            SetText(_buttonText, text);
+            SetText(_buttonText, Loc.T(text)); // fixed English labels; the cost text is already translated and passes through
         }
 
         private static void SetText(TMP_Text text, string value)
