@@ -2173,3 +2173,17 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 개발자 실제 작동 확인 통과(자동 테스트는 위 TEST_PENDING 기록 그대로)
 - 커밋: 2803b6e(구현), 이 기록 커밋
 - 다음 작업: STEP 127 실제 모바일 성능 측정 — 계획 승인 대기
+
+## STEP 127 — 실제 모바일 성능 측정 (TEST_PENDING)
+- 날짜: 2026-12-31
+- 개발자 결정("시작해", 추천대로): 결과는 새 문서 PERFORMANCE_REPORT.md, 20분 발열 측정 포함
+- 변경 내용:
+  - Editor/PerformanceCapture(메뉴 Tools > Gold Mine Frontier > Performance): 측정용 개발 빌드(빌드 동안만 Frame Timing Stats를 켜고 되돌림 — GPU 시간용), 휴대폰 연결(adb forward tcp:55000, Profiler 창을 열고 CPU·Rendering·Memory 영역을 다시 켜야 숫자가 옴 — 측정하며 알아냄), 기록 요약표(평균/95%/최대), 메인 스레드 시간 순위. Editor/PerformanceStats(순수 계산)와 PerformanceStatsTests
+  - PERFORMANCE_REPORT.md: 측정 조건, 장면 5개(일시정지·1배속·3배속·고용 창·습격) 표, 메인 스레드 시간 나눔, 20분 연속 플레이, 병목 순위와 STEP 128~131에서 할 일, 재지 못한 것, 다시 재는 방법
+  - PROJECT_STRUCTURE(도구·테스트 줄, 루트 문서)
+- 측정 결과 요약: GPU 약 23 ms(한도 33.3 ms의 70%, 가장 무거움), 메인 스레드 CPU 약 12 ms(그중 그리기 준비 4.8 ms, 게임 코드 1.3 ms), 렌더 스레드 3 ms, 드로우콜 142~180, 삼각형 약 23만, 메모리 약 353 MB, 매 화면 쓰레기 메모리 7~9 KB(가끔 109 KB), 40 ms 넘게 끊긴 화면 0% / 보통 빌드 20분 3배속: FPS 30.0~30.1, 배터리 24.1 → 25.9 ℃, 발열 단계 0, 메모리 330~339 MB로 늘지 않음, 오류 0
+- 테스트 결과: 컴파일 오류 0 / EditMode 832/832 통과(새 PerformanceStatsTests 3개 포함) / PlayMode는 게임 코드를 바꾸지 않아 돌리지 않음(미실행) / 측정용 빌드 오류 0 / 휴대폰: 게임이 꺼져 있었음, 저장 백업 → 측정 → 되돌리고 파일 비교로 같음, 보통 빌드(step126b2b) 다시 설치됨
+- 알아 둘 것: 설정 파일(ProjectSettings.asset)에 커밋되지 않은 채 남아 있던 "preloadedAssets: InputSystem_Actions" 한 줄이 이번 빌드 뒤 사라짐 — Input System이 Android 빌드 때 넣었다가 빌드가 끝나면 빼는 항목으로, 예전 빌드가 덜 정리하고 남긴 것으로 보임(입력은 그대로 동작, 빌드 때마다 다시 넣음). Frame Timing Stats는 원래대로 꺼짐
+- 미실행: 가장 멀리 뺀 화면(adb로 두 손가락 축소 불가), 배터리 사용량, 개발자 확인
+- 커밋: STEP 127 커밋(`git log --grep "STEP 127"`), GitHub push
+- 다음 작업: 개발자 확인 후 STEP 128
