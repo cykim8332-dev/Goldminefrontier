@@ -253,8 +253,9 @@ namespace GoldMineFrontier.UI
             {
                 return;
             }
-            foreach (CombatUnit unit in combat.Roster.All)
+            for (int nUnit = 0; nUnit < combat.Roster.All.Count; nUnit++)
             {
+                CombatUnit unit = combat.Roster.All[nUnit];
                 bool known = _lastHit.TryGetValue(unit.Id, out double before);
                 _lastHit[unit.Id] = unit.LastHitTime;
                 if (known && unit.LastHitTime > before && unit.LastHitTime >= 0d)

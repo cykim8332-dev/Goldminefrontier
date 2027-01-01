@@ -78,6 +78,10 @@ namespace GoldMineFrontier.Economy
 
         public int StorageCount => _storages.Count;
 
+        /// <summary>The storage id at <paramref name="index"/> (0..<see cref="StorageCount"/>-1, creation order) — STEP 130: for the
+        /// lookups done every frame, which should not copy <see cref="StorageIds"/>.</summary>
+        public GameId StorageIdAt(int index) => _storages[index].Id;
+
         /// <summary>Number of processed transaction ids currently remembered.</summary>
         public int RememberedCount => _transactions.Count;
 

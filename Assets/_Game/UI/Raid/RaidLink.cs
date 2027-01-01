@@ -41,8 +41,9 @@ namespace GoldMineFrontier.UI
                 }
             }
             ConstructionSystem construction = ConstructionSystem.Current;
-            foreach (RaidTarget target in RaidTarget.All)
+            for (int nTarget = 0; nTarget < RaidTarget.All.Count; nTarget++)
             {
+                RaidTarget target = RaidTarget.All[nTarget];
                 PlacedBuilding building = target.GetComponent<PlacedBuilding>();
                 int level = 0;
                 if (building != null && construction != null && construction.Buildings != null

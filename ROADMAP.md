@@ -4,8 +4,8 @@
 > 상태: `NOT_STARTED` · `IN_PROGRESS` · `TEST_PENDING` · `BLOCKED` · `COMPLETED`. 단계 완료 시 상태와 날짜를 갱신하고 DEVELOPMENT_LOG.md에 기록한다.
 
 - 마지막 완료: STEP 129 텍스처 및 메모리 최적화 (2027-01-01)
-- 진행 중: 없음 — STEP 130 계획 승인 대기
-- 다음 예정: STEP 130 AI 및 생산 로직 최적화
+- 진행 중: STEP 130 AI 및 생산 로직 최적화 — TEST_PENDING (개발자 확인 대기)
+- 다음 예정: STEP 131 모바일 안정성 및 부하 테스트
 
 ## 승인된 계획 변경 기록
 
@@ -259,7 +259,7 @@
 | 127 | 실제 모바일 성능 측정 | COMPLETED | 2026-12-31 (개발자 확인, 결과 PERFORMANCE_REPORT.md) |
 | 128 | 메시 및 렌더링 최적화 | COMPLETED | 2026-12-31 (GPU 약 30% 줄임: 단순 확대·Bloom 끔, 멀리 본 화면 17.0 ms) |
 | 129 | 텍스처 및 메모리 최적화 | COMPLETED | 2027-01-01 (누수 없음 47분, AI Inference 제거, 캐릭터 그림 512, 앱 79.1 → 62.2 MB) |
-| 130 | AI 및 생산 로직 최적화 | NOT_STARTED |  |
+| 130 | AI 및 생산 로직 최적화 | TEST_PENDING | 2027-01-01 구현·측정, 개발자 확인 대기 |
 | 131 | 모바일 안정성 및 부하 테스트 | NOT_STARTED |  |
 | 132 | 경제 및 인력 밸런스 | NOT_STARTED |  |
 | 133 | 습격 및 전체 게임성 밸런스 | NOT_STARTED |  |

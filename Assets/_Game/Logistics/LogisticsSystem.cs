@@ -186,7 +186,7 @@ namespace GoldMineFrontier.Logistics
                 _route = FindAnyObjectByType<TruckRoute>();
             }
             Transform point = _route != null ? _route.PointTransformAt(index) : null;
-            return point != null ? point.GetComponent<TransportSpot>() : null;
+            return point != null && point.TryGetComponent(out TransportSpot spot) ? spot : null; // STEP 130: TryGetComponent makes no garbage in the editor
         }
 
         // The storage holding a truck's load (its tank storage), or None.

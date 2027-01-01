@@ -17,8 +17,9 @@ namespace GoldMineFrontier.Processing
             {
                 return GameId.None;
             }
-            foreach (GameId id in inventory.StorageIds)
+            for (int i = 0; i < inventory.StorageCount; i++)
             {
+                GameId id = inventory.StorageIdAt(i);
                 if (inventory.GetName(id) == name && inventory.Holds(id, ResourceType.RawOre))
                 {
                     return id;

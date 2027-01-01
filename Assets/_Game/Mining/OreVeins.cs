@@ -58,8 +58,9 @@ namespace GoldMineFrontier.Mining
         /// <summary>The vein at a map place (STEP 047), or None.</summary>
         public GameId FindBySite(string siteKey)
         {
-            foreach (OreVeinState vein in _veins.All)
+            for (int k = 0; k < _veins.Count; k++)
             {
+                OreVeinState vein = _veins.At(k);
                 if (string.Equals(vein.SiteKey, siteKey, StringComparison.Ordinal))
                 {
                     return vein.Id;
@@ -71,8 +72,9 @@ namespace GoldMineFrontier.Mining
         /// <summary>The vein a worker is assigned to, or None.</summary>
         public GameId FindVeinOf(GameId workerId)
         {
-            foreach (OreVeinState vein in _veins.All)
+            for (int k = 0; k < _veins.Count; k++)
             {
+                OreVeinState vein = _veins.At(k);
                 if (vein.HasWorker(workerId))
                 {
                     return vein.Id;
@@ -88,8 +90,9 @@ namespace GoldMineFrontier.Mining
             {
                 return GameId.None;
             }
-            foreach (OreVeinState vein in _veins.All)
+            for (int k = 0; k < _veins.Count; k++)
             {
+                OreVeinState vein = _veins.At(k);
                 if (vein.EquipmentId == equipmentId)
                 {
                     return vein.Id;
@@ -104,8 +107,9 @@ namespace GoldMineFrontier.Mining
             get
             {
                 long total = 0;
-                foreach (OreVeinState vein in _veins.All)
+                for (int k = 0; k < _veins.Count; k++)
                 {
+                    OreVeinState vein = _veins.At(k);
                     total += vein.RemainingKilograms;
                 }
                 return total;

@@ -93,8 +93,9 @@ namespace GoldMineFrontier.UI
             }
 
             bool rotating = false;
-            foreach (InputCommand command in commands)
+            for (int nCommand = 0; nCommand < commands.Count; nCommand++)
             {
+                InputCommand command = commands[nCommand];
                 if (command.Type == InputCommandType.Rotate)
                 {
                     rotating = true;
@@ -107,8 +108,9 @@ namespace GoldMineFrontier.UI
             }
 
             Vector3 moved = Vector3.zero;
-            foreach (InputCommand command in commands)
+            for (int nCommand = 0; nCommand < commands.Count; nCommand++)
             {
+                InputCommand command = commands[nCommand];
                 if (command.Type == InputCommandType.Pan)
                 {
                     if (!rotating)

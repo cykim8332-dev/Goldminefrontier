@@ -115,8 +115,10 @@ namespace GoldMineFrontier.Raid
 
         private void ReportWalks(long minute)
         {
-            foreach (ThiefView view in _spawner.Thieves)
+            IReadOnlyList<ThiefView> thiefList = _spawner.Thieves;
+            for (int nView = 0; nView < thiefList.Count; nView++)
             {
+                ThiefView view = thiefList[nView];
                 if (!_applied.TryGetValue(view.UnitId, out Applied a) || !a.Walking)
                 {
                     continue;
@@ -141,8 +143,10 @@ namespace GoldMineFrontier.Raid
             _bodies.Clear();
             _vaults.Clear();
             _guards.Clear();
-            foreach (ThiefView view in _spawner.Thieves)
+            IReadOnlyList<ThiefView> thiefList = _spawner.Thieves;
+            for (int nView = 0; nView < thiefList.Count; nView++)
             {
+                ThiefView view = thiefList[nView];
                 if (!combat.Roster.TryGet(view.UnitId, out CombatUnit unit))
                 {
                     continue;
@@ -163,13 +167,15 @@ namespace GoldMineFrontier.Raid
             if (RaidTarget.HoldsGold)
             {
                 bool hasGold = GoldInVault() > 0;
-                foreach (RaidTarget target in RaidTarget.All)
+                for (int nTarget = 0; nTarget < RaidTarget.All.Count; nTarget++)
                 {
+                    RaidTarget target = RaidTarget.All[nTarget];
                     _vaults.Add(new VaultSighting(target.Key, target.Entrance, hasGold, target.StealMinutes(_stealMinutes, RaidRules.Default)));
                 }
             }
-            foreach (CombatUnit unit in combat.Roster.All)
+            for (int nUnit = 0; nUnit < combat.Roster.All.Count; nUnit++)
             {
+                CombatUnit unit = combat.Roster.All[nUnit];
                 if (unit.Faction == CombatFaction.Ally && !unit.IsDown && combat.Positions.TryGet(unit.Id, out Vector3 position))
                 {
                     _guards.Add(new GuardSighting(unit.Id, position));
@@ -372,8 +378,10 @@ namespace GoldMineFrontier.Raid
             foreach (GameId id in _applied.Keys)
             {
                 bool present = false;
-                foreach (ThiefView view in _spawner.Thieves)
+                IReadOnlyList<ThiefView> thiefList = _spawner.Thieves;
+                for (int nView = 0; nView < thiefList.Count; nView++)
                 {
+                    ThiefView view = thiefList[nView];
                     present |= view.UnitId == id;
                 }
                 if (!present)

@@ -99,8 +99,9 @@ namespace GoldMineFrontier.Vehicles
         /// <summary>The fuel tank building's storage: the first storage holding fuel that is not a machine's own tank.</summary>
         public GameId FuelTankStorage()
         {
-            foreach (GameId id in _inventory.StorageIds)
+            for (int i = 0; i < _inventory.StorageCount; i++)
             {
+                GameId id = _inventory.StorageIdAt(i);
                 if (_inventory.Holds(id, ResourceType.Fuel) && !_fleet.IsMachineStorage(id))
                 {
                     return id;
@@ -264,8 +265,9 @@ namespace GoldMineFrontier.Vehicles
 
         private bool IsAtParkingSpot(EquipmentState machine)
         {
-            foreach (ParkingSpot spot in _spots)
+            for (int k = 0; k < _spots.Count; k++)
             {
+                ParkingSpot spot = _spots[k];
                 if (spot != null && Math.Abs(spot.X - machine.X) <= EquipmentPurchase.SpotRadius && Math.Abs(spot.Z - machine.Z) <= EquipmentPurchase.SpotRadius)
                 {
                     return true;

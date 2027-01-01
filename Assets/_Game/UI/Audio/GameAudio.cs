@@ -240,8 +240,9 @@ namespace GoldMineFrontier.UI
             {
                 return;
             }
-            foreach (CombatUnit unit in combat.Roster.All)
+            for (int nUnit = 0; nUnit < combat.Roster.All.Count; nUnit++)
             {
+                CombatUnit unit = combat.Roster.All[nUnit];
                 if (_lastShot.TryGetValue(unit.Id, out long last) && last != unit.LastAttackKey)
                 {
                     Play(unit.Faction == CombatFaction.Ally ? SoundCue.RifleShot : SoundCue.PistolShot);
@@ -258,8 +259,9 @@ namespace GoldMineFrontier.UI
             {
                 return;
             }
-            foreach (CombatUnit unit in combat.Roster.All)
+            for (int nUnit = 0; nUnit < combat.Roster.All.Count; nUnit++)
             {
+                CombatUnit unit = combat.Roster.All[nUnit];
                 _lastShot[unit.Id] = unit.LastAttackKey;
             }
         }

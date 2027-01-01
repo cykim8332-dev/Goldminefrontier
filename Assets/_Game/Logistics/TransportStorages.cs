@@ -19,8 +19,9 @@ namespace GoldMineFrontier.Logistics
             {
                 return GameId.None;
             }
-            foreach (GameId id in inventory.StorageIds)
+            for (int i = 0; i < inventory.StorageCount; i++)
             {
+                GameId id = inventory.StorageIdAt(i);
                 if (inventory.GetName(id) == hopperName && inventory.Holds(id, ResourceType.RawOre))
                 {
                     return id;
@@ -36,8 +37,9 @@ namespace GoldMineFrontier.Logistics
             {
                 return GameId.None;
             }
-            foreach (GameId id in inventory.StorageIds)
+            for (int i = 0; i < inventory.StorageCount; i++)
             {
+                GameId id = inventory.StorageIdAt(i);
                 if (id != hopperId && inventory.Holds(id, ResourceType.RawOre) && (isMachineStorage == null || !isMachineStorage(id)))
                 {
                     return id;

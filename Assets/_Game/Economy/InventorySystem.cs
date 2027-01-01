@@ -129,8 +129,9 @@ namespace GoldMineFrontier.Economy
             {
                 return GameId.None;
             }
-            foreach (GameId id in Inventory.StorageIds)
+            for (int i = 0; i < Inventory.StorageCount; i++)
             {
+                GameId id = Inventory.StorageIdAt(i);
                 if (Inventory.Holds(id, type))
                 {
                     return id;

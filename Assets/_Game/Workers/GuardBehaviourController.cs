@@ -121,8 +121,9 @@ namespace GoldMineFrontier.Workers
             _senses.Clear();
             _bodies.Clear();
             _threats.Clear();
-            foreach (GuardRecord record in guards.Hiring.Guards)
+            for (int nRecord = 0; nRecord < guards.Hiring.Guards.Count; nRecord++)
             {
+                GuardRecord record = guards.Hiring.Guards[nRecord];
                 if (!_spawner.TryGetGuard(record.Id, out GuardView view) || !combat.Roster.TryGet(record.Id, out CombatUnit unit))
                 {
                     continue;
@@ -141,8 +142,9 @@ namespace GoldMineFrontier.Workers
                 });
                 _bodies.Add(view);
             }
-            foreach (CombatUnit unit in combat.Roster.All)
+            for (int nUnit = 0; nUnit < combat.Roster.All.Count; nUnit++)
             {
+                CombatUnit unit = combat.Roster.All[nUnit];
                 if (unit.Faction == CombatFaction.Enemy && !unit.IsDown && combat.Positions.TryGet(unit.Id, out Vector3 position))
                 {
                     _threats.Add(new ThreatSense(unit.Id, position));
@@ -232,8 +234,9 @@ namespace GoldMineFrontier.Workers
                 return;
             }
             GuardBehaviour rules = guards.Tactics.Rules;
-            foreach (GuardRecord record in guards.Hiring.Guards)
+            for (int nRecord = 0; nRecord < guards.Hiring.Guards.Count; nRecord++)
             {
+                GuardRecord record = guards.Hiring.Guards[nRecord];
                 if (guards.Tactics.ModeOf(record.Id) == GuardMode.Recovering)
                 {
                     combat.Resolver.TryHeal(record.Id, rules.HealPerMinute, rules.ResumeHealth);

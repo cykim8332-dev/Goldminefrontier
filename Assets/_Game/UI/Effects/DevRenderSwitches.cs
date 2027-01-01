@@ -14,7 +14,9 @@ namespace GoldMineFrontier.UI
     /// them. One "key=value" a line: shadowDistance, shadowRes, surroundShadows (0/1: the trees, rocks and fence outside the mine cast
     /// shadows), hdr (0/1), post (0/1: all screen effects), bloom (0/1: strength as designed or 0), bloomHQ (0/1), bloomQuarter (0/1:
     /// quarter instead of half size), bloomIterations, vignette (0/1), tonemap (0/1), renderScale, upscale (0 auto, 1 linear, 2 point, 3 FSR), far (camera draw distance in m),
-    /// lodBias. Unknown keys and bad numbers are ignored; a key that is not written keeps its last value. The URP asset is only changed in
+    /// lodBias; STEP 130: crowd (fills the mine through <see cref="DevCrowd"/>: 0 or less nothing, otherwise the workers wanted — 8 is the
+    /// rules card's limit, more raises it in memory only) and raid (a new number starts a raid). These two act once when their number changes.
+    /// Unknown keys and bad numbers are ignored; a key that is not written keeps its last value. The URP asset is only changed in
     /// memory on the phone, never saved. (개발용: 휴대폰 파일로 그리기 설정을 바꿔 비교)
     /// </summary>
     public sealed class DevRenderSwitches : MonoBehaviour
@@ -23,6 +25,8 @@ namespace GoldMineFrontier.UI
         private const string LogCategory = "Perf";
 
         private static float BloomIntensity = -1f;
+        private float _crowd;
+        private float _raid;
 
         private string _path;
         private DateTime _lastWrite;
@@ -60,6 +64,22 @@ namespace GoldMineFrontier.UI
             _lastWrite = write;
             Dictionary<string, float> values = Parse(File.ReadAllText(_path));
             Debug.Log("[" + LogCategory + "] " + Apply(values));
+            if (values.TryGetValue("crowd", out float crowd) && crowd != _crowd)
+            {
+                _crowd = crowd;
+                if (crowd > 0)
+                {
+                    Debug.Log("[" + LogCategory + "] crowd " + crowd + " started: " + DevCrowd.Fill((int)crowd));
+                }
+            }
+            if (values.TryGetValue("raid", out float raid) && raid != _raid)
+            {
+                _raid = raid;
+                if (raid > 0)
+                {
+                    Debug.Log("[" + LogCategory + "] raid started: " + DevCrowd.Raid());
+                }
+            }
         }
 
         /// <summary>"key=value" lines to numbers (keys lower case); lines without '=' or with a bad number are skipped.</summary>

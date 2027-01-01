@@ -154,6 +154,10 @@ namespace GoldMineFrontier.UI
             }
         }
 
+        private float[] _meters = new float[16];
+        private readonly List<int> _chosen = new List<int>();
+        private readonly HashSet<Object> _keep = new HashSet<Object>();
+
         /// <summary>Chooses and updates the playing loops now (public for tests; also every frame while the game runs).</summary>
         public void Refresh()
         {
@@ -161,13 +165,26 @@ namespace GoldMineFrontier.UI
             Vector3 middle = ListenAt ?? (camera != null ? GroundMiddle(camera) : Vector3.zero);
             Collect(middle);
 
-            var meters = new float[_candidates.Count];
-            for (int i = 0; i < meters.Length; i++)
+            // STEP 130: the lists are kept and refilled, so choosing the loops every frame makes no garbage
+            if (_meters.Length < _candidates.Count)
             {
-                meters[i] = _candidates[i].Meters;
+                _meters = new float[Mathf.Max(_candidates.Count, _meters.Length * 2)];
             }
-            int[] chosen = SoundSettings.SoundLevel > 0 ? AudioRules.Nearest(meters, AudioRules.MaxLoops) : new int[0];
-            var keep = new HashSet<Object>();
+            for (int i = 0; i < _candidates.Count; i++)
+            {
+                _meters[i] = _candidates[i].Meters;
+            }
+            List<int> chosen = _chosen;
+            if (SoundSettings.SoundLevel > 0)
+            {
+                AudioRules.Nearest(_meters, _candidates.Count, AudioRules.MaxLoops, chosen);
+            }
+            else
+            {
+                chosen.Clear();
+            }
+            HashSet<Object> keep = _keep;
+            keep.Clear();
             foreach (int c in chosen)
             {
                 keep.Add(_candidates[c].Owner);
@@ -201,7 +218,7 @@ namespace GoldMineFrontier.UI
             }
         }
 
-        private bool SameSound(Object owner, LoopSound sound, int[] chosen)
+        private bool SameSound(Object owner, LoopSound sound, List<int> chosen)
         {
             foreach (int c in chosen)
             {

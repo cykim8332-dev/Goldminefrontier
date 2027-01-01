@@ -2248,3 +2248,26 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 개발자 확인 통과(자동 테스트·측정은 위 TEST_PENDING 기록 그대로)
 - 커밋: bc78205(구현), 이 기록 커밋
 - 다음 작업: STEP 130 AI 및 생산 로직 최적화 — 계획 승인 대기
+
+## STEP 130 — AI 및 생산 로직 최적화 (TEST_PENDING)
+- 날짜: 2027-01-01
+- 개발자 결정: 계획 "추천대로" / 시험 인원은 사전 분석 뒤 고친 계획 "추천대로" — 게임 최대 인원(일꾼 8·장비 6·경비원 4·도둑 최대 3)으로 재고, 1명당 비용으로 예측, 광부만 30명 시험(원래 안의 장비 10대·경비원 8명은 주차 자리까지 늘려야 해서 제외)
+- 사전 분석: 게임 코드 전체는 휴대폰에서 약 1.3 ms(STEP 127)라 CPU 여유가 큼. 에디터에서 최대 인원으로 재 보니 시간보다 **매 화면 쓰레기 메모리(GC)** 가 문제 — 게임 최대에서 프레임당 약 10 KB, Profiler의 할당 위치 기록으로 원인 줄을 찾음
+- 변경 내용:
+  - UI/Effects/DevCrowd(새, 개발용 앱·에디터만): 게임 규칙 그대로 돈 → 장비 구입 → 운전원 고용·배치 → 광부 고용·광맥 배치 → 경비원 고용으로 광산을 채움, 습격 시작. 보통 빌드에서는 거절
+  - Workers/WorkerHiring.DevSetMaxWorkers: 시험용으로 일꾼 한도를 메모리에서만 올림(개발용 앱·에디터만, 저장 안 됨, 고용된 수보다 작게·카드 최대 100보다 크게는 안 됨)
+  - UI/Effects/DevRenderSwitches: perf.txt에 `crowd=`(채울 일꾼 수)와 `raid=`(습격) 추가
+  - 쓰레기 없애기(결과는 그대로): Inventory.StorageIdAt로 저장고 찾기 5곳(InventorySystem·TransportStorages 2·CrusherStorage·EquipmentService), TruckRoute는 자식이 바뀔 때만 지점을 다시 모음, EntityRegistry.At(번호 순서 목록)과 All의 형식 변경·OreVeins 찾기 4곳, 장비 목록·광맥 일꾼 목록·주차 자리·전투 인물·습격 목표·경비원·도둑·입력 명령 목록을 번호로 읽기(EquipmentOperators·EquipmentJobs·MiningProduction·EquipmentService·ThiefController·GuardBehaviourController·ActionEffects·GameAudio·RaidLink·QuarterViewCameraController·SelectionController), MachineAudio·AudioRules.Nearest는 만들어 둔 목록을 다시 씀, CombatUnit 상태 검사는 0~4 범위 비교, LogisticsSystem은 TryGetComponent
+  - Editor/PerformanceCapture.GameCode(): 게임 스크립트별 메인 스레드 시간과 그 안에서 만든 쓰레기 순위, ScriptName()
+  - 테스트: NoGarbageLookupTests(새, EditMode 7개 — 번호 순서·같은 답·쓰레기 없음을 Unity의 GC 검사로, 옛 방식은 쓰레기가 잡히는지도 확인), DevCrowdSceneTests(새, PlayMode 2개 — 게임 최대가 규칙대로, 30명은 한도를 메모리에서만)
+  - 문서: PERFORMANCE_REPORT.md 9절, PROJECT_STRUCTURE
+- 측정 결과:
+  - 에디터: 쓰레기 평소 4,312 → 212 B/프레임, 게임 최대 10,229 → 218 B/프레임, 광부 30명 272 B/프레임. 게임 코드 시간은 거의 그대로(0.26~0.47 ms)
+  - 휴대폰(측정용 앱, 3배속): 쓰레기 7.4 KB → 0.52 KB/프레임(STEP 127 장면 C와 비교), 습격 9.0 → 0.92 KB. 게임 최대: 메인 스레드 12.2 ms·GPU 16.9 ms, 일꾼 30명: 13.7 ms·21.1 ms(삼각형 28만 → 63만), 30명+습격도 끊긴 화면 0%
+  - 결론: 사람 AI·생산 계산은 가벼움(광부 1명당 약 0.01 ms). 사람이 늘 때 느는 것은 그리기(1명당 GPU 약 0.19 ms) → AI를 몇 프레임에 한 번으로 줄이는 변경은 하지 않음. 한도를 늘린다면 사람 모델 LOD가 먼저(STEP 131에서 다시 봄)
+- 테스트 결과: 컴파일 오류 0 / EditMode 848/848 통과 / PlayMode 354 통과·0 실패·7 건너뜀(원래 건너뛰는 느린 테스트) / 테스트 뒤 장면 바뀜 없음, 설정 PlayerPrefs 없음, 한글 글꼴 2,458자 그대로, EditorSettings 원래대로 / 측정용 빌드(step130_profiling.apk)·보통 빌드(step130.apk, 62.2 MB) 성공, 보통 앱을 켠 직후 게임 오류 로그 0, 앱 메모리(PSS) 약 339 MB
+- 휴대폰에서 있었던 일: 측정 전 저장 백업(개발자가 STEP 129 뒤에 플레이한 저장) → 측정용 앱으로 최대 인원·30명·습격 → 게임 종료, 저장·perf.txt(upscale=1, bloom=0) 되돌리고 md5 같음 → step130.apk 설치 → 잠깐 켜서 오류 확인 후 종료, 저장 md5 같음. 에디터 저장 파일도 측정마다 백업으로 되돌림
+- 알아 둘 것: perf.txt의 crowd·raid 줄(DevRenderSwitches)은 PlayMode 전체 실행 뒤에 넣음 — 개발용 휴대폰 앱에서만 도는 부분이라 휴대폰 측정에서 작동을 확인했고, 넣은 뒤 EditMode 848/848을 다시 통과
+- 미실행: 개발자 확인
+- 커밋: STEP 130 커밋(`git log --grep "STEP 130"`), GitHub push
+- 다음 작업: 개발자 확인 후 STEP 131

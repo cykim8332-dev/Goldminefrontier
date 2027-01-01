@@ -46,7 +46,22 @@ namespace GoldMineFrontier.Workers
         }
 
         /// <summary>The most workers the player can have hired at once.</summary>
-        public int MaxWorkers { get; }
+        public int MaxWorkers { get; private set; }
+
+        /// <summary>
+        /// STEP 130 measuring only: raises the limit in memory for the crowd test (development builds and the editor; a normal build
+        /// refuses). Never saved; the next start uses the rules card again. False when refused.
+        /// </summary>
+        public bool DevSetMaxWorkers(int maxWorkers)
+        {
+            if (!UnityEngine.Debug.isDebugBuild || maxWorkers < _roster.Count || maxWorkers < 1
+                || maxWorkers > Data.WorkerRulesDefinition.MaxWorkersLimit)
+            {
+                return false;
+            }
+            MaxWorkers = maxWorkers;
+            return true;
+        }
 
         /// <summary>True while there is room for one more worker.</summary>
         public bool HasFreePlace => _roster.Count < MaxWorkers;

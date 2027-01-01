@@ -219,6 +219,104 @@ namespace GoldMineFrontier.Editor
         }
 
         /// <summary>
+        /// STEP 130: the game's own scripts over the last frames — main thread time of each script call with everything it calls, and the
+        /// garbage (GC.Alloc) made inside it, per frame on average, biggest first. Also the totals for all game code and the garbage made
+        /// by everything else.
+        /// </summary>
+        public static string GameCode(int frames, int top)
+        {
+            int last = ProfilerDriver.lastFrameIndex;
+            int first = Math.Max(ProfilerDriver.firstFrameIndex, last - frames + 1);
+            if (first < 0 || last < first)
+            {
+                return "No frames recorded.";
+            }
+            var ms = new Dictionary<string, double>();
+            var bytes = new Dictionary<string, double>();
+            var allocs = new Dictionary<string, double>();
+            double otherBytes = 0;
+            int read = 0;
+            var ends = new Stack<int>();
+            var owners = new Stack<string>();
+            for (int f = first; f <= last; f++)
+            {
+                using (RawFrameDataView view = ProfilerDriver.GetRawFrameDataView(f, 0))
+                {
+                    if (view == null || !view.valid)
+                    {
+                        continue;
+                    }
+                    read++;
+                    ends.Clear();
+                    owners.Clear();
+                    for (int i = 0; i < view.sampleCount; i++)
+                    {
+                        while (ends.Count > 0 && i > ends.Peek())
+                        {
+                            ends.Pop();
+                            owners.Pop();
+                        }
+                        string owner = owners.Count > 0 ? owners.Peek() : null;
+                        string name = view.GetSampleName(i);
+                        if (name == "GC.Alloc")
+                        {
+                            long size = view.GetSampleMetadataCount(i) > 0 ? view.GetSampleMetadataAsLong(i, 0) : 0;
+                            if (owner != null)
+                            {
+                                Add(bytes, owner, size);
+                                Add(allocs, owner, 1);
+                            }
+                            else
+                            {
+                                otherBytes += size;
+                            }
+                        }
+                        else if (owner == null && name.StartsWith("GoldMineFrontier.", StringComparison.Ordinal))
+                        {
+                            owner = ScriptName(name);
+                            Add(ms, owner, view.GetSampleTimeMs(i));
+                        }
+                        ends.Push(i + view.GetSampleChildrenCountRecursive(i));
+                        owners.Push(owner);
+                    }
+                }
+            }
+            if (read == 0)
+            {
+                return "No frames recorded.";
+            }
+            var b = new StringBuilder();
+            b.Append("frames ").Append(read).Append(" | game code ").Append((ms.Values.Sum() / read).ToString("0.000")).Append(" ms/frame, garbage ")
+                .Append((bytes.Values.Sum() / read).ToString("0")).Append(" B/frame (everything else ").Append((otherBytes / read).ToString("0")).Append(" B/frame)\n");
+            b.Append("-- time (ms/frame)\n");
+            foreach (KeyValuePair<string, double> p in ms.OrderByDescending(p => p.Value).Take(top))
+            {
+                b.Append(p.Key).Append(' ').Append((p.Value / read).ToString("0.000")).Append('\n');
+            }
+            b.Append("-- garbage (B/frame, allocations/frame)\n");
+            foreach (KeyValuePair<string, double> p in bytes.OrderByDescending(p => p.Value).Take(top))
+            {
+                b.Append(p.Key).Append(' ').Append((p.Value / read).ToString("0")).Append(" B ").Append((allocs[p.Key] / read).ToString("0.0")).Append('\n');
+            }
+            return b.ToString().TrimEnd('\n');
+        }
+
+        private static void Add(Dictionary<string, double> sums, string key, double value)
+        {
+            sums.TryGetValue(key, out double sum);
+            sums[key] = sum + value;
+        }
+
+        // "GoldMineFrontier.UI.dll!GoldMineFrontier.UI::HudController.LateUpdate() [Invoke]" -> "HudController.LateUpdate"
+        public static string ScriptName(string marker)
+        {
+            int colons = marker.LastIndexOf("::", StringComparison.Ordinal);
+            string name = colons >= 0 ? marker.Substring(colons + 2) : marker;
+            int paren = name.IndexOf('(');
+            return paren >= 0 ? name.Substring(0, paren) : name;
+        }
+
+        /// <summary>
         /// STEP 129: what the last build packed, by kind (textures, meshes, shaders, sounds …) and the biggest single assets, in MB — read
         /// from the report Unity keeps of the last build.
         /// </summary>

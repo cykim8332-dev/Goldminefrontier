@@ -14,6 +14,7 @@ namespace GoldMineFrontier.Core
     {
         private readonly SortedDictionary<long, TState> _byNumber = new SortedDictionary<long, TState>();
         private readonly HashSet<long> _removed = new HashSet<long>();
+        private readonly List<TState> _ordered = new List<TState>(); // STEP 130: the same objects in id order, for At()
 
         public EntityRegistry(EntityKind kind)
         {
@@ -35,8 +36,13 @@ namespace GoldMineFrontier.Core
         /// <summary>Raised after an object is removed. Clear any reservations that point to it.</summary>
         public event Action<TState> Removed;
 
-        /// <summary>Current objects in id order.</summary>
-        public IEnumerable<TState> All => _byNumber.Values;
+        /// <summary>Current objects in id order. STEP 130: the collection itself (not IEnumerable), so a foreach over it makes no
+        /// garbage; it cannot be changed through it.</summary>
+        public SortedDictionary<long, TState>.ValueCollection All => _byNumber.Values;
+
+        /// <summary>The object at <paramref name="index"/> in id order (0..<see cref="Count"/>-1) — STEP 130: for the lookups done every
+        /// frame; going through <see cref="All"/> makes a little garbage each time.</summary>
+        public TState At(int index) => _ordered[index];
 
         public bool TryAdd(TState state, out string error)
         {
@@ -62,6 +68,12 @@ namespace GoldMineFrontier.Core
             }
 
             _byNumber.Add(state.Id.Value, state);
+            int at = _ordered.Count;
+            while (at > 0 && _ordered[at - 1].Id.Value > state.Id.Value)
+            {
+                at--; // ids usually come in rising order, so this is almost always the end
+            }
+            _ordered.Insert(at, state);
             error = null;
             Added?.Invoke(state);
             return true;
@@ -76,6 +88,7 @@ namespace GoldMineFrontier.Core
             }
 
             _byNumber.Remove(id.Value);
+            _ordered.Remove(state);
             _removed.Add(id.Value);
             Removed?.Invoke(state);
             return true;

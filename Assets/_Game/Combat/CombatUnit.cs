@@ -76,7 +76,7 @@ namespace GoldMineFrontier.Combat
         /// </summary>
         public bool TrySetState(CombatState state)
         {
-            if (!Enum.IsDefined(typeof(CombatState), state))
+            if (state < CombatState.Idle || state > CombatState.Down) // STEP 130: same as Enum.IsDefined (0..4), without garbage
             {
                 return false;
             }

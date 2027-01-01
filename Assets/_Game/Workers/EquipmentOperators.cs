@@ -54,8 +54,9 @@ namespace GoldMineFrontier.Workers
             {
                 return GameId.None;
             }
-            foreach (GameId id in _fleet.EquipmentIds)
+            for (int k = 0; k < _fleet.EquipmentIds.Count; k++)
             {
+                GameId id = _fleet.EquipmentIds[k];
                 if (_fleet.TryGet(id, out EquipmentState e) && e.OperatorId == workerId)
                 {
                     return id;
@@ -162,8 +163,9 @@ namespace GoldMineFrontier.Workers
         {
             int cleared = 0;
             var seen = new HashSet<GameId>();
-            foreach (GameId id in _fleet.EquipmentIds)
+            for (int k = 0; k < _fleet.EquipmentIds.Count; k++)
             {
+                GameId id = _fleet.EquipmentIds[k];
                 if (!_fleet.TryGet(id, out EquipmentState e) || !e.OperatorId.IsValid)
                 {
                     continue;
@@ -201,8 +203,9 @@ namespace GoldMineFrontier.Workers
         private void OnPayrollPaid(PayrollPaidEvent e)
         {
             _scratch.Clear();
-            foreach (GameId id in _fleet.EquipmentIds)
+            for (int k = 0; k < _fleet.EquipmentIds.Count; k++)
             {
+                GameId id = _fleet.EquipmentIds[k];
                 if (_fleet.TryGet(id, out EquipmentState machine) && machine.OperatorId.IsValid && _isUnpaid(machine.OperatorId))
                 {
                     _scratch.Add(id);

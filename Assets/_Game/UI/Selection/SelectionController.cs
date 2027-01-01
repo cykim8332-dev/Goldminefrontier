@@ -82,8 +82,9 @@ namespace GoldMineFrontier.UI
             {
                 return; // a popup is open (taps go to it, not to the map) or the building preview uses the taps
             }
-            foreach (InputCommand command in commands)
+            for (int nCommand = 0; nCommand < commands.Count; nCommand++)
             {
+                InputCommand command = commands[nCommand];
                 if (command.Type == InputCommandType.Tap)
                 {
                     SetSelection(TryPick(command.ScreenPosition, out SelectableObject picked) ? picked : null);

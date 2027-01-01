@@ -92,8 +92,9 @@ namespace GoldMineFrontier.Mining
                 return vein.WorkerCount;
             }
             int count = 0;
-            foreach (GameId id in vein.WorkerIds)
+            for (int k = 0; k < vein.WorkerIds.Count; k++)
             {
+                GameId id = vein.WorkerIds[k];
                 if (working(id))
                 {
                     count++;
@@ -127,8 +128,9 @@ namespace GoldMineFrontier.Mining
             }
             Func<GameId, bool> working = IsWorkerWorking;
             long total = 0;
-            foreach (GameId id in vein.WorkerIds)
+            for (int k = 0; k < vein.WorkerIds.Count; k++)
             {
+                GameId id = vein.WorkerIds[k];
                 if (working == null || working(id))
                 {
                     total += MiningCalculator.MinerPermille(_rates, vein.RockHardness, PowerOf(id));

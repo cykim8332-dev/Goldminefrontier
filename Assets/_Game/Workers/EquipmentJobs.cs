@@ -59,8 +59,9 @@ namespace GoldMineFrontier.Workers
         public GameId FindFreeExcavator()
         {
             GameId moving = GameId.None;
-            foreach (GameId id in _fleet.EquipmentIds)
+            for (int k = 0; k < _fleet.EquipmentIds.Count; k++)
             {
+                GameId id = _fleet.EquipmentIds[k];
                 if (!IsExcavator(id) || FindVeinOf(id).IsValid || !_fleet.TryGet(id, out EquipmentState e) || !CanRun(e.WorkState))
                 {
                     continue;

@@ -95,19 +95,33 @@ namespace GoldMineFrontier.UI
         public static int[] Nearest(float[] meters, int max)
         {
             var heard = new System.Collections.Generic.List<int>();
-            for (int i = 0; i < meters.Length; i++)
+            Nearest(meters, meters.Length, max, heard);
+            return heard.ToArray();
+        }
+
+        /// <summary>The same as <see cref="Nearest(float[], int)"/> for the first <paramref name="count"/> distances, written into
+        /// <paramref name="heard"/> (cleared first) — STEP 130: no garbage, for every frame.</summary>
+        public static void Nearest(float[] meters, int count, int max, System.Collections.Generic.List<int> heard)
+        {
+            heard.Clear();
+            for (int i = 0; i < count; i++)
             {
-                if (DistanceVolume(meters[i]) > 0f)
+                if (DistanceVolume(meters[i]) <= 0f)
                 {
-                    heard.Add(i);
+                    continue;
                 }
+                // insert in order: nearer first, the lower index first when the distance is the same
+                int at = heard.Count;
+                while (at > 0 && meters[heard[at - 1]] > meters[i])
+                {
+                    at--;
+                }
+                heard.Insert(at, i);
             }
-            heard.Sort((a, b) => meters[a] != meters[b] ? meters[a].CompareTo(meters[b]) : a.CompareTo(b));
             if (heard.Count > max)
             {
                 heard.RemoveRange(max, heard.Count - max);
             }
-            return heard.ToArray();
         }
     }
 }

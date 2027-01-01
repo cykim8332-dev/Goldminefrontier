@@ -113,8 +113,17 @@ namespace GoldMineFrontier.Vehicles
             }
         }
 
+        // STEP 130: while the game runs the points are read many times a frame; they are collected again only when the children
+        // change (reading every child's name made garbage each time).
+        private int _collectedChildren = -1;
+
         private void Collect()
         {
+            if (Application.isPlaying && _collectedChildren == transform.childCount && PointsAlive())
+            {
+                return;
+            }
+            _collectedChildren = transform.childCount;
             _points.Clear();
             foreach (Transform child in transform)
             {
@@ -123,6 +132,18 @@ namespace GoldMineFrontier.Vehicles
                     _points.Add(child);
                 }
             }
+        }
+
+        private bool PointsAlive()
+        {
+            for (int i = 0; i < _points.Count; i++)
+            {
+                if (_points[i] == null || _points[i].parent != transform)
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         private void OnDrawGizmos()
