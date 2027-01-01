@@ -86,12 +86,12 @@ namespace GoldMineFrontier.Tests.EditMode
         [Test]
         public void FirstCandidates_ForAFixedSeed_NeverChange()
         {
-            // Regression guard: if the rules, cards or random numbers change, these change too (update them on purpose only; last in STEP 114: names fit the person).
+            // Regression guard: if the rules, cards or random numbers change, these change too (update them on purpose only; last in STEP 132: new daily pay $120 + $2 per average stat point).
             CollectionAssert.AreEqual(new[]
             {
-                "June Hale|worker.rookie|STR 39 / END 26 / SKL 20 / TEC 17|75|100",
-                "Eli Miller|worker.veteran|STR 59 / END 70 / SKL 86 / TEC 50|116|600",
-                "Otis Young|worker.strong|STR 87 / END 57 / SKL 37 / TEC 18|99|300",
+                "June Hale|worker.rookie|STR 39 / END 26 / SKL 20 / TEC 17|171|100",
+                "Eli Miller|worker.veteran|STR 59 / END 70 / SKL 86 / TEC 50|252|600",
+                "Otis Young|worker.strong|STR 87 / END 57 / SKL 37 / TEC 18|219|300",
             }, Make(55, 3).Select(Describe).ToList());
         }
 

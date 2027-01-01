@@ -91,7 +91,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(0, VehicleSystem.Current.Upkeep.CostPerDay, "no machines yet");
             Assert.AreEqual(BuyResult.Success, VehicleSystem.Current.Purchase.TryBuy("equipment.excavator_basic", out _));
             Assert.AreEqual(BuyResult.Success, VehicleSystem.Current.Purchase.TryBuy("equipment.dump_truck_basic", out _));
-            Assert.AreEqual(70, VehicleSystem.Current.Upkeep.CostPerDay, "excavator $40 + truck $30");
+            Assert.AreEqual(250, VehicleSystem.Current.Upkeep.CostPerDay, "excavator $150 + truck $100 (STEP 132)");
             Assert.AreEqual(2, ProcessingSystem.Current.Power.CrushDollarsPerTonne);
             Assert.AreEqual(3, ProcessingSystem.Current.Power.PlantDollarsPerTonne);
         }
@@ -117,12 +117,12 @@ namespace GoldMineFrontier.Tests.PlayMode
             CollectionAssert.IsSubsetOf(new[] { "cost.building", "cost.power" }, _reasons);
             Assert.AreEqual(today, Costs.PaidThroughDay);
             Assert.AreEqual(0, Costs.Owed);
-            long wages = before - Wallet.Balance - (30 + 65 + 20);
-            Assert.Greater(wages, 0, "money left = wages + $95 of costs");
+            long wages = before - Wallet.Balance - (100 + 65 + 20);
+            Assert.Greater(wages, 0, "money left = wages + $185 of costs");
 
             OperatingCostsNotice notice = Object.FindAnyObjectByType<OperatingCostsNotice>();
             Assert.IsTrue(notice.IsShowing);
-            Assert.AreEqual("Daily costs: -$115 (equipment $30, buildings $65, power $20)", notice.Text.text);
+            Assert.AreEqual("Daily costs: -$185 (equipment $100, buildings $65, power $20)", notice.Text.text);
 
             long after = Wallet.Balance;
             _events.Publish(new GameDayStartedEvent(today + 1, 0));

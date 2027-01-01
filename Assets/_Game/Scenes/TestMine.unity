@@ -15959,7 +15959,7 @@ MonoBehaviour:
   _breakdownPermillePerPointHour: 5
   _autoRefuelLitersPerMinute: 4
   _fuelPackLiters: 100
-  _fuelPackPrice: 150
+  _fuelPackPrice: 200
   _breakdownSeed: 75
 --- !u!1 &218526602
 GameObject:

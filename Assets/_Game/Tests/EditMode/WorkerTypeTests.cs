@@ -77,11 +77,11 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(hire, t.HireCost);
         }
 
-        [TestCase("Rookie", 650, 850, 65, 85)]
-        [TestCase("Strong", 930, 1130, 85, 105)]
-        [TestCase("Enduring", 790, 990, 87, 107)]
-        [TestCase("Veteran", 1080, 1280, 105, 125)]
-        [TestCase("Technician", 925, 1125, 96, 116)]
+        [TestCase("Rookie", 650, 850, 150, 190)]
+        [TestCase("Strong", 930, 1130, 190, 230)]
+        [TestCase("Enduring", 790, 990, 195, 235)]
+        [TestCase("Veteran", 1080, 1280, 230, 270)]
+        [TestCase("Technician", 925, 1125, 212, 252)]
         public void Type_EfficiencyAndSalary_FollowTheRules(string name, int effMin, int effMax, long payMin, long payMax)
         {
             WorkerTypeDefinition t = _types[name];

@@ -20,8 +20,8 @@ MonoBehaviour:
   _enduranceWeight: 0
   _skillWeight: 30
   _techniqueWeight: 20
-  _baseDailySalary: 50
-  _salaryPerStatPoint: 1
+  _baseDailySalary: 120
+  _salaryPerStatPoint: 2
   _candidateCount: 4
   _marketRefreshDays: 1
   _maxWorkers: 8

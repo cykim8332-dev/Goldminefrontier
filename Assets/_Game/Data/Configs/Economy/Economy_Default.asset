@@ -16,5 +16,5 @@ MonoBehaviour:
   _displayName: Default Economy
   _startingMoney: 10000
   _maxMoney: 999999999999
-  _goldPricePerGram: 60
+  _goldPricePerGram: 25
   _goldRecoveryRate: 0.9

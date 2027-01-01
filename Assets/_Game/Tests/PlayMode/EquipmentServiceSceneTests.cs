@@ -17,7 +17,7 @@ namespace GoldMineFrontier.Tests.PlayMode
     /// STEP 075 in the real scene (done criterion: running costs and upkeep of the machines count in the business) — a truck that runs
     /// dry on a test drive stops where it is, the drive ends and its operator gets out; Refuel in its window fills it from the fuel
     /// tank building and it is Parked again; a worn machine shows red "Worn"; a broken one is repaired from its window for the missing
-    /// share of 20% of its price; tapping the fuel tank opens its window and Buy adds 100 L for $150.
+    /// share of 20% of its price; tapping the fuel tank opens its window and Buy adds 100 L for $200 (STEP 132).
     /// (연료·수리 장면 통합: 주행 중 연료 없음 → 그 자리 정지·하차, Refuel, Worn 표시, 수리, 연료 탱크 창 구매)
     /// </summary>
     public class EquipmentServiceSceneTests
@@ -164,7 +164,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator TappingTheFuelTank_OpensItsWindow_AndBuyAdds100LitresFor150()
+        public IEnumerator TappingTheFuelTank_OpensItsWindow_AndBuyAdds100LitresFor200()
         {
             Assert.IsNotNull(_fuelPanel.FuelTank, "the fuel tank building is linked");
             Assert.AreEqual(EntityKind.Building, _fuelPanel.FuelTank.Kind);
@@ -174,12 +174,12 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsTrue(_fuelPanel.IsOpen);
             Assert.IsFalse(_panel.IsOpen, "only one window");
             Assert.AreEqual("500.0 / 2,000.0 L", _fuelPanel.StockText.text);
-            Assert.AreEqual("$1.50 / L", _fuelPanel.PriceText.text);
-            Assert.AreEqual("Buy 100 L ($150)", _fuelPanel.BuyText.text);
+            Assert.AreEqual("$2.00 / L", _fuelPanel.PriceText.text);
+            Assert.AreEqual("Buy 100 L ($200)", _fuelPanel.BuyText.text);
             long money = EconomySystem.Current.Wallet.Balance;
             _fuelPanel.BuyButton.onClick.Invoke();
             Assert.IsNull(_fuelPanel.LastMessage);
-            Assert.AreEqual(money - 150, EconomySystem.Current.Wallet.Balance);
+            Assert.AreEqual(money - 200, EconomySystem.Current.Wallet.Balance);
             yield return null;
             Assert.AreEqual("600.0 / 2,000.0 L", _fuelPanel.StockText.text);
             _selection.SetSelection(null);

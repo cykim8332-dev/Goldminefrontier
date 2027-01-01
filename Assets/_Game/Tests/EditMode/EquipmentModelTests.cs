@@ -71,7 +71,7 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(2000, ex.WorkKilogramsPerHour, "developer decision: 2 t per hour (4 average miners)");
             Assert.AreEqual(0, ex.CapacityKilograms, "an excavator carries nothing");
             Assert.AreEqual(12_000, ex.FuelMillilitersPerHour, "12 L per working hour");
-            Assert.AreEqual(40, ex.MaintenancePerDay, "$40 per day");
+            Assert.AreEqual(150, ex.MaintenancePerDay, "STEP 132 developer decision: $150 per day");
             Assert.AreEqual(40, ex.RequiredTechnique);
             Assert.AreEqual(100, ex.MaxDurability);
             Assert.AreEqual(100, ex.WearOutHours);
@@ -85,7 +85,7 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(0, truck.WorkKilogramsPerHour, "trucks carry, they do not dig");
             Assert.AreEqual(10_000, truck.CapacityKilograms, "10 t load");
             Assert.AreEqual(8_000, truck.FuelMillilitersPerHour);
-            Assert.AreEqual(30, truck.MaintenancePerDay);
+            Assert.AreEqual(100, truck.MaintenancePerDay, "STEP 132 developer decision: $100 per day");
             Assert.AreEqual(30, truck.RequiredTechnique);
             Assert.AreEqual(5f, _truck.MoveSpeed);
             Assert.AreEqual(160_000, _truck.FuelTankMilliliters, "STEP 069: 160 L tank (about 20 working hours)");

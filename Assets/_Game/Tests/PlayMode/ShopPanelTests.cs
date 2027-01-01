@@ -52,7 +52,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual("Basic Excavator", ex.NameText.text);
             Assert.AreEqual("Excavator", ex.KindText.text);
             Assert.AreEqual("Dig 2.00 t/h", ex.PerformanceText.text);
-            Assert.AreEqual("Upkeep $40 / day", ex.UpkeepText.text);
+            Assert.AreEqual("Upkeep $150 / day", ex.UpkeepText.text);
             Assert.AreEqual("Needs TEC 40", ex.TechniqueText.text);
             Assert.AreEqual("Owned 0 / 2", ex.OwnedText.text);
             Assert.AreEqual("Buy $4,000", ex.BuyButtonText.text);

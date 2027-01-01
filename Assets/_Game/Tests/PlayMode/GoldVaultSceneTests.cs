@@ -177,7 +177,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Wallet wallet = EconomySystem.Current.Wallet;
             GoldSale sale = EconomySystem.Current.GoldSale;
             Assert.IsNotNull(sale, "gold sales are running");
-            Assert.AreEqual(60, sale.PricePerGram, "developer decision: $60 a gram");
+            Assert.AreEqual(25, sale.PricePerGram, "STEP 132 developer decision: $25 a gram");
             Assert.IsNotNull(_panel.SellSomeButton);
             Assert.IsNotNull(_panel.SellAllButton);
             Assert.AreEqual(0, Vault, "a new game has no gold");
@@ -195,20 +195,20 @@ namespace GoldMineFrontier.Tests.PlayMode
                 Stock.TryAdd(InventorySystem.Current.NewTransactionId(), VaultId, ResourceType.Gold, 176_530, "test gold"));
             yield return null;
             Assert.IsTrue(_panel.SellSomeButton.interactable);
-            Assert.AreEqual("Sell 100 g ($6,000)", _panel.SellSomeText.text);
-            Assert.AreEqual("Sell all ($10,590)", _panel.SellAllText.text, "176.50 g; 30 mg is worth less than $1");
+            Assert.AreEqual("Sell 100 g ($2,500)", _panel.SellSomeText.text);
+            Assert.AreEqual("Sell all ($4,413)", _panel.SellAllText.text, "176.52 g; 10 mg is worth less than $1");
             _panel.SellSomeButton.onClick.Invoke();
             Assert.AreEqual(GoldSaleResult.Success, _panel.LastSale);
-            Assert.AreEqual(money + 6_000, wallet.Balance);
+            Assert.AreEqual(money + 2_500, wallet.Balance);
             Assert.AreEqual(76_530, Vault);
             yield return null;
             Assert.IsFalse(_panel.SellSomeButton.interactable, "76.53 g left: not enough for 100 g");
-            Assert.AreEqual("Sell all ($4,590)", _panel.SellAllText.text);
+            Assert.AreEqual("Sell all ($1,913)", _panel.SellAllText.text);
             _panel.SellAllButton.onClick.Invoke();
-            Assert.AreEqual(money + 6_000 + 4_590, wallet.Balance, "gold sold x $60 = money gained");
-            Assert.AreEqual(30, Vault, "gold worth less than $1 stays");
+            Assert.AreEqual(money + 2_500 + 1_913, wallet.Balance, "gold sold x $25 = money gained");
+            Assert.AreEqual(10, Vault, "gold worth less than $1 stays");
             yield return null;
-            Assert.AreEqual("0.03 g", _panel.StoredText.text);
+            Assert.AreEqual("0.01 g", _panel.StoredText.text);
             Assert.IsFalse(_panel.SellAllButton.interactable);
 
             // a full vault: the plant waits, selling makes room and it goes on by itself

@@ -179,7 +179,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             long sellable = EconomySystem.Current.GoldSale.SellableMilligrams(MineSetup.VaultGold() - KeepForThieves);
             long before = Money;
             Assert.AreEqual(GoldSaleResult.Success, EconomySystem.Current.GoldSale.TrySell(InventorySystem.Current.NewTransactionId(), sellable, out long dollars));
-            Assert.AreEqual(sellable * 60 / 1000, dollars, "$60 a gram");
+            Assert.AreEqual(sellable * 25 / 1000, dollars, "$25 a gram (STEP 132)");
             Assert.AreEqual(before + dollars, Money, "the sale is paid once");
             long goldSold = sellable;
             AssertOreAndGoldAddUp(goldSold, 0, "after the sale");
@@ -254,7 +254,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             long day = GameTimeSystem.Current.Clock.TotalMinutes;
             Assert.AreEqual(SaveWriteResult.Success, _saver.SaveNow("test"));
 
-            Assert.AreEqual(MoneyResult.Success, EconomySystem.Current.TrySpend(500, "test", out _));
+            Assert.AreEqual(MoneyResult.Success, EconomySystem.Current.TryEarn(500, "test", out _)); // change the money after the save (STEP 132: little cash is left here, so earn instead of spend)
             Assert.AreEqual(BuildingChangeResult.Success, construction.TryDemolish(built, out _));
             yield return null;
             Assert.IsTrue(_buttons.LoadNow(), _buttons.LastError);

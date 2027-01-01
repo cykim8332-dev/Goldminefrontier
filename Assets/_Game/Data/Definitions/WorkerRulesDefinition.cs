@@ -8,7 +8,7 @@ namespace GoldMineFrontier.Data
     /// - Mining efficiency goes in a straight line from 50% (all mining stats 0) to 150% (all 100); an average worker (50) is 100%.
     ///   The highest value is also the efficiency cap.
     /// - Mining weights: strength 50%, skill 30%, technique 20% (endurance is used for fatigue, STEP 066).
-    /// - Daily salary: $50 + average of the four stats × $1 (average 50 → $100/day).
+    /// - Daily salary: base + average of the four stats × per-point pay (STEP 132: $120 + average × $2, average 50 → $220/day).
     /// - Hiring market (STEP 056): 4 candidates, a new list every game day; a hired candidate's place stays empty until then.
     /// - Hiring (STEP 057): at most 8 hired workers.
     /// - Fatigue (STEP 066): rest at 80%, back to work at 20%; an endurance-50 worker mines about 4 game hours between them and

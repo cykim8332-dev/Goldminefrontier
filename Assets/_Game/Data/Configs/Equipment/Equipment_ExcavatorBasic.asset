@@ -16,7 +16,7 @@ MonoBehaviour:
   _displayName: Basic Excavator
   _category: 0
   _purchasePrice: 4000
-  _maintenancePerDay: 40
+  _maintenancePerDay: 150
   _maxOwned: 2
   _workTonsPerHour: 2
   _capacityTons: 0

@@ -13,7 +13,7 @@ namespace GoldMineFrontier.Tests.EditMode
     /// STEP 075: fuel, wear and repair (developer decisions) — a running machine burns its card's litres per hour and wears out over
     /// its card's hours, an empty tank stops it (Out of fuel), durability 0 breaks it and below 30 it may break down at random; at its
     /// parking spot it refuels from the fuel tank building by itself, elsewhere with Refuel; repair costs 20% of the price for the
-    /// missing durability and is done at once; fuel is bought 100 L for $150. Money and fuel never appear or vanish.
+    /// missing durability and is done at once; fuel is bought 100 L for $200 (STEP 132). Money and fuel never appear or vanish.
     /// (연료·마모·수리: 가동 중 소비·마모, 연료 없음·고장, 무작위 고장, 자동 보충·Refuel, 수리비, 연료 구매, 돈·연료 보존)
     /// </summary>
     public class EquipmentServiceTests
@@ -278,18 +278,18 @@ namespace GoldMineFrontier.Tests.EditMode
         }
 
         [Test]
-        public void BuyingFuel_Pays150For100Litres_AndRefusesWhenItDoesNotFit()
+        public void BuyingFuel_Pays200For100Litres_AndRefusesWhenItDoesNotFit()
         {
             Assert.AreEqual(500_000, _service.FuelInStock());
             Assert.AreEqual(2_000_000, _service.FuelStockCapacity());
             Assert.AreEqual(ServiceResult.Success, _service.TryBuyFuel());
             Assert.AreEqual(600_000, _service.FuelInStock());
-            Assert.AreEqual(9_850, _wallet.Balance);
+            Assert.AreEqual(9_800, _wallet.Balance, "STEP 132: 100 L for $200");
 
             Assert.AreEqual(InventoryResult.Success, _inventory.TryAdd(Next(EntityKind.Transaction), _tank, ResourceType.Fuel, 1_350_000, "test.fill"));
             Assert.AreEqual(ServiceResult.TankFull, _service.CheckBuyFuel(), "only 50 L of room");
             Assert.AreEqual(ServiceResult.TankFull, _service.TryBuyFuel());
-            Assert.AreEqual(9_850, _wallet.Balance, "refused: nothing paid");
+            Assert.AreEqual(9_800, _wallet.Balance, "refused: nothing paid");
 
             Build(ServiceRules.Default);
             Assert.AreEqual(MoneyResult.Success, _wallet.TrySpend(Next(EntityKind.Transaction), 9_900, "test.spend"));

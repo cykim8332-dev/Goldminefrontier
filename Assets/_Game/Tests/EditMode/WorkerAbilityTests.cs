@@ -50,8 +50,8 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(0, _rules.EnduranceWeight, "endurance is for fatigue (STEP 066)");
             Assert.AreEqual(30, _rules.SkillWeight);
             Assert.AreEqual(20, _rules.TechniqueWeight);
-            Assert.AreEqual(50, _rules.BaseDailySalary);
-            Assert.AreEqual(1, _rules.SalaryPerStatPoint);
+            Assert.AreEqual(120, _rules.BaseDailySalary, "STEP 132 developer decision");
+            Assert.AreEqual(2, _rules.SalaryPerStatPoint, "STEP 132 developer decision");
         }
 
         [Test]
@@ -92,7 +92,7 @@ namespace GoldMineFrontier.Tests.EditMode
                     Assert.GreaterOrEqual(WorkerAbility.MiningEfficiency(_rules, skilled), efficiency, "more skill never mines less");
                 }
                 Assert.IsTrue(WorkerAbility.TryDailySalary(_rules, stats, out long salary));
-                Assert.That(salary, Is.InRange(50L, 150L), "salary $50..$150");
+                Assert.That(salary, Is.InRange(120L, 320L), "salary $120..$320");
             }
         }
 
@@ -140,15 +140,15 @@ namespace GoldMineFrontier.Tests.EditMode
         public void Salary_IsBasePlusAverageStat()
         {
             Assert.IsTrue(WorkerAbility.TryDailySalary(_rules, All(0), out long low));
-            Assert.AreEqual(50, low, "all 0: $50");
+            Assert.AreEqual(120, low, "all 0: $120");
             Assert.IsTrue(WorkerAbility.TryDailySalary(_rules, All(50), out long mid));
-            Assert.AreEqual(100, mid, "average 50: $100");
+            Assert.AreEqual(220, mid, "average 50: $220");
             Assert.IsTrue(WorkerAbility.TryDailySalary(_rules, All(100), out long high));
-            Assert.AreEqual(150, high, "all 100: $150");
+            Assert.AreEqual(320, high, "all 100: $320");
             Assert.IsTrue(WorkerAbility.TryDailySalary(_rules, new WorkerStats(30, 60, 10, 40), out long rookie));
-            Assert.AreEqual(85, rookie, "average 35: $85");
+            Assert.AreEqual(190, rookie, "average 35: $190");
             Assert.IsTrue(WorkerAbility.TryDailySalary(_rules, new WorkerStats(31, 60, 10, 40), out long roundedDown));
-            Assert.AreEqual(85, roundedDown, "average 35.25: rounded down to $85");
+            Assert.AreEqual(190, roundedDown, "average 35.25: $190.50 rounded down to $190");
             Assert.AreEqual(3525, WorkerAbility.AverageStatHundredths(new WorkerStats(31, 60, 10, 40)));
         }
 

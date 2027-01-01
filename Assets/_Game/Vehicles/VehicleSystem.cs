@@ -41,7 +41,7 @@ namespace GoldMineFrontier.Vehicles
         [Min(1)] [SerializeField] private float _fuelPackLiters = 100f;
 
         [Tooltip("Price of one fuel pack in dollars.")]
-        [Min(0)] [SerializeField] private long _fuelPackPrice = 150;
+        [Min(0)] [SerializeField] private long _fuelPackPrice = 200;
 
         [Tooltip("Seed of the random breakdowns (the same seed gives the same breakdowns).")]
         [SerializeField] private long _breakdownSeed = 75;

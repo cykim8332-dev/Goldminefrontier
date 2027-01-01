@@ -83,7 +83,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(InventoryResult.Success,
                 inventory.Inventory.TryAdd(inventory.NewTransactionId(), vault, ResourceType.Gold, 100_000, GoldPlantWork.Reason));
             Assert.AreEqual(GoldSaleResult.Success, EconomySystem.Current.GoldSale.TrySell(inventory.NewTransactionId(), 100_000, out long sold));
-            Assert.AreEqual(6_000, sold);
+            Assert.AreEqual(2_500, sold, "100 g x $25 (STEP 132)");
             WorkerSystem workers = WorkerSystem.Current;
             Assert.AreEqual(HireResult.Success, workers.Hiring.TryHire(workers.Market.Candidates[0].Id, out _));
             yield return null;
@@ -91,7 +91,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             DailyStats today = stats.Book.Today;
             Assert.AreEqual(3_000, today.minedKg);
             Assert.AreEqual(100_000, today.goldMg);
-            Assert.AreEqual(6_000, today.revenue);
+            Assert.AreEqual(2_500, today.revenue);
             Assert.Greater(today.investment, 0, "the hiring fee is investment");
             Assert.AreEqual(0, today.costs);
 
@@ -103,7 +103,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(day, yesterday.day);
             Assert.AreEqual(3_000, yesterday.minedKg);
             Assert.Greater(yesterday.costs, 0, "the night's wage and building costs belong to the day that ended");
-            Assert.AreEqual(6_000 - yesterday.costs, yesterday.NetProfit);
+            Assert.AreEqual(2_500 - yesterday.costs, yesterday.NetProfit);
             Assert.AreEqual(day + 1, stats.Book.Today.day);
             Assert.AreEqual(0, stats.Book.Today.costs);
         }

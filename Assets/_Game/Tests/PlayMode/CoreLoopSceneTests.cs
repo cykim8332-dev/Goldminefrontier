@@ -87,7 +87,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             long sellable = EconomySystem.Current.GoldSale.SellableMilligrams(gold);
             long before = EconomySystem.Current.Wallet.Balance;
             Assert.AreEqual(GoldSaleResult.Success, EconomySystem.Current.GoldSale.TrySell(inventory.NewTransactionId(), sellable, out long dollars));
-            Assert.AreEqual(sellable * 60 / 1000, dollars, "$60 a gram");
+            Assert.AreEqual(sellable * 25 / 1000, dollars, "$25 a gram (STEP 132)");
             Assert.AreEqual(before + dollars, EconomySystem.Current.Wallet.Balance);
             Assert.AreEqual(dollars, t.revenue);
             Assert.AreEqual(t.revenue - t.costs, t.NetProfit);
