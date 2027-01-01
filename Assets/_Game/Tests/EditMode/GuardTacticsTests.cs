@@ -234,8 +234,11 @@ namespace GoldMineFrontier.Tests.EditMode
             _guards.Add(Guard(G1, new Vector3(-5f, 0f, 0f)));
             Vector3 first = Think().Point;
             _tactics.ReportMoveFailed(G1, 0d);
-            Vector3 second = Think().Point;
-            Assert.AreNotEqual(first, second, "another patrol spot");
+            GuardOrder waiting = Think(0.5d);
+            Assert.AreEqual(GuardOrderKind.Hold, waiting.Kind, "STEP 131: stands a moment after a failed patrol walk");
+            Assert.AreEqual(GuardMode.Patrolling, _tactics.ModeOf(G1));
+            Vector3 second = Think(GuardTactics.PatrolRetrySeconds).Point;
+            Assert.AreNotEqual(first, second, "another patrol spot after the wait");
 
             _threats.Add(new ThreatSense(T1, new Vector3(-5f, 0f, 6f)));
             _threats.Add(new ThreatSense(T2, new Vector3(-5f, 0f, 8f)));
@@ -249,6 +252,36 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(GuardMode.Returning, _tactics.ModeOf(G1), "the unreachable thief is left alone");
             Think(30.5d);
             Assert.AreEqual(T1, _tactics.TargetOf(G1), "tried again after 10 seconds");
+        }
+
+        [Test]
+        public void WalkFailedOverAndOver_SpotsAreTriedOncePerWait_AThiefIsStillChased()
+        {
+            // STEP 131: a guard shut in by buildings used to pick (and test) a new patrol spot every frame
+            int tested = 0;
+            _tactics.SpotFilter = spot => { tested++; return true; };
+            _guards.Add(Guard(G1, new Vector3(-5f, 0f, 0f)));
+            int walks = 0;
+            for (int frame = 0; frame < 300; frame++) // 10 combat seconds at 30 frames a second
+            {
+                double now = frame / 30d;
+                GuardOrder order = Think(now);
+                if (order.Kind == GuardOrderKind.MoveTo)
+                {
+                    walks++;
+                    _tactics.ReportMoveFailed(G1, now); // every walk fails at once
+                }
+            }
+            Assert.LessOrEqual(walks, 11, "at most one new spot per wait (was 300)");
+            Assert.GreaterOrEqual(walks, 9, "still tries again after each wait");
+            Assert.AreEqual(walks, tested, "one spot check per new spot");
+
+            _tactics.ReportMoveFailed(G1, 20d);
+            Assert.AreEqual(GuardOrderKind.Hold, Think(20.1d).Kind, "waiting");
+            _threats.Add(new ThreatSense(T1, new Vector3(-5f, 0f, 6f)));
+            GuardOrder chase = Think(20.2d);
+            Assert.AreEqual(T1, chase.Target, "a thief in sight is chased during the wait");
+            Assert.AreEqual(GuardMode.Chasing, _tactics.ModeOf(G1));
         }
 
         [Test]

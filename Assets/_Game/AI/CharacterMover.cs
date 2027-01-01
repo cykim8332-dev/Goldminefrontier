@@ -12,6 +12,8 @@ namespace GoldMineFrontier.AI
     /// Speed is <see cref="Core.WorldScale.MinerWalkSpeed"/> at 1x; 2x/3x and pause follow Time.timeScale.
     /// The NavMeshAgent is switched on in Start, after <see cref="NavMap"/> built the map.
     /// STEP 095: when the map is updated (a building was built) a character on the way looks for a new path to the same place.
+    /// STEP 131: a refusal is written to the log once; more refusals for the same reason stay quiet (counted in
+    /// <see cref="QuietRefusals"/>) until a move is accepted again.
     /// (캐릭터 이동: 목적지 검사 후 출발, 도착·길 막힘·제자리 판정, 한 번 알림. 속도 초당 2.5 m, 배속·일시정지 따라감)
     /// </summary>
     [DisallowMultipleComponent]
@@ -36,6 +38,7 @@ namespace GoldMineFrontier.AI
         private NavMeshPath _path;
         private float _bestDistance;
         private float _stuckTimer;
+        private MoveFailure _quietRefusal;
 
         /// <summary>Sent once when the destination is reached.</summary>
         public event Action<CharacterMover> Arrived;
@@ -86,6 +89,9 @@ namespace GoldMineFrontier.AI
             NavMap.MapUpdated -= OnMapUpdated;
         }
 
+        /// <summary>STEP 131: refusals not written to the log because the one before had the same reason (for tests).</summary>
+        public int QuietRefusals { get; private set; }
+
         /// <summary>How many times this character looked for a new way after the map changed (STEP 095, for tests).</summary>
         public int Repaths { get; private set; }
 
@@ -130,6 +136,7 @@ namespace GoldMineFrontier.AI
             }
             Destination = walkable;
             Failure = MoveFailure.None;
+            _quietRefusal = MoveFailure.None; // accepted: the next refusal is written again
             if (FlatDistance(transform.position, walkable) <= ArrivalRadius)
             {
                 Agent.ResetPath();
@@ -301,6 +308,12 @@ namespace GoldMineFrontier.AI
             }
             State = MoveState.Failed;
             Failure = failure;
+            if (failure == _quietRefusal)
+            {
+                QuietRefusals++; // same reason as the last refusal: already in the log
+                return failure;
+            }
+            _quietRefusal = failure;
             Core.GameLog.Warning(LogCategory, name + " cannot walk to " + target + ": " + failure + ".", this);
             return failure;
         }

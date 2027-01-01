@@ -15,7 +15,8 @@ namespace GoldMineFrontier.UI
     /// shadows), hdr (0/1), post (0/1: all screen effects), bloom (0/1: strength as designed or 0), bloomHQ (0/1), bloomQuarter (0/1:
     /// quarter instead of half size), bloomIterations, vignette (0/1), tonemap (0/1), renderScale, upscale (0 auto, 1 linear, 2 point, 3 FSR), far (camera draw distance in m),
     /// lodBias; STEP 130: crowd (fills the mine through <see cref="DevCrowd"/>: 0 or less nothing, otherwise the workers wanted — 8 is the
-    /// rules card's limit, more raises it in memory only) and raid (a new number starts a raid). These two act once when their number changes.
+    /// rules card's limit, more raises it in memory only) and raid (a new number starts a raid); STEP 131: build (a new number fills the free
+    /// places with buildings) and thieves (a new number brings thieves up to the limit). These act once when their number changes.
     /// Unknown keys and bad numbers are ignored; a key that is not written keeps its last value. The URP asset is only changed in
     /// memory on the phone, never saved. (개발용: 휴대폰 파일로 그리기 설정을 바꿔 비교)
     /// </summary>
@@ -27,6 +28,8 @@ namespace GoldMineFrontier.UI
         private static float BloomIntensity = -1f;
         private float _crowd;
         private float _raid;
+        private float _build;
+        private float _thieves;
 
         private string _path;
         private DateTime _lastWrite;
@@ -78,6 +81,22 @@ namespace GoldMineFrontier.UI
                 if (raid > 0)
                 {
                     Debug.Log("[" + LogCategory + "] raid started: " + DevCrowd.Raid());
+                }
+            }
+            if (values.TryGetValue("build", out float build) && build != _build)
+            {
+                _build = build;
+                if (build > 0)
+                {
+                    Debug.Log("[" + LogCategory + "] build started: " + DevCrowd.Build());
+                }
+            }
+            if (values.TryGetValue("thieves", out float thieves) && thieves != _thieves)
+            {
+                _thieves = thieves;
+                if (thieves > 0)
+                {
+                    Debug.Log("[" + LogCategory + "] thieves came: " + DevCrowd.Thieves());
                 }
             }
         }

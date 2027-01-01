@@ -33,6 +33,12 @@ namespace GoldMineFrontier.Editor
         public const float AccentLineHeight = 4f;
         public const float TopBarIconWidth = 56f;
         public const float TodayTextWidth = 220f;
+
+        /// <summary>
+        /// STEP 131: today's gold never gets narrower than this (it used to shrink to about 57 at 16:9 and show only "오늘 +"):
+        /// at the smallest auto size (22) "오늘 +1,234.56 g" is about 147 wide and "+1,234.56 g today" about 154.
+        /// </summary>
+        public const float TodayTextMinWidth = 160f;
         public const float MenuIconWidth = 64f;
 
         /// <summary>The menu buttons along the bottom and their icons (STEP 121).</summary>
@@ -97,6 +103,7 @@ namespace GoldMineFrontier.Editor
             Transform safe = scene.GetRootGameObjects().Select(r => r.transform.Find("SafeArea")).FirstOrDefault(t => t != null)
                 ?? throw new InvalidOperationException("HUD/SafeArea is missing");
             sceneChanged |= DressTopBar(safe.Find("TopBar"), theme, changes);
+            sceneChanged |= FitNarrowScreens(safe, changes); // STEP 131
             sceneChanged |= DressFuelTankPanel(safe, theme, changes);
             sceneChanged |= DressMenuButtons(safe, theme, changes);
             sceneChanged |= DressNoticesAndBanners(safe, theme, changes);
@@ -260,6 +267,34 @@ namespace GoldMineFrontier.Editor
             if (changed)
             {
                 changes.Add("TopBar");
+            }
+            return changed;
+        }
+
+        /// <summary>
+        /// STEP 131 (screen shapes): the HUD canvas fits the width on screens narrower than 16:9 (<see cref="CanvasAspectMatch"/>,
+        /// so the speed buttons stay on a 4:3 tablet) and today's gold keeps <see cref="TodayTextMinWidth"/> (readable at 16:9).
+        /// Returns true when something was changed; running it again changes nothing.
+        /// </summary>
+        public static bool FitNarrowScreens(Transform safe, List<string> changes)
+        {
+            bool changed = false;
+            CanvasScaler scaler = safe.GetComponentInParent<CanvasScaler>(true)
+                ?? throw new InvalidOperationException("the HUD has no CanvasScaler");
+            if (scaler.GetComponent<CanvasAspectMatch>() == null)
+            {
+                scaler.gameObject.AddComponent<CanvasAspectMatch>();
+                changed = true;
+                changes.Add("HUD CanvasAspectMatch");
+            }
+            Transform today = safe.Find("TopBar/TodayText");
+            var layout = today != null ? today.GetComponent<LayoutElement>() : null;
+            if (layout != null && !Mathf.Approximately(layout.minWidth, TodayTextMinWidth))
+            {
+                layout.minWidth = TodayTextMinWidth;
+                EditorUtility.SetDirty(layout);
+                changed = true;
+                changes.Add("TopBar TodayText min width");
             }
             return changed;
         }

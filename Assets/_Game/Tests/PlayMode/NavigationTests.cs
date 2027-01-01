@@ -188,6 +188,10 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(MoveFailure.TargetOffMap, _walker.MoveTo(new Vector3(200f, 0f, 200f)), "beyond the ground");
             Assert.AreEqual(MoveFailure.Unreachable, _walker.MoveTo(new Vector3(40f, 0f, 40f)), "outside the boundary walls");
             Assert.AreEqual(MoveState.Failed, _walker.State);
+            Assert.AreEqual(1, _walker.QuietRefusals, "STEP 131: the second off-map refusal in a row is not logged again");
+            Assert.AreEqual(MoveFailure.Unreachable, _walker.MoveTo(new Vector3(41f, 0f, 40f)));
+            Assert.AreEqual(MoveFailure.Unreachable, _walker.MoveTo(new Vector3(42f, 0f, 40f)));
+            Assert.AreEqual(3, _walker.QuietRefusals, "repeated unreachable refusals stay quiet");
             yield return new WaitForSeconds(0.5f);
             Assert.Less(Flat(start, _walker.transform.position), 0.01f, "a refused move never sets off");
             Assert.AreEqual(0, _failed, "refusals are answered directly, not as failures on the way");
@@ -195,6 +199,8 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(MoveFailure.None, _walker.MoveTo(start + new Vector3(0.1f, 0f, 0f)), "already there");
             Assert.AreEqual(MoveState.Arrived, _walker.State);
             Assert.AreEqual(1, _arrived);
+            Assert.AreEqual(MoveFailure.Unreachable, _walker.MoveTo(new Vector3(40f, 0f, 40f)));
+            Assert.AreEqual(3, _walker.QuietRefusals, "after an accepted move the next refusal is logged again");
         }
 
         [UnityTest]

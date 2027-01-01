@@ -39,7 +39,12 @@ namespace GoldMineFrontier.Editor
             { "Objects", "Object Count", "1" },
         };
 
+        // STEP 131: frame columns over the frames since the last sample (average / 95% of the frame time, share over the dropped-frame
+        // limit, average main thread CPU and GPU), so one long run shows both memory and smoothness minute by minute.
+        private static readonly string[] FrameColumns = { "Frame ms", "Frame ms 95%", "Dropped %", "Main CPU ms", "GPU ms" };
+
         private static string path;
+        private static int lastFrame = -1;
         private static double intervalSeconds;
         private static double started;
         private static double nextSample;
@@ -55,6 +60,10 @@ namespace GoldMineFrontier.Editor
             {
                 header.Append('\t').Append(Counters[r, 0]);
             }
+            foreach (string column in FrameColumns)
+            {
+                header.Append('\t').Append(column);
+            }
             string dir = Path.GetDirectoryName(filePath);
             if (!string.IsNullOrEmpty(dir))
             {
@@ -65,6 +74,7 @@ namespace GoldMineFrontier.Editor
             intervalSeconds = Math.Max(1, interval);
             started = EditorApplication.timeSinceStartup;
             nextSample = started;
+            lastFrame = ProfilerDriver.lastFrameIndex;
             EditorApplication.update += Tick;
             return "Memory log started: " + filePath + ", every " + intervalSeconds + " s";
         }
@@ -113,10 +123,52 @@ namespace GoldMineFrontier.Editor
                             b.Append((view.GetCounterValueAsDouble(id) / double.Parse(Counters[r, 2], c)).ToString("0.###", c));
                         }
                     }
+                    AppendFrames(b, Math.Max(ProfilerDriver.firstFrameIndex, lastFrame + 1), last, c);
+                    lastFrame = last;
                     return b.ToString();
                 }
             }
             return null;
+        }
+
+        private static void AppendFrames(StringBuilder b, int first, int last, CultureInfo c)
+        {
+            var frame = new List<double>();
+            var main = new List<double>();
+            var gpu = new List<double>();
+            for (int f = first; f <= last; f++)
+            {
+                using (RawFrameDataView view = ProfilerDriver.GetRawFrameDataView(f, 0))
+                {
+                    if (view == null || !view.valid)
+                    {
+                        continue;
+                    }
+                    frame.Add(view.frameTimeMs);
+                    AddCounter(view, "CPU Main Thread Frame Time", main);
+                    AddCounter(view, "GPU Frame Time", gpu);
+                }
+            }
+            if (frame.Count == 0)
+            {
+                b.Append("\t\t\t\t\t");
+                return;
+            }
+            b.Append('\t').Append(PerformanceStats.Average(frame).ToString("0.0", c))
+                .Append('\t').Append(PerformanceStats.Percentile95(frame).ToString("0.0", c))
+                .Append('\t').Append((PerformanceStats.ShareOver(frame, PerformanceStats.DroppedFrameMs) * 100).ToString("0.0", c))
+                .Append('\t').Append(main.Count > 0 ? PerformanceStats.Average(main).ToString("0.0", c) : "")
+                .Append('\t').Append(gpu.Count > 0 ? PerformanceStats.Average(gpu).ToString("0.0", c) : "");
+        }
+
+        // Counter in nanoseconds -> ms.
+        private static void AddCounter(RawFrameDataView view, string name, List<double> into)
+        {
+            int id = view.GetMarkerId(name);
+            if (id != FrameDataView.invalidMarkerId && view.HasCounterValue(id))
+            {
+                into.Add(view.GetCounterValueAsDouble(id) / 1000000.0);
+            }
         }
 
         /// <summary>Per counter: first, last, highest and growth per minute over the whole file.</summary>

@@ -132,6 +132,8 @@
 - 모든 UI는 `HUD/SafeArea`(SafeAreaFitter) 안에 둔다 → 카메라 구멍·둥근 모서리·제스처 막대를 피함
 - 기준 화면 1920 × 1080, CanvasScaler는 **높이 맞춤**: 화면이 넓어지면 가로로 여유가 생기고 글자 크기는 그대로
 - 21:9 같은 넓은 화면에서도 상단 바는 한 줄, 글자는 자동 크기로 줄어든다
+- STEP 131: **16:9보다 좁은 화면**(16:10·4:3 태블릿)은 `CanvasAspectMatch`가 **너비 맞춤**으로 바꾼다 → 기준 너비 1920이 늘 들어가고 UI가 조금 작게 그려짐(배속 버튼이 화면 밖으로 나가지 않음). 16:9 이상은 그대로 높이 맞춤
+- 상단 바 칸은 최소 너비를 둔다(오늘 생산량 160 — 가장 작은 글자 22에서 "+1,234.56 g today"가 들어감). 새 칸을 더하면 16:9(1920)에서 최소 너비 합이 넘치지 않는지 `MainHudSceneTests.TopBar_FitsA16x9Screen…`로 확인
 
 ## 9. 테마 적용 방법 (개발용)
 - 부품: `ThemedText`(글자 단계·색) · `ThemedImage`(바탕 색) · `ThemedButton`(버튼 종류) · `ThemedIcon`(아이콘) · `UiPanelTransition`(창 열기/닫기) — 모두 `Assets/_Game/UI/Theme`

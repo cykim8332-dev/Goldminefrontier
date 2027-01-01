@@ -13,7 +13,7 @@ namespace GoldMineFrontier.Tests.PlayMode
     /// <summary>
     /// STEP 121 main HUD and menu: the top bar shows the gold made today (back to zero the next day); the five menu buttons along the
     /// bottom have their icons and the theme, are easy to touch and open their screens; the notices keep the colour their screen
-    /// gives them; the raid banner is red with a warning icon.
+    /// gives them; the raid banner is red with a warning icon. STEP 131: the top bar fits 16:9 and narrower screens.
     /// (메인 HUD: 오늘 생산량, 아래 메뉴 버튼 5개 아이콘·테마·크기·열기, 알림 색 유지, 습격 띠 빨강·경고 아이콘)
     /// </summary>
     public class MainHudSceneTests
@@ -41,6 +41,45 @@ namespace GoldMineFrontier.Tests.PlayMode
         public void TearDown()
         {
             StatsSystem.Current?.Book?.ResetToNewGame();
+        }
+
+        [Test]
+        public void TopBar_FitsA16x9Screen_AndNarrowerScreensFitTheWidth()
+        {
+            // STEP 131: at 16:9 today's gold showed only "오늘 +"; on a 4:3 tablet the 2x/3x buttons were off the right edge
+            var scaler = _hud.GetComponentInParent<CanvasScaler>();
+            Assert.IsNotNull(scaler.GetComponent<CanvasAspectMatch>(), "the HUD picks width or height by the screen shape");
+            Vector2 reference = scaler.referenceResolution;
+            Assert.AreEqual(CanvasAspectMatch.MatchHeight, CanvasAspectMatch.MatchFor(2400, 1080, reference), "20:9 phone: as before");
+            Assert.AreEqual(CanvasAspectMatch.MatchWidth, CanvasAspectMatch.MatchFor(1440, 1080, reference), "4:3 fits the width");
+
+            // 16:9 — and every narrower screen once it fits the width — gives the top bar the reference width
+            var bar = (RectTransform)_safe.Find("TopBar");
+            bar.anchorMin = new Vector2(0f, 1f);
+            bar.anchorMax = new Vector2(0f, 1f);
+            bar.sizeDelta = new Vector2(reference.x, bar.rect.height);
+            var today = (TMP_Text)_hud.TodayText;
+            today.text = "+1,234.56 g today";
+            LayoutRebuilder.ForceRebuildLayoutImmediate(bar);
+            foreach (RectTransform child in bar)
+            {
+                var element = child.GetComponent<LayoutElement>();
+                if (!child.gameObject.activeSelf || (element != null && element.ignoreLayout))
+                {
+                    continue;
+                }
+                float right = child.anchoredPosition.x + (1f - child.pivot.x) * child.rect.width;
+                Assert.LessOrEqual(right, reference.x + 0.5f, child.name + " stays on the screen");
+            }
+            float smallest = today.fontSizeMin;
+            bool auto = today.enableAutoSizing;
+            float size = today.fontSize;
+            today.enableAutoSizing = false;
+            today.fontSize = smallest;
+            float needed = today.GetPreferredValues(today.text).x;
+            today.fontSize = size;
+            today.enableAutoSizing = auto;
+            Assert.LessOrEqual(needed, ((RectTransform)today.transform).rect.width + 0.5f, "today's gold fits at the smallest size");
         }
 
         [Test]

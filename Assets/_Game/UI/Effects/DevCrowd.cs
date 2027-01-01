@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Text;
+using GoldMineFrontier.Construction;
 using GoldMineFrontier.Core;
+using GoldMineFrontier.Data;
 using GoldMineFrontier.Economy;
 using GoldMineFrontier.Mining;
 using GoldMineFrontier.Raid;
@@ -32,6 +34,10 @@ namespace GoldMineFrontier.UI
         public static bool Running { get; private set; }
 
         private int _workers;
+        private bool _buildings;
+
+        /// <summary>Placement checks tried per frame while filling with buildings (the scan is spread over frames).</summary>
+        public const int ChecksPerFrame = 200;
 
         /// <summary>Starts filling the mine; <paramref name="workers"/> is the total workers wanted (0 = the rules card's limit). False when refused.</summary>
         public static bool Fill(int workers)
@@ -48,6 +54,37 @@ namespace GoldMineFrontier.UI
             return true;
         }
 
+        /// <summary>
+        /// STEP 131: fills every free place with buildings through the game's own placement check and build (paid, road access kept):
+        /// every cell and turn with the kinds taking turns, again and again until a whole pass places nothing. False when refused.
+        /// </summary>
+        public static bool Build()
+        {
+            if (!Debug.isDebugBuild || Running || ConstructionSystem.Current == null || ConstructionSystem.Current.Grid == null
+                || EconomySystem.Current == null)
+            {
+                return false;
+            }
+            var go = new GameObject("DevCrowd");
+            go.hideFlags = HideFlags.HideInHierarchy;
+            go.AddComponent<DevCrowd>()._buildings = true;
+            Running = true;
+            LastReport = null;
+            return true;
+        }
+
+        /// <summary>STEP 131: thieves come in from the map edge until the spawner's limit (development only). How many came.</summary>
+        public static int Thieves()
+        {
+            ThiefSpawner spawner = FindFirstObjectByType<ThiefSpawner>();
+            int made = 0;
+            while (Debug.isDebugBuild && spawner != null && spawner.CanSpawn && spawner.TrySpawn(out _))
+            {
+                made++;
+            }
+            return made;
+        }
+
         /// <summary>Starts a raid now (development only). False when one is on already.</summary>
         public static bool Raid()
         {
@@ -60,7 +97,7 @@ namespace GoldMineFrontier.UI
             var b = new StringBuilder();
             try
             {
-                yield return Run(b);
+                yield return _buildings ? RunBuildings(b) : Run(b);
             }
             finally
             {
@@ -161,6 +198,48 @@ namespace GoldMineFrontier.UI
             b.Append("miners ").Append(miners).Append(" (on veins ").Append(placed).Append(")\n");
             b.Append("workers ").Append(workers.Roster.Count).Append(" of ").Append(workers.Hiring.MaxWorkers).Append('\n');
             b.Append("guards ").Append(guardHiring != null ? guardHiring.Count : 0).Append(" (new ").Append(guards).Append(")");
+        }
+
+        private IEnumerator RunBuildings(StringBuilder b)
+        {
+            ConstructionSystem construction = ConstructionSystem.Current;
+            EconomySystem.Current.TryEarn(Money, "dev.crowd", out _);
+            int before = construction.Buildings.Count;
+            int checks = 0;
+            int next = 0; // the kinds take turns, so the mine gets a mix like a real one
+            bool placed = true;
+            while (placed)
+            {
+                placed = false;
+                BuildGrid grid = construction.Grid;
+                for (int x = grid.MinCell.x; x <= grid.MaxCell.x; x++)
+                {
+                    for (int y = grid.MinCell.y; y <= grid.MaxCell.y; y++)
+                    {
+                        for (int r = 0; r < 4; r++)
+                        {
+                            var origin = new Vector2Int(x, y);
+                            var turn = (BuildingRotation)r;
+                            for (int k = 0; k < construction.CardList.Count; k++)
+                            {
+                                BuildingDefinition card = construction.CardList[(next + k) % construction.CardList.Count];
+                                if (++checks % ChecksPerFrame == 0)
+                                {
+                                    yield return null;
+                                }
+                                if (construction.CheckPlacement(card, origin, turn).IsOk
+                                    && construction.TryBuild(card, origin, turn, out _, out _) == BuildResult.Success)
+                                {
+                                    placed = true;
+                                    next = (next + k + 1) % construction.CardList.Count;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            b.Append("buildings ").Append(before).Append(" -> ").Append(construction.Buildings.Count).Append(" (checks ").Append(checks).Append(")");
         }
 
         // Hires the first candidate; a new list is made when the list is empty (the crowd test needs more than one day's list).

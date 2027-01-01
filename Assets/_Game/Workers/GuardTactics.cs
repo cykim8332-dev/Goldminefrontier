@@ -17,7 +17,7 @@ namespace GoldMineFrontier.Workers
     /// reach; a thief farther than the chase limit from the post is let go (walk back into the zone);</item>
     /// <item>otherwise patrol: walk to a random spot in the zone, wait there 5–10 game minutes, pick the next spot.</item>
     /// </list>
-    /// When a walk fails (<see cref="ReportMoveFailed"/>) a patrolling guard picks another spot and a chasing guard leaves that
+    /// When a walk fails (<see cref="ReportMoveFailed"/>) a patrolling guard picks another spot (after <see cref="PatrolRetrySeconds"/>) and a chasing guard leaves that
     /// thief alone for the ignore time and walks back.
     /// STEP 103: the player's strategy command for all guards (<see cref="SetCommand"/>) replaces patrol and the zone rules —
     /// MoveTo / DefendVault: walk to the spot and hold it (guards stand side by side), fight thieves within the spot radius of it
@@ -38,6 +38,7 @@ namespace GoldMineFrontier.Workers
             public long WaitUntilMinute = long.MinValue;
             public double RestingSince = double.MinValue;
             public double HoldUntil = double.MinValue;
+            public double PatrolRetryAt = double.MinValue;
             public readonly Dictionary<GameId, double> IgnoreUntil = new Dictionary<GameId, double>();
         }
 
@@ -77,6 +78,12 @@ namespace GoldMineFrontier.Workers
 
         /// <summary>After a walk under a command fails, the guard stands this long before trying again, combat seconds.</summary>
         public const double CommandRetrySeconds = 2.0;
+
+        /// <summary>
+        /// After a patrol or return walk fails, the guard stands this long before picking another spot, combat seconds (STEP 131:
+        /// a guard shut in by buildings no longer tries a new spot every frame). A thief is still chased while it waits.
+        /// </summary>
+        public const double PatrolRetrySeconds = 1.0;
 
         /// <summary>Guards holding a spot stand this far apart (the first on the spot, the others left, right and in front), metres.</summary>
         public const float StandSpacing = 1.2f;
@@ -257,6 +264,7 @@ namespace GoldMineFrontier.Workers
                 case GuardMode.Returning:
                     m.HasPoint = false;
                     m.WaitUntilMinute = long.MinValue;
+                    m.PatrolRetryAt = now + PatrolRetrySeconds; // stand a moment, then pick another spot
                     break;
                 case GuardMode.Retreating:
                     m.Mode = GuardMode.Recovering;
@@ -417,6 +425,10 @@ namespace GoldMineFrontier.Workers
                 {
                     m.Mode = GuardMode.Patrolling;
                     return Hold(g);
+                }
+                if (now < m.PatrolRetryAt)
+                {
+                    return Hold(g); // the last walk failed: wait a moment before the next spot
                 }
                 m.Point = PickPatrolPoint();
                 m.HasPoint = true;
