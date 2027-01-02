@@ -93,7 +93,7 @@
 | Unity Personal 라이선스 | 사용 중 | 무료 (출시 전 조건 재확인 — KI-007) |
 | Claude Pro | 사용 중 | 월 정액. 추가 사용량(Extra usage)은 승인 없이 켜지 않음 |
 | 3D 모델 생성 Tripo AI | **Pro 사용 중**(개발자가 직접 결제, 2026-12-17). 캐릭터를 모두 받은 뒤 자동 결제 해지 예정 | 첫 달 17,820원, 이후 29,700원/월(세금 별도일 수 있음, 실제 결제액 미확인) |
-| 온라인 서비스(UGS/PlayFab) | 미정(STEP 134) | — |
+| 온라인 서비스 Unity Gaming Services | STEP 134 결정, 연결은 STEP 135(아직 가입·설치 안 함). ONLINE_DESIGN.md | Authentication·Leaderboards 무료, Cloud Code 월 100만 번·20시간 무료 뒤 종량제(예상 1만 명 월 약 $8). 신용카드 필요 여부 STEP 135에서 확인, 유료가 되면 사전 승인 |
 | 광고·결제 SDK | 미정(STEP 141~142) | — |
 | Google Play 개발자 계정 | 미가입(STEP 146) | 유료(가입 시 승인 필요) |
 | 원격 Git 저장소 | GitHub 비공개 저장소 cykim8332-dev/Goldminefrontier (STEP 018) | 무료(Free 플랜). LFS 무료 한도는 큰 에셋 추가 시(STEP 111~) 재확인 |

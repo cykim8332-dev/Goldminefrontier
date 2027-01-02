@@ -2361,3 +2361,13 @@ Android 개발 빌드 step051_dev.apk(70 MB, 310초, 오류 0) → Galaxy A52s �
 - 테스트 결과: 자동 테스트·측정은 위 기록 그대로, 개발자 진행 승인
 - 커밋: STEP 133 커밋(`git log --grep "STEP 133"`), GitHub push
 - 다음 작업: STEP 134 온라인 서비스 및 보안 설계 — 계획 승인 대기
+
+## STEP 134 — 온라인 서비스 및 보안 설계 (완료)
+- 날짜: 2027-01-02
+- 개발자 결정: 계획 "시작해" / 결정 4개 "추천대로" — ① 서비스 Unity Gaming Services ② 시즌 매주 월요일 0시 UTC(한국 오전 9시) ③ 서버 검사 방식(Cloud Code) ④ 게스트로 시작, 원하면 Google Play Games 연결
+- 조사(공식 페이지, 2027-01-02): UGS 가격(Authentication·Leaderboards 무료, Cloud Code 월 100만 번·20시간 무료), Cloud Code 서버 권한·부정행위 방지·Access Control(플레이어의 랭킹 쓰기 금지), Leaderboards 기능(합계 방식·예약 초기화·지난 시즌 보관), Authentication(게스트·Google Play Games·계정 연결·삭제·닉네임) / PlayFab 가격(개발 모드 평생 1,000명, Standard 월 $99), CloudScript는 Azure 구독 따로, Unity SDK 문서 이전 중
+- 변경 내용: 새 문서 ONLINE_DESIGN.md(서비스 비교·비용 예상·점수 보고 흐름·서버 검사 7가지·남는 한계·데이터 보호·결정) / GAME_DESIGN 온라인 경쟁, DEPENDENCIES 온라인 서비스 줄, PROJECT_STRUCTURE 루트 문서, CLAUDE.md 참고 문서 목록에 ONLINE_DESIGN.md
+- 테스트 결과: 설계 단계라 코드·빌드·테스트 없음(미실행 — 해당 없음)
+- 확인하지 못한 것: 서비스별 호출 속도 제한 숫자, 랭킹 예약 초기화 설정 방법·보관 개수, UGS 신용카드 필요 여부 → STEP 135
+- 커밋: STEP 134 커밋(`git log --grep "STEP 134"`), GitHub push
+- 다음 작업: STEP 135 온라인 프로젝트 연결 — 계획 승인 대기

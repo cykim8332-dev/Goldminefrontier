@@ -10,7 +10,7 @@ Unity 6.3 LTS(6000.3.29f1) · C# · URP로 만드는 **Android 우선 · 가로 
 2. ROADMAP.md — 마지막 완료 단계, 진행 중 단계, 승인된 계획 변경
 3. DEVELOPMENT_LOG.md — 최근 기록 몇 개
 4. KNOWN_ISSUES.md — 미해결 문제
-5. 필요 시: GAME_DESIGN.md, PROJECT_STRUCTURE.md, DEVELOPMENT_RULES.md, TEST_PLAN.md, DEPENDENCIES.md, ART_GUIDE.md, UI_GUIDE.md
+5. 필요 시: GAME_DESIGN.md, PROJECT_STRUCTURE.md, DEVELOPMENT_RULES.md, TEST_PLAN.md, DEPENDENCIES.md, ART_GUIDE.md, UI_GUIDE.md, ONLINE_DESIGN.md(온라인·랭킹)
 6. `git status`와 `git log --oneline -5`로 실제 상태 확인
 7. Unity 콘솔 오류 확인(Unity MCP `read_console`)
 

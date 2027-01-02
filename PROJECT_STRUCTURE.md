@@ -12,7 +12,7 @@
 | `.claude/settings.local.json` | 개인 설정(MCP 승인 등) | 제외 |
 | `.claude/skills/` | 프로젝트 스킬(unity-mcp-recovery) | 추적 |
 | `.mcp.json` | Unity MCP 서버 설정(mcpforunityserver 10.3.0) | 추적 |
-| `*.md` (루트) | 프로젝트 문서 10개 + MASTER_PLAN_150.md + PERFORMANCE_REPORT.md(STEP 127 성능 측정 결과) | 추적 |
+| `*.md` (루트) | 프로젝트 문서 10개 + MASTER_PLAN_150.md + PERFORMANCE_REPORT.md(STEP 127 성능 측정 결과) + ONLINE_DESIGN.md(STEP 134 온라인 서비스·점수 검증 설계) | 추적 |
 | `ArtSource/` | 3D 모델 원본(STEP 112): `Tools/`(kit 조각 도구 · trim_sheet 공용 텍스처 · check_model 검사 · clean_character AI 캐릭터 다듬기 · test_check_model 검사 도구 시험 · preview 그림) · `Buildings/`(건물별 제작 코드와 .blend, STEP 119-A: site_buildings.py — 광석 저장소·경비 초소·연료 탱크·광맥) · `Vehicles/`(구매한 트럭·굴착기 다듬기 코드, STEP 118) · `Processing/`(구매한 쇄석기·금 가공 시설 다듬기 코드와 FreeCAD 변환 코드, STEP 118 — 원본 모델은 넣지 않음) · `Characters/`(AI 생성 설명문) · `Reference/`(색상표). 앱에는 들어가지 않음 | 추적(.blend·png는 LFS) |
 | `Library/`, `Temp/`, `Logs/`, `obj/`, `UserSettings/`, `.utmp/` | Unity 자동 생성 | 제외 |
 | `Builds/` | APK 등 빌드 결과 | 제외 |
