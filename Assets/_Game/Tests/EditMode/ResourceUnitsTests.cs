@@ -138,10 +138,10 @@ namespace GoldMineFrontier.Tests.EditMode
         {
             var vein = AssetDatabase.LoadAssetAtPath<OreVeinDefinition>("Assets/_Game/Data/Configs/OreVeins/Vein_TestA.asset");
             Assert.IsNotNull(vein);
-            Assert.AreEqual(800_000, vein.TotalReserveKilograms);
+            Assert.AreEqual(3_200_000, vein.TotalReserveKilograms, "STEP 133: 3,200 t");
             Assert.AreEqual(4000, vein.GoldGrade.MilligramsPerTonne);
             Assert.IsTrue(vein.GoldGrade.TryGoldIn(vein.TotalReserveKilograms, out long goldMg));
-            Assert.AreEqual(3_200_000, goldMg, "test vein A holds 3,200 g of gold");
+            Assert.AreEqual(12_800_000, goldMg, "test vein A holds 12,800 g of gold (STEP 133)");
             Assert.IsEmpty(vein.Validate());
 
             foreach (string guid in AssetDatabase.FindAssets("t:EquipmentDefinition", new[] { "Assets/_Game/Data/Configs" }))

@@ -71017,7 +71017,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GoldMineFrontier.Raid::GoldMineFrontier.Raid.ThiefSpawner
   _prefab: {fileID: 7708273466623573498, guid: 541b3217cf4841041986e2bcf9e1b08b, type: 3}
-  _maxThieves: 3
+  _maxThieves: 6
   _edgeMin: {x: -28.5, y: -28.5}
   _edgeMax: {x: 28.5, y: 28.5}
 --- !u!4 &918748173
@@ -116009,8 +116009,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GoldMineFrontier.Workers::GoldMineFrontier.Workers.GuardSystem
   _names: {fileID: 11400000, guid: a78005b3a9f5c4b45a8f4bde7f0233fe, type: 2}
-  _hireCost: 500
-  _dailyWage: 120
+  _hireCost: 800
+  _dailyWage: 180
   _maxGuards: 4
   _zoneRadius: 15
   _spotRadius: 10

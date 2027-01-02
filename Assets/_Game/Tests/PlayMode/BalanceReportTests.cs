@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Text;
 using GoldMineFrontier.Core;
 using GoldMineFrontier.Economy;
+using GoldMineFrontier.Raid;
 using GoldMineFrontier.Vehicles;
 using GoldMineFrontier.Workers;
 using NUnit.Framework;
@@ -16,7 +17,7 @@ namespace GoldMineFrontier.Tests.PlayMode
     /// <summary>
     /// STEP 089 / STEP 132 balance report (not a pass/fail test: [Explicit], run by name). Each crew starts a new game with the
     /// starting money and runs <see cref="Days"/> whole game days in the real scene at 10x, playing like a careful player: every game
-    /// hour it sells the gold in the vault and tops the fuel tank up with fuel packs (paid). Every money change is added up by its
+    /// hour it sells the gold in the vault, tops the fuel tank up with fuel packs (paid) and repairs a machine below 35% durability (paid). Every money change is added up by its
     /// reason, so the table shows the setup cost, the money made and spent per day by kind, the profit per day, the days to pay the
     /// setup back and the lowest cash. Candidates are random (the best one of the wanted kind is picked), so numbers move a little.
     /// (인력·장비 조합 비교표: 조합마다 새 게임에서 게임 며칠을 돌려 투자·하루 수입·종류별 비용·이익·본전 기간·가장 낮은 잔고를 출력)
@@ -29,6 +30,7 @@ namespace GoldMineFrontier.Tests.PlayMode
         private const int DayMinutes = 24 * 60;
         private const int Days = 3;
         private const long FuelKeepMilliliters = 800_000;
+        private const long RepairBelowPercent = 35;
         private const string Rookie = "worker.rookie";
         private const string Veteran = "worker.veteran";
         private static readonly StringBuilder Report = new StringBuilder();
@@ -38,6 +40,10 @@ namespace GoldMineFrontier.Tests.PlayMode
         private long _minedKg;
         private long _hauledKg;
         private long _goldMg;
+        private long _lostMg;
+        private int _wantGuards;
+        private readonly StringBuilder _daily = new StringBuilder();
+        private readonly StringBuilder _raids = new StringBuilder();
         private long _lastHour;
         private bool _running;
 
@@ -50,6 +56,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             _money.Clear();
             _lowestCash = EconomySystem.Current.Wallet.Balance;
             _running = false;
+            _wantGuards = 0;
             GameBootstrap.Instance.Events.Subscribe<MoneyChangedEvent>(OnMoney);
             GameBootstrap.Instance.Events.Subscribe<InventoryChangedEvent>(OnStock);
             _minedKg = _hauledKg = _goldMg = 0;
@@ -62,12 +69,20 @@ namespace GoldMineFrontier.Tests.PlayMode
             GameBootstrap.Instance?.Events?.Unsubscribe<MoneyChangedEvent>(OnMoney);
             GameBootstrap.Instance?.Events?.Unsubscribe<InventoryChangedEvent>(OnStock);
             GameBootstrap.Instance?.Events?.Unsubscribe<GameMinutePassedEvent>(OnMinute);
+            GameBootstrap.Instance?.Events?.Unsubscribe<GameDayStartedEvent>(OnDay);
+            GameBootstrap.Instance?.Events?.Unsubscribe<RaidEndedEvent>(OnRaid);
             if (GameTimeSystem.Current != null)
             {
                 SetSpeedOptions(new[] { 1f, 2f, 3f });
                 GameTimeSystem.Current.SetSpeed(1f);
                 GameTimeSystem.Current.Resume();
             }
+            Object.FindAnyObjectByType<UI.RaidResultPanel>()?.Close();
+            Object.FindAnyObjectByType<ThiefSpawner>()?.Clear();
+            Object.FindAnyObjectByType<RaidDirector>()?.ResetToNewGame();
+            Object.FindAnyObjectByType<RaidTarget>()?.ResetToNewGame();
+            GuardSystem.Current?.ResetToNewGame();
+            Combat.CombatSystem.Current?.ResetToNewGame();
             MineSetup.ResetGame();
         }
 
@@ -131,6 +146,21 @@ namespace GoldMineFrontier.Tests.PlayMode
             yield return Run("F excavator + truck, all cash gone at the start ($" + left + " taken)");
         }
 
+        /// <summary>STEP 133: a long game — the D crew with two guards on patrol for 15 game days, random raids on (their real rules).</summary>
+        [UnityTest]
+        [Timeout(3_600_000)]
+        public IEnumerator G_FifteenDaysWithTwoGuardsAndRaids()
+        {
+            yield return MineSetup.ExcavatorAt(MineSetup.VeinB);
+            yield return MineSetup.HaulingTruck();
+            HireMiner(null, MineSetup.VeinA);
+            HireMiner(null, MineSetup.VeinA);
+            HireMiner(null, MineSetup.VeinA);
+            Assert.AreEqual(GuardResult.Success, GuardSystem.Current.Hiring.TryHire(out _));
+            _wantGuards = 2; // the second guard from day 3 (the first raid day), when the money is there
+            yield return Run("G D crew + 1 guard, a 2nd from day 3 (Auto), 15 days with raids", 15);
+        }
+
         [Test]
         public void Z_PrintReport()
         {
@@ -164,23 +194,34 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.Fail("no " + (typeId ?? "") + " candidate showed up");
         }
 
-        private IEnumerator Run(string crew)
+        private IEnumerator Run(string crew, int days = Days)
         {
             long setup = Total("buy.") + Total("hire.") - Total("buy.fuel");
             _running = true;
             SetSpeedOptions(new[] { 1f, 2f, 3f, FastSpeed });
             GameBootstrap.Instance.Events.Subscribe<GameMinutePassedEvent>(OnMinute);
+            GameBootstrap.Instance.Events.Subscribe<GameDayStartedEvent>(OnDay);
+            GameBootstrap.Instance.Events.Subscribe<RaidEndedEvent>(OnRaid);
+            _daily.Clear();
+            if (_wantGuards == 0)
+            {
+                _wantGuards = GuardSystem.Current.Hiring.Count;
+            }
+            _raids.Clear();
+            _lostMg = 0;
             long start = GameTimeSystem.Current.Clock.TotalMinutes;
             _lastHour = start / 60;
             Assert.IsTrue(GameTimeSystem.Current.SetSpeed(FastSpeed));
             GameTimeSystem.Current.Resume();
-            float end = Time.realtimeSinceStartup + Days * 200f;
-            while (GameTimeSystem.Current.Clock.TotalMinutes < start + (long)Days * DayMinutes && Time.realtimeSinceStartup < end)
+            float end = Time.realtimeSinceStartup + days * 200f;
+            while (GameTimeSystem.Current.Clock.TotalMinutes < start + (long)days * DayMinutes && Time.realtimeSinceStartup < end)
             {
                 yield return null;
             }
             GameTimeSystem.Current.Pause();
             GameBootstrap.Instance.Events.Unsubscribe<GameMinutePassedEvent>(OnMinute);
+            GameBootstrap.Instance.Events.Unsubscribe<GameDayStartedEvent>(OnDay);
+            GameBootstrap.Instance.Events.Unsubscribe<RaidEndedEvent>(OnRaid);
             SellGold();
             _running = false;
             long minutes = GameTimeSystem.Current.Clock.TotalMinutes - start;
@@ -194,20 +235,43 @@ namespace GoldMineFrontier.Tests.PlayMode
             long repairs = -Total("repair.");
             long costs = wages + machines + buildings + power + fuel + repairs - Total("cost.owed");
             long profit = revenue - costs;
-            float perDay = profit / (float)Days;
+            float perDay = profit / (float)days;
             string payback = perDay > 0 ? (-setup / perDay).ToString("0.0") + " days" : "never";
             string line = crew + " | " + minutes + " min | setup $" + (-setup)
-                + " | per day: mined " + (_minedKg / 1000f / Days).ToString("0.0") + " t, hauled " + (_hauledKg / 1000f / Days).ToString("0.0")
-                + " t, gold " + (_goldMg / 1000f / Days).ToString("0.0") + " g"
-                + ", sales $" + revenue / Days + ", wages $" + wages / Days + ", machines $" + machines / Days
-                + ", buildings $" + buildings / Days + ", power $" + power / Days + ", fuel $" + fuel / Days + ", repairs $" + repairs / Days
-                + ", costs $" + costs / Days + " (" + (revenue > 0 ? costs * 100 / revenue : 0) + "% of sales), profit $" + (long)perDay
+                + " | per day: mined " + (_minedKg / 1000f / days).ToString("0.0") + " t, hauled " + (_hauledKg / 1000f / days).ToString("0.0")
+                + " t, gold " + (_goldMg / 1000f / days).ToString("0.0") + " g"
+                + ", sales $" + revenue / days + ", wages $" + wages / days + ", machines $" + machines / days
+                + ", buildings $" + buildings / days + ", power $" + power / days + ", fuel $" + fuel / days + ", repairs $" + repairs / days
+                + ", costs $" + costs / days + " (" + (revenue > 0 ? costs * 100 / revenue : 0) + "% of sales), profit $" + (long)perDay
                 + " | payback " + payback + " | lowest cash $" + _lowestCash + " | end cash $" + EconomySystem.Current.Wallet.Balance
+                + (_raids.Length > 0 ? " | raids: " + _raids + "lost " + (_lostMg / 1000f).ToString("0.0") + " g" : "")
+                + (_daily.Length > 0 ? " | each midnight: " + _daily : "")
                 + " | reasons: " + Reasons();
             Report.AppendLine(line);
             Debug.Log("[Balance] " + line);
-            Assert.GreaterOrEqual(minutes, (long)Days * DayMinutes - 1, "the whole run finished (raise the time limit if not)");
+            Assert.GreaterOrEqual(minutes, (long)days * DayMinutes - 1, "the whole run finished (raise the time limit if not)");
         }
+
+        private void OnDay(GameDayStartedEvent e)
+        {
+            if (e.Day >= 3 && GuardSystem.Current.Hiring.Count < _wantGuards && GuardSystem.Current.Hiring.TryHire(out _) == GuardResult.Success)
+            {
+                _daily.Append("(hired a guard) ");
+            }
+            _daily.Append("day ").Append(e.Day).Append(" $").Append(EconomySystem.Current.Wallet.Balance)
+                .Append(" A ").Append(VeinLeftTonnes(MineSetup.VeinA)).Append(" t B ").Append(VeinLeftTonnes(MineSetup.VeinB)).Append(" t; ");
+        }
+
+        private void OnRaid(RaidEndedEvent e)
+        {
+            RaidSummary r = e.Summary;
+            _lostMg += r.Lost;
+            _raids.Append("day ").Append(r.Day).Append(' ').Append(r.Caught).Append('/').Append(r.Thieves).Append(" caught, lost ")
+                .Append((r.Lost / 1000f).ToString("0.0")).Append(" g; ");
+        }
+
+        private static string VeinLeftTonnes(GameId vein) =>
+            Mining.MiningSystem.Current.Veins.TryGet(vein, out Mining.OreVeinState v) ? (v.RemainingKilograms / 1000).ToString() : "?";
 
         private void OnMinute(GameMinutePassedEvent e)
         {
@@ -220,6 +284,16 @@ namespace GoldMineFrontier.Tests.PlayMode
             SellGold();
             InventorySystem inventory = InventorySystem.Current;
             GameId tank = inventory.FindStorageFor(ResourceType.Fuel);
+            // like a careful player: repair a machine before it gets worn enough to break down (below 30 durability)
+            EquipmentFleet fleet = VehicleSystem.Current.Fleet;
+            foreach (GameId id in fleet.EquipmentIds)
+            {
+                if (fleet.TryGet(id, out EquipmentState m) && m.Model != null
+                    && m.DurabilityFine * 100 < EquipmentFleet.FullDurabilityFine(m.Model) * RepairBelowPercent)
+                {
+                    VehicleSystem.Current.Service.TryRepair(id);
+                }
+            }
             for (int i = 0; i < 20 && inventory.Inventory.GetAmount(tank, ResourceType.Fuel) < FuelKeepMilliliters; i++)
             {
                 if (VehicleSystem.Current.Service.TryBuyFuel() != ServiceResult.Success)

@@ -11,7 +11,7 @@ namespace GoldMineFrontier.Workers
     /// <summary>
     /// Guard employment system (STEP 100). Put it on a child of GameBootstrap; it starts after the workers
     /// (InitOrder DependentDomains + 10), so at midnight the miners are paid first, then the guards, then the daily costs.
-    /// Checks the Inspector numbers (developer decisions: $500 to hire, $120 a day, at most 4, zone 15 m around the guard post)
+    /// Checks the Inspector numbers (developer decisions: $800 to hire, $180 a day since STEP 133, at most 4, zone 15 m around the guard post)
     /// and offers <see cref="Hiring"/> (hire and fire, the guard list) and <see cref="Payroll"/> (guard wages). Guards are
     /// combat characters of the combat system's guard card. Not saved yet (STEP 107).
     /// STEP 101: <see cref="Tactics"/> decides what each guard does (patrol, chase, fight, retreat).
@@ -26,10 +26,10 @@ namespace GoldMineFrontier.Workers
         [SerializeField] private WorkerNamesDefinition _names;
 
         [Tooltip("Hiring fee per guard ($).")]
-        [Min(0)] [SerializeField] private long _hireCost = 500;
+        [Min(0)] [SerializeField] private long _hireCost = 800;
 
         [Tooltip("Daily wage per guard ($), paid at midnight after the miners.")]
-        [Min(0)] [SerializeField] private long _dailyWage = 120;
+        [Min(0)] [SerializeField] private long _dailyWage = 180;
 
         [Tooltip("Most guards at once (one place each in front of the guard post).")]
         [Range(1, GuardRules.MaxGuardsLimit)] [SerializeField] private int _maxGuards = 4;

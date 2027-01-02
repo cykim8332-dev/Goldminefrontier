@@ -89,7 +89,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(_a.Id, _panel.ShownVeinId);
             Assert.AreEqual("Test Vein A", _panel.TitleText.text);
             Assert.AreEqual("Mining", _panel.StatusText.text);
-            Assert.AreEqual("800.00 / 800.00 t", _panel.RemainingText.text);
+            Assert.AreEqual("3,200.00 / 3,200.00 t", _panel.RemainingText.text);
             Assert.AreEqual("4 g/t", _panel.GradeText.text);
             Assert.AreEqual("3 / 10 · 3 / 10", _panel.HardnessText.text);
             Assert.AreEqual("3 / 10", _panel.DifficultyText.text);
@@ -100,7 +100,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Select(_b);
             Assert.AreEqual(_b.Id, _panel.ShownVeinId, "follows the new selection");
             Assert.AreEqual("Test Vein B", _panel.TitleText.text);
-            Assert.AreEqual("500.00 / 500.00 t", _panel.RemainingText.text);
+            Assert.AreEqual("2,000.00 / 2,000.00 t", _panel.RemainingText.text);
             Assert.AreEqual("9 g/t", _panel.GradeText.text);
             Assert.AreEqual("6 / 10 · 5 / 10", _panel.HardnessText.text);
             Assert.AreEqual("5 / 10", _panel.DifficultyText.text);
@@ -118,13 +118,13 @@ namespace GoldMineFrontier.Tests.PlayMode
             _veins.TryTakeOre(_a.Id, 1_250, out _);
             _veins.TryAddWorker(_a.Id, new GameId(EntityKind.Worker, 1));
             _panel.Refresh();
-            Assert.AreEqual("798.75 / 800.00 t", _panel.RemainingText.text);
+            Assert.AreEqual("3,198.75 / 3,200.00 t", _panel.RemainingText.text);
             Assert.AreEqual("1.25 t", _panel.ProducedText.text);
             Assert.AreEqual("1 / 3", _panel.WorkersText.text);
 
             _veins.TryTakeOre(_b.Id, 100_000, out _);
             _panel.Refresh();
-            Assert.AreEqual("798.75 / 800.00 t", _panel.RemainingText.text, "changes to another vein do not show here");
+            Assert.AreEqual("3,198.75 / 3,200.00 t", _panel.RemainingText.text, "changes to another vein do not show here");
         }
 
         [Test]
@@ -148,11 +148,11 @@ namespace GoldMineFrontier.Tests.PlayMode
         [Test]
         public void DepletedVein_ShowsDepleted_AndCannotBeStopped()
         {
-            _veins.TryTakeOre(_b.Id, 500_000, out _);
+            _veins.TryTakeOre(_b.Id, 2_000_000, out _); // all of vein B (2,000 t since STEP 133)
             Select(_b);
             Assert.AreEqual("Depleted", _panel.StatusText.text);
-            Assert.AreEqual("0.00 / 500.00 t", _panel.RemainingText.text);
-            Assert.AreEqual("500.00 t", _panel.ProducedText.text);
+            Assert.AreEqual("0.00 / 2,000.00 t", _panel.RemainingText.text);
+            Assert.AreEqual("2,000.00 t", _panel.ProducedText.text);
             Assert.IsFalse(_panel.StopButton.interactable);
         }
 

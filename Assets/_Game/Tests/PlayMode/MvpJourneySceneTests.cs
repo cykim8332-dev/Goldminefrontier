@@ -201,6 +201,9 @@ namespace GoldMineFrontier.Tests.PlayMode
 
             // 6. A raid against two guards defending the vault
             GuardPostPanel post = Object.FindAnyObjectByType<GuardPostPanel>();
+            // STEP 133: two guards cost $1,600 now; this short journey has not earned that much yet, so the test adds the money
+            // ("dev." is left out of the statistics and out of the ore-and-gold sums)
+            Assert.AreEqual(MoneyResult.Success, EconomySystem.Current.TryEarn(2_000, "dev.mvp_journey", out _));
             Assert.AreEqual(GuardResult.Success, GuardSystem.Current.Hiring.TryHire(out GuardRecord g1));
             Assert.AreEqual(GuardResult.Success, GuardSystem.Current.Hiring.TryHire(out GuardRecord g2));
             Object.FindAnyObjectByType<SelectionController>().SetSelection(post.Post);

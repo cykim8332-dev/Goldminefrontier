@@ -35,8 +35,8 @@ namespace GoldMineFrontier.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _cardA = AssetDatabase.LoadAssetAtPath<OreVeinDefinition>(VeinFolder + "Vein_TestA.asset");
-            _cardB = AssetDatabase.LoadAssetAtPath<OreVeinDefinition>(VeinFolder + "Vein_TestB.asset");
+            _cardA = TestVeinCards.A; // fixed 800 t / 500 t copies (STEP 133)
+            _cardB = TestVeinCards.B;
             var rules = AssetDatabase.LoadAssetAtPath<MiningDefinition>("Assets/_Game/Data/Configs/Mining/Mining_Default.asset");
             Assert.IsNotNull(_cardA);
             Assert.IsNotNull(_cardB);

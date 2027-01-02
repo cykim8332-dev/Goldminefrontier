@@ -32,8 +32,8 @@ namespace GoldMineFrontier.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _cardA = AssetDatabase.LoadAssetAtPath<OreVeinDefinition>(VeinFolder + "Vein_TestA.asset");
-            _cardB = AssetDatabase.LoadAssetAtPath<OreVeinDefinition>(VeinFolder + "Vein_TestB.asset");
+            _cardA = TestVeinCards.A; // fixed 800 t / 500 t copies: the rules stay tested the same after balancing (STEP 133)
+            _cardB = TestVeinCards.B;
             Assert.IsNotNull(_cardA);
             Assert.IsNotNull(_cardB);
             _bus = new EventBus();

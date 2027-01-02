@@ -63,8 +63,8 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreNotEqual(a.Id, b.Id, "each vein has its own id");
             Assert.AreEqual("vein.test_a", a.DefinitionId);
             Assert.AreEqual("vein.test_b", b.DefinitionId);
-            Assert.AreEqual(800_000, a.RemainingKilograms, "800 t");
-            Assert.AreEqual(500_000, b.RemainingKilograms, "500 t");
+            Assert.AreEqual(3_200_000, a.RemainingKilograms, "3,200 t (STEP 133)");
+            Assert.AreEqual(2_000_000, b.RemainingKilograms, "2,000 t (STEP 133)");
             Assert.IsTrue(a.CanMine);
             Assert.IsTrue(b.CanMine);
 
@@ -94,13 +94,13 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.AreEqual(2_000, taken);
             Assert.AreEqual(1, _veinEvents);
             Assert.AreEqual(a, _lastEvent.VeinId);
-            Assert.AreEqual(798_000, _lastEvent.RemainingKilograms);
+            Assert.AreEqual(3_198_000, _lastEvent.RemainingKilograms);
 
             Assert.AreEqual(VeinResult.Success, _system.Veins.TrySetStopped(b, true));
             Assert.AreEqual(VeinChange.Stopped, _lastEvent.Change);
             Assert.AreEqual(VeinResult.Stopped, _system.Veins.TryTakeOre(b, 100, out _));
             Assert.IsTrue(_system.Veins.TryGet(b, out OreVeinState vein));
-            Assert.AreEqual(500_000, vein.RemainingKilograms, "stopped vein unchanged");
+            Assert.AreEqual(2_000_000, vein.RemainingKilograms, "stopped vein unchanged");
         }
     }
 }

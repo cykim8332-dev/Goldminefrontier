@@ -145,8 +145,8 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.Greater(b.MiningDifficulty, a.MiningDifficulty);
             Assert.Greater(a.MaxWorkers, b.MaxWorkers);
 
-            Assert.AreEqual(3_200_000, a.TotalGoldMilligrams, "800 t x 4 g/t = 3,200 g");
-            Assert.AreEqual(4_500_000, b.TotalGoldMilligrams, "500 t x 9 g/t = 4,500 g");
+            Assert.AreEqual(12_800_000, a.TotalGoldMilligrams, "STEP 133: 3,200 t x 4 g/t = 12,800 g");
+            Assert.AreEqual(18_000_000, b.TotalGoldMilligrams, "STEP 133: 2,000 t x 9 g/t = 18,000 g");
         }
 
         [Test]

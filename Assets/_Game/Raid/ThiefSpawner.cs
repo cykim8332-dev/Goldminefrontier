@@ -25,7 +25,7 @@ namespace GoldMineFrontier.Raid
         [SerializeField] private ThiefView _prefab;
 
         [Tooltip("Most thieves in the mine at once.")]
-        [SerializeField, Range(1, 10)] private int _maxThieves = 3;
+        [SerializeField, Range(1, 10)] private int _maxThieves = 6;
 
         [Tooltip("South-west corner of the walkable edge (x, z), just inside the walls.")]
         [SerializeField] private Vector2 _edgeMin = new Vector2(-28.5f, -28.5f);

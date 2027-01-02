@@ -121,7 +121,8 @@ namespace GoldMineFrontier.Tests.PlayMode
             yield return WaitFor(() => _director.State == RaidState.Active, 10f);
             Assert.AreEqual(RaidState.Active, _director.State);
             int n = _director.RaidThieves.Count;
-            Assert.That(n, Is.InRange(2, 3));
+            RaidRules.Default.ThievesOn(_director.Plan.Day, out int fewest, out int most); // 2-3, more on later days (STEP 133)
+            Assert.That(n, Is.InRange(fewest, most));
             Assert.AreEqual(_director.Plan.Thieves, n);
             Assert.IsFalse(_director.WarningMarker.activeSelf);
             yield return null;

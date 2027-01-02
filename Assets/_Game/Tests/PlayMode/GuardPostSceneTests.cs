@@ -13,7 +13,7 @@ namespace GoldMineFrontier.Tests.PlayMode
 {
     /// <summary>
     /// STEP 100: the guard post window in the test mine — tapping the post opens it (not the building window) with the zone drawn,
-    /// hiring pays $500 and a navy guard appears in front of the post inside the zone, firing asks once more and takes it away,
+    /// hiring pays $800 (STEP 133) and a navy guard appears in front of the post inside the zone, firing asks once more and takes it away,
     /// the fifth hire is locked, and the gold vault lies inside the 15 m zone.
     /// (경비 초소 창: 고용 → 경비원 등장, 해고 → 사라짐, 4명 제한, 금 창고가 경비 구역 안)
     /// </summary>
@@ -67,14 +67,14 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsTrue(_spawner.IsZoneShown, "the zone is drawn while the window is open");
             Assert.AreEqual("Guards 0 / 4", _window.CountText.text);
             Assert.AreEqual("15 m around the post", _window.ZoneText.text);
-            Assert.AreEqual("$120 / day each", _window.WageText.text);
-            Assert.AreEqual("Hire guard $500", _window.HireText.text);
+            Assert.AreEqual("$180 / day each", _window.WageText.text);
+            Assert.AreEqual("Hire guard $800", _window.HireText.text);
             Assert.IsTrue(_window.HireButton.interactable);
             Assert.IsFalse(_window.Rows[0].gameObject.activeSelf);
 
             _window.OnHireClicked();
             Assert.AreEqual(GuardResult.Success, _window.LastResult);
-            Assert.AreEqual(money - 500, wallet.Balance, "$500 once");
+            Assert.AreEqual(money - 800, wallet.Balance, "$800 once");
             Assert.AreEqual("Guards 1 / 4", _window.CountText.text);
             GuardRecord guard = GuardSystem.Current.Hiring.Guards[0];
             Assert.IsTrue(_window.Rows[0].gameObject.activeSelf);
@@ -98,7 +98,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             _window.OnFireClicked(0);
             _window.OnConfirmClicked();
             Assert.AreEqual(0, GuardSystem.Current.Hiring.Count);
-            Assert.AreEqual(money - 500, wallet.Balance, "firing is free");
+            Assert.AreEqual(money - 800, wallet.Balance, "firing is free");
             Assert.AreEqual("Guards 0 / 4", _window.CountText.text);
             Assert.IsFalse(CombatSystem.Current.Roster.Contains(guard.Id));
             yield return null;
@@ -125,7 +125,7 @@ namespace GoldMineFrontier.Tests.PlayMode
             Assert.IsFalse(_window.HireButton.interactable);
             _window.OnHireClicked();
             Assert.AreEqual(GuardResult.Full, _window.LastResult);
-            Assert.AreEqual(money - 2000, EconomySystem.Current.Wallet.Balance, "4 x $500, the fifth paid nothing");
+            Assert.AreEqual(money - 3200, EconomySystem.Current.Wallet.Balance, "4 x $800, the fifth paid nothing");
             yield return null;
             Assert.AreEqual(4, _spawner.Count);
             var bodies = new System.Collections.Generic.List<Vector3>();

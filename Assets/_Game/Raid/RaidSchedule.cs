@@ -67,7 +67,8 @@ namespace GoldMineFrontier.Raid
         private RaidPlan Make(int day, long arrive)
         {
             RaidSide side = (RaidSide)_random.Range(0, 3);
-            int thieves = _random.Range(Rules.MinThieves, Rules.MaxThieves);
+            Rules.ThievesOn(day, out int fewest, out int most);
+            int thieves = _random.Range(fewest, most);
             return new RaidPlan(day, arrive, side, thieves, arrive - Rules.WarningMinutes);
         }
     }

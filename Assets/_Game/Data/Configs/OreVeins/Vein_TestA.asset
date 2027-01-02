@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoldMineFrontier.Data::GoldMineFrontier.Data.OreVeinDefinition
   _definitionId: vein.test_a
   _displayName: Test Vein A
-  _totalReserveTons: 800
+  _totalReserveTons: 3200
   _goldGradeGramsPerTon: 4
   _rockHardness: 3
   _miningDifficulty: 3

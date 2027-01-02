@@ -4,8 +4,8 @@ using GoldMineFrontier.Core;
 namespace GoldMineFrontier.Workers
 {
     /// <summary>
-    /// Guard employment numbers (STEP 100 — developer decisions, test values balanced in STEP 106): hiring fee $500, daily wage
-    /// $120, at most 4 guards, guard zone 15 m around the guard post. (경비원 고용 규칙: 고용비·하루 급여·최대 인원·경비 구역)
+    /// Guard employment numbers (STEP 100 — developer decisions, test values balanced in STEP 106): hiring fee $800, daily wage
+    /// $180 (STEP 133; was $500 and $120), at most 4 guards, guard zone 15 m around the guard post. (경비원 고용 규칙: 고용비·하루 급여·최대 인원·경비 구역)
     /// </summary>
     public readonly struct GuardRules
     {

@@ -32,7 +32,43 @@ namespace GoldMineFrontier.Tests.EditMode
             Assert.AreEqual(5, r.ExtraStealMinutesPerLevel);
             Assert.AreEqual(5, r.BrokenDoorStealMinutes);
             Assert.AreEqual(200, r.RepairCost);
+            Assert.AreEqual(7, r.ExtraThiefEveryDays, "STEP 133: one more thief every 7 days");
+            Assert.AreEqual(2, r.MaxExtraThieves, "STEP 133: at most 2 more");
             Assert.IsTrue(r.IsValid(new List<string>()));
+        }
+
+        [TestCase(1, 2, 3)]
+        [TestCase(7, 2, 3)]
+        [TestCase(8, 3, 4)]
+        [TestCase(14, 3, 4)]
+        [TestCase(15, 4, 5)]
+        [TestCase(400, 4, 5)]
+        public void Raids_GrowByOneThiefEverySevenDays_UpToTwoMore(int day, int fewest, int most)
+        {
+            RaidRules.Default.ThievesOn(day, out int low, out int high);
+            Assert.AreEqual(fewest, low);
+            Assert.AreEqual(most, high);
+        }
+
+        [Test]
+        public void GrowingRaids_PlanOnlyThatDaysThieves_AndBothEndsHappen()
+        {
+            var rules = new RaidRules(3, 100, 2, 3, 60, 360, 1320, 1, 5, 5, 200, 7, 2);
+            var late = new HashSet<int>();
+            for (int day = 3; day < 400; day++)
+            {
+                Assert.IsTrue(Schedule(rules, (ulong)day).TryPlanDay(day, out RaidPlan plan));
+                rules.ThievesOn(day, out int low, out int high);
+                Assert.That(plan.Thieves, Is.InRange(low, high), "day " + day);
+                if (day >= 15)
+                {
+                    late.Add(plan.Thieves);
+                }
+            }
+            CollectionAssert.AreEquivalent(new[] { 4, 5 }, late, "4 and 5 both happen from day 15");
+            var errors = new List<string>();
+            Assert.IsFalse(new RaidRules(3, 20, 2, 3, 60, 360, 1320, 1, 5, 5, 200, -1, 0).IsValid(errors), "a negative growth is reported");
+            Assert.IsNotEmpty(errors);
         }
 
         [Test]

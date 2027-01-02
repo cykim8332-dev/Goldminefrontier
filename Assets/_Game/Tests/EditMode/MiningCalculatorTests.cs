@@ -172,8 +172,8 @@ namespace GoldMineFrontier.Tests.EditMode
         [Test]
         public void VeinAmounts_StopAtWhatIsLeft_AndRespectTheVein()
         {
-            var cardA = AssetDatabase.LoadAssetAtPath<OreVeinDefinition>(VeinFolder + "Vein_TestA.asset");
-            var cardB = AssetDatabase.LoadAssetAtPath<OreVeinDefinition>(VeinFolder + "Vein_TestB.asset");
+            var cardA = TestVeinCards.A; // fixed 800 t / 500 t copies (STEP 133)
+            var cardB = TestVeinCards.B;
             long next = 0;
             var veins = new OreVeins(null, new[] { new VeinSite("test_a", cardA), new VeinSite("test_b", cardB) },
                 () => new GameId(EntityKind.OreVein, ++next), key => key == cardA.DefinitionId ? cardA : key == cardB.DefinitionId ? cardB : null);
